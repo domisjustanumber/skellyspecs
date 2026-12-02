@@ -10,8 +10,6 @@ task. Delete an item when its work is done. The PR that closes an item records t
     skip it, as it skips the records of `model-sidecars/proposals/`.
   - The full-SHA links to the skellytracker root log, after that log is on the skellytracker
     default branch.
-  - The import commit `54c879e2` is not on a remote of skellytracker yet. Push it there before
-    the push of the import here ([ADR-4W0X](entries/4W0X-import-of-the-two-skellytracker-specs.md)).
   - skellytracker pins the import commit of this repository. It then runs its trace entry
     point with `matrix --check` on `model-sidecars/TRACEABILITY.md`. The file was not made
     again here.
