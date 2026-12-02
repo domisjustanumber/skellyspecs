@@ -27,8 +27,5 @@ task. Delete an item when its work is done. The PR that closes an item records t
     - The procedures of the skills `change-sidecar-spec` and `change-pipeline-spec` are not yet
       examined step by step. Each step that copies a file into the package, or that names the
       implementation plan, is a step of skellytracker.
-    - The meaning of the state `landed` in
-      `model-sidecars/model-addition-workflow/hand-over.md` still names the working branch of
-      skellytracker. The user decides it.
     - Tell skellytracker when the text is final. It then deletes or shortens its copies of the
       four skills.

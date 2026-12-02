@@ -414,8 +414,10 @@ bundle follow these paths:
   acceptance gate, and the user accepts only a `verified` proposal. A `model` bundle with the verdict
   `describes` gets `verified` before `landed`
   (skellytracker ADR-6J8E item 6).
-- `landed` means that the commit is on the working branch `dom/sidecars-pipelines-jpegs`. The response
-  gives its commit subject, not its SHA, because a rebase changes SHAs.
+- `landed` means that the spec commit is on the branch `main` of `skellyspecs`. The response gives
+  its commit subject. The pin and the package commit of skellytracker follow. They do not change
+  the state. The response can name the subject of that second commit when it exists
+  ([ADR-K9X5](../decisions/entries/K9X5-landed-means-the-spec-commit-on-main.md)).
 - For a proposal with an entry, the entry is the authority. For a landed model, the entry of
   `model-sidecars/inventory.yaml` is the authority. For a `model` bundle that is not landed,
   the latest response is the only state.

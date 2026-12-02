@@ -15,6 +15,7 @@ These entries are `accepted`.
 
 | # | Decision | Status |
 |---|----------|--------|
+| [K9X5](entries/K9X5-landed-means-the-spec-commit-on-main.md) | The response state `landed` means that the spec commit is on `main` of skellyspecs; the skellytracker pin follows and does not change the state | accepted |
 
 ### Proposed
 
