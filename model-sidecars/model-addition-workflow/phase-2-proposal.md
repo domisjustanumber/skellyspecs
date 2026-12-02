@@ -2,7 +2,7 @@
 
 Write one proposal for each new or changed contract unit
 ([Proposal forms](hand-over.md#proposal-forms)). Fill
-`../freemocap/skellytracker/model-sidecars/templates/change-proposal.md`. Each proposal is
+`../freemocap/skellyspecs/model-sidecars/templates/change-proposal.md`. Each proposal is
 a `proposal` bundle, with the files that [Hand-over bundles](hand-over.md#payload) gives. Choose its
 form first ([Proposal forms](hand-over.md#proposal-forms)). The skill `propose-sidecar-change` gives
 the order of the steps. The intake names each proposal bundle. Then stop.
@@ -13,13 +13,13 @@ Do these checks before you write a proposal
 (skellytracker ADR-ESP4):
 
 - Find your model in the heading "Scope of this revision" of
-  `../freemocap/skellytracker/model-sidecars/changelog.md`. If it is not in the list, say so in
+  `../freemocap/skellyspecs/model-sidecars/changelog.md`. If it is not in the list, say so in
   part 1. Do not write a scope entry. The model joins the list when the user accepts the proposal.
 - Read the table "Considered and deliberately not added" of the spec
-  (`../freemocap/skellytracker/model-sidecars/changelog.md`). If your gap is in it, cite the
+  (`../freemocap/skellyspecs/model-sidecars/changelog.md`). If your gap is in it, cite the
   row in part 1. Give the evidence that a model needs the feature now.
 - Find the `proposed` entries of the skellytracker decision log that cover your rows. Read the index
-  in `../freemocap/skellytracker/model-sidecars/decisions/README.md`. Also read each `proposed` entry
+  in `../freemocap/skellyspecs/model-sidecars/decisions/README.md`. Also read each `proposed` entry
   that the guidance of your sections cites. If an entry covers your rows, do not write a competing
   proposal:
   - Cite the entry in the header and in part 1.
@@ -53,7 +53,7 @@ A proposal has eight parts:
    Also find each place that the change must edit. Search the spec for each closed set or list that
    the change extends, for example the `role` values, the `semantic` values, the resize methods, the
    storage layout (`format.file_layout`), the Overview, the section map and the validation index
-   (`../freemocap/skellytracker/model-sidecars/README.md`). Do not add a legacy difference, an
+   (`../freemocap/skellyspecs/model-sidecars/README.md`). Do not add a legacy difference, an
    index row or an availability row
    (skellytracker ADR-C0YD item 1). Also
    find each rule that names one of these values, for example the rule
@@ -121,7 +121,7 @@ A proposal has eight parts:
 7. **Exporter impact.** List each affected sidecar group: its owner repo, its inventory key or
    model, and its change. Describe
    the change to your own host decoder. Fill the table of the examples that the change makes invalid.
-   Use the section rows of `../freemocap/skellytracker/model-sidecars/TRACEABILITY.md` and your
+   Use the section rows of `../freemocap/skellyspecs/model-sidecars/TRACEABILITY.md` and your
    own reading of each example
    ([When a spec change makes an example invalid](reference-examples.md#when-a-spec-change-makes-an-example-invalid)).
 

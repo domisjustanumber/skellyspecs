@@ -29,13 +29,13 @@ spec. If this guide and the spec do not agree, the spec is correct.
   the Sidecars section here before each sidecar task, and to follow the model addition workflow.
 - Before its overhaul, an exporter agent runs the workflow only when the user asks. Then it writes only
   the files of its bundles, unless the user permits more.
-- The Sidecars section names each file by its path in the skellytracker checkout, in a code span. It has
+- The Sidecars section names each file by its path in the `skellyspecs` checkout or in the skellytracker checkout, in a code span. It has
   no relative Markdown links, because exporter agents open its paths from the root of the exporter
   repo. The block for the exporter `AGENTS.md` has no relative links, because relative links break
   when the block is copied to another repo. For the same reason, the change proposal template and
   the model intake template have no relative links to other files
   (skellytracker ADR-ESP4).
-- The skellytracker paths in the Sidecars section start at the root of the exporter repo. The exporter repos
+- These paths in the Sidecars section start at the root of the exporter repo. The exporter repos
   and the `freemocap` folder must be in the same parent folder.
 - When the block changes here, the exporters copy it again. A change of the Sidecars section needs no
   copy, because the agents read the section here.
@@ -152,30 +152,30 @@ skellytracker ADR-6J8E item 1.
 ## The block for the exporter `AGENTS.md`
 
 Copy the text inside the fence into the exporter's `AGENTS.md`, after section 4. Replace `<commit>`
-with the commit of the skellytracker checkout. Make no other change. The block must have fewer
+with the commit of the `skellyspecs` checkout. Make no other change. The block must have fewer
 than 2,000 characters.
 
 ```markdown
 ## Sidecars
 
-Source: `../freemocap/skellytracker/exporter-guide/sidecars/README.md`, skellytracker commit `<commit>`.
+Source: `../freemocap/skellyspecs/exporter-guide/sidecars/README.md`, skellyspecs commit `<commit>`.
 Do not change this section here. Copy it again when the source changes.
 
-- The sidecar spec is in the skellytracker checkout `../freemocap/skellytracker`. Read it there,
-  read-only. Do not change a file in that checkout. The only exception: the new version folders of
-  your own bundles in `intakes/`. Read
-  `../freemocap/skellytracker/model-sidecars/model-addition-workflow/hand-over.md`.
+- The sidecar spec is in the checkout `../freemocap/skellyspecs`. Read it there, read-only. Do not
+  change a file there or in `../freemocap/skellytracker`. The only exception: the new version
+  folders of your own bundles in `intakes/` of skellytracker. Read
+  `../freemocap/skellyspecs/model-sidecars/model-addition-workflow/hand-over.md`.
 - Run the batch check in the checkout environment:
   `uv run --project ../freemocap/skellytracker --no-sync python -B ../freemocap/skellytracker/tools/intake_gate.py batch ...`.
   Until the 2.0.0 pre-release, take skellytracker from the checkout. Then pin the pre-release.
 - To add a pipeline file or to change a node type, follow
-  `../freemocap/skellytracker/tracker-pipelines/contributions.md`.
+  `../freemocap/skellyspecs/tracker-pipelines/contributions.md`.
 - Before each sidecar task, read the section "Sidecars" of
-  `../freemocap/skellytracker/exporter-guide/sidecars/README.md`. Follow the workflow in
-  `../freemocap/skellytracker/model-sidecars/model-addition-workflow/README.md`.
+  `../freemocap/skellyspecs/exporter-guide/sidecars/README.md`. Follow the workflow in
+  `../freemocap/skellyspecs/model-sidecars/model-addition-workflow/README.md`.
 - For workflow phase 1, use the skill
-  `../freemocap/skellytracker/.claude/skills/author-sidecar/SKILL.md`. For workflow phase 2, use
-  the skill `../freemocap/skellytracker/.claude/skills/propose-sidecar-change/SKILL.md`.
+  `../freemocap/skellyspecs/.claude/skills/author-sidecar/SKILL.md`. For workflow phase 2, use
+  the skill `../freemocap/skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md`.
 - The spec is normative. Do not change its meaning in docs or code.
 - If a model property does not map exactly to the spec, do not use an approximate mapping. Write a
   change proposal and stop.
@@ -183,17 +183,17 @@ Do not change this section here. Copy it again when the source changes.
   graph. Mark each secondary source `(secondary)`.
 - Do not publish a sidecar to a shared or remote root before a final skellytracker release loads
   its `schema_version` ("Publishing" in
-  `../freemocap/skellytracker/model-sidecars/model-addition-workflow/validation-and-publishing.md`).
+  `../freemocap/skellyspecs/model-sidecars/model-addition-workflow/validation-and-publishing.md`).
 ```
 
 ## Sidecars
 
 The Sidecars section is split into these files:
 
-- [Where to read the spec](where-to-read.md): the skellytracker checkout and its branch
+- [Where to read the spec](where-to-read.md): the two checkouts and the skellytracker branch
 - [Model addition workflow](../../model-sidecars/model-addition-workflow/README.md): reading the spec,
   the rules, phases 1 to 3, parity, the mapping hints and the reference implementations. It is in
-  `../freemocap/skellytracker/model-sidecars/model-addition-workflow/`.
+  `../freemocap/skellyspecs/model-sidecars/model-addition-workflow/`.
 - [Sidecar files](../../model-sidecars/model-addition-workflow/sidecar-files.md): Independence,
   Sidecar YAML, Path. It is in the model addition workflow.
 - [Validation and publishing](../../model-sidecars/model-addition-workflow/validation-and-publishing.md):

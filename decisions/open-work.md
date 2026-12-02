@@ -17,10 +17,12 @@ task. Delete an item when its work is done. The PR that closes an item records t
     each dynamic import: `load_reference` of `tools/make_vectors.py`, `_load_normalizer` of
     `tools/sidecar_trace.py` and `reference_problems` of `tools/intake_bundle.py`. Add the test.
   - The exporter guide ([ADR-NRH7](entries/NRH7-import-of-the-exporter-guide.md)): the pages of the
-    guide and of the model addition workflow give each path in the skellytracker checkout
-    (`../freemocap/skellytracker/...`). The checkout steps of
-    `exporter-guide/sidecars/where-to-read.md` check only that checkout. Change these texts
-    with the step split of the item below.
+    guide, of the model addition workflow and of the skills give the paths of the spec folders, the
+    guide and the skills in the checkout `../freemocap/skellyspecs`. The checkout steps of
+    `exporter-guide/sidecars/where-to-read.md`, the headings "The branch", "The commit of the
+    spec text", "Path bases" and "Links to the spec" of
+    `model-sidecars/model-addition-workflow/reading-the-spec.md` and the tool command lines still
+    name only skellytracker. Change these texts with the step split of the item below.
   - The guide stays a draft until an exporter rebuild passes with it. The first test run is the
     rebuild of OpenMMLab-Exporter.
   - The four moved skills and the workflow files still give steps "in skellytracker" and name

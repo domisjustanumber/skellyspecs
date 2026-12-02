@@ -18,7 +18,7 @@ include a step that gives the reference implementation of that section to skelly
 applies for every verdict of the intake. These skip rules apply to each section
 (skellytracker ADR-ESP4):
 
-- Skip the step if `../freemocap/skellytracker/model-sidecars/reference/<section_module>.py`
+- Skip the step if `../freemocap/skellyspecs/model-sidecars/reference/<section_module>.py`
   exists. If your host code and that file do not agree, follow the last paragraph of
   [The step](#the-step).
 - Skip the step if one of your proposals changes the section. The part 3 file of the proposal is the
@@ -53,7 +53,7 @@ reference-implementation step of the section.
 
 For `<section_module>`, use the section ID from the front matter of the section file
 (`id`), with each dot replaced by an underscore. For example, `pre.resize.letterbox` gives
-`pre_resize_letterbox`. The section map `../freemocap/skellytracker/model-sidecars/README.md`
+`pre_resize_letterbox`. The section map `../freemocap/skellyspecs/model-sidecars/README.md`
 lists each section ID. For a new section, propose an ID in the same scheme
 (`<format|common|pre|post>.<area>[.<name>]`). In a proposal, make `<section_module>` from the
 proposed section ID.

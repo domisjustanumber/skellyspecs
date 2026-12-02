@@ -7,7 +7,7 @@ in another repo. It must stay under 2,000 characters.
 
 ```markdown
 - This repo exports ONNX files and writes their sidecars for skellytracker. Follow the exporter
-  guide in `../freemocap/skellytracker/exporter-guide/README.md`. Do its phases in
+  guide in `../freemocap/skellyspecs/exporter-guide/README.md`. Do its phases in
   order. Do not start a phase before the gate of the earlier phase passes.
 - Record your progress in `plans/progress.md`. Read it at the start of each session.
 - Each environment runs Python 3.13.18, also a container. Pin each dependency with `==`.

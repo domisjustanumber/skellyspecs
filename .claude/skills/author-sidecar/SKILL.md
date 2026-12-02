@@ -23,25 +23,25 @@ follow the workflow or the guide. The spec is normative.
 - Run this skill in an exporter repo, for example OpenMMLab-Exporter. A contributor that is not an
   exporter can follow the same steps in its own repo
   ([Paths and words](../../../model-sidecars/model-addition-workflow/README.md#paths-and-words)).
-- This skill file is in the skellytracker repo. Read it, read-only, in the skellytracker checkout
-  `../freemocap/skellytracker`. From the root of an exporter repo, the path of this file is
-  `../freemocap/skellytracker/.claude/skills/author-sidecar/SKILL.md`.
-- Read the files of the checkout as normal files. Do not edit them. Do not commit to skellytracker.
-  Do not change its branch.
-- A relative link in this file starts at the folder of this file. In the checkout, the link
+- This skill file is in the `skellyspecs` repo. Read it, read-only, in the `skellyspecs` checkout
+  `../freemocap/skellyspecs`. From the root of an exporter repo, the path of this file is
+  `../freemocap/skellyspecs/.claude/skills/author-sidecar/SKILL.md`.
+- Read the files of that checkout as normal files. Do not edit them. Do not commit to `skellyspecs`
+  or to skellytracker. Do not change the branch of a checkout.
+- A relative link in this file starts at the folder of this file. In that checkout, the link
   `../../../exporter-guide/sidecars/README.md` opens the file
-  `../freemocap/skellytracker/exporter-guide/sidecars/README.md`.
+  `../freemocap/skellyspecs/exporter-guide/sidecars/README.md`.
 - If your agent does not support skills, read this file. Then do its steps in order.
 
 ## Files
 
 | File | Link | Path from the root of an exporter repo |
 |---|---|---|
-| Exporter guide, section "Sidecars" | [README.md](../../../exporter-guide/sidecars/README.md#sidecars) | `../freemocap/skellytracker/exporter-guide/sidecars/README.md` |
-| Model intake template | [model-intake.md](../../../model-sidecars/templates/model-intake.md) | `../freemocap/skellytracker/model-sidecars/templates/model-intake.md` |
-| Section map | [README.md](../../../model-sidecars/README.md#section-map) | `../freemocap/skellytracker/model-sidecars/README.md` |
-| The model addition workflow | [README.md](../../../model-sidecars/model-addition-workflow/README.md#model-addition-workflow) | `../freemocap/skellytracker/model-sidecars/model-addition-workflow/README.md` |
-| The skill for phase 2 | [propose-sidecar-change](../propose-sidecar-change/SKILL.md) | `../freemocap/skellytracker/.claude/skills/propose-sidecar-change/SKILL.md` |
+| Exporter guide, section "Sidecars" | [README.md](../../../exporter-guide/sidecars/README.md#sidecars) | `../freemocap/skellyspecs/exporter-guide/sidecars/README.md` |
+| Model intake template | [model-intake.md](../../../model-sidecars/templates/model-intake.md) | `../freemocap/skellyspecs/model-sidecars/templates/model-intake.md` |
+| Section map | [README.md](../../../model-sidecars/README.md#section-map) | `../freemocap/skellyspecs/model-sidecars/README.md` |
+| The model addition workflow | [README.md](../../../model-sidecars/model-addition-workflow/README.md#model-addition-workflow) | `../freemocap/skellyspecs/model-sidecars/model-addition-workflow/README.md` |
+| The skill for phase 2 | [propose-sidecar-change](../propose-sidecar-change/SKILL.md) | `../freemocap/skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md` |
 
 ## Inputs
 

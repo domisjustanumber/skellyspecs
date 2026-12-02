@@ -1,6 +1,6 @@
 # Phase 1: can the current spec describe the model?
 
-Fill `../freemocap/skellytracker/model-sidecars/templates/model-intake.md`. The result is the
+Fill `../freemocap/skellyspecs/model-sidecars/templates/model-intake.md`. The result is the
 file `intake.md` of a `model` bundle ([Hand-over bundles](hand-over.md#payload)). The skill
 `author-sidecar` gives the order of the steps.
 
@@ -85,7 +85,7 @@ These verdicts apply to each row of the intake
 - `gap`: the spec has no section and no field for the property, for example a border mode or a
   role for an ROI refiner. A property that the spec calls out of scope, or that the
   spec lists in "Considered and deliberately not added"
-  (`../freemocap/skellytracker/model-sidecars/changelog.md`), is also a gap.
+  (`../freemocap/skellyspecs/model-sidecars/changelog.md`), is also a gap.
 - `unverified`: you do not have the evidence for a verdict. Name the missing evidence in the row. If
   you expect a verdict, write it there too.
 - `out of scope`: the step is before or after the runtime contract of this model. Examples: a step

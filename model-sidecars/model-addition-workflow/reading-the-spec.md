@@ -1,8 +1,8 @@
 # Read the spec
 
-Read the sidecar spec, the templates and the skills in a skellytracker checkout. Read them only. In
+Read the sidecar spec, the templates and the skills in a `skellyspecs` checkout. Read them only. In
 an exporter repo, first do the checkout steps of
-`../freemocap/skellytracker/exporter-guide/sidecars/where-to-read.md`.
+`../freemocap/skellyspecs/exporter-guide/sidecars/where-to-read.md`.
 
 ## The branch
 
@@ -16,19 +16,19 @@ Tell the user or the skellytracker maintainers the name of the branch.
 
 | File | Use |
 |---|---|
-| `../freemocap/skellytracker/model-sidecars/README.md` | The only entry point of the spec: the overview, the conventions, the section map (each section ID and its file) and the validation index. Start there. |
-| `../freemocap/skellytracker/model-sidecars/format/`, `common/`, `pre/`, `post/` | The section files. They are the normative text of the spec. |
-| `../freemocap/skellytracker/model-sidecars/changelog.md` | The summary of changes, the table "Considered and deliberately not added", the `schema_version` history and the spec versions with the open target (the heading "Revisions"). |
-| `../freemocap/skellytracker/model-sidecars/examples/README.md` | The reference examples. They are not upstream evidence. |
-| `../freemocap/skellytracker/model-sidecars/inventory.yaml` | The provenance of each reference example. |
-| `../freemocap/skellytracker/model-sidecars/templates/model-intake.md` | The template for phase 1. |
-| `../freemocap/skellytracker/model-sidecars/templates/change-proposal.md` | The template for phase 2. |
-| `../freemocap/skellytracker/.claude/skills/author-sidecar/SKILL.md` | The skill `author-sidecar`: the steps of phase 1 and of the reference-implementation step. |
-| `../freemocap/skellytracker/.claude/skills/propose-sidecar-change/SKILL.md` | The skill `propose-sidecar-change`: the steps of phase 2. |
-| `../freemocap/skellytracker/model-sidecars/model-addition-workflow/README.md` | The entry point of this workflow. |
-| `../freemocap/skellytracker/exporter-guide/sidecars/README.md` | The sidecar part of the draft exporter guide: the rules that only an exporter needs, the block for the exporter `AGENTS.md` and the checkout steps. |
+| `../freemocap/skellyspecs/model-sidecars/README.md` | The only entry point of the spec: the overview, the conventions, the section map (each section ID and its file) and the validation index. Start there. |
+| `../freemocap/skellyspecs/model-sidecars/format/`, `common/`, `pre/`, `post/` | The section files. They are the normative text of the spec. |
+| `../freemocap/skellyspecs/model-sidecars/changelog.md` | The summary of changes, the table "Considered and deliberately not added", the `schema_version` history and the spec versions with the open target (the heading "Revisions"). |
+| `../freemocap/skellyspecs/model-sidecars/examples/README.md` | The reference examples. They are not upstream evidence. |
+| `../freemocap/skellyspecs/model-sidecars/inventory.yaml` | The provenance of each reference example. |
+| `../freemocap/skellyspecs/model-sidecars/templates/model-intake.md` | The template for phase 1. |
+| `../freemocap/skellyspecs/model-sidecars/templates/change-proposal.md` | The template for phase 2. |
+| `../freemocap/skellyspecs/.claude/skills/author-sidecar/SKILL.md` | The skill `author-sidecar`: the steps of phase 1 and of the reference-implementation step. |
+| `../freemocap/skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md` | The skill `propose-sidecar-change`: the steps of phase 2. |
+| `../freemocap/skellyspecs/model-sidecars/model-addition-workflow/README.md` | The entry point of this workflow. |
+| `../freemocap/skellyspecs/exporter-guide/sidecars/README.md` | The sidecar part of the draft exporter guide: the rules that only an exporter needs, the block for the exporter `AGENTS.md` and the checkout steps. |
 | `../freemocap/skellytracker/decisions/` | The root decision log of skellytracker. |
-| `../freemocap/skellytracker/model-sidecars/decisions/` | The decision log of the sidecar spec. |
+| `../freemocap/skellyspecs/model-sidecars/decisions/` | The decision log of the sidecar spec. |
 | `../freemocap/skellytracker/skellytracker/` | The skellytracker package code. Read it for part 6 of a proposal. Do not import it. |
 
 ## The commit of the spec text
@@ -61,7 +61,7 @@ its topic applies to your model.
 ## Section IDs
 
 The spec is split into section files under `model-sidecars/`. The entry point is
-`../freemocap/skellytracker/model-sidecars/README.md`. Its section map lists each section ID
+`../freemocap/skellyspecs/model-sidecars/README.md`. Its section map lists each section ID
 and its file (skellytracker ADR-CN15).
 The file `model-sidecars/sidecar-spec.md` is a frozen index. Do not start there. The section ID
 is the `id` in the front matter of the section file, for example `pre.resize.letterbox`. Each validation rule has a rule ID in the form `V-<section-id>-<n>`,
@@ -71,14 +71,14 @@ section ID or the file that holds the heading.
 ## Vectors
 
 A test vector is a small worked case for the algorithm of one section. The vectors of a section are
-in `../freemocap/skellytracker/model-sidecars/vectors/<section ID>.yaml`. If that file does not
+in `../freemocap/skellyspecs/model-sidecars/vectors/<section ID>.yaml`. If that file does not
 exist, the section has no vectors.
 
 ## Reference examples are not evidence
 
 The reference examples of the spec
-(`../freemocap/skellytracker/model-sidecars/examples/README.md`) show complete sidecars.
-`../freemocap/skellytracker/model-sidecars/inventory.yaml` records the provenance of each
+(`../freemocap/skellyspecs/model-sidecars/examples/README.md`) show complete sidecars.
+`../freemocap/skellyspecs/model-sidecars/inventory.yaml` records the provenance of each
 example. They are not upstream evidence. Do not copy a value from an example into the intake. After
 you fill in every row, compare your values with the example of the same family, if one exists. Record
 each difference in the intake.

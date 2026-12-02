@@ -6,7 +6,7 @@ These rules apply to each contributor that writes a sidecar.
 
 - The validation rules are in the section files. Each section file has a "Validation rules" heading,
   and each rule there has a rule ID (`V-<section-id>-<n>`). The validation index is the heading
-  "Validation rules" in `../freemocap/skellytracker/model-sidecars/README.md`. It links to the
+  "Validation rules" in `../freemocap/skellyspecs/model-sidecars/README.md`. It links to the
   rules of each section.
 - Walk the "Validation rules" of every section that the sidecar uses.
 - Each rule applies to every sidecar. Each sidecar has one reading: the current spec text. A key
@@ -17,7 +17,7 @@ These rules apply to each contributor that writes a sidecar.
   (a host rejects a version that it does not implement) as
   `n/a until a final release loads the target`. For the open target `2.0.0`, that release is
   skellytracker `2.0.0`. Both rules are in
-  `../freemocap/skellytracker/model-sidecars/format/versioning.md`
+  `../freemocap/skellyspecs/model-sidecars/format/versioning.md`
   (skellytracker ADR-ZXD7;
   skellytracker ADR-6GE2).
 - Record the rule ID (`V-<section-id>-<n>`) of each rule that you checked in the intake.
@@ -118,13 +118,13 @@ artifact (skellytracker ADR-0QKK). The spec text is in these
 section files:
 
 - `source`: section `common.identity`, in
-  `../freemocap/skellytracker/model-sidecars/common/identity.md` (rules `V-common.identity-4`
+  `../freemocap/skellyspecs/model-sidecars/common/identity.md` (rules `V-common.identity-4`
   to `V-common.identity-6`).
 - The hashes of `$ref`, and the rules for the bytes of a file: section
-  `format.composition`, in `../freemocap/skellytracker/model-sidecars/format/composition.md`
+  `format.composition`, in `../freemocap/skellyspecs/model-sidecars/format/composition.md`
   (the heading "Reference hashes").
 - The hash of an artifact and the reserved placeholder: section `common.sizes_and_artifacts`, in
-  `../freemocap/skellytracker/model-sidecars/common/sizes-and-artifacts.md` (the heading
+  `../freemocap/skellyspecs/model-sidecars/common/sizes-and-artifacts.md` (the heading
   `sizes.<size>.onnx`).
 
 Rules:

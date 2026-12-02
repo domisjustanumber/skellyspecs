@@ -15,11 +15,12 @@ what you make, which source wins, which limits you must not cross and where you 
 
 ## Where you read and write
 
-- Read the guide, the spec, the workflow, the templates and the skills in the skellytracker
-  checkout `../freemocap/skellytracker`, read-only
+- Read the guide, the spec, the workflow, the templates and the skills in the `skellyspecs` checkout
+  `../freemocap/skellyspecs`, read-only
   ([Where to read the spec](../sidecars/where-to-read.md#where-to-read-the-spec)).
-- Write only in your exporter repository. In the checkout, write only the new version folders of
-  your own bundles in `intakes/`, with `pack`.
+- Write only in your exporter repository. In the skellytracker checkout
+  `../freemocap/skellytracker`, write only the new version folders of your own bundles in
+  `intakes/`, with `pack`.
 - Keep your working notes and your progress in the `plans/` folder of your repo. Git ignores it.
   No tracked file cites it.
 - In a rebuild, do not read the code of the old branches of your repository. Do not cite an entry

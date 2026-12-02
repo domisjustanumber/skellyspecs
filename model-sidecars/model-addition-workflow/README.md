@@ -38,22 +38,21 @@ each proposal.
 
 Two skills give the steps of phase 1 and phase 2. They use the rules of this workflow:
 
-- `author-sidecar` (`../freemocap/skellytracker/.claude/skills/author-sidecar/SKILL.md`):
+- `author-sidecar` (`../freemocap/skellyspecs/.claude/skills/author-sidecar/SKILL.md`):
   phase 1 and the reference-implementation step.
 - `propose-sidecar-change`
-  (`../freemocap/skellytracker/.claude/skills/propose-sidecar-change/SKILL.md`): phase 2.
+  (`../freemocap/skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md`): phase 2.
 
-Read each skill file in the skellytracker checkout. Do its steps in order.
+Read each skill file in the `skellyspecs` checkout. Do its steps in order.
 
 ## Paths and words
 
-- A path in a code span that starts with `../freemocap/skellytracker/` starts at the root of an
-  exporter repo, for example `../freemocap/skellytracker/model-sidecars/README.md`. The
+- A path in a code span that starts with `../freemocap/skellyspecs/` or
+  `../freemocap/skellytracker/` starts at the root of an exporter repo, for example `../freemocap/skellyspecs/model-sidecars/README.md`. The
   exporter repos and the `freemocap` folder are in the same parent folder.
   [Path bases](reading-the-spec.md#path-bases) gives the bases of the other paths.
-- If your skellytracker checkout is in a different folder, replace the prefix
-  `../freemocap/skellytracker/` with the path of your checkout. In the skellytracker repo, remove the
-  prefix.
+- If a checkout is in a different folder, replace its prefix with the path of your checkout. In
+  the repo of the file, remove the prefix.
 - "Your repo" is the git repo that holds your sidecar writer code, your host implementation and your
   parity scripts. In an exporter, it is the exporter repo.
 - The templates and the skills say "the exporter" and "the exporter repo". If you are not an
@@ -123,10 +122,10 @@ If your code has no git repo yet, no commit exists. Follow these rules:
 These rules apply only to an agent or a person in an exporter repo:
 
 - Read the sidecar part of the draft exporter guide first. Its entry point is
-  `../freemocap/skellytracker/exporter-guide/sidecars/README.md`. Follow its heading "How to
+  `../freemocap/skellyspecs/exporter-guide/sidecars/README.md`. Follow its heading "How to
   use this guide".
 - Before each sidecar task, do the checkout steps of the draft exporter guide:
-  `../freemocap/skellytracker/exporter-guide/sidecars/where-to-read.md`. They check the
+  `../freemocap/skellyspecs/exporter-guide/sidecars/where-to-read.md`. They check the
   skellytracker checkout and its branch.
 - Do not change a file in the skellytracker checkout. The only exception: write the new version
   folders of your own bundles in `intakes/` ([Hand-over bundles](hand-over.md)).

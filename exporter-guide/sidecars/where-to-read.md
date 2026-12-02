@@ -3,10 +3,10 @@
 These steps apply in an exporter repo. They check the skellytracker checkout before each sidecar
 task.
 
-- Read the sidecar spec, the templates and the skills in the skellytracker checkout
-  `../freemocap/skellytracker`. Read it only.
-- That checkout must be on the branch `dom/sidecars-pipelines-jpegs` ("The branch" in
-  `../freemocap/skellytracker/model-sidecars/model-addition-workflow/reading-the-spec.md`).
+- Read the sidecar spec, the templates and the skills in the `skellyspecs` checkout
+  `../freemocap/skellyspecs`. Read it only.
+- The skellytracker checkout `../freemocap/skellytracker` must be on the branch `dom/sidecars-pipelines-jpegs` ("The branch" in
+  `../freemocap/skellyspecs/model-sidecars/model-addition-workflow/reading-the-spec.md`).
   Examine the branch: `git -C ../freemocap/skellytracker branch --show-current`.
 - If the command gives a different branch, stop. Do not change the branch. Tell the user the name of
   the branch, and ask what to do.
@@ -15,7 +15,7 @@ task.
   folder to read. Then read only that folder, and write its path in the header of the intake or the
   proposal.
 - Get the commit of the spec text that you read
-  ("The commit of the spec text" in `../freemocap/skellytracker/model-sidecars/model-addition-workflow/reading-the-spec.md`).
+  ("The commit of the spec text" in `../freemocap/skellyspecs/model-sidecars/model-addition-workflow/reading-the-spec.md`).
 - Never edit a file in skellytracker.
 - Never commit to skellytracker. Never change its branch.
 

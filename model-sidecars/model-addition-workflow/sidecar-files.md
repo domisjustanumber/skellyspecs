@@ -45,18 +45,18 @@ From the 2.0.0 pre-release, these rules replace the rules above
   [Publishing](validation-and-publishing.md#publishing)).
 - A size entry contains only `input.shape`, `input.resize.target_size`, `onnx` and `score_map`. All other fields
   are shared at the top level (the family invariant under the `sizes` heading in
-  `../freemocap/skellytracker/model-sidecars/common/sizes-and-artifacts.md`, rule
+  `../freemocap/skellyspecs/model-sidecars/common/sizes-and-artifacts.md`, rule
   `V-common.sizes_and_artifacts-3`).
 - Each size has `onnx.output_shapes`. `outputs[].shape` stays optional. For example, the RTMW SimCC
   outputs have no `shape` (the heading "Authoring guidance" in
-  `../freemocap/skellytracker/model-sidecars/common/outputs.md`).
+  `../freemocap/skellyspecs/model-sidecars/common/outputs.md`).
 - Do not write `null` values. Omit an optional field. No field has the value `null` (the heading
-  "Behaviour" in `../freemocap/skellytracker/model-sidecars/format/composition.md`).
+  "Behaviour" in `../freemocap/skellyspecs/model-sidecars/format/composition.md`).
 
 ## Path
 
 Put the sidecar at its path in the storage layout of the spec (the heading "Storage layout" in
-`../freemocap/skellytracker/model-sidecars/format/file-layout.md`). In the spec, the layout
+`../freemocap/skellyspecs/model-sidecars/format/file-layout.md`). In the spec, the layout
 starts at `{sidecar_root}`. In your repo, the export root (the folder that holds your exported
 files) has that role. Thus the sidecar goes to `<export root>/detectors/...`. For example, the
 export root can be `exports/`.

@@ -28,28 +28,29 @@ contributor.
 
 **In an exporter repo:**
 
-- This skill file is in the skellytracker repo. Read it, read-only, in the skellytracker checkout
-  `../freemocap/skellytracker`. From the root of an exporter repo, the path of this file is
-  `../freemocap/skellytracker/.claude/skills/propose-sidecar-change/SKILL.md`.
-- Read the files of the checkout as normal files. Do not edit them. The only exception: `pack`
-  writes the new version folders of your own bundles in `intakes/`. Do not commit to skellytracker.
-  Do not change its branch.
-- A relative link in this file starts at the folder of this file. In the checkout, the link
+- This skill file is in the `skellyspecs` repo. Read it, read-only, in the `skellyspecs` checkout
+  `../freemocap/skellyspecs`. From the root of an exporter repo, the path of this file is
+  `../freemocap/skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md`.
+- Read the files of that checkout as normal files. Do not edit them. In the skellytracker checkout
+  `../freemocap/skellytracker`, `pack` writes the new version folders of your own bundles in
+  `intakes/`. Change no other file there. Do not commit to `skellyspecs` or to skellytracker. Do
+  not change the branch of a checkout.
+- A relative link in this file starts at the folder of this file. In that checkout, the link
   `../../../model-sidecars/templates/change-proposal.md` opens the file
-  `../freemocap/skellytracker/model-sidecars/templates/change-proposal.md`.
+  `../freemocap/skellyspecs/model-sidecars/templates/change-proposal.md`.
 - If your agent does not support skills, read this file. Then do its steps in order.
 
 ## Files
 
 | File | Link | Path from the root of an exporter repo |
 |---|---|---|
-| Model addition workflow, "Phase 2" | [phase-2-proposal.md](../../../model-sidecars/model-addition-workflow/phase-2-proposal.md#phase-2-propose-a-spec-change-and-its-implementation) | `../freemocap/skellytracker/model-sidecars/model-addition-workflow/phase-2-proposal.md` |
-| Hand-over bundles | [hand-over.md](../../../model-sidecars/model-addition-workflow/hand-over.md) | `../freemocap/skellytracker/model-sidecars/model-addition-workflow/hand-over.md` |
-| Change proposal template | [change-proposal.md](../../../model-sidecars/templates/change-proposal.md) | `../freemocap/skellytracker/model-sidecars/templates/change-proposal.md` |
-| Changelog, "Considered and deliberately not added" | [changelog.md](../../../model-sidecars/changelog.md#considered-and-deliberately-not-added) | `../freemocap/skellytracker/model-sidecars/changelog.md` |
-| Section map and validation index | [README.md](../../../model-sidecars/README.md#section-map) | `../freemocap/skellytracker/model-sidecars/README.md` |
+| Model addition workflow, "Phase 2" | [phase-2-proposal.md](../../../model-sidecars/model-addition-workflow/phase-2-proposal.md#phase-2-propose-a-spec-change-and-its-implementation) | `../freemocap/skellyspecs/model-sidecars/model-addition-workflow/phase-2-proposal.md` |
+| Hand-over bundles | [hand-over.md](../../../model-sidecars/model-addition-workflow/hand-over.md) | `../freemocap/skellyspecs/model-sidecars/model-addition-workflow/hand-over.md` |
+| Change proposal template | [change-proposal.md](../../../model-sidecars/templates/change-proposal.md) | `../freemocap/skellyspecs/model-sidecars/templates/change-proposal.md` |
+| Changelog, "Considered and deliberately not added" | [changelog.md](../../../model-sidecars/changelog.md#considered-and-deliberately-not-added) | `../freemocap/skellyspecs/model-sidecars/changelog.md` |
+| Section map and validation index | [README.md](../../../model-sidecars/README.md#section-map) | `../freemocap/skellyspecs/model-sidecars/README.md` |
 | skellytracker package code (for part 6) | skellytracker/ (`skellytracker` of skellytracker) | `../freemocap/skellytracker/skellytracker/` |
-| Decision log (for a skellytracker session) | [README.md](../../../model-sidecars/decisions/README.md) | `../freemocap/skellytracker/model-sidecars/decisions/README.md` |
+| Decision log (for a skellytracker session) | [README.md](../../../model-sidecars/decisions/README.md) | `../freemocap/skellyspecs/model-sidecars/decisions/README.md` |
 
 ## Inputs
 

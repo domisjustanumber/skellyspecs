@@ -2,7 +2,7 @@
 
 - **Graph.** Record the input name, dtype, layout, and static or dynamic dims. The spec allows only an
   NCHW input (the heading "Authoring guidance" in
-  `../freemocap/skellytracker/model-sidecars/common/input.md`). Read the dims from the
+  `../freemocap/skellyspecs/model-sidecars/common/input.md`). Read the dims from the
   graph. A config name or a file name (for example "dynamic") is not evidence of the dims. Record the
   name, dtype and shape of each output. Record the batch of each file. Dim 0 is the batch axis.
   Record the I/O dtype for each precision: fp16 files often keep float32 I/O. Look for normalization
@@ -28,7 +28,7 @@
 - **Family.** One family has one preprocessing contract and one post-processing contract. If two sizes
   need a different contract, they are two families (two sidecars). Name the files by the convention of
   the spec (the heading "File extension and naming" in
-  `../freemocap/skellytracker/model-sidecars/format/file-layout.md`). The spec allows any
+  `../freemocap/skellyspecs/model-sidecars/format/file-layout.md`). The spec allows any
   lowercase token as a size name. Use the size name of the upstream, also for a family with one size.
   If the upstream has no size name, choose a token and write the reason in the intake.
 - **Preprocessing.** For each value, record the upstream line behind it. If the "Authoring guidance"
@@ -56,7 +56,7 @@
   IDs. Check `clamp_boxes` against the upstream: the default is `true`, so a sidecar without the field
   clamps the boxes. The clamp bounds are `[0, W]` and `[0, H]`, with `W` and `H` the source-image
   size (the heading "Selection behaviour" in
-  `../freemocap/skellytracker/model-sidecars/post/object/decode.md`). Map the area filter of
+  `../freemocap/skellyspecs/model-sidecars/post/object/decode.md`). Map the area filter of
   the upstream, for example `min_bbox_size` of mmdet, to `object.decode.min_box_size`. Omit
   `object.decode.min_box_size` when the upstream keeps the boxes with zero area
   (skellytracker ADR-17KN). The spec does not define
@@ -82,7 +82,7 @@ These cases came up in earlier intakes
   full frame with `cv2.warpAffine` to a scaled size that is not rounded. If you map it to
   `letterbox`, the verdict is `near-miss`: `letterbox` rounds the scaled size and uses a resize plus
   padding. Read the section `pre.resize.fit`
-  (`../freemocap/skellytracker/model-sidecars/pre/resize-fit.md`) and compare it with the
+  (`../freemocap/skellyspecs/model-sidecars/pre/resize-fit.md`) and compare it with the
   upstream code ([ADR-0012](../decisions/entries/0012-fit-resize-for-rtmo.md);
   [OpenMMLab-Exporter ADR-0020](https://github.com/domisjustanumber/OpenMMLab-Exporter/blob/38ed76f1221d68987e1d56b84daa99559d97588c/notes/decisions/0020-rtmo-sidecar-contract.md).
 - **A letterbox where the upstream code cuts the scaled size with `int()` or `floor`.** The

@@ -70,7 +70,7 @@ it is for, when to read it, its steps, its inputs, its outputs and its stop poin
 | [`scaffold/`](scaffold/kit-values.md) | Files to copy into the exporter: [kit values](scaffold/kit-values.md), [project rules](scaffold/agents-md-project-rules.md), [`.gitignore` lines](scaffold/gitignore-additions.txt), [`pyproject.toml`](scaffold/pyproject.phase1.toml), [graph review template](scaffold/graph-review-template.md) |
 | [`libraries/`](libraries/openmmlab.md) | Facts of one upstream library: [OpenMMLab](libraries/openmmlab.md), and its [test run](libraries/openmmlab-test-run.md) |
 | [`sidecars/README.md`](sidecars/README.md) | The sidecar part: how to use it, the block for the exporter `AGENTS.md`, the "Sidecars" section and the dependency on skellytracker |
-| [`sidecars/where-to-read.md`](sidecars/where-to-read.md) | The steps that check the skellytracker checkout and its branch |
+| [`sidecars/where-to-read.md`](sidecars/where-to-read.md) | The steps that check the two checkouts and the skellytracker branch |
 | [`sidecars/known-open-items.md`](sidecars/known-open-items.md) | The known open items: what an existing exporter owes, and the open items of this guide |
 
 ## Add a model or request a spec change
@@ -89,28 +89,27 @@ To add a pipeline file, or to change a node type of the pipeline spec, follow
 - The skellytracker checkout must be in `../freemocap/skellytracker` from the root of your repo,
   on the branch `dom/sidecars-pipelines-jpegs`
   ([Where to read the spec](sidecars/where-to-read.md#where-to-read-the-spec)).
+- The `skellyspecs` checkout must be in `../freemocap/skellyspecs`. It holds this guide, the
+  sidecar spec, the pipeline spec and the skills.
 - Read this guide in that checkout:
-  `../freemocap/skellytracker/exporter-guide/`. Read its files as normal files. Then
+  `../freemocap/skellyspecs/exporter-guide/`. Read its files as normal files. Then
   the relative links resolve.
-- Do not change a file of the checkout. The only exception: the new version folders of your own
+- Do not change a file of a checkout. The only exception: the new version folders of your own
   bundles in `intakes/` ([Hand-over bundles](../model-sidecars/model-addition-workflow/hand-over.md)).
 
 ### After the move
 
-The sidecar spec, the pipeline spec and this guide are in the repository `skellyspecs`
-([ADR-NRH7](../decisions/entries/NRH7-import-of-the-exporter-guide.md)). The pages of this guide and of
-the model addition workflow still give each path in the skellytracker checkout. Until those pages
-change, read each of these paths in a sibling checkout of `skellyspecs`:
+The sidecar spec, the pipeline spec, the skills and this guide are in the repository `skellyspecs`
+([ADR-NRH7](../decisions/entries/NRH7-import-of-the-exporter-guide.md)). The pages of this guide, of
+the model addition workflow and of the skills give each of their paths in the checkout
+`../freemocap/skellyspecs`.
 
-| Path in a page | Where the folder is |
-|---|---|
-| `../freemocap/skellytracker/model-sidecars/` | `../freemocap/skellyspecs/model-sidecars/` |
-| `../freemocap/skellytracker/tracker-pipelines/` | `../freemocap/skellyspecs/tracker-pipelines/` |
-| `../freemocap/skellytracker/exporter-guide/` | `../freemocap/skellyspecs/exporter-guide/` |
-
-- The tools that check the specs are in `tools/` of `skellyspecs`, also `tools/intake_bundle.py`.
-  `tools/intake_gate.py` stays in skellytracker.
-- `intakes/` stays in skellytracker.
+- The package, `intakes/` and `tools/intake_gate.py` are in skellytracker. A page gives their paths
+  in the checkout `../freemocap/skellytracker`.
+- `tools/intake_bundle.py`, `tools/make_vectors.py` and `tools/sidecar_refs.py` are in both
+  repositories. The command lines of the pages still run the copies of skellytracker.
 - The checkout steps of [Where to read the spec](sidecars/where-to-read.md#where-to-read-the-spec)
-  check only the skellytracker checkout. If a step of this guide does not agree with these paths,
-  stop and ask the user.
+  and the headings "The branch" and "The commit of the spec text" of the workflow still check and
+  record only the skellytracker checkout. No step records the commit of `skellyspecs` yet, except
+  the source line of the block for the exporter `AGENTS.md`. If a step of this guide does not agree
+  with these paths, stop and ask the user.
