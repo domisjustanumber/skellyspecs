@@ -16,7 +16,7 @@ The pipeline spec is a draft. Each section is `draft`. The `schema_version` of a
 
 1. [Pipeline file](file.md): the top-level keys, the input forms, the key and the discovery.
 2. [Graph](graph.md): the nodes, the ports, the box type, the empty values, the point names and the instance rows.
-3. [Outputs](outputs.md): the `outputs` block with its keys `wholebody`, `holistic` and `boxes`, the delivered values, the result of each camera and the output schema.
+3. [Outputs](outputs.md): the `outputs` block with its keys `wholebody`, `holistic`, `hands` and `boxes`, the delivered values, the result of each camera and the output schema.
 4. The node sections in [`nodes/`](#section-map): the params and the ports of each node type.
 5. [Running](running.md): the running modes, the batch, the warnings and the start checks.
 6. [Timing](timing.md) and [Taps](taps.md): the instrumentation.
@@ -72,6 +72,7 @@ The node types are a closed set. A new node type is a spec change (skellytracker
 | `node.gate` | [nodes/gate.md](nodes/gate.md) | node |
 | `node.first_of` | [nodes/first_of.md](nodes/first_of.md) | node |
 | `node.assign_keypoints` | [nodes/assign_keypoints.md](nodes/assign_keypoints.md) | node |
+| `node.associate` | [nodes/associate.md](nodes/associate.md) | node |
 | `node.merge` | [nodes/merge.md](nodes/merge.md) | node |
 | `node.flag_when` | [nodes/flag_when.md](nodes/flag_when.md) | node |
 | `node.smooth_keypoints` | [nodes/smooth_keypoints.md](nodes/smooth_keypoints.md) | node |
@@ -131,6 +132,7 @@ A pipeline file and its run are valid when all of the following rules hold.
 - [Gate node](nodes/gate.md#validation-rules): `V-node.gate-1` to `V-node.gate-4`
 - [First-of node](nodes/first_of.md#validation-rules): `V-node.first_of-1`, `V-node.first_of-2`
 - [Assign keypoints node](nodes/assign_keypoints.md#validation-rules): `V-node.assign_keypoints-1` to `V-node.assign_keypoints-5`. They are the rules `V-node.merge-1` to `V-node.merge-5` of the first form, with no change.
+- [Associate node](nodes/associate.md#validation-rules): `V-node.associate-1` to `V-node.associate-3`
 - [Merge node](nodes/merge.md#validation-rules): `V-node.merge-6` to `V-node.merge-9`. The IDs `V-node.merge-1` to `V-node.merge-5` are not used again.
 - [Flag-when node](nodes/flag_when.md#validation-rules): `V-node.flag_when-1`
 - The node type `concat` and its rules `V-node.concat-1` to `V-node.concat-3` are removed. The IDs are not used again.

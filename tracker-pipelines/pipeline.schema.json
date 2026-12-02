@@ -88,6 +88,126 @@
       "title": "AssignKeypointsParams",
       "type": "object"
     },
+    "AssociateNode": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "default": "",
+          "description": "Text for people about the node. It can have more than one line.",
+          "title": "Description",
+          "type": "string"
+        },
+        "id": {
+          "description": "The node id. `pipeline` and `frame` are reserved.",
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Input name to `<node>.<port>`, with an optional `@prev`.",
+          "title": "Inputs",
+          "type": "object"
+        },
+        "params": {
+          "$ref": "#/$defs/AssociateParams"
+        },
+        "type": {
+          "const": "associate",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type"
+      ],
+      "title": "AssociateNode",
+      "type": "object"
+    },
+    "AssociateParams": {
+      "additionalProperties": false,
+      "properties": {
+        "iou_weight": {
+          "default": 0.5,
+          "description": "The weight of the box cost in the match cost.",
+          "minimum": 0.0,
+          "set_during_run": false,
+          "source": "upstream `MultiPersonTrackingConfig.iou_weight`",
+          "title": "Iou Weight",
+          "type": "number"
+        },
+        "keypoint_distance_px": {
+          "default": 200.0,
+          "description": "The mean point distance, in pixels, that gives the point cost 1.",
+          "exclusiveMinimum": 0.0,
+          "set_during_run": false,
+          "source": "upstream `keypoint_distance_cost_matrix(normalization_px=200.0)`",
+          "title": "Keypoint Distance Px",
+          "type": "number"
+        },
+        "keypoint_min_score": {
+          "default": 0.3,
+          "description": "The point cost uses a point only when its score is at least this value in the track and in the row.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "set_during_run": false,
+          "source": "upstream `keypoint_distance_cost_matrix(confidence_threshold=0.3)`",
+          "title": "Keypoint Min Score",
+          "type": "number"
+        },
+        "keypoint_weight": {
+          "default": 0.5,
+          "description": "The weight of the point cost in the match cost.",
+          "minimum": 0.0,
+          "set_during_run": false,
+          "source": "upstream `MultiPersonTrackingConfig.keypoint_weight`",
+          "title": "Keypoint Weight",
+          "type": "number"
+        },
+        "max_age": {
+          "default": 10,
+          "description": "A track with no match on more than this many frames in a row ends.",
+          "minimum": 0,
+          "set_during_run": false,
+          "source": "upstream `MultiPersonTrackingConfig.max_age`",
+          "title": "Max Age",
+          "type": "integer"
+        },
+        "max_match_cost": {
+          "default": 0.8,
+          "description": "A pair with a higher cost does not match.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "set_during_run": false,
+          "source": "upstream `MultiPersonTrackingConfig.max_match_cost`",
+          "title": "Max Match Cost",
+          "type": "number"
+        },
+        "predict_max_gap_ms": {
+          "default": 500.0,
+          "description": "The node predicts the position of a track only when its last match is at most this many milliseconds old.",
+          "minimum": 0.0,
+          "set_during_run": false,
+          "source": "upstream `HandTrack.predicted`",
+          "title": "Predict Max Gap Ms",
+          "type": "number"
+        },
+        "side_vote_frames": {
+          "default": 5,
+          "description": "The side of a track is the most common side of its last this-many matches. 1: the side of the frame.",
+          "minimum": 1,
+          "set_during_run": false,
+          "source": "upstream `HandTrack.sides` (`deque(maxlen=5)`)",
+          "title": "Side Vote Frames",
+          "type": "integer"
+        }
+      },
+      "title": "AssociateParams",
+      "type": "object"
+    },
     "BoxesFromPointsNode": {
       "additionalProperties": false,
       "properties": {
@@ -1463,6 +1583,7 @@
         "discriminator": {
           "mapping": {
             "assign_keypoints": "#/$defs/AssignKeypointsNode",
+            "associate": "#/$defs/AssociateNode",
             "boxes_from_points": "#/$defs/BoxesFromPointsNode",
             "first_of": "#/$defs/FirstOfNode",
             "flag_when": "#/$defs/FlagWhenNode",
@@ -1500,6 +1621,9 @@
             "$ref": "#/$defs/AssignKeypointsNode"
           },
           {
+            "$ref": "#/$defs/AssociateNode"
+          },
+          {
             "$ref": "#/$defs/MergeNode"
           },
           {
@@ -1522,11 +1646,15 @@
     },
     "outputs": {
       "additionalProperties": false,
-      "description": "The delivered outputs: `wholebody`, `holistic` or `boxes` to `<node>.<port>`, with no `@prev`. One key or more.",
+      "description": "The delivered outputs: `wholebody`, `holistic`, `hands` or `boxes` to `<node>.<port>`, with no `@prev`. One key or more.",
       "minProperties": 1,
       "properties": {
         "boxes": {
           "description": "A `boxes` port.",
+          "type": "string"
+        },
+        "hands": {
+          "description": "A `keypoints` port.",
           "type": "string"
         },
         "holistic": {

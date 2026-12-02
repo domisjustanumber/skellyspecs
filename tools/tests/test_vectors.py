@@ -225,6 +225,7 @@ FILE_TOLERANCE = {
     "node.assign_keypoints": 0,  # the node copies points: the distances only select the pairs
     "node.merge": 0,  # the node copies columns and rows: no arithmetic
     "node.flag_when": 0,  # one comparison of a score with the threshold
+    "node.associate": 0,  # the result holds only track ids and sides: integers
 }
 
 

@@ -12,7 +12,7 @@ check two things:
   type. Each `tracker-pipelines/examples/*.pipeline.yaml` passes `PipelineConfig.model_validate`.
   The structural checks refuse a small config for each newer rule (point-name prefixes, list
   inputs, `any` types, outputs and taps with no `@prev` or frame port, an output key that is not
-  `wholebody`, `holistic` or `boxes`, an output port of the wrong type, and an output `boxes` that
+  `wholebody`, `holistic`, `hands` or `boxes`, an output port of the wrong type, and an output `boxes` that
   can hold a rotated box).
 
 The repository tests skip when the reference model does not exist. The example test also skips
@@ -266,6 +266,9 @@ TURNED = {**BOX, "params": {"size_rule": "alignment", "alignment_start": "body/a
                    "params": {"filter": "one_euro", "previous_weight": 0.4}}]), "V-node.smooth_boxes-1"),
         (_config([{"id": "crop", "type": "smooth_boxes", "inputs": {"boxes": "person.boxes"},
                    "params": {"min_cutoff": 3.0}}]), "V-node.smooth_boxes-1"),
+        (_config([{"id": "tracked", "type": "associate", "inputs": {"keypoints": "body.keypoints"},
+                   "params": {"iou_weight": 0.0, "keypoint_weight": 0.0}}]), "V-node.associate-1"),
+        (_config([], outputs={"hands": "person.boxes"}), "V-pipeline.outputs-4: the output hands must name a keypoints port"),
     ],
     ids=["no-prefix", "dot-form", "weight-sum", "first-of-types", "any-type-inferred",
          "gate-value-prev", "first-of-only-prev", "first-of-types-prev", "gate-takes-no-image", "first-of-takes-no-image", "prev-of-a-flag",
@@ -274,7 +277,8 @@ TURNED = {**BOX, "params": {"size_rule": "alignment", "alignment_start": "body/a
          "output-rotated-through-gate", "tap-frame", "assign-map-column", "assign-no-max-distance",
          "merge-map-part", "merge-no-body", "merge-no-format", "no-concat",
          "mediapipe-size-not-body", "floor-no-previous-boxes", "floor-no-reference-boxes",
-         "box-missing-field", "box-missing-no-previous-boxes", "one-euro-with-ema-param", "ema-with-one-euro-param"],
+         "box-missing-field", "box-missing-no-previous-boxes", "one-euro-with-ema-param", "ema-with-one-euro-param",
+         "associate-no-weight", "hands-wrong-type"],
 )
 def test_the_reference_model_refuses_the_new_structural_cases(config: dict, rule: str) -> None:
     with pytest.raises(ValueError, match=rule):
@@ -282,9 +286,9 @@ def test_the_reference_model_refuses_the_new_structural_cases(config: dict, rule
 
 
 @needs_model
-def test_the_schema_of_outputs_has_the_three_keys_and_no_other_key() -> None:
+def test_the_schema_of_outputs_has_the_four_keys_and_no_other_key() -> None:
     outputs = mps.load_model().PipelineConfig.model_json_schema()["properties"]["outputs"]
-    assert set(outputs["properties"]) == {"wholebody", "holistic", "boxes"}
+    assert set(outputs["properties"]) == {"wholebody", "holistic", "hands", "boxes"}
     assert outputs["additionalProperties"] is False and outputs["minProperties"] == 1
 
 

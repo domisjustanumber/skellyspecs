@@ -13,10 +13,19 @@ root [open-work.md](../../decisions/open-work.md).
   for a sidecar proposal (the spec defects of the
   [sidecar open work](../../model-sidecars/decisions/open-work.md#spec-defects)). The decomposed
   MediaPipe example needs it.
-- **Multi-person identity.** v2.0.0 tracks one person (`V-pipeline.graph-11`;
-  skellytracker ADR-TH8E). Each `track_ids` value is -1
-  ([Graph](../graph.md#behaviour) item 8). A later `associate` node type gives the rows an identity
-  and removes the limit.
+- **Multi-person identity.** An `associate` node gives the rows of a `keypoints` value a track id
+  for each camera ([Node: associate](../nodes/associate.md#behaviour)). The smoothers, `redetect_trigger`
+  and each `@prev` input still need `I` = 1 (`V-pipeline.graph-11`). A later change removes that
+  limit. No value links a track of one camera to a track of another camera.
+- **Vectors of `associate`.** [`node.associate.yaml`](../vectors/node.associate.yaml) is
+  `unverified`. The skellytracker session gives the `verified_against` line when its node is
+  committed ([ADR-A562](entries/A562-hand-side-associate-hands-output.md)). Then run `land` or edit
+  the key, and delete this item.
+- **Default of `keypoint_distance_px`.** The default is in pixels, and it gives many tracks for a
+  small hand ([Node: associate](../nodes/associate.md#authoring-guidance)). A default relative to
+  the box size needs a new proposal.
+- **Note of a vector case.** The case `held-row-keeps-the-values-of-the-last-present-row` of
+  `node.smooth_keypoints.yaml` says that this version has no `associate` node. Correct the note.
 - **Video replay.** A replay refuses a tap with no image list hash, so only the COCO input form can
   be replayed ([Taps](../taps.md#behaviour) item 5). A video replay needs an image list hash for
   video.
@@ -34,7 +43,8 @@ root [open-work.md](../../decisions/open-work.md).
   the anchor distance. A later change can use a side label of the source in `assign_keypoints`, for
   example to put a left hand only
   in the slot `left_hand`
-  (skellytracker ADR-KW76 item 8).
+  (skellytracker ADR-KW76 item 8). A `keypoints` row of the variant `hand` of `mediapipe_tasks` now has
+  the field `side`. `assign_keypoints` does not read it yet.
 - **Form of the JPEG buffer.** A caller gives a JPEG frame as "the bytes of one JPEG image"
   ([Running](../running.md#fields)). The concrete type of the buffer from the camera ring buffer
   is not decided. The camera layer proposes `bytes`. The name of the rotation field

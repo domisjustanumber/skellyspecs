@@ -47,7 +47,7 @@ RESERVED_NODE_ID = "pipeline"
 FRAME = "frame"
 FRAME_PORTS = {"image": "image"}
 # The keys of the `outputs` block and the port type of each (pipeline.outputs, V-pipeline.outputs-1 and -4).
-OUTPUT_TYPES = {"wholebody": "keypoints", "holistic": "keypoints", "boxes": "boxes"}
+OUTPUT_TYPES = {"wholebody": "keypoints", "holistic": "keypoints", "hands": "keypoints", "boxes": "boxes"}
 # The input name of a variadic node in the reference model. Its `inputs` is a list.
 VARIADIC = "*"
 # The optional inputs of `merge`: each part joins `body` and gives the group of its name (ADR-9HTX item 11).
@@ -368,6 +368,47 @@ class AssignKeypointsParams(Strict):
         return self
 
 
+class AssociateParams(Strict):
+    iou_weight: float = param(
+        0.5, description="The weight of the box cost in the match cost.", set_during_run=False,
+        source="upstream `MultiPersonTrackingConfig.iou_weight`", ge=0.0,
+    )
+    keypoint_weight: float = param(
+        0.5, description="The weight of the point cost in the match cost.", set_during_run=False,
+        source="upstream `MultiPersonTrackingConfig.keypoint_weight`", ge=0.0,
+    )
+    max_match_cost: float = param(
+        0.8, description="A pair with a higher cost does not match.", set_during_run=False,
+        source="upstream `MultiPersonTrackingConfig.max_match_cost`", ge=0.0, le=1.0,
+    )
+    max_age: int = param(
+        10, description="A track with no match on more than this many frames in a row ends.", set_during_run=False,
+        source="upstream `MultiPersonTrackingConfig.max_age`", ge=0,
+    )
+    keypoint_min_score: float = param(
+        0.3, description="The point cost uses a point only when its score is at least this value in the track and in the row.",
+        set_during_run=False, source="upstream `keypoint_distance_cost_matrix(confidence_threshold=0.3)`", ge=0.0, le=1.0,
+    )
+    keypoint_distance_px: float = param(
+        200.0, description="The mean point distance, in pixels, that gives the point cost 1.", set_during_run=False,
+        source="upstream `keypoint_distance_cost_matrix(normalization_px=200.0)`", gt=0.0,
+    )
+    predict_max_gap_ms: float = param(
+        500.0, description="The node predicts the position of a track only when its last match is at most this many milliseconds old.",
+        set_during_run=False, source="upstream `HandTrack.predicted`", ge=0.0,
+    )
+    side_vote_frames: int = param(
+        5, description="The side of a track is the most common side of its last this-many matches. 1: the side of the frame.",
+        set_during_run=False, source="upstream `HandTrack.sides` (`deque(maxlen=5)`)", ge=1,
+    )
+
+    @model_validator(mode="after")
+    def _weights(self) -> AssociateParams:
+        if not self.iou_weight + self.keypoint_weight > 0:
+            raise ValueError("V-node.associate-1: iou_weight + keypoint_weight must be greater than 0")
+        return self
+
+
 class MergeParams(Strict):
     format: Literal["wholebody", "holistic"] = param(
         description="The layout of groups of the output. `wholebody`: `body`, `feet`, `face`, `left_hand`, `right_hand`, as "
@@ -601,6 +642,16 @@ class AssignKeypoints(NodeType):
     required_inputs = ("target", "source")
 
 
+class Associate(NodeType):
+    type = "associate"
+    section = "node.associate"
+    Params = AssociateParams
+    # The input can have `I` > 1: the node is not in the list of V-pipeline.graph-11.
+    inputs = {"keypoints": ("keypoints",)}
+    outputs = {"keypoints": ("keypoints",)}
+    required_inputs = ("keypoints",)
+
+
 class Merge(NodeType):
     type = "merge"
     section = "node.merge"
@@ -649,7 +700,7 @@ class RedetectTrigger(NodeType):
 
 
 NODE_TYPES: tuple[type[NodeType], ...] = (
-    OnnxModel, MediapipeTasks, BoxesFromPoints, HoldBoxes, Gate, FirstOf, AssignKeypoints, Merge, FlagWhen, SmoothKeypoints, SmoothBoxes,
+    OnnxModel, MediapipeTasks, BoxesFromPoints, HoldBoxes, Gate, FirstOf, AssignKeypoints, Associate, Merge, FlagWhen, SmoothKeypoints, SmoothBoxes,
     RedetectTrigger,
 )
 BY_TYPE: dict[str, type[NodeType]] = {node.type: node for node in NODE_TYPES}
@@ -711,6 +762,11 @@ class AssignKeypointsNode(NodeBase):
     params: AssignKeypointsParams
 
 
+class AssociateNode(NodeBase):
+    type: Literal["associate"]
+    params: AssociateParams = Field(default_factory=AssociateParams)
+
+
 class MergeNode(NodeBase):
     type: Literal["merge"]
     params: MergeParams
@@ -738,7 +794,7 @@ class RedetectTriggerNode(NodeBase):
 
 NodeConfig = Annotated[
     OnnxModelNode | MediapipeTasksNode | BoxesFromPointsNode | HoldBoxesNode | GateNode | FirstOfNode
-    | AssignKeypointsNode | MergeNode | FlagWhenNode | SmoothKeypointsNode | SmoothBoxesNode | RedetectTriggerNode,
+    | AssignKeypointsNode | AssociateNode | MergeNode | FlagWhenNode | SmoothKeypointsNode | SmoothBoxesNode | RedetectTriggerNode,
     Field(discriminator="type"),
 ]
 
@@ -772,7 +828,7 @@ class PipelineConfig(Strict):
     description: str = Field("", description="Text for people about the pipeline. It can have more than one line.")
     nodes: list[NodeConfig] = Field(description="The nodes, in any order.", min_length=1)
     outputs: dict[str, str] = Field(
-        description="The delivered outputs: `wholebody`, `holistic` or `boxes` to `<node>.<port>`, with no `@prev`. One key or more.",
+        description="The delivered outputs: `wholebody`, `holistic`, `hands` or `boxes` to `<node>.<port>`, with no `@prev`. One key or more.",
         min_length=1,
         json_schema_extra={
             "properties": {key: {"type": "string", "description": f"A `{kind}` port."} for key, kind in OUTPUT_TYPES.items()},

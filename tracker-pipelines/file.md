@@ -25,7 +25,7 @@ A **name** is a string that matches `^[a-z][a-z0-9_-]*$`.
 | `source.version` | string | yes | The version of the file. The catalog compares versions in PEP 440 order. |
 | `description` | string | no | Text for people about the pipeline. It can have more than one line. Default: empty (skellytracker ADR-2RWC). |
 | `nodes` | array | yes | The nodes of the graph, in any order. [Graph](graph.md) gives the node fields. |
-| `outputs` | mapping | yes | The delivered outputs: one key or more of `wholebody`, `holistic` and `boxes`, each to a port. [Outputs](outputs.md) gives the fields (skellytracker ADR-9HTX item 14). |
+| `outputs` | mapping | yes | The delivered outputs: one key or more of `wholebody`, `holistic`, `hands` and `boxes`, each to a port. [Outputs](outputs.md) gives the fields (skellytracker ADR-9HTX item 14). |
 | `instrumentation` | mapping | no | The keys `timing_spans` ([Timing](timing.md); skellytracker ADR-9PDQ item 3) and `taps` ([Taps](taps.md)). Default: no timing span and no tap. |
 
 ## Behaviour

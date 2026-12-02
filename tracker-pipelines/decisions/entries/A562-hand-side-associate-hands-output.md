@@ -1,16 +1,16 @@
 # A562 — Spec change: hand-side-associate-hands-output
 
-**Status:** proposed, 2026-12-02 (proposal-hand-side-associate-hands-output@skellytracker@v2).
+**Status:** absorbed into [`associate.md#fields`](../../nodes/associate.md#fields), [`associate.md#behaviour`](../../nodes/associate.md#behaviour), [`associate.md#validation-rules`](../../nodes/associate.md#validation-rules), [`mediapipe_tasks.md#behaviour`](../../nodes/mediapipe_tasks.md#behaviour), [`graph.md#behaviour`](../../graph.md#behaviour), [`outputs.md#fields`](../../outputs.md#fields), [`outputs.md#behaviour`](../../outputs.md#behaviour), [`outputs.md#validation-rules`](../../outputs.md#validation-rules), [`taps.md#fields`](../../taps.md#fields), [`taps.md#behaviour`](../../taps.md#behaviour), 2026-12-02 (absorb at landing; PR: pending). It was accepted on 2026-12-02 (user; proposal-hand-side-associate-hands-output@skellytracker@v2).
 
 ## Decision
 
-**Proposed, not decided.** The record is
+The record is
 [`proposal.md`](../../proposals/hand-side-associate-hands-output/proposal.md).
 
-- Section: new section `node.associate`, and `node.mediapipe_tasks`. Part 2 of the record also
-  gives text for `pipeline.graph`, `pipeline.outputs` and `pipeline.taps`, as places of the same
-  change. The manifest cannot list them: `tools/intake_bundle.py` refuses a node proposal with a
-  section that is not `node.<type>`.
+- Section: new section `node.associate`, and `node.mediapipe_tasks`. The text for `pipeline.graph`,
+  `pipeline.outputs` and `pipeline.taps` lands with this proposal, as one change. The manifest
+  cannot list them: `tools/intake_bundle.py` refuses a node proposal with a section that is not
+  `node.<type>`.
 - Change:
   - A `keypoints` row gets the field `side`: 0 left, 1 right, -1 none. The variant `hand` of
     `mediapipe_tasks` sets it from the handedness label of MediaPipe, with no param and no score.
@@ -21,20 +21,31 @@
     `track_ids`. The output schema gets the field `sided`.
   - A `keypoints` line of a tap gets the keys `side` and `track_id`.
   - New example `mediapipe-hands-tasks`. A reference module and 12 vector cases are new.
-- Target spec version: the manifest gives `2.0.0`, the open target. The contributor reports that
-  the user wants the change after 2.0.0. The user decides (see "Before acceptance").
+- Target spec version: `2.0.0`, the open target.
 - Models: none. The pipeline uses the MediaPipe Hand Landmarker of the `mediapipe_tasks` node.
 - Supersedes: none.
 - Related: skellytracker ADR-TH8E (v2.0.0 tracks one person; this change keeps
   `V-pipeline.graph-11` and changes the text of [Graph](../../graph.md#behaviour) item 8).
 
+The user decided these points of the record ("Open points") as the record gives them:
+
+- In the running mode `image`, `associate` gives no id.
+- The key `hands` accepts a sided port with no `associate` node. Each track id is then -1.
+- `V-node.associate-2`: on a port that is not sided, the file must give `side_vote_frames: 1`.
+- The names `HandKeypoints` and `sided`.
+- A present row with no point gets no track.
+- A replay gives -1 for a tap line with no `side` key or no `track_id` key.
+- Equal total costs: the node can take any one assignment. A tie order is out of scope.
+- The defaults of `associate` are the upstream numbers. A default of `keypoint_distance_px`
+  relative to the box size is a later proposal.
+- The format name of the tap files stays `skellytracker.tap/1` ([Taps](../../taps.md#fields)).
+
 ## Reason
 
-A pipeline with only hands cannot load today. No output key delivers hand points:
-`V-pipeline.outputs-1` allows only `wholebody`, `holistic` and `boxes`. The `hand` variant gives no
-side. Each `track_ids` value is -1, and the spec has no `associate` node type. The pipeline
-replaces the preset `mediapipe_hands` of freemocap/skellytracker. The user decided the design in a
-session of skellytracker on 2026-12-02, as the record reports.
+A pipeline with only hands could not load. No output key delivered hand points:
+`V-pipeline.outputs-1` allowed only `wholebody`, `holistic` and `boxes`. The `hand` variant gave no
+side. Each `track_ids` value was -1, and the spec had no `associate` node type. The pipeline
+replaces the preset `mediapipe_hands` of freemocap/skellytracker.
 
 ## Evidence
 
@@ -52,56 +63,32 @@ cost is above `max_match_cost`. A hand box is 58 to 80 pixels in a 720x1280 imag
 `keypoint_distance_px` is 200 pixels. With `keypoint_distance_px: 800` the count is 7 to 11. The
 recording has no ground truth of the hand identity. No number of upstream exists for it.
 
+Three implementations give the `expect` of each of the 12 cases, as the contributor reports: the
+reference module (a search of each assignment), the skellytracker node (Hungarian method), and a
+second author. The second author was an agent that saw only the record text and the cases with no
+`expect`. The user set this agreement as the condition of the acceptance.
+
 `verify` of `tools/intake_bundle.py` gives no finding for version 2. The reference module was read
-as text and not run. Its SHA-256 is
+as text before the copy. The user approved the copy for its SHA-256,
 `f89f227ceb17e32956d87b34ec6f157040038135e8c6dabb9d48e811a7a2d2dc`.
 
 ## Open work
 
 [open-work.md](../open-work.md)
 
-## Before acceptance
+## Notes at acceptance
 
-Checklist and evidence:
-
-- [ ] The vector file is `unverified`. (changed 2026-12-02) The contributor reports that its
-      skellytracker node agrees with each of the 12 cases. The node is not committed, the run
-      used a scratch adapter, and one author wrote the node and the reference module. The node
-      uses the Hungarian method, and the reference module searches each assignment.
-- [ ] (changed 2026-12-02) The measurement of the file of part 1 is in Evidence, and not in the
-      record.
-- [ ] The header paragraph of the record names two sections outside `node.*`. Part 2 changes
-      three: `pipeline.taps` is the third.
-- [ ] Part 2.1 does not list `reference/pipeline_config.py`, the JSON Schema and the changelog.
-      Part 2.2 and part 2.5 give their changes.
-- [ ] The steps 12 and 13 of `associate` come after the implementer guidance in the record. The
-      landing puts them in the Behaviour list.
-
-Questions for the user. Each one is a choice of the contributor in the record ("Open points"):
-
-- [ ] The three sections outside `node.*` land with this proposal, as one change. The other way:
-      a workflow and tool change first, so that a manifest can list them.
-- [ ] The spec version of the change: `2.0.0`, or the next open target after its release.
-- [ ] In the running mode `image`, `associate` gives no id.
-- [ ] The key `hands` accepts a sided port with no `associate` node. Each track id is then -1.
-- [ ] `V-node.associate-2`: on a port that is not sided, the file must give `side_vote_frames: 1`.
-      The other way: the node ignores the param there.
-- [ ] The names `HandKeypoints` and `sided`.
-- [ ] A present row with no point gets no track.
-- [ ] A replay gives -1 for a tap line with no `side` key or no `track_id` key. The other way: the
-      replay refuses the line.
-- [ ] Equal total costs: the node can take any one assignment (step 13). The other way: a tie
-      order, as `assign_keypoints` has. The reference module takes the first assignment of its
-      search, so a later vector with a tie would fix that order.
-- [ ] The defaults of `associate` are the upstream numbers. `keypoint_distance_px` is in pixels,
-      so its default depends on the image size and the hand size (see Evidence). The contributor
-      recommends to keep the upstream defaults, and a default relative to the box size later.
-- [ ] A `keypoints` line of a tap gets two keys, and the format name of the tap files stays
-      `skellytracker.tap/1` ([Taps](../../taps.md#fields)). The other way: a new format name.
-
-Landing:
-
-- [ ] The copy of the reference module needs the approval of the user for its SHA-256.
-- [ ] The landing has two commits: the spec commit in this repository, then the pin and the
-      package commit in skellytracker. The acceptance gate of a 2.0.0 pre-release runs in
-      skellytracker.
+- The vector file is `unverified`. The skellytracker node and the implementation of the second
+  author are not committed. The skellytracker session gives the `verified_against` line when the
+  node is committed.
+- Editorial fixes of the landed text. The second author had to guess in ten places, and each
+  guess was the reading of the reference module. [Node: associate](../../nodes/associate.md#behaviour)
+  now states them: the box uses a point at any score (step 5); a present row with no point keeps
+  its input side (step 5); a shared point is not missing in the track and in the row (step 6.3);
+  the cost gate applies after the assignment (step 6.5); a new track goes after the tracks that
+  stay (step 4); the motion is the row minus the last matched row, and it is `(0, 0)` with no
+  common point (step 7); the tie of the vote (step 9); a track with no kept side keeps the input
+  side (step 9); an empty input has the `timestamp_ms` of its frame (steps 2 and 3); the kind of
+  each rule (Validation rules). The steps 12 and 13 are in the Behaviour list.
+- The landing has two commits: the spec commit in this repository, then the pin and the package
+  commit in skellytracker.
