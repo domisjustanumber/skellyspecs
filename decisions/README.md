@@ -27,6 +27,7 @@ These entries are `accepted`.
 | [4W0X](entries/4W0X-import-of-the-two-skellytracker-specs.md) | Import of `model-sidecars/` and `tracker-pipelines/` from skellytracker: script, link rules, tools, pins, changelog rows, six superseded entries | accepted |
 | [NRH7](entries/NRH7-import-of-the-exporter-guide.md) | The exporter guide moves now, as a draft: `exporter-guide/` from skellytracker, owned here; no module log yet; its script | accepted |
 | [71ZK](entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md) | Step split: package steps and `intakes/` in skellytracker, spec text, vectors and records here; two commits for a landing; the checks and the trace tool | accepted |
+| [TS5F](entries/TS5F-two-commit-fields-skellyspecs-and-skellytracker.md) | An exporter writes two commits: the skellyspecs commit of the spec text and the skellytracker commit of the package | accepted |
 
 ### Proposed
 

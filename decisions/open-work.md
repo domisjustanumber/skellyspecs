@@ -16,9 +16,10 @@ task. Delete an item when its work is done. The PR that closes an item records t
     guide, of the model addition workflow and of the skills give the paths of the spec folders, the
     guide and the skills in the checkout `../freemocap/skellyspecs`. The checkout steps and the
     tool command lines name the two checkouts
-    ([ADR-71ZK](entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md)). The header
-    fields of the templates, the final report and the end gate of the guide still have the name
-    "skellytracker commit" (the open work of the guide log).
+    ([ADR-71ZK](entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md)). The two
+    templates have the two commit fields of [ADR-TS5F](entries/TS5F-two-commit-fields-skellyspecs-and-skellytracker.md).
+    The final report, the end gate, the graph review template and the block of the guide still
+    have the one field "skellytracker commit". The session of the guide changes them.
   - The guide stays a draft until an exporter rebuild passes with it. The first test run is the
     rebuild of OpenMMLab-Exporter.
   - The step split ([ADR-71ZK](entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md)):

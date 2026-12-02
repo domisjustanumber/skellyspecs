@@ -35,7 +35,9 @@ upstream PR merges. Then its branch is `development` ([ADR-71ZK](../../decisions
 ## The commit of the spec text
 
 Write the `skellyspecs` commit of the spec text that you read in the header of the intake or the
-proposal. The header field still has the name "skellytracker commit of the spec text". Get the
+proposal, in the field "skellyspecs commit of the spec text". Write the commit of your
+skellytracker checkout in the field "skellytracker commit of the package"
+([ADR-TS5F](../../decisions/entries/TS5F-two-commit-fields-skellyspecs-and-skellytracker.md)). Get a
 commit with `git -C <checkout> rev-parse HEAD`. `<checkout>` is the folder of your
 `skellyspecs` checkout, for example `../freemocap/skellyspecs`. Then run
 `git -C <checkout> status --porcelain`. If it lists a file that you read, write

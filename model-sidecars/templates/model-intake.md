@@ -81,8 +81,9 @@ missing.
 | Exporter commit (`git rev-parse HEAD` in the exporter repo, or `none (no git repo)`) | |
 | Upstream library and version | |
 | Upstream config (file path, and upstream commit or release) | |
-| skellytracker folder that you read (normally `../freemocap/skellytracker`) | |
-| skellytracker commit of the spec text that you read (`git -C <folder> rev-parse HEAD`; add `+ uncommitted changes` if `git -C <folder> status --porcelain` lists a file that you read) | |
+| skellyspecs folder that you read (normally `../freemocap/skellyspecs`) | |
+| skellyspecs commit of the spec text that you read (`git -C <folder> rev-parse HEAD`; add `+ uncommitted changes` if `git -C <folder> status --porcelain` lists a file that you read) | |
+| skellytracker commit of the package that you ran (`git -C ../freemocap/skellytracker rev-parse HEAD`, or `none` when you ran no skellytracker tool) | |
 | Spec version that you read: the newest version heading under "Revisions" in `model-sidecars/changelog.md`, today the open target `2.0.0`. `pack` writes it to the manifest as `spec_version`. | |
 | Date | |
 

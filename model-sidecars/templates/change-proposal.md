@@ -70,8 +70,9 @@ ADR-ZXD7).
 | Section file (the file of the changed section, or the proposed path of the new section file under `model-sidecars/`) | |
 | Depends on (`depends_on`: bundle IDs that must land first, or `none`) | |
 | skellytracker decision entries with the status `proposed` that cover the same property (or `none`) | |
-| skellytracker folder that you read (normally `../freemocap/skellytracker`) | |
-| skellytracker commit of the spec text that you read (`git -C <folder> rev-parse HEAD`; add `+ uncommitted changes` if `git -C <folder> status --porcelain` lists a file that you read) | |
+| skellyspecs folder that you read (normally `../freemocap/skellyspecs`) | |
+| skellyspecs commit of the spec text that you read (`git -C <folder> rev-parse HEAD`; add `+ uncommitted changes` if `git -C <folder> status --porcelain` lists a file that you read) | |
+| skellytracker commit of the package that you ran (`git -C ../freemocap/skellytracker rev-parse HEAD`, or `none` when you ran no skellytracker tool) | |
 | Target spec version: the newest version heading under "Revisions" in `model-sidecars/changelog.md`, today the open target `2.0.0`. `pack` writes it to the manifest as `spec_version`. | |
 
 ## 1. Gap
