@@ -148,8 +148,9 @@ rows, their order and their values. It fills `track_ids`. On a sided port it als
   defaults give 28 to 39 tracks for each camera in 222 frames, for the two hands of one person.
   With `keypoint_distance_px: 800` the count is 7 to 11
   ([ADR-A562](../decisions/entries/A562-hand-side-associate-hands-output.md), Evidence).
-- MediaPipe gives the side label for a mirrored image. An application that gives an image that is
-  not mirrored can swap the sides ([Node: MediaPipe Tasks](mediapipe_tasks.md#behaviour)).
+- On a mirrored image, the side label of MediaPipe is the opposite of the side of the subject. An
+  application that gives a mirrored image can swap the sides
+  ([Node: MediaPipe Tasks](mediapipe_tasks.md#behaviour)).
 
 ## Examples
 

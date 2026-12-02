@@ -56,6 +56,7 @@ the lines is the form of the [sidecar changelog](../model-sidecars/changelog.md#
 | 46 | `onnx_model` | The NMS of the node runs in NumPy on the CPU. The node builds no ONNX `NonMaxSuppression` session. The text gave such a session on `cpu`, which the package code never had. | skellytracker ADR-8F6E | [`onnx_model`](nodes/onnx_model.md#implementer-guidance) |
 | 47 | All | The spec is now in the repository skellyspecs, in the folder `tracker-pipelines/`. Each path `specs/pipeline/` of the text is now `tracker-pipelines/`, and each path `specs/model-sidecar/` is now `model-sidecars/`. A link to an entry of the skellytracker root log is now plain text. No rule for a pipeline changes. | the move of the specs to skellyspecs ([ADR-4W0X](../decisions/entries/4W0X-import-of-the-two-skellytracker-specs.md)) | [Pipeline Specification](README.md#pipeline-specification) |
 | 48 | Graph, outputs, taps, nodes, example | A `keypoints` row has the new field `side` (0 left, 1 right, -1 none). The variant `hand` of `mediapipe_tasks` sets it from the MediaPipe handedness label. New node type `associate`: it gives each row a track id for each camera, from a match of boxes and points with the minimum total cost, and it votes the side over the last frames of a track. Its input can have `I` > 1. New output key `hands`, for a sided port with one group: its delivered value has `side` and `track_ids`. New output schema field `sided`. A `keypoints` line of a tap has the new keys `side` and `track_id`. New example `mediapipe-hands-tasks`. | user decision of 2026-12-02 ([ADR-A562](decisions/entries/A562-hand-side-associate-hands-output.md)) | [Node: associate](nodes/associate.md) |
+| 49 | `mediapipe_tasks` | The side label of the variant `hand` follows the anatomy as the image shows it: it is the side of the subject on an image that is not mirrored, and the opposite side on a mirrored image. The text said the opposite, with no measurement. The node does not change. | measurement of 2026-12-02 ([ADR-Q230](decisions/entries/Q230-the-hand-side-label-follows-the-image.md)) | [`mediapipe_tasks`](nodes/mediapipe_tasks.md#behaviour) |
 
 ## Revisions
 
@@ -125,3 +126,4 @@ Each version heading has these lines:
 - Row 46: `fc350b69f24481261fa93363afcb6a78a5a1c4b2e83249dfe9fdfa532bf3505e`.
 - Row 47: `31aa1c260bed8c246ecd1fb6b5bc6eb0c82039cebda59375a791c8f50c7d2ebb`.
 - Row 48: `a33ccb9ce3536d5e91e7c120041c6f1605bd46b465c0b6699a5c16f27cd4e581`.
+- Row 49: `a33ccb9ce3536d5e91e7c120041c6f1605bd46b465c0b6699a5c16f27cd4e581`.

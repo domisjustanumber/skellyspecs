@@ -34,8 +34,9 @@ root [open-work.md](../../decisions/open-work.md).
   implementation plan (`specs/sidecar-implementation-plan.md` of skellytracker) registers the MediaPipe schemas. Then
   the spec gives them to these groups
   (skellytracker ADR-4MP6 item 2).
-- **Side label in `assign_keypoints`.** MediaPipe gives a handedness label for each hand: the side
-  of the hand of the subject. A mirrored input image inverts the label. `assign_keypoints` uses only
+- **Side label in `assign_keypoints`.** MediaPipe gives a handedness label for each hand. On an
+  image that is not mirrored, it is the side of the hand of the subject. A mirrored input image
+  inverts the label ([ADR-Q230](entries/Q230-the-hand-side-label-follows-the-image.md)). `assign_keypoints` uses only
   the anchor distance. A later change can use a side label of the source in `assign_keypoints`, for
   example to put a left hand only
   in the slot `left_hand`
