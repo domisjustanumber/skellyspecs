@@ -24,8 +24,9 @@ entries of this phase.
    the keypoint convention when the registry does not have it, the license of the weights and the
    training configs, and for a `simcc` model a labelled validation set for the
    [fit of the score map](../../model-sidecars/post/keypoint/score-map.md#fit-procedure).
-   - Choose the parity images with step 2 of
-     [Parity](../../model-sidecars/model-addition-workflow/parity.md#parity). Name each image as
+   - Use the standard parity image set, as step 2 of
+     [Parity](../../model-sidecars/model-addition-workflow/parity.md#parity) says. Ask the user
+     for the folder of the local copy of COCO val2017. Name each image as
      [Reference files](../features/sidecars.md#reference-files) says. Never copy a photo of a
      dataset into your repo or a bundle.
    - A missing input is not a stop. Write `missing` for it in the intake.

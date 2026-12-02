@@ -112,10 +112,10 @@ When the trial passes, do the phase 2 pages for both families, with these additi
    decision entry ([Environment](../features/environment.md#environments)).
 3. **Graph review.** Expect the findings of [OpenMMLab](openmmlab.md#known-graph-findings-for-the-review).
    The user decides each one.
-4. **Parity images.** The old exporter had an image list from COCO val2017. You do not read the old
-   code or notes. **Stop** and ask the user: reuse that list as data that the user gives, or choose
-   a new list with step 2 of [Parity](../../model-sidecars/model-addition-workflow/parity.md#parity).
-   Mark each COCO image `stop_gap: true`. Never put a photo in git or in a bundle.
+4. **Parity images.** Use the standard parity image set, as step 2 of
+   [Parity](../../model-sidecars/model-addition-workflow/parity.md#parity) says. Do not use the
+   image list of the old exporter. Mark each image `stop_gap: true`. Never put a photo in git or
+   in a bundle.
 5. **Score map.** Fit the score map of each size of `rtmw-wholebody133`
    ([fit procedure](../../model-sidecars/post/keypoint/score-map.md#fit-procedure)).
 6. **Existing bundles.** The bundles `model-yolox-person@openmmlab-exporter` and

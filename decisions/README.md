@@ -25,6 +25,7 @@ These entries are `accepted`.
 | [YYP7](entries/YYP7-skellyspecs-one-repository-for-the-specs.md) | skellyspecs: four spec folders as modules, entry placement, rename edit, Apache-2.0 only, import from skellytracker | accepted |
 | [P8EE](entries/P8EE-two-way-kit-sync.md) | Two-way kit sync: `kit_sync.py` and `kit.toml`; other-systems units skipped; local rules after the blocks; `entry_limit` 6 500; log-change rules in the skill | accepted |
 | [4W0X](entries/4W0X-import-of-the-two-skellytracker-specs.md) | Import of `model-sidecars/` and `tracker-pipelines/` from skellytracker: script, link rules, tools, pins, changelog rows, six superseded entries | accepted |
+| [Z6JT](entries/Z6JT-standard-parity-image-set.md) | One standard parity image set for all exporters: 13 CC BY images of COCO val2017, picked by a script; no other dataset image; a stop-gap | accepted |
 | [NRH7](entries/NRH7-import-of-the-exporter-guide.md) | The exporter guide moves now, as a draft: `exporter-guide/` from skellytracker, owned here; no module log yet; its script | accepted |
 | [71ZK](entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md) | Step split: package steps and `intakes/` in skellytracker, spec text, vectors and records here; two commits for a landing; the checks and the trace tool | accepted |
 | [TS5F](entries/TS5F-two-commit-fields-skellyspecs-and-skellytracker.md) | An exporter writes two commits: the skellyspecs commit of the spec text and the skellytracker commit of the package | accepted |

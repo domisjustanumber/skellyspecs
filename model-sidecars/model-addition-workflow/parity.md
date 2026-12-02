@@ -38,12 +38,21 @@ Do these steps:
    - A gate that you set after the run is not a gate of that run.
    - If the scope changes after the run, the result of that run stays. A new result needs a new run.
      Set its gates before that run.
-2. Choose the test images. Each branch of each section that the sidecar uses must run on at least
-   one image. Calculate the branches from the formulas of the spec before you choose. For a resize,
-   use source sizes where the scaled size has a fractional part below 0.5, above 0.5 and equal to
-   0.5, a size with an odd pad gap, a portrait image, a landscape image, a downscale and an upscale.
-   For a detector, use an image with no detection and an image with several detections. One image is
-   not enough. Record the reason for each image.
+2. Use the standard parity image set. [`parity-images.yaml`](parity-images.yaml) lists its images
+   and the cases of each image ([ADR-Z6JT](../../decisions/entries/Z6JT-standard-parity-image-set.md)).
+   - Run each image of the set. Use no other dataset image.
+   - For a top-down `keypoint_detector` model, a person of an image is each annotation of the file
+     `annotations` of the list with the category `person`, `iscrowd` 0 and a box with a width and
+     a height above 1, in the order of the annotation ID.
+   - Each branch of each section that the sidecar uses must run on at least one image. Calculate
+     the branches from the formulas of the spec. For a resize, the branches are source sizes where
+     the scaled size has a fractional part below 0.5, above 0.5 and equal to 0.5, a size with an
+     odd pad gap, a portrait image, a landscape image, a downscale and an upscale. For a detector,
+     they include an image with no detection and an image with several detections.
+   - When no image of the set reaches a branch, make an image from images of the set, with an
+     operation of [Manifest](#manifest). Record the reason for each made image.
+   - When also no made image reaches the branch, stop. Tell the user the branch. A new image of
+     the set needs a decision entry of `skellyspecs`.
    A branch that no real image can reach, for example a score `<= 0`, a tie or a NaN of a decode,
    needs no image. Name the branch and its coverage: the vector cases of the section that your host
    passes, or a committed check that runs crafted inputs through the upstream code and compares your
@@ -138,9 +147,12 @@ files:
 
 - No image goes into a bundle or into git. The manifest names each image. The session gets a
   dataset image from its local copy of the dataset, and it makes a made image.
-- `stop_gap: true` marks an image that is not a frame of a freemocap recording. The images of
-  COCO val2017 are a stop-gap. A recording that freemocap makes replaces them. Then a new bundle
-  version gives the new list. The format does not change.
+- A dataset image of the manifest must be an image of [`parity-images.yaml`](parity-images.yaml),
+  with the `id` and the `sha256` of that list. Each image of `from` of a made image must be an
+  image of that list. No tool checks this rule yet. The session checks it by hand.
+- `stop_gap: true` marks an image that is not a frame of a freemocap recording. The standard set
+  is a stop-gap. A set of frames that freemocap records replaces it as a new version of
+  `parity-images.yaml`. Then a new bundle version gives the new images. The format does not change.
 - A made image has one of these operations. Each resize is `cv2.resize` with `INTER_AREA`.
   - `flat`, with `size: [w, h]` and `value`: each value of the image is `value`.
   - `crop`, with `box: [x1, y1, x2, y2]`: the rows `y1` to `y2 - 1` and the columns `x1` to

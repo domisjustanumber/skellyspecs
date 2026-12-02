@@ -92,9 +92,10 @@ acceptance gate of the skellytracker session gives `needs-contributor` to a `mod
    ONNX Runtime, with the input tensor of your host preprocessing.
 4. Never put an image in a bundle or in git. Name a dataset image by its dataset ID and the SHA-256
    of its file. Name a made image by its recipe and the SHA-256 of its pixels.
-5. Mark each image of COCO val2017 with `stop_gap: true`. The COCO list is a stop-gap until
+5. Mark each image with `stop_gap: true`. The standard parity image set is a stop-gap until
    freemocap gives frames of its own recording
-   (skellytracker ADR-XM9C
+   ([ADR-Z6JT](../../decisions/entries/Z6JT-standard-parity-image-set.md);
+   skellytracker ADR-XM9C
    item 2).
 6. Commit the script that writes the files. Write its path and its commit in `parity.yaml`.
 7. `pack` and `verify` check the keys of the manifest and each array file. They do not run the
