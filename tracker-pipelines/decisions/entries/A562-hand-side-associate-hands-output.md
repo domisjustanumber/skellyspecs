@@ -41,8 +41,13 @@ session of skellytracker on 2026-12-02, as the record reports.
 Part 5 of the record. The first two vector cases give the ids and the sides that two upstream tests
 assert. Measured by the contributor (Windows, CPU, MediaPipe 1.2.2): the public freemocap sample
 recording, 3 cameras, 222 frames each. With `max_instances: 2`, 24 to 35 % of the frames have 2
-hands, and a frame takes 18 to 19 ms (mean). Not measured: `max_instances: 4`, the track-id
-switches and the side flips on a recording.
+hands, and a frame takes 18 to 19 ms (mean).
+
+Reported by the contributor on 2026-12-02, after the record, for the file of part 1
+(`max_instances: 4`) on the same recording: 28 to 39 tracks for each camera in 222 frames, for the
+two hands of one person. A track changes its side 6 to 12 times after the vote, and its label 13
+to 36 times before the vote. A frame takes 24 to 26 ms (mean). The contributor did not find the
+cause of the track count. No number of upstream exists for this recording.
 
 `verify` of `tools/intake_bundle.py` gives no finding for version 2. The reference module was read
 as text and not run. Its SHA-256 is
@@ -56,10 +61,12 @@ as text and not run. Its SHA-256 is
 
 Checklist and evidence:
 
-- [ ] The vector file is `unverified`: no independent implementation ran the cases. The
-      contributor gives `verified_against` after it writes the skellytracker node.
-- [ ] Part 5 has no measurement of the file of part 1 (`max_instances: 4`), of the track-id
-      switches or of the side flips.
+- [ ] The vector file is `unverified`. (changed 2026-12-02) The contributor reports that its
+      skellytracker node agrees with each of the 12 cases. The node is not committed, the run
+      used a scratch adapter, and one author wrote the node and the reference module. The node
+      uses the Hungarian method, and the reference module searches each assignment.
+- [ ] (changed 2026-12-02) The measurement of the file of part 1 is in Evidence, and not in the
+      record. The high track count has no known cause.
 - [ ] The header paragraph of the record names two sections outside `node.*`. Part 2 changes
       three: `pipeline.taps` is the third.
 - [ ] Part 2.1 does not list `reference/pipeline_config.py`, the JSON Schema and the changelog.
