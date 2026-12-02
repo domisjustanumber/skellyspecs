@@ -12,10 +12,6 @@ task. Delete an item when its work is done. The PR that closes an item records t
       (it links to them with relative links, and its link check reads each heading);
     - a renamed module of `tools/`, or a renamed helper of `tools/tests/` (its tests import them);
     - a second YAML file under `model-sidecars/examples/` that is not a sidecar.
-  - No test checks the rule that no tool and no test imports a package of another repository.
-    skellytracker had such a test for the tools that moved here. It also kept a reviewed list of
-    each dynamic import: `load_reference` of `tools/make_vectors.py`, `_load_normalizer` of
-    `tools/sidecar_trace.py` and `reference_problems` of `tools/intake_bundle.py`. Add the test.
   - The exporter guide ([ADR-NRH7](entries/NRH7-import-of-the-exporter-guide.md)): the pages of the
     guide, of the model addition workflow and of the skills give the paths of the spec folders, the
     guide and the skills in the checkout `../freemocap/skellyspecs`. The checkout steps and the
