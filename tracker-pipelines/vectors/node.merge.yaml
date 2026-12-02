@@ -1,0 +1,406 @@
+# tools/make_vectors.py writes `expect`. Edit the other keys, then run it.
+# Hosts ignore `checks`. The names are the self-checks of the generator.
+section: node.merge
+notes:
+  - "Normative text: tracker-pipelines/nodes/merge.md."
+  - "`body` and each connected part (`left_hand`, `right_hand`, `face`) are `keypoints`
+    values: null (empty) or a mapping with `point_names`, `xy` (I rows of P points [x,
+    y]), `score` (I rows of P scores), `instance_score`, `present` and `track_ids` (I
+    values each), and the facts of its output schema `instance_source` and `geometry`.
+    `body_names` and `<part>_names` are the point names of the ports from their output
+    schemas, known at load, also for an empty value. A part with no `<part>_names` is
+    not connected. `layout` is the layout of `format`: a list of `{name, points}` in
+    column order, known at load (the cases use small layouts). `canonical` maps a point
+    name of `body` or of a part to its canonical point name, known at load. `schemas`
+    maps a part to the name of its landmark schema, or null. `regions` maps a schema
+    name to the names of its groups. Only a `3d` value has `z`."
+tolerance: 0
+verified_against:
+  - skellytracker/core/pipelines/_runtime/node_merge.py::run
+cases:
+  - id: each-part-adds-its-group-in-the-order-of-the-layout
+    note: "body has no hand group, so left_hand and right_hand add their groups; the group of a
+      part takes its input name (hand/root gives left_hand/root); right_hand is connected
+      but empty, so its points are missing; feet and face have no source, so they have the
+      points of the layout, all missing; row 1 is a padding row of body"
+    params: {format: wholebody}
+    input:
+      body:
+        point_names: [body/nose, body/left_wrist]
+        xy: [[[10, 10], [20, 30]], [[.nan, .nan], [.nan, .nan]]]
+        score: [[0.9, 0.8], [0, 0]]
+        instance_score: [0.7, 0]
+        present: [true, false]
+        track_ids: [-1, -1]
+        instance_source: person
+        geometry: "2d"
+      left_hand:
+        point_names: [hand/root, hand/tip]
+        xy: [[[21, 31], [25, 40]], [[.nan, .nan], [.nan, .nan]]]
+        score: [[0.6, 0.5], [0, 0]]
+        instance_score: [0.7, 0]
+        present: [true, false]
+        track_ids: [-1, -1]
+        instance_source: person
+        geometry: "2d"
+      right_hand: null
+      body_names: [body/nose, body/left_wrist]
+      left_hand_names: [hand/root, hand/tip]
+      right_hand_names: [hand/root, hand/tip]
+      layout:
+        - {name: body, points: [nose, left_wrist]}
+        - {name: feet, points: [left_big_toe]}
+        - {name: face, points: [face-0]}
+        - {name: left_hand, points: [wrist]}
+        - {name: right_hand, points: [wrist]}
+    expect:
+      keypoints:
+        point_names:
+          - body/nose
+          - body/left_wrist
+          - feet/left_big_toe
+          - face/face-0
+          - left_hand/root
+          - left_hand/tip
+          - right_hand/root
+          - right_hand/tip
+        xy:
+          - - [10, 10]
+            - [20, 30]
+            - [.nan, .nan]
+            - [.nan, .nan]
+            - [21, 31]
+            - [25, 40]
+            - [.nan, .nan]
+            - [.nan, .nan]
+          - - [.nan, .nan]
+            - [.nan, .nan]
+            - [.nan, .nan]
+            - [.nan, .nan]
+            - [.nan, .nan]
+            - [.nan, .nan]
+            - [.nan, .nan]
+            - [.nan, .nan]
+        score: [[0.9, 0.8, 0, 0, 0.6, 0.5, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]
+        instance_score: [0.7, 0]
+        present: [true, false]
+        track_ids: [-1, -1]
+        instance_source: person
+        geometry: "2d"
+  - id: a-part-replaces-the-group-of-its-name-by-canonical-name
+    note: "body has the group left_hand, so the part replaces it in row 0: left_hand_root and
+      left_thumb1 get the part points with the same canonical names (wrist, thumb_cmc).
+      left_forefinger1 has no part point of its canonical name, so it is missing (the load
+      gives merge_unfilled_points). In row 1 the part row is not present, so the points of
+      body stay"
+    params: {format: wholebody}
+    input:
+      body:
+        point_names:
+          - body/left_wrist
+          - left_hand/left_hand_root
+          - left_hand/left_thumb1
+          - left_hand/left_forefinger1
+        xy:
+          - [[100, 100], [90, 110], [85, 120], [80, 115]]
+          - [[200, 200], [190, 210], [185, 220], [180, 215]]
+        score: [[0.9, 0.5, 0.5, 0.5], [0.9, 0.4, 0.4, 0.4]]
+        instance_score: [0.8, 0.6]
+        present: [true, true]
+        track_ids: [-1, -1]
+        instance_source: person
+        geometry: "2d"
+      left_hand:
+        point_names: [hand/root, hand/thumb1]
+        xy: [[[95, 105], [92, 112]], [[.nan, .nan], [.nan, .nan]]]
+        score: [[0.7, 0.7], [0, 0]]
+        instance_score: [0.8, 0]
+        present: [true, false]
+        track_ids: [-1, -1]
+        instance_source: person
+        geometry: "2d"
+      body_names:
+        - body/left_wrist
+        - left_hand/left_hand_root
+        - left_hand/left_thumb1
+        - left_hand/left_forefinger1
+      left_hand_names: [hand/root, hand/thumb1]
+      canonical:
+        left_hand/left_hand_root: wrist
+        left_hand/left_thumb1: thumb_cmc
+        left_hand/left_forefinger1: index_finger_mcp
+        hand/root: wrist
+        hand/thumb1: thumb_cmc
+      layout:
+        - {name: body, points: [left_wrist]}
+        - {name: left_hand, points: [left_hand_root, left_thumb1, left_forefinger1]}
+    expect:
+      keypoints:
+        point_names:
+          - body/left_wrist
+          - left_hand/left_hand_root
+          - left_hand/left_thumb1
+          - left_hand/left_forefinger1
+        xy:
+          - [[100, 100], [95, 105], [92, 112], [.nan, .nan]]
+          - [[200, 200], [190, 210], [185, 220], [180, 215]]
+        score: [[0.9, 0.7, 0.7, 0], [0.9, 0.4, 0.4, 0.4]]
+        instance_score: [0.8, 0.6]
+        present: [true, true]
+        track_ids: [-1, -1]
+        instance_source: person
+        geometry: "2d"
+  - id: a-missing-part-point-gives-a-missing-point-in-a-replaced-group
+    note: "the part row is present, but its point thumb1 is NaN: left_thumb1 is missing"
+    params: {format: wholebody}
+    input:
+      body:
+        point_names: [left_hand/left_hand_root, left_hand/left_thumb1]
+        xy: [[[90, 110], [85, 120]]]
+        score: [[0.5, 0.5]]
+        instance_score: [0.8]
+        present: [true]
+        track_ids: [-1]
+        instance_source: person
+        geometry: "2d"
+      left_hand:
+        point_names: [hand/root, hand/thumb1]
+        xy: [[[95, 105], [.nan, .nan]]]
+        score: [[0.7, 0]]
+        instance_score: [0.8]
+        present: [true]
+        track_ids: [-1]
+        instance_source: person
+        geometry: "2d"
+      body_names: [left_hand/left_hand_root, left_hand/left_thumb1]
+      left_hand_names: [hand/root, hand/thumb1]
+      canonical:
+        left_hand/left_hand_root: wrist
+        left_hand/left_thumb1: thumb_cmc
+        hand/root: wrist
+        hand/thumb1: thumb_cmc
+      layout: [{name: left_hand, points: [left_hand_root, left_thumb1]}]
+    expect:
+      keypoints:
+        point_names: [left_hand/left_hand_root, left_hand/left_thumb1]
+        xy: [[[95, 105], [.nan, .nan]]]
+        score: [[0.7, 0]]
+        instance_score: [0.8]
+        present: [true]
+        track_ids: [-1]
+        instance_source: person
+        geometry: "2d"
+  - id: map-replaces-a-body-point-with-a-present-part-point
+    note: "map gives body/left_wrist the point left_hand/root of the part; the added group
+      left_hand also has it"
+    params: {format: wholebody, map: {body/left_wrist: left_hand/root}}
+    input:
+      body:
+        point_names: [body/nose, body/left_wrist]
+        xy: [[[10, 10], [20, 30]]]
+        score: [[0.9, 0.8]]
+        instance_score: [0.7]
+        present: [true]
+        track_ids: [-1]
+        instance_source: person
+        geometry: "2d"
+      left_hand:
+        point_names: [hand/root]
+        xy: [[[21, 31]]]
+        score: [[0.6]]
+        instance_score: [0.7]
+        present: [true]
+        track_ids: [-1]
+        instance_source: person
+        geometry: "2d"
+      body_names: [body/nose, body/left_wrist]
+      left_hand_names: [hand/root]
+      layout: [{name: body, points: [nose, left_wrist]}, {name: left_hand, points: [wrist]}]
+    expect:
+      keypoints:
+        point_names: [body/nose, body/left_wrist, left_hand/root]
+        xy: [[[10, 10], [21, 31], [21, 31]]]
+        score: [[0.9, 0.6, 0.6]]
+        instance_score: [0.7]
+        present: [true]
+        track_ids: [-1]
+        instance_source: person
+        geometry: "2d"
+  - id: the-holistic-layout-and-a-group-of-body-that-the-layout-does-not-name
+    note: "the layout holistic has the order body, right_hand, left_hand, face; face has no
+      source, so its layout points are missing; the group extra of body is not in the
+      layout, so it is not in the output"
+    params: {format: holistic}
+    input:
+      body:
+        point_names: [body/nose, extra/a]
+        xy: [[[10, 10], [5, 5]]]
+        score: [[0.9, 0.3]]
+        instance_score: [1]
+        present: [true]
+        track_ids: [-1]
+        instance_source: mp
+        geometry: "2d"
+      left_hand:
+        point_names: [lh/wrist]
+        xy: [[[21, 31]]]
+        score: [[0.6]]
+        instance_score: [1]
+        present: [true]
+        track_ids: [-1]
+        instance_source: mp
+        geometry: "2d"
+      right_hand:
+        point_names: [rh/wrist]
+        xy: [[[41, 31]]]
+        score: [[0.5]]
+        instance_score: [1]
+        present: [true]
+        track_ids: [-1]
+        instance_source: mp
+        geometry: "2d"
+      body_names: [body/nose, extra/a]
+      left_hand_names: [lh/wrist]
+      right_hand_names: [rh/wrist]
+      layout:
+        - {name: body, points: [nose]}
+        - {name: right_hand, points: [wrist]}
+        - {name: left_hand, points: [wrist]}
+        - {name: face, points: [face-0]}
+    expect:
+      keypoints:
+        point_names: [body/nose, right_hand/wrist, left_hand/wrist, face/face-0]
+        xy: [[[10, 10], [41, 31], [21, 31], [.nan, .nan]]]
+        score: [[0.9, 0.5, 0.6, 0]]
+        instance_score: [1]
+        present: [true]
+        track_ids: [-1]
+        instance_source: mp
+        geometry: "2d"
+  - id: a-3d-body-and-part-move-z-with-x-and-y
+    note: "a 3d value has z: the added group gets the z of the part"
+    params: {format: holistic}
+    input:
+      body:
+        point_names: [body/nose]
+        xy: [[[10, 10]]]
+        z: [[1.5]]
+        score: [[0.9]]
+        instance_score: [1]
+        present: [true]
+        track_ids: [-1]
+        instance_source: mp
+        geometry: "3d"
+      face:
+        point_names: [f/tip]
+        xy: [[[12, 8]]]
+        z: [[2.5]]
+        score: [[0.4]]
+        instance_score: [1]
+        present: [true]
+        track_ids: [-1]
+        instance_source: mp
+        geometry: "3d"
+      body_names: [body/nose]
+      face_names: [f/tip]
+      layout: [{name: body, points: [nose]}, {name: face, points: [tip]}]
+    expect:
+      keypoints:
+        point_names: [body/nose, face/tip]
+        xy: [[[10, 10], [12, 8]]]
+        z: [[1.5, 2.5]]
+        score: [[0.9, 0.4]]
+        instance_score: [1]
+        present: [true]
+        track_ids: [-1]
+        instance_source: mp
+        geometry: "3d"
+  - id: an-empty-body-stops-the-node
+    note: "body is required: an empty body gives no output"
+    params: {format: wholebody}
+    input: {body: null, body_names: [body/nose], layout: [{name: body, points: [nose]}]}
+    expect: {keypoints: null}
+  - id: v-node-merge-6-a-part-with-two-groups
+    note: "the part left_hand has the groups hand and arm"
+    checks: [refused]
+    params: {format: wholebody}
+    input:
+      body: null
+      body_names: [body/nose]
+      left_hand_names: [hand/root, arm/elbow]
+      layout: [{name: body, points: [nose]}]
+    expect: {error: V-node.merge-6}
+  - id: v-node-merge-7-a-part-of-another-instance-source
+    note: "the part comes from a hand detector with its own rows"
+    checks: [refused]
+    params: {format: wholebody}
+    input:
+      body:
+        point_names: [body/nose]
+        xy: [[[10, 10]]]
+        score: [[0.9]]
+        instance_score: [0.7]
+        present: [true]
+        track_ids: [-1]
+        instance_source: person
+        geometry: "2d"
+      left_hand:
+        point_names: [hand/root]
+        xy: [[[21, 31]]]
+        score: [[0.6]]
+        instance_score: [0.9]
+        present: [true]
+        track_ids: [-1]
+        instance_source: hands
+        geometry: "2d"
+      body_names: [body/nose]
+      left_hand_names: [hand/root]
+      layout: [{name: body, points: [nose]}]
+    expect: {error: V-node.merge-7}
+  - id: v-node-merge-8-a-part-with-a-schema-of-another-region
+    note: "the schema of the part face has the group hand"
+    checks: [refused]
+    params: {format: wholebody}
+    input:
+      body: null
+      body_names: [body/nose]
+      face_names: [hand/root]
+      schemas: {face: Test_Hand}
+      regions: {Test_Hand: [hand]}
+      layout: [{name: body, points: [nose]}]
+    expect: {error: V-node.merge-8}
+  - id: a-part-with-a-null-schema-is-not-refused
+    note: "a null landmark_schema cannot be checked: the load gives the warning
+      merge_part_without_landmark_schema and the node runs"
+    params: {format: wholebody}
+    input:
+      body:
+        point_names: [body/nose]
+        xy: [[[10, 10]]]
+        score: [[0.9]]
+        instance_score: [0.7]
+        present: [true]
+        track_ids: [-1]
+        instance_source: person
+        geometry: "2d"
+      face: null
+      body_names: [body/nose]
+      face_names: [face/tip]
+      schemas: {face: null}
+      layout: [{name: body, points: [nose]}, {name: face, points: [tip]}]
+    expect:
+      keypoints:
+        point_names: [body/nose, face/tip]
+        xy: [[[10, 10], [.nan, .nan]]]
+        score: [[0.9, 0]]
+        instance_score: [0.7]
+        present: [true]
+        track_ids: [-1]
+        instance_source: person
+        geometry: "2d"
+  - id: v-node-merge-9-a-map-value-of-a-part-that-is-not-connected
+    note: "map names a point of right_hand, which has no input"
+    checks: [refused]
+    params: {format: wholebody, map: {body/nose: right_hand/root}}
+    input: {body: null, body_names: [body/nose], layout: [{name: body, points: [nose]}]}
+    expect: {error: V-node.merge-9}

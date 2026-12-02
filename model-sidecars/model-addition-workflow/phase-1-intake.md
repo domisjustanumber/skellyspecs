@@ -1,0 +1,137 @@
+# Phase 1: can the current spec describe the model?
+
+Fill `../freemocap/skellytracker/model-sidecars/templates/model-intake.md`. The result is the
+file `intake.md` of a `model` bundle ([Hand-over bundles](hand-over.md#payload)). The skill
+`author-sidecar` gives the order of the steps.
+
+1. List every property of the runtime contract of the model. Use three sources:
+   - the ONNX graph: each input and each output;
+   - the upstream preprocessing pipeline: each transform step, in order;
+   - the upstream postprocessing: each decode step, in order.
+
+   An upstream step that does nothing for this model is also a row. The row gives the evidence that
+   the step does nothing.
+
+   The runtime contract starts at the inputs of the model: the source image, and the box or
+   the ROI for `affine_crop`. It ends at the decoded outputs in source-image coordinates. An upstream step
+   before or after the contract is also a row, with the verdict `out of scope`.
+
+   The `license` block is not a part of the runtime contract. Also write its rows: the license of
+   the weights and of each dataset that made the weights (`common.license`;
+   skellytracker ADR-7F6X).
+
+   **Step 1b: batch-conversion check.** Do this step right after step 1, before step 2
+   (skellytracker ADR-JAA4).
+   - The check runs by default. Export each size and each precision at the verification batches 1,
+     2, 3 and 6. Use the same commit and the same settings. Only the batch changes. b6 is
+     verification-only: you never publish it.
+   - A forced fallback form (`batch_forced`) or a model that cannot export a static graph
+     (`no_static_reason`) can skip a part of the check. [Publishing](validation-and-publishing.md#publishing)
+     gives these rules and the dynamic check (V6)
+     (skellytracker ADR-JAA4;
+     skellytracker ADR-ESP4).
+   - Write input B with your writer code, and run the `batch` sub-command of `tools/intake_gate.py`
+     ([Batch-conversion check](batch-conversion-check.md#batch-conversion-check)).
+   - The result is the evidence of row G6b. It fills the section "Batch conversion check" of the
+     intake. Step 3 gives the verdict of row G6b.
+2. For each row, write:
+   - the property;
+   - the upstream evidence (see [Rules](rules.md#rules));
+   - the section ID (the `id` in the front matter of the section file);
+   - the sidecar value;
+   - a verdict.
+3. Give each row one of the verdicts of [Verdicts](#verdicts). In each row that is not `exact`,
+   write what differs or what is missing.
+4. Continue as follows. Do a blocking row before an `unverified` row
+   ([Blocking rows](#blocking-rows)):
+   - A blocking row: go to phase 2 for that row (the skill `propose-sidecar-change`). A near-miss is a
+     gap. Do this also when other rows are `unverified`. List those rows in the final verdict.
+   - Row G6b is `gap` (the verdict `does not convert`): leave `batching.batch_conversion` out of the
+     sidecar, and publish a fallback form (b1 or `dynamic`). Do step 5 when no row is blocking. Also go to phase 2 for a new conversion profile. The
+     model can still get the verdict `describes`.
+   - An `unverified` row: get the missing evidence. Then give the row its verdict.
+   - An `out of scope` row: write no proposal. Tell the user about the row when you stop. The user
+     decides if the spec must describe such steps.
+5. If no row is blocking:
+   - Your sidecar writer code writes the sidecar (see [Sidecar YAML](sidecar-files.md#sidecar-yaml) and
+     [Path](sidecar-files.md#path)). Do not write the sidecar by hand.
+   - If you cannot change the writer code yet, write the exact YAML in the section "The sidecar" of
+     the intake. It is a draft. A skellytracker session does not use a draft as a spec example.
+   - If a row is `unverified`, use the value that you expect for that row. Do not change the writer
+     code for that row. Mark each result that depends on the row as provisional.
+   - Choose the published batch artifacts as
+     [Publishing](validation-and-publishing.md#publishing) says.
+   - Run the numeric vector cases of each section that the model uses through your host code.
+     Record `pass`, `fail` or `no vectors` for each section in `vector-runs.yaml` of the `model`
+     bundle. [Payload](hand-over.md#payload) gives the cases that are host runs
+     (skellytracker ADR-ESP4).
+     Do this also when a reference module of the section already exists.
+   - Walk the validation checklist (see
+     [Validation](validation-and-publishing.md#validation)).
+   - Prove parity (see [Parity](parity.md#parity)).
+6. Write the final verdict ([Final verdict](#final-verdict)).
+
+## Verdicts
+
+These verdicts apply to each row of the intake
+(skellytracker ADR-ESP4):
+
+- `exact`: the section describes the property with these values.
+- `near-miss`: the spec has a section and a field for the property, but no value describes the
+  property exactly. A detail differs, for example the rounding, the pixel centres, the arithmetic
+  precision, the order of steps or the threshold comparison. A detail that the spec does not define
+  is also a near-miss when it changes the output for some input. A name or a path changes no
+  tensor and no decoded output, so its row is never a `near-miss`.
+- `gap`: the spec has no section and no field for the property, for example a border mode or a
+  role for an ROI refiner. A property that the spec calls out of scope, or that the
+  spec lists in "Considered and deliberately not added"
+  (`../freemocap/skellytracker/model-sidecars/changelog.md`), is also a gap.
+- `unverified`: you do not have the evidence for a verdict. Name the missing evidence in the row. If
+  you expect a verdict, write it there too.
+- `out of scope`: the step is before or after the runtime contract of this model. Examples: a step
+  that makes the box from the outputs of another model, a gate that decides if the model runs, or a
+  choice that uses an earlier frame. These steps are also `out of scope`
+  ([ADR-R6J9](../decisions/entries/R6J9-test-time-steps-and-unreachable-branches.md)):
+  - a test-time augmentation that runs the runtime contract more than once and combines the
+    results, for example the flip test of mmpose;
+  - a value that the upstream decode computes in addition to the final outputs of the role, when the
+    sidecar does not declare it and it changes no final output, for example the keypoint visibility
+    of mmpose.
+
+  The row cites the evidence and tells which of the two steps it is.
+
+To choose between `near-miss` and `gap`, find the section and the field that hold the property. If
+no section and no field hold it, the verdict is `gap`. If a field holds it but none of its values
+describes the upstream, the verdict is `near-miss`.
+
+[Rules](rules.md#rules) gives the verdict of a row with a value that the exporter chooses.
+
+A model must have a known license of its weights (`V-common.license-5`). If research finds no
+license of the weights, write `unknown` in row LC2 and the verdict `gap`. Such a model gets no
+sidecar (skellytracker ADR-V8FK).
+[Near-misses seen so far](mapping-hints.md#near-misses-seen-so-far) lists the known near-misses.
+
+## Blocking rows
+
+A blocking row is a `near-miss` or `gap` row other than row G6b. Row G6b with the verdict `gap`
+(`does not convert`) only leaves `batching.batch_conversion` out of the sidecar. It also sends a
+new-profile proposal to phase 2. A blocking row comes before an `unverified` row: go to phase 2 for
+it, also when other rows are `unverified`. Row LC2 with an unknown license of the weights is the
+exception: write no proposal. Stop and tell the user. The steps of this file use this term
+(skellytracker ADR-ESP4).
+
+## Final verdict
+
+Write one final verdict for the model
+(skellytracker ADR-ESP4):
+
+- `describes`: every row is `exact` or `out of scope`, and parity passes. Row G6b can also be
+  `gap` (step 4).
+- `does not describe`: a row is blocking, also when other rows are `unverified`.
+- `pending`: no row is blocking, but a row is `unverified` or parity is `to run`.
+
+If parity fails, you missed or misjudged a property. Go back to step 1 and find it. Until you find
+it, the verdict is `pending`. Do not make the tolerance larger to pass.
+
+The Final verdict table of the intake also gives the findings of earlier responses, with the part of
+this version that answers each one, and the notes and questions to the skellytracker session.

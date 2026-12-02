@@ -7,8 +7,8 @@ own folder, with its own rules and decision log:
 | Folder | Spec |
 |---|---|
 | [`recording-files/`](recording-files/README.md) | The take folder of skellycam, skellysync and freemocap recordings |
-| `tracker-pipelines/` | The tracker pipelines of skellytracker (not imported yet) |
-| `model-sidecars/` | The model sidecars of skellytracker (not imported yet) |
+| [`tracker-pipelines/`](tracker-pipelines/README.md) | The pipeline spec of skellytracker |
+| [`model-sidecars/`](model-sidecars/README.md) | The model sidecar spec of skellytracker |
 | `exporter-guide/` | The guide for model exporters (after an exporter test run passes) |
 
 This repository holds no reader and no writer of a format that a program implements. The programs

@@ -1,0 +1,132 @@
+---
+id: node.onnx_model
+title: ONNX model node
+kind: node
+vectors: null
+status: {spec: draft}
+---
+
+# ONNX model node
+
+> This section is a draft. Its fields and rules can change before the section becomes `stable`.
+
+An `onnx_model` node runs one ONNX model of the sidecar spec: an object detector, a keypoint model or a model with both roles (skellytracker ADR-9PDQ item 1). It does the preprocessing, the inference and the postprocessing that the sidecar of the model declares, for example the crop, the decode and NMS. A pipeline has no step nodes for these steps (skellytracker ADR-7NY2 item 5). The [sidecar spec](../../model-sidecars/README.md) defines all model processing. This section defines only how the node refers to a model and how the node connects to the graph.
+
+## Fields
+
+<!-- node-table:params -->
+| Param | Type | Range | Default | Set during run | Description | Source |
+|---|---|---|---|---|---|---|
+| `key` | `str` |  | required | no | The catalog key of the model, `<model_id>@<source.name>`, with an optional pin `==<version>`. | ADR-7NY2 item 10; ADR-88WQ item 7 |
+| `sidecar_sha256` | `str \| None` |  | `null` | no | The SHA-256 of the sidecar file bytes. Required in a shipped or an exported file. | ADR-7NY2 item 10 |
+| `size` | `str` |  | required | no | A size key of the `sizes` of the sidecar. | ADR-7NY2 item 10 |
+| `precision` | `Optional[Literal['fp32', 'fp16']]` |  | `null` | no | The precision of the artifact. Empty: fp16 on a GPU EP and fp32 on CPU; fp32 when the size has no fp16 artifact. | ADR-7NY2 item 10 |
+| `execution_provider` | `str \| None` |  | `null` | no | A key of the EP catalog for this node, for example `cuda`, `trt-rtx` or `cpu`. Empty: the EP of the run. | ADR-7NY2 item 12; ADR-9NW0 item 1 |
+| `ep_options` | `dict[str, str]` |  | `{}` | no | EP options for this node: option names and values that the EP catalog allows for its EP. Empty: the EP options of the run when the node uses the EP of the run, else none. | ADR-9NW0 item 2 |
+| `max_instances` | `int` | >= 1 | `1` | no | The number of instance rows `I` that this node makes (object detector or one-stage model). | ADR-ZYS9 item 1 |
+| `object_decode` | `dict[str, Any]` |  | `{}` | no | Changes of the fields of the `object.decode` block of the sidecar. The load checks each name against the sidecar. | ADR-7NY2 item 11; ADR-88WQ item 7 |
+<!-- /node-table:params -->
+
+<!-- node-table:ports -->
+| Port | Direction | Type |
+|---|---|---|
+| `image` | input | `image` |
+| `boxes` | input | `boxes` |
+| `run_if` | input | `flag` |
+| `boxes` | output | `boxes` |
+| `keypoints` | output | `keypoints` |
+<!-- /node-table:ports -->
+
+- `run_if` is an optional `flag` input for each role. When it is connected and false, the node does not run, and each output is empty. When it is not connected, the node runs as the other rules give. `run_if` is the only way to stop a detector, because the frame is never empty. The node has no output that tells if it ran: the result of a camera gives `node_ran` ([Outputs](../outputs.md#behaviour) item 8; skellytracker ADR-9HTX item 7).
+- `key`, `sidecar_sha256`, `size` and `precision` are the model reference. A config refers to a sidecar and does not copy its content (skellytracker ADR-7NY2 items 3 and 10).
+- `key` is the catalog key `<model_id>@<source.name>` of the sidecar. It can pin a version: `<model_id>@<source.name>==<version>`. The catalog key rules of the sidecar spec apply: without a pin, the newest `source.version` wins, and `skellytracker` is reserved for the package root ([Identity](../../model-sidecars/common/identity.md#implementer-guidance); skellytracker ADR-88WQ item 7).
+- `size` is required in a pipeline file, also when the sidecar has one size. The first-size default of the sidecar is for the `detectors` API. A pipeline file names its size, so a run can be repeated.
+- `precision` has no fixed default. When `precision` is empty, the node uses `fp16` on a GPU EP and `fp32` on the CPU EP. When the size has no `fp16` artifact, the node uses `fp32` (skellytracker ADR-7NY2 item 10).
+- `execution_provider` is a key of the EP catalog, for example `cuda`, `trt-rtx` or `cpu`. When it is empty, the node uses the EP of the run. There is no EP policy (skellytracker ADR-7NY2 item 12; skellytracker ADR-9NW0 item 1).
+- `ep_options` holds the EP options of the node. The EP catalog lists the allowed names and values of its EP. When it is empty and the node uses the EP of the run, the node uses the EP options of the run (skellytracker ADR-9NW0 item 2).
+- `object_decode` holds only the fields of the sidecar block [`object.decode`](../../model-sidecars/post/object/decode.md#objectdecode) that the file changes. The mapping nests as the sidecar block nests, for example `object_decode: {nms: {post_nms_top_k: 1}}`. Each other field keeps the value of the sidecar. The defaults come from the sidecar, because a threshold is tuned to one model and one size (skellytracker ADR-7NY2 item 11). In v1, no value changes during a run (item 1). There is no param for the fields of `keypoint.decode` until a keypoint field can be tuned (skellytracker ADR-88WQ item 7).
+- `max_instances` is the row count `I` of the outputs of a node that makes instances: an object detector or a model with both roles. A top-down keypoint model takes its rows from its `boxes` input (skellytracker ADR-ZYS9 item 1).
+- The limit of `max_instances` comes from the selection mode of the sidecar, after the changes of `object_decode` (skellytracker ADR-ZYS9 item 7):
+  - `selection: nms` with `nms.post_nms_top_k`: `post_nms_top_k`. A change of `post_nms_top_k` in `object_decode` sets the limit.
+  - `selection: top_k`: `top_k`.
+  - `selection: none`: `max_detections`, or the row count `Q` of the primary output when `max_detections` is absent.
+  - `selection: nms` with no `post_nms_top_k`: the row count `Q` of the primary output.
+
+## Behaviour
+
+- The `role` of the sidecar decides the ports that the node uses (skellytracker ADR-7NY2 item 5; skellytracker ADR-ZYS9 item 1):
+
+  | Model | `role` | Inputs | Outputs |
+  |---|---|---|---|
+  | Object detector | `[object_detector]` | `image` | `boxes` |
+  | Top-down keypoint model | `[keypoint_detector]`, `keypoint.estimator_type: top_down` | `image`, `boxes` | `keypoints` |
+  | Bottom-up keypoint model | `[keypoint_detector]`, `keypoint.estimator_type: bottom_up` | `image` | `keypoints` |
+  | One-stage model with both roles | `[object_detector, keypoint_detector]` | `image` | `boxes`, `keypoints` |
+
+- An object detector or a one-stage model gives `max_instances` rows ([Graph](../graph.md#behaviour) item 8). The present rows come first, in descending score order. Padding rows come last. A missing point is NaN with the score 0 ([Decoded keypoints](../../model-sidecars/post/keypoint/schema.md#decoded-keypoints)).
+- Each `boxes` row of an object detector or a one-stage model has a `class_index`: the class index that the sidecar decode keeps ([Selection behaviour](../../model-sidecars/post/object/decode.md#selection-behaviour) shared step 1). The output schema gives the `class_names` from [`object.classes`](../../model-sidecars/post/object/decode.md#objectclasses) of the sidecar ([Outputs](../outputs.md#fields)).
+- The `boxes` output holds each decoded box with rotation 0 (skellytracker ADR-7NY2 item 8). A top-down keypoint model takes a `boxes` input. One port type thus carries a box from a detector to a keypoint model (skellytracker ADR-2RWC).
+- An object detector or a one-stage model sets the `instance_score` of each `boxes` and `keypoints` row: the detection score of the row. A top-down keypoint model copies the `instance_score` of its `boxes` row ([Graph](../graph.md#behaviour) item 8).
+- A top-down keypoint model runs once for each present row of its `boxes` input. Row `i` of `keypoints` belongs to row `i` of `boxes`. A row that is not present gives a keypoint row that is not present (skellytracker ADR-ZYS9 item 1).
+- **Crop.** Only the `onnx_model` node cuts pixels, always from `frame.image` (skellytracker ADR-7NY2 item 8). The steps are in this order:
+  1. The glue nodes make the box. The box rules of `boxes_from_points` apply the shift, then the square, then `expand_ratio` ([Boxes from points](boxes_from_points.md#behaviour) step 9).
+  2. Right before the warp, the `onnx_model` node applies the padding and the aspect fix of the crop of its sidecar ([Affine crop](../../model-sidecars/pre/resize-affine-crop.md#behaviour): `crop_policy.expand_ratio` and `crop_policy.maintain_aspect_ratio`).
+
+  Two growth factors multiply. For example, a box with `expand_ratio: 1.2` and a sidecar `crop_policy.expand_ratio` of 1.25 give a crop 1.5 times the size of the points box.
+- **Rotated box.** The sidecar crop takes each box as its ROI, with its rotation ([Affine crop](../../model-sidecars/pre/resize-affine-crop.md#behaviour)). A detector box has rotation 0.
+- **Batch.** A top-down keypoint model batches its crops: k × the camera count × the `I` of the instance source of its `boxes` input ([Running](../running.md#behaviour) item 4).
+- NMS is a part of the postprocessing of the model. The sidecar section [`post.object.selection.nms`](../../model-sidecars/post/object/selection-nms.md#behaviour) defines it (skellytracker ADR-7NY2 item 9).
+- The timing spans are `preprocess`, `inference` and `postprocess` (skellytracker ADR-Q59W item 1; skellytracker ADR-9PDQ item 3).
+
+## Validation rules
+
+- [ ] `V-node.onnx_model-1` When `sidecar_sha256` is present, it must equal the SHA-256 of the bytes of the sidecar file that `key` resolves. The error message of a mismatch must name both hashes.
+- [ ] `V-node.onnx_model-2` The `role` of the model must match its use. A node with a `boxes` input must be a keypoint model with the [`keypoint.estimator_type`](../../model-sidecars/post/keypoint/schema.md#fields) `top_down` (skellytracker ADR-KY2J). A top-down keypoint model must have a `boxes` input. A `bottom_up` keypoint model and an object detector must not have a `boxes` input. Each output port of the node that the graph uses must be an output of the role ([Behaviour](#behaviour)).
+- [ ] `V-node.onnx_model-3` Each name in `object_decode` must be a field that the sidecar spec allows in the `object.decode` block of that sidecar. Its value must have the type and the range of that field.
+- [ ] `V-node.onnx_model-4` `size` must be a size key of the `sizes` of the sidecar. When `precision` is present, `sizes.<size>.onnx.precision_artifacts` must have that precision.
+- [ ] `V-node.onnx_model-5` `max_instances` must not be more than the limit of the model ([Fields](#fields)).
+- [ ] `V-node.onnx_model-6` The input `run_if` must name a port of the type `flag` (skellytracker ADR-9HTX item 7).
+
+## Implementer guidance
+
+- The host runs one NMS implementation (skellytracker ADR-7NY2 item 9). The sidecar section [`post.object.selection.nms`](../../model-sidecars/post/object/selection-nms.md#behaviour) gives its steps.
+- A shipped or an exported pipeline file must have `sidecar_sha256` (skellytracker ADR-7NY2 item 10). For a hand-written file with no `sidecar_sha256`, the loader logs the hash that it resolves.
+- The host does the checks of this section at load, because they need the sidecar. The reference model does not do them, except `V-node.onnx_model-6` (`tracker-pipelines/reference/pipeline_config.py`).
+- The runtime builds each ONNX session with `eps.build_session()` (skellytracker ADR-V7GZ item 5). The session runs on the requested EP, or the start of the run fails before frame 0 (skellytracker ADR-9NW0 item 4). When a session has nodes on the CPU EP, the run gives the warning `ep_partial_placement` (skellytracker ADR-V7GZ item 6; skellytracker ADR-9NW0 item 5).
+- In one run, nodes with the same artifact `sha256`, batch, EP key, EP options and device share one inference session. No session is shared between runs. The file says nothing about it (skellytracker ADR-ZYS9 item 6).
+- The NMS of the node runs in NumPy on the CPU, on the model outputs in host memory. The node builds no ONNX `NonMaxSuppression` session (skellytracker ADR-8F6E).
+- On `cuda` and `trt-rtx`, the node runs its preprocess as a graph in its own session, and binds the output of the graph to the model input in GPU memory. When the graph refuses the combination of the node, a graph session does not build or the node has sessions for 4 sets of frame sizes, the node uses the CPU preprocess. The run then gives the warning `preprocessed_on_cpu`. The run parameter preprocess place changes this. With `cpu`, the node uses the CPU preprocess on each EP, with no warning. With `gpu`, the node uses the graph on each EP that has the wiring for it: `cuda`, `trt-rtx` and `directml`. On an EP with no wiring, it uses the CPU preprocess, and the run gives the warning `preprocessed_on_cpu` with the reason `ep_not_wired` ([Running](../running.md#behaviour) items 8 and 14 and [Implementer guidance](../running.md#implementer-guidance); skellytracker ADR-W4NW).
+
+## Authoring guidance
+
+- Write only the params that the file changes (skellytracker ADR-7NY2 item 11).
+- To keep only the best detection of a single-person pipeline, set `object_decode.nms.post_nms_top_k` to 1. The built-in `yolox-rtmw-wholebody` does this (skellytracker ADR-V7GZ item 3).
+
+- The built-in [`yolox-rtmw-wholebody`](../examples/yolox-rtmw-wholebody.pipeline.yaml) follows the box behaviour of the skellytracker branch `sfn26`, with the early redetect of the commit 03b9c1dc (skellytracker ADR-RA0E):
+  - The detector runs on the first frame, then each 150 frames ([Redetect trigger](redetect_trigger.md#behaviour)). It also runs on the frame after a frame with no box (the check `box_missing`), and after a frame with no point of score 0.4 or more or with such points on one line (the check `bbox_area_collapse` with `min_area_ratio: 0.0` and `min_score: 0.4`). The trigger is separate for each camera: one camera does not make the other cameras redetect.
+  - On each other frame, the box is the box around the points of the previous frame with a score greater than 0.4, multiplied by 1.21, with three size floors: 0.995 of the previous crop, 0.5 of the last box of the detector and 80 pixels ([Boxes from points](boxes_from_points.md#behaviour) step 10).
+  - A One Euro filter smooths the box on each frame, with `min_cutoff` 3.0, `beta` 0.02, `d_cutoff` 1.0 and `reset_after_ms` 500 ([Smooth boxes](smooth_boxes.md#behaviour) step 8). On a frame with no box, the keypoint model does not run.
+  - The output `boxes` is the smoothed crop box, as `xyxy`. The pipeline does not clip it. A caller that draws it clips it to whole pixels, with `image_width` and `image_height` of the result ([Outputs](../outputs.md#fields); skellytracker ADR-9HTX item 16).
+  - The pipeline sets no low-score point to NaN: the output `wholebody` holds each decoded point with its score. A caller applies its own score threshold. The crop takes its margin from the full frame ([Behaviour](#behaviour), Crop).
+
+## Examples
+
+A person detector and a top-down keypoint model. The built-in `yolox-rtmw-wholebody` has these two models, and it adds the nodes that carry and smooth the person box (skellytracker ADR-RA0E item 1). The models are the sidecar examples [`yolox-person.yaml`](../../model-sidecars/examples/detectors/object_detectors/yolox-person/yolox-person.yaml) and [`rtmw-wholebody133.yaml`](../../model-sidecars/examples/detectors/keypoint_detectors/rtmw/wholebody133/rtmw-wholebody133.yaml).
+
+```yaml
+nodes:
+  - id: person
+    type: onnx_model
+    inputs: {image: frame.image}
+    params:
+      key: yolox-person@openmmlab-exporter
+      size: t
+      object_decode: {nms: {post_nms_top_k: 1}}
+  - id: wholebody
+    type: onnx_model
+    inputs: {image: frame.image, boxes: person.boxes}
+    params:
+      key: rtmw-wholebody133@openmmlab-exporter
+      size: m
+      precision: fp32
+```

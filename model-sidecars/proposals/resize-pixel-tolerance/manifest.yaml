@@ -1,0 +1,36 @@
+{
+  "bundle_format": 1,
+  "kind": "proposal",
+  "name": "resize-pixel-tolerance",
+  "contributor": "skellytracker",
+  "source_commit": "bea4007ef19474c8da66613dcf08f68fa418373a",
+  "spec_commit": "e85c247262d9d892c82840f001f4e1038ea7d2f1",
+  "sections": [
+    "pre.resize.interpolation"
+  ],
+  "base": null,
+  "depends_on": [],
+  "contributes_to": null,
+  "related": [],
+  "external": [],
+  "spec_version": "2.0.0",
+  "version": 2,
+  "created": "2026-11-17",
+  "files": [
+    {
+      "path": "proposal.md",
+      "sha256": "54028896562d99dbbde26590bdcb12462bbf3e0944ab668589fd5ae7bb15e720",
+      "bytes": 45256
+    },
+    {
+      "path": "reference/pre_resize_interpolation.py",
+      "sha256": "80870fe11cb47e1765ae12513e145618606240a05b469565353723cb03f10c5e",
+      "bytes": 11028
+    },
+    {
+      "path": "vectors/pre.resize.interpolation.yaml",
+      "sha256": "4338b6a613021fbffc76bfea1eaad1fd04f2f2dc98398e603e3975676b46e13d",
+      "bytes": 6333
+    }
+  ]
+}

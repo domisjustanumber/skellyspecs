@@ -1,0 +1,79 @@
+schema_version: "2.0.0"
+pipeline_id: rtmpose-body-hands-face
+source: {name: skellytracker, version: "2.0.0"}
+description: |-
+  YOLOX person, RTMPose body, then RTMPose hands and face on boxes from the body points. The hand
+  and face box rules are not measured yet.
+
+  Planned built-in pipeline. It shows a fan-out: a body model gives the points of two hand boxes and
+  one face box (boxes_from_points), a model runs on each box, and merge joins the points of the
+  person into one keypoints output in the layout wholebody. The body model has no hand group and no
+  face group, so each part adds its group. When a hand or the face has no point on a frame, the
+  columns of that part are missing points (NaN, score 0). The hand and face box rules are not
+  measured yet.
+nodes:
+  - id: person
+    type: onnx_model
+    inputs: {image: frame.image}
+    params:
+      key: yolox-person@openmmlab-exporter
+      size: m
+      object_decode:
+        nms: {post_nms_top_k: 1}
+  - id: body
+    type: onnx_model
+    inputs: {image: frame.image, boxes: person.boxes}
+    params: {key: rtmpose-body17@openmmlab-exporter, size: m}
+  - id: right_hand_box
+    type: boxes_from_points
+    inputs: {keypoints: body.keypoints}
+    params:
+      points: [body/right_wrist, body/right_elbow]
+      derived_points:
+        right_hand_center: {body/right_wrist: 1.5, body/right_elbow: -0.5}
+      size_rule: alignment
+      alignment_start: right_hand_center
+      alignment_end: body/right_wrist
+      square_long: true
+      expand_ratio: 2.0
+  - id: left_hand_box
+    type: boxes_from_points
+    inputs: {keypoints: body.keypoints}
+    params:
+      points: [body/left_wrist, body/left_elbow]
+      derived_points:
+        left_hand_center: {body/left_wrist: 1.5, body/left_elbow: -0.5}
+      size_rule: alignment
+      alignment_start: left_hand_center
+      alignment_end: body/left_wrist
+      square_long: true
+      expand_ratio: 2.0
+  - id: face_box
+    type: boxes_from_points
+    inputs: {keypoints: body.keypoints}
+    params:
+      points: [body/nose, body/left_eye, body/right_eye, body/left_ear, body/right_ear]
+      square_long: true
+      expand_ratio: 1.5
+  - id: right_hand
+    type: onnx_model
+    inputs: {image: frame.image, boxes: right_hand_box.boxes}
+    params: {key: rtmpose-hand21@openmmlab-exporter, size: m}
+  - id: left_hand
+    type: onnx_model
+    inputs: {image: frame.image, boxes: left_hand_box.boxes}
+    params: {key: rtmpose-hand21@openmmlab-exporter, size: m}
+  - id: face
+    type: onnx_model
+    inputs: {image: frame.image, boxes: face_box.boxes}
+    params: {key: rtmpose-face106@openmmlab-exporter, size: m}
+  - id: joined
+    type: merge
+    inputs:
+      body: body.keypoints
+      right_hand: right_hand.keypoints
+      left_hand: left_hand.keypoints
+      face: face.keypoints
+    params: {format: wholebody}
+outputs:
+  wholebody: joined.keypoints

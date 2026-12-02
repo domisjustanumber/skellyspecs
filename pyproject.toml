@@ -11,7 +11,9 @@ dependencies = []
 [dependency-groups]
 dev = ["pytest==9.1.1", "pre-commit==4.6.2"]
 # The golden generator (tools/make_golden.py) and the cross-checks of its output.
-golden = ["av==19.0.2", "numpy==2.4.6", "pillow==13.0.0", "pyarrow==26.0.0"]
+golden = ["av==19.0.2", "numpy==2.5.5", "pillow==13.0.0", "pyarrow==26.0.0"]
+# The spec tools of model-sidecars/ and tracker-pipelines/ and their tests: the pins of skellytracker.
+specs = ["numpy==2.5.5", "opencv-contrib-python==5.1.0.95", "pydantic==2.14.3", "pyyaml==6.0.3", "scipy==1.18.1"]
 # The conformance tests, run through the test adapter of an implementation (AGENTS.md section 3). The tests decode with PyAV.
 conformance = [{include-group = "golden"}]
 
@@ -19,7 +21,7 @@ conformance = [{include-group = "golden"}]
 # The doc tools only; this repository is a spec and has no package code (AGENTS.md section 4).
 package = false
 # No resolution takes a release that is newer than this date (AGENTS.md section 4).
-exclude-newer = "2026-11-02T23:59:59Z"
+exclude-newer = "2026-11-18T23:59:59Z"
 
 [tool.pytest.ini_options]
 testpaths = ["tools/tests"]

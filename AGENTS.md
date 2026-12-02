@@ -22,11 +22,11 @@ can implement a spec from its text alone.
 | `CLAUDE.md` | Imports this file. It has no other content. Each module has the same `CLAUDE.md`. |
 | `README.md` | The list of the specs, the license and the development steps |
 | `recording-files/` | Module: the take folder of skellycam, skellysync and freemocap recordings ([`AGENTS.md`](recording-files/AGENTS.md)) |
-| `tracker-pipelines/` | Module: the tracker pipelines of skellytracker. Not imported yet. |
-| `model-sidecars/` | Module: the model sidecars of skellytracker. Not imported yet. |
+| `tracker-pipelines/` | Module: the pipeline spec of skellytracker ([`AGENTS.md`](tracker-pipelines/AGENTS.md)) |
+| `model-sidecars/` | Module: the model sidecar spec of skellytracker ([`AGENTS.md`](model-sidecars/AGENTS.md)) |
 | `exporter-guide/` | Module: the guide for model exporters. It comes after an exporter test run passes. |
 | `decisions/` | The root decision log ([`README.md`](decisions/README.md)) and its open work ([`open-work.md`](decisions/open-work.md)): the decisions for the whole repository |
-| `tools/` | Each tool of each module, with its tests in `tools/tests/`: the doc checks `check_decision_log.py`, `check_links.py`, `check_private_data.py`, `check_ai_attribution.py`, `check_camera_media.py`, `check_line_ends.py` and `check_spec_traceability.py`, the kit sync `kit_sync.py`, and `make_golden.py` with `goldgen/` |
+| `tools/` | Each tool of each module, with its tests in `tools/tests/`: the doc checks `check_decision_log.py`, `check_links.py`, `check_private_data.py`, `check_ai_attribution.py`, `check_camera_media.py`, `check_line_ends.py` and `check_spec_traceability.py`, the kit sync `kit_sync.py`, `make_golden.py` with `goldgen/`, and the spec tools of the two skellytracker specs: `intake_bundle.py`, `make_vectors.py` with `vector_form.py` and `vector_formulas/`, `sidecar_trace.py`, `sidecar_refs.py` and `make_pipeline_schema.py` |
 | `kit.toml` | The values of this repository for the tools, and the kit commit that it took ([section 4](#4-project-rules)) |
 | `.claude/skills/` | The skills. Git tracks this folder. |
 | `plans/` | A local working folder. Git ignores it. |
@@ -46,6 +46,10 @@ The root `AGENTS.md` and the `AGENTS.md` of each module are the only instruction
 |---|---|
 | [`commit-files`](.claude/skills/commit-files/SKILL.md) | Make a commit, or add a recording, a camera frame, an image or another large file |
 | [`change-decision-log`](.claude/skills/change-decision-log/SKILL.md) | Add a decision entry, change a status, absorb or supersede an entry, or move a row of a log |
+| [`author-sidecar`](.claude/skills/author-sidecar/SKILL.md) | Write a sidecar for a model |
+| [`propose-sidecar-change`](.claude/skills/propose-sidecar-change/SKILL.md) | Propose a change to the sidecar spec when a model property does not map to a section |
+| [`change-sidecar-spec`](.claude/skills/change-sidecar-spec/SKILL.md) | Change the sidecar spec, or land a proposal |
+| [`change-pipeline-spec`](.claude/skills/change-pipeline-spec/SKILL.md) | Change the pipeline spec, or land a pipeline contribution |
 
 ## 3. Install and Test
 
@@ -56,8 +60,9 @@ Run it again in each clone after `.pre-commit-config.yaml` changes.
 Use `uv run` for project commands.
 Do not depend on an activated virtual environment.
 
-Run `uv run pytest`.
+Run `uv run --group specs pytest`.
 These tests must pass.
+Without the group `specs`, pytest leaves out the tests of the spec tools.
 Run `uv run pytest tools/tests` to run only the doc checks.
 The doc checks test the decision logs, the relative links, the private-data rule, the camera-media
 rule, the line ends, the kit text and the links between the spec requirements and the conformance

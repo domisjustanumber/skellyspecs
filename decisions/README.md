@@ -24,6 +24,7 @@ These entries are `accepted`.
 |---|----------|--------|
 | [YYP7](entries/YYP7-skellyspecs-one-repository-for-the-specs.md) | skellyspecs: four spec folders as modules, entry placement, rename edit, Apache-2.0 only, import from skellytracker | accepted |
 | [P8EE](entries/P8EE-two-way-kit-sync.md) | Two-way kit sync: `kit_sync.py` and `kit.toml`; other-systems units skipped; local rules after the blocks; `entry_limit` 6 500; log-change rules in the skill | accepted |
+| [4W0X](entries/4W0X-import-of-the-two-skellytracker-specs.md) | Import of `model-sidecars/` and `tracker-pipelines/` from skellytracker: script, link rules, tools, pins, changelog rows, six superseded entries | accepted |
 
 ### Proposed
 
