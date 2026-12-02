@@ -1,0 +1,29 @@
+name: Spec tools
+
+# doc-checks.yml is kit text and installs only the group dev. This workflow adds the group specs.
+on:
+  push:
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  spec-tools:
+    name: Spec tools of model-sidecars and tracker-pipelines
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7" # The same uv in each repo. A release at least 14 days old.
+          python-version: "3.13.18"
+      # OpenCV loads these libraries. The CI of skellytracker installs the same ones.
+      - run: sudo apt-get update && sudo apt-get install -y libgl1 libegl1 libgles2
+      - run: uv sync --only-group dev --only-group specs
+      # conftest.py leaves out the spec-tool tests when an import fails. This step makes that a failure.
+      - run: uv run --no-sync python -c "import numpy, yaml, cv2, pydantic, scipy"
+      - run: uv run --no-sync pytest tools/tests

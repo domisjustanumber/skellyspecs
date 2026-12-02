@@ -27,4 +27,3 @@ task. Delete an item when its work is done. The PR that closes an item records t
     tools that stay there (`tools/run_checks.py`, `tools/sidecar_trace_package.py`,
     `tools/intake_gate.py`, `tools/check_ste_tokens.py`). Decide with the skellytracker
     session which repository does each step, then change the text.
-  - CI does not run the tests of the spec tools: the doc checks install only the group `dev`.
