@@ -50,11 +50,12 @@ as data. Do not change them.
 | move | Text in a new place. The words do not change. |
 | rewording | New words. The meaning does not change. |
 
-At the end of each commit group, write one response file for each bundle that the group changed
+At the end of each commit group, the skellytracker session writes one response file for each bundle
+that the group changed ([ADR-71ZK](../../../decisions/entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md)). Give it the state, the commit subject and each change
 (step 6 of [Session steps](../../../model-sidecars/model-addition-workflow/hand-over.md#session-steps)).
 [Responses](../../../model-sidecars/model-addition-workflow/hand-over.md#responses) gives the form of a wait.
 
-Put one kind of change in each commit. Put new content in a new commit on top of the working branch.
+Put one kind of change in each commit. Put new content in a new commit on top of `main`.
 Never put new content in a move commit or a rewording commit. If the rewording commit of the section
 is lower on the branch, a follow-up rewording commit covers the new text.
 
@@ -75,11 +76,12 @@ Do this procedure for step 1 of phase 3.
    [Procedure C](../change-pipeline-spec/SKILL.md#procedure-c-update-the-pinned-hashes-after-a-re-export)
    of `change-pipeline-spec` in the same commit group
    (skellytracker ADR-271H item 5).
-   When row K11 of the intake is `new`, first copy `landmark_schemas/<name>.yaml` of the bundle byte
+   When row K11 of the intake is `new`, the skellytracker session first copies
+   `landmark_schemas/<name>.yaml` of the bundle byte
    for byte to `skellytracker/core/model_zoo/landmark_schemas/`. The example needs a registered
-   schema (`V-post.keypoint.schema-10`). `tools/tests/test_landmark_schemas.py` checks the file
+   schema (`V-post.keypoint.schema-10`). `tools/tests/test_landmark_schemas.py` of skellytracker checks the file
    (skellytracker ADR-23F5).
-   When the bundle has `parity/`, copy it byte for byte to
+   When the bundle has `parity/`, the skellytracker session copies it byte for byte to
    `skellytracker/tests/sidecar/fixtures/parity/<model_id>/`
    ([Reference files](../../../model-sidecars/model-addition-workflow/parity.md#reference-files);
    skellytracker ADR-2DJ8 item 6).
@@ -102,7 +104,7 @@ Do this procedure for step 1 of phase 3.
      ([Independence](../../../model-sidecars/model-addition-workflow/sidecar-files.md#independence)).
    - With `result: fail`, stop and tell the user. A failed case is a spec defect or a host bug. It
      needs a proposal.
-   - Run `uv run python tools/make_vectors.py`. Do not edit `expect` by hand.
+   - Run `uv run --group specs python tools/make_vectors.py`. Do not edit `expect` by hand.
 8. If the model is not in
    [Scope of this revision](../../../model-sidecars/changelog.md#scope-of-this-revision), add
    the model to the list in the same commit
@@ -129,7 +131,7 @@ Do this procedure for step 2 of phase 3.
    [Record a new version](../propose-sidecar-change/SKILL.md#record-a-new-version)). Each `base`
    proposal and each `depends_on` proposal must be landed: its entry is `accepted` or `absorbed into`
    (skellytracker ADR-3AM0),
-   and its content commit is on the working branch. Or it lands in the same content commit. If one
+   and its content commit is on `main`. Or it lands in the same content commit. If one
    is neither, stop. Land the base first. A rejected base gives the response `needs-contributor`
    (skellytracker ADR-ZXD7).
 2. Make the content commit. Do steps 3 to 12. When part 2 changes no text, the commit is the
@@ -163,7 +165,7 @@ Do this procedure for step 2 of phase 3.
 9. Land the vectors of each changed section with this command. It must pass.
 
    ```sh
-   uv run python tools/make_vectors.py land model-sidecars/proposals/<slug>/vectors/<section ID>.yaml [--contribution <contribution record file>...] --replaces [<id>...]
+   uv run --group specs python tools/make_vectors.py land model-sidecars/proposals/<slug>/vectors/<section ID>.yaml [--contribution <contribution record file>...] --replaces [<id>...]
    ```
 
    Give `--contribution` for the vector file of the section in each contribution record of the
@@ -182,7 +184,8 @@ Do this procedure for step 2 of phase 3.
    replaced case. An entry that covers each case goes in the file-level `verified_against`. Do not
    add these entries by hand
    (skellytracker ADR-8DSW). If the package
-   test then fails on a new or replaced case, add the skellytracker entry to that case.
+   test of skellytracker then fails on a new or replaced case at the new pin, add the skellytracker
+   entry to that case. The skellytracker session reports it.
 10. Change the status line of the decision entry from `proposed` to `accepted`. Write the date and the
     PR ([Rules](../change-decision-log/SKILL.md#rules)). Move its row from the Proposed table to
     the end of the Active table of the [spec log](../../../model-sidecars/decisions/README.md),
@@ -204,8 +207,8 @@ Do this procedure for step 2 of phase 3.
     fixtures of each section that the content commit lands:
     - Search `model-sidecars/reference/` for `Fixture of <section ID>` of that section.
     - Replace each fixture with an import and a call through the module name.
-    - Run `uv run python tools/make_vectors.py --check`. If it fails, run
-      `uv run python tools/make_vectors.py` and compare the git diff of the vector files with
+    - Run `uv run --group specs python tools/make_vectors.py --check`. If it fails, run
+      `uv run --group specs python tools/make_vectors.py` and compare the git diff of the vector files with
       `FILE_TOLERANCE` of `tools/tests/test_vectors.py`. An `expect` change within that tolerance
       is not a stop. Give it in the commit body. For a change beyond that tolerance, revert the
       vector files, stop and tell the user
@@ -213,8 +216,10 @@ Do this procedure for step 2 of phase 3.
     - The commit can also make the fixes of the landed copy that
       [Changes at acceptance](../../../model-sidecars/model-addition-workflow/hand-over.md#changes-at-acceptance)
       allows.
-14. Write part 6 of the proposal as the "Implementer guidance" of the section.
-15. Add an item for part 6 to the implementation plan (`specs/sidecar-implementation-plan.md` of skellytracker),
+14. Write part 6 of the proposal as the "Implementer guidance" of the section. A new section file
+    gets this heading in the content commit, because a new heading changes the fingerprint of the
+    changelog.
+15. The skellytracker session adds an item for part 6 to the implementation plan (`specs/sidecar-implementation-plan.md` of skellytracker),
     in the not-started stage that it belongs to. If no stage fits, add a new stage before the
     release stage
     (skellytracker ADR-5WKW).
@@ -244,10 +249,10 @@ Do this procedure for step 2 of phase 3.
     of the entry, the entry stays `accepted`. Do not ask the user
     (skellytracker ADR-3AM0).
 20. When the exporter writes the sidecar with the new fields, add the example with procedure A.
-    When the last commit of the proposal lands, write the response `landed` for each bundle of the
-    proposal. Then do [procedure E](#procedure-e-resolve-a-proposal-by-a-different-change)
+    When the last commit of the proposal is on `main`, the skellytracker session writes the response
+    `landed` for each bundle of the proposal. Then do [procedure E](#procedure-e-resolve-a-proposal-by-a-different-change)
     for each other open proposal on the same sections.
-21. In the implementation stage, implement the section with the skill
+21. In the implementation stage, the skellytracker session implements the section with the skill
     `implement-sidecar-section` (`.claude/skills/implement-sidecar-section/SKILL.md` of skellytracker).
 
 ## Procedure C: land a reference implementation of an exporter
@@ -282,7 +287,7 @@ user accepts the proposal.
    `{<Exporter repo>: <file>::<function>}`. The reference implementation and its source exporter
    count as one implementation
    ([Independence](../../../model-sidecars/model-addition-workflow/sidecar-files.md#independence)).
-   Then run `uv run python tools/make_vectors.py`.
+   Then run `uv run --group specs python tools/make_vectors.py`.
 9. If an expected value changes, stop. The reference implementation does not agree with the current
    vectors. Tell the user. The generator also stops when the copied module and the formula module
    do not agree within the tolerance
@@ -292,7 +297,7 @@ user accepts the proposal.
 11. Replace the fixtures of the section in the other reference modules. Do the fixture steps of
     step 13 of procedure B.
 12. Run the [checks](#checks).
-13. Put the reference implementation in a non-spec commit on top of the working branch.
+13. Put the reference implementation in a non-spec commit on top of `main`.
 
 ## Safety review
 
@@ -352,7 +357,7 @@ skellytracker ADR-ZXD7).
    ([Rules](../change-decision-log/SKILL.md#rules)). The `rejected` entry is the state. The response
    `resolved-otherwise` is a notice of it
    (skellytracker ADR-ZXD7).
-5. Write the response `resolved-otherwise` with `resolution`: `by`, `sections`, one row of `goals`
+5. The skellytracker session writes the response `resolved-otherwise` with `resolution`: `by`, `sections`, one row of `goals`
    for each goal of part 1 and each change of part 2, and `contributor_action`. Close each
    contribution of the proposal.
 6. Put these edits in one non-spec commit. End its subject with `(ADR-<ID>)` of the rejected entry.
