@@ -27,9 +27,3 @@ task. Delete an item when its work is done. The PR that closes an item records t
     `tools/intake_gate.py`, `tools/check_ste_tokens.py`). Decide with the skellytracker
     session which repository does each step, then change the text.
   - CI does not run the tests of the spec tools: the doc checks install only the group `dev`.
-- **The kit** ([ADR-P8EE](entries/P8EE-two-way-kit-sync.md)).
-  - Three changes of kit text wait for the kit: the key `entry_limit` of
-    `tools/check_decision_log.py`, the example term of `tools/tests/test_private_data.py`, and
-    `DOC_PATHS` in one test of `tools/tests/test_links.py`.
-    They are in a draft PR of the kit: PR 2 of the fork of freemocap/project, against the kit
-    branch. After its merge, run `uv run python tools/kit_sync.py pull`.

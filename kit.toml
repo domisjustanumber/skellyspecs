@@ -44,7 +44,7 @@ golden_paths = ["recording-files/golden/"]  # The golden folders of the take-fol
 
 # The table [kit] is written by tools/kit_sync.py pull and propose. Do not edit it.
 [kit]
-commit = "f6e8e41438334c77f176c513af262267a4db0bc5"
+commit = "fec4d0fafc9691c8388d08120fa42207b6ceae59"
 values = "4e7ccfb9a472063ff78c6a2ba2552c2d79dd71cc684e68378693b9969cd8b7fe"
 
 [kit.hashes]
@@ -73,7 +73,7 @@ values = "4e7ccfb9a472063ff78c6a2ba2552c2d79dd71cc684e68378693b9969cd8b7fe"
 "decisions/template.md" = "fc2c1882f20ab407304019056dc2cd042b717897c2fdfcc5e2bc3a380a2dcb3d"
 "tools/check_ai_attribution.py" = "84f333261878045d7060e6bed5d530ba95ec561b0063a1a55cf48d85523b6253"
 "tools/check_camera_media.py" = "56a00c42fcc6edd277bc5cdc67165e170b356eeb5d28d78b9abf0bf37dc4c170"
-"tools/check_decision_log.py" = "5cb78c0698afeadcf724791ea5ee1f151d6cdc7c1ad49cd80049c0b705f42834"
+"tools/check_decision_log.py" = "de5e316c5ce67a744add75db6494fffea9671cc9c2cecbcf0d2ef72af11dc737"
 "tools/check_line_ends.py" = "c8ddfb6cf72133c6f3d6691ff919a0ae4504b6891c308b17e32d6b16a1edddd2"
 "tools/check_links.py" = "cb32fa8513010058711ecee52ac5b0ddd1688878393cddda31eeb44223b53969"
 "tools/check_private_data.py" = "efb2f18b02f6cca2df80ab304e531c9d9dd6760536dbfe0962fbb21baa5a43a5"
@@ -85,10 +85,5 @@ values = "4e7ccfb9a472063ff78c6a2ba2552c2d79dd71cc684e68378693b9969cd8b7fe"
 "tools/tests/test_decision_log.py" = "b4b485035407d07052b8859d8e7242eab6f4664fbc0576e32ada8e490d381b3a"
 "tools/tests/test_kit_sync.py" = "be8657f108adddc118d5e733120d9998a07f3a733bf4de803d24e1e2f9946e9c"
 "tools/tests/test_line_ends.py" = "da6929899ad275bfb756c37afa39e5c0e8ce7fd82af4ff493bff1ecd6373dbce"
-"tools/tests/test_links.py" = "c8f5871b741e8181aac8e41413453f46a52043093d46bd1c4dfde2bad5635913"
-"tools/tests/test_private_data.py" = "af2398df3c637943ba957c07f09ab5c98b322d1f87743b5dd03e9b3bff9f5af7"
-
-[kit.pending]
-"tools/check_decision_log.py" = "de5e316c5ce67a744add75db6494fffea9671cc9c2cecbcf0d2ef72af11dc737"
 "tools/tests/test_links.py" = "3261f5ea4f46120a0fc0e111836f9e72cd2fcc7d5e9b8d0f207569015a1a3bce"
 "tools/tests/test_private_data.py" = "554941bd3fdab2507cb03d1bb2089e2e43769950f0a783d753527067f28ffd82"
