@@ -38,7 +38,7 @@ def run_pytest(tmp_path: Path, adapter: str | None) -> subprocess.CompletedProce
     env["PYTHONPATH"] = str(tmp_path)
     if adapter is not None:
         env["SKELLYSPECS_ADAPTER"] = adapter
-    command = [sys.executable, "-m", "pytest", str(suite), "-q", "-p", "no:cacheprovider", "--rootdir", str(suite)]
+    command = [sys.executable, "-m", "pytest", str(suite), "-q", "-rN", "-p", "no:cacheprovider", "--rootdir", str(suite)]
     return subprocess.run(command, capture_output=True, text=True, env=env, cwd=tmp_path)  # noqa: S603
 
 
