@@ -59,12 +59,12 @@ here and the linked heading do not agree, the heading is correct.
 
 | Command | Home |
 |---|---|
-| `python -B ../freemocap/skellytracker/tools/intake_bundle.py list --root ../freemocap/skellytracker/intakes` | [Proposal forms](../../model-sidecars/model-addition-workflow/hand-over.md#proposal-forms) |
+| `python -B ../freemocap/skellyspecs/tools/intake_bundle.py list --root ../freemocap/skellytracker/intakes` | [Proposal forms](../../model-sidecars/model-addition-workflow/hand-over.md#proposal-forms) |
 | `uv run --project ../freemocap/skellytracker --no-sync python -B ../freemocap/skellytracker/tools/intake_gate.py batch --fields <fields file> --out <payload folder>/batch` | [Run the tool](../../model-sidecars/model-addition-workflow/batch-conversion-check.md#run-the-tool) |
-| `uv run --project ../freemocap/skellytracker --no-sync python -B ../freemocap/skellytracker/tools/make_vectors.py fill <payload folder>/vectors/<section ID>.yaml --reference <payload folder>/reference --root ../freemocap/skellytracker/intakes` | [4. Vectors](../../model-sidecars/templates/change-proposal.md#4-vectors) |
-| `uv run --project ../freemocap/skellytracker --no-sync python -B ../freemocap/skellytracker/tools/intake_bundle.py pack --dry-run --from <payload folder> --fields <fields file> --root ../freemocap/skellytracker/intakes` | [Pack a version](../../model-sidecars/model-addition-workflow/hand-over.md#pack-a-version) |
-| `python -B ../freemocap/skellytracker/tools/intake_bundle.py pack --from <payload folder> --fields <fields file> --root ../freemocap/skellytracker/intakes` | [Pack a version](../../model-sidecars/model-addition-workflow/hand-over.md#pack-a-version) |
-| `python ../freemocap/skellytracker/tools/sidecar_refs.py --write <sidecar>`, then `--check <sidecar>` | [`source` and hashes](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#source-and-hashes) |
+| `uv run --project ../freemocap/skellyspecs --group specs --no-sync python -B ../freemocap/skellyspecs/tools/make_vectors.py fill <payload folder>/vectors/<section ID>.yaml --reference <payload folder>/reference --root ../freemocap/skellytracker/intakes` | [4. Vectors](../../model-sidecars/templates/change-proposal.md#4-vectors) |
+| `uv run --project ../freemocap/skellyspecs --group specs --no-sync python -B ../freemocap/skellyspecs/tools/intake_bundle.py pack --dry-run --from <payload folder> --fields <fields file> --root ../freemocap/skellytracker/intakes` | [Pack a version](../../model-sidecars/model-addition-workflow/hand-over.md#pack-a-version) |
+| `python -B ../freemocap/skellyspecs/tools/intake_bundle.py pack --from <payload folder> --fields <fields file> --root ../freemocap/skellytracker/intakes` | [Pack a version](../../model-sidecars/model-addition-workflow/hand-over.md#pack-a-version) |
+| `python ../freemocap/skellyspecs/tools/sidecar_refs.py --write <sidecar>`, then `--check <sidecar>` | [`source` and hashes](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#source-and-hashes) |
 
 - Each command of `tools/intake_bundle.py` and `fill` require `--root`: the hand-over folder
   `intakes/` of the checkout

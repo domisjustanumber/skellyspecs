@@ -139,14 +139,14 @@ Rules:
   `newline="\n"`.
 - Fill in the hashes with the skellytracker tool. First put the ONNX files in the folder of the
   sidecar. Then run this command from the root of your repo:
-  `python ../freemocap/skellytracker/tools/sidecar_refs.py --write <sidecar>`.
+  `python ../freemocap/skellyspecs/tools/sidecar_refs.py --write <sidecar>`.
   - The tool needs only the standard library and PyYAML. It does not import `skellytracker`. Thus the
     Python of your repo can run it.
   - The tool adds or updates only the `sha256` entries in the files of the sidecar tree. It keeps
     all other bytes. It does not change line endings: on a CRLF file or a file with a BOM, it stops
     with an error and changes no file.
 - Then check the hashes:
-  `python ../freemocap/skellytracker/tools/sidecar_refs.py --check <sidecar>`. The check must
+  `python ../freemocap/skellyspecs/tools/sidecar_refs.py --check <sidecar>`. The check must
   pass. It fails on a hash that does not match, on a missing hash, on a CRLF file and on a BOM.
 - Never write the placeholder hash (64 zeros). It is valid only in the spec's own examples. Thus do
   not use the option `--placeholder`.

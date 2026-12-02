@@ -106,8 +106,9 @@ the model addition workflow and of the skills give each of their paths in the ch
 
 - The package, `intakes/` and `tools/intake_gate.py` are in skellytracker. A page gives their paths
   in the checkout `../freemocap/skellytracker`.
-- `tools/intake_bundle.py`, `tools/make_vectors.py` and `tools/sidecar_refs.py` are in both
-  repositories. The command lines of the pages still run the copies of skellytracker.
+- `tools/intake_bundle.py`, `tools/make_vectors.py` and `tools/sidecar_refs.py` are in
+  `skellyspecs`. skellytracker has no copy. The command lines of the pages run them in the
+  checkout `../freemocap/skellyspecs`, and give `intakes/` of skellytracker as `--root`.
 - The checkout steps of [Where to read the spec](sidecars/where-to-read.md#where-to-read-the-spec)
   and the headings "The branch" and "The commit of the spec text" of the workflow still check and
   record only the skellytracker checkout. No step records the commit of `skellyspecs` yet, except

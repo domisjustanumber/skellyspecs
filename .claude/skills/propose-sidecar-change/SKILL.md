@@ -110,7 +110,7 @@ A contributor writes its proposal bundle.
    [decision log](../../../model-sidecars/decisions/README.md#proposed). Read each entry whose Section cell
    is one of your sections or `none`. Also read each `proposed` entry that the "Authoring
    guidance" or the "Implementer guidance" of your sections cites.
-6. Run `python -B ../freemocap/skellytracker/tools/intake_bundle.py list --root ../freemocap/skellytracker/intakes`. Choose the form of each
+6. Run `python -B ../freemocap/skellyspecs/tools/intake_bundle.py list --root ../freemocap/skellytracker/intakes`. Choose the form of each
    proposal: a new proposal, a contribution or a follow-up
    ([Proposal forms](../../../model-sidecars/model-addition-workflow/hand-over.md#proposal-forms)). If a `proposed` entry covers your
    rows, do not write a competing proposal. Cite the entry in the header and in part 1.

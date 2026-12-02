@@ -285,7 +285,7 @@ A `pipeline` bundle gives one pipeline file of the [pipeline spec](../../tracker
 3. Run `pack` from your repo root with Python 3.13:
 
    ```sh
-   python -B ../freemocap/skellytracker/tools/intake_bundle.py pack --from <payload folder> --fields <fields file> --root ../freemocap/skellytracker/intakes
+   python -B ../freemocap/skellyspecs/tools/intake_bundle.py pack --from <payload folder> --fields <fields file> --root ../freemocap/skellytracker/intakes
    ```
 
    `pack` checks the keys and the values, scans each text file for private data (it reads
@@ -301,7 +301,7 @@ A `pipeline` bundle gives one pipeline file of the [pipeline spec](../../tracker
    It runs `verify`, so run it in the environment of the checkout:
 
    ```sh
-   uv run --project ../freemocap/skellytracker --no-sync python -B ../freemocap/skellytracker/tools/intake_bundle.py pack --dry-run --from <payload folder> --fields <fields file> --root ../freemocap/skellytracker/intakes
+   uv run --project ../freemocap/skellyspecs --group specs --no-sync python -B ../freemocap/skellyspecs/tools/intake_bundle.py pack --dry-run --from <payload folder> --fields <fields file> --root ../freemocap/skellytracker/intakes
    ```
 
 4. Stop. Tell the user the bundle ID and the version.
@@ -332,7 +332,7 @@ version folder. `pack --dry-run` writes no file in the checkout.
 Before you write a proposal, run `list`:
 
 ```sh
-python -B ../freemocap/skellytracker/tools/intake_bundle.py list --root ../freemocap/skellytracker/intakes
+python -B ../freemocap/skellyspecs/tools/intake_bundle.py list --root ../freemocap/skellytracker/intakes
 ```
 
 It gives each bundle, its current version, its `spec_version`, its state, the bundles that name it,
