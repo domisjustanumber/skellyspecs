@@ -17,10 +17,6 @@ root [open-work.md](../../decisions/open-work.md).
   for each camera ([Node: associate](../nodes/associate.md#behaviour)). The smoothers, `redetect_trigger`
   and each `@prev` input still need `I` = 1 (`V-pipeline.graph-11`). A later change removes that
   limit. No value links a track of one camera to a track of another camera.
-- **Vectors of `associate`.** [`node.associate.yaml`](../vectors/node.associate.yaml) is
-  `unverified`. The skellytracker session gives the `verified_against` line when its node is
-  committed ([ADR-A562](entries/A562-hand-side-associate-hands-output.md)). Then run `land` or edit
-  the key, and delete this item.
 - **Default of `keypoint_distance_px`.** The default is in pixels, and it gives many tracks for a
   small hand ([Node: associate](../nodes/associate.md#authoring-guidance)). A default relative to
   the box size needs a new proposal.

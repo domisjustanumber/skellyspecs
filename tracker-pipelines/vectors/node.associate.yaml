@@ -19,8 +19,8 @@ notes:
     skellytracker/tests/test_independent_hands.py: the same positions, the same row
     orders and the same labels, and the ids and the sides that those tests assert."
 tolerance: 0
-unverified: "No independent implementation ran the cases. The skellytracker node is not written
-  yet."
+verified_against:
+  - skellytracker/core/pipelines/_runtime/node_associate.py::run
 cases:
   - id: three-hands-keep-their-ids-when-the-row-order-changes
     note: "hands a (x = 10, right), b (x = 300, left) and c (x = 600, right). Frame 0 is [a, b,
