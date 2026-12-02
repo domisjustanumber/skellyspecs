@@ -27,8 +27,8 @@ Outputs: a repository on its branch with the kit files, a decision log with its 
    - Run `git status --short --ignored`. Untracked and ignored files of the old work can stay in
      the folder, for example old exports or old notes. Do not read them. **Stop** and ask the user
      what to do with them.
-   - Record the repository name, the branch, the date and the skellytracker commit in the progress
-     file.
+   - Record the repository name, the branch, the date, the skellyspecs commit of the spec text and
+     the skellytracker commit of the package in the progress file.
 4. **Scope.** Write a scope proposal in the progress file:
    - each family, its sizes and its precisions (`fp32`, `fp16`);
    - the upstream library and the version that you plan, with the date that you read it;

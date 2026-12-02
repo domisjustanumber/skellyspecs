@@ -111,5 +111,6 @@ the model addition workflow and of the skills give each of their paths in the ch
   checkout `../freemocap/skellyspecs`, and give `intakes/` of skellytracker as `--root`.
 - The checkout steps of [Where to read the spec](sidecars/where-to-read.md#where-to-read-the-spec)
   check the two checkouts. The commit of the spec text is the commit of the `skellyspecs` checkout.
-  The final report, the end gate and the header fields still have the name "skellytracker commit".
+  A record of a run gives two commits: the skellyspecs commit of the spec text and the skellytracker
+  commit of the package ([ADR-TS5F](../decisions/entries/TS5F-two-commit-fields-skellyspecs-and-skellytracker.md)).
   If a step of this guide does not agree with these paths, stop and ask the user.

@@ -45,7 +45,7 @@ The kit gives the log in `decisions/`, its rules, its first entry and the check
 | 2, step 4 | Each graph change that the user decided ([Graph review](graph-review.md#procedure)). |
 | 2, step 5 | The fp16 conversion, and each cause of an export that is not deterministic. |
 | 2, sidecar steps | The folder of the payload drafts. Each waiver of the user, for example of an `unverified` row. Each family that the user removes from the scope. |
-| End gate | The result of the end gate, with the skellytracker commit and each bundle ID and version. |
+| End gate | The result of the end gate, with the skellyspecs commit of the spec text and the skellytracker commit of the package, and each bundle ID and version. |
 | From the 2.0.0 pre-release | The change from the path source to the exact pin of the release. |
 
 ## Done when

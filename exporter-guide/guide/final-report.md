@@ -9,8 +9,9 @@ name, no absolute path, no host name.
 Write these parts, in this order. Write `none` in a part with no content.
 
 1. **State.** The phase and the step where you stopped, and why: a gate passed, or a stop point.
-2. **Repository.** The branch, the commit, the skellytracker commit of
-   `../freemocap/skellytracker` and the kit commit.
+2. **Repository.** The branch, the commit, the skellyspecs commit of the spec text, the skellytracker commit of the
+   package
+   ([ADR-TS5F](../../decisions/entries/TS5F-two-commit-fields-skellyspecs-and-skellytracker.md)), and the kit commit.
 3. **Scope.** Each family, its sizes and precisions, and the families that the user removed.
 4. **Files.** Each ONNX file of each family: size, batch, precision, `published` and SHA-256.
 5. **Bundles.** For each bundle: the bundle ID, the current version and the state of the latest

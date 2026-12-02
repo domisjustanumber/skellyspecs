@@ -96,7 +96,8 @@ The exporter work of this guide ends when each statement is true for each family
    packed the `model` bundle again, as the response asked.
 3. From the 2.0.0 pre-release, each bundle passed the acceptance gate of the session (the response
    `verified`) before it landed.
-4. The user confirms the gate. A decision entry records it, with the skellytracker commit.
+4. The user confirms the gate. A decision entry records it, with the skellyspecs commit of the
+   spec text and the skellytracker commit of the package.
 
 Rules of the end gate:
 

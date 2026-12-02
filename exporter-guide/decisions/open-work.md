@@ -6,14 +6,9 @@ skellytracker checkout, the step split and the first test run.
 
 These items come from the review of [ADR-8EAB](entries/8EAB-corrections-of-the-guide-from-a-review.md).
 
-- **The commit of the spec text.** The source line of the block for the exporter `AGENTS.md`
-  records the `skellyspecs` commit.
-  [Where to read the spec](../sidecars/where-to-read.md#where-to-read-the-spec) checks the two
-  checkouts, and the commit of the spec text is the `skellyspecs` commit
-  ([ADR-71ZK](../../decisions/entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md)).
-  The final report, the end gate and the intake header still have a field with the name
-  "skellytracker commit". Decide the names of these fields, and how an exporter pins a
-  `skellyspecs` commit. The block has 1,950 of its 2,000 characters.
+- **The pin of the spec text.** An exporter records the `skellyspecs` commit that it read
+  ([ADR-TS5F](../../decisions/entries/TS5F-two-commit-fields-skellyspecs-and-skellytracker.md)). No rule says how an
+  exporter pins a `skellyspecs` commit: it reads the checkout as it is.
 - **The environment of `pack`.** `pack --dry-run` runs in the environment of the `skellyspecs`
   checkout. `pack`
   runs with the `python` of the exporter. The command lines are equal to their home

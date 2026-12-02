@@ -9,7 +9,8 @@ family. Replace each `<...>`. Write `none` in an empty cell.
 ```markdown
 # Graph review: <family>
 
-Exporter commit: <40 hex> · skellytracker commit: <40 hex> · Date: <YYYY-MM-DD>
+Exporter commit: <40 hex> · Date: <YYYY-MM-DD>
+skellyspecs commit of the spec text: <40 hex> · skellytracker commit of the package: <40 hex>
 Upstream: <library> <version>, commit <40 hex>
 Export tool: <tool> <version>, opset <n>, IR version <n>
 

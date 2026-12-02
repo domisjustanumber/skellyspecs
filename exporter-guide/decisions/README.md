@@ -16,6 +16,7 @@ These entries are `accepted`.
 
 | # | Decision | Status |
 |---|----------|--------|
+| [D628](entries/D628-the-block-records-only-the-skellyspecs-commit.md) | The block for the exporter `AGENTS.md` records only the `skellyspecs` commit; the records of a run give the two commits of TS5F | accepted |
 | [8EAB](entries/8EAB-corrections-of-the-guide-from-a-review.md) | Reinstall skellytracker after the checkout moves; the graph review reads each exported batch; EP packs in phase 2a; "workflow phase"; root-only ignore lines | accepted |
 ### Proposed
 

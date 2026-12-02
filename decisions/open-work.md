@@ -18,8 +18,9 @@ task. Delete an item when its work is done. The PR that closes an item records t
     tool command lines name the two checkouts
     ([ADR-71ZK](entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md)). The two
     templates have the two commit fields of [ADR-TS5F](entries/TS5F-two-commit-fields-skellyspecs-and-skellytracker.md).
-    The final report, the end gate, the graph review template and the block of the guide still
-    have the one field "skellytracker commit". The session of the guide changes them.
+    The final report, the end gate and the graph review template of the guide have them too. The
+    block for the exporter `AGENTS.md` has only the `skellyspecs` commit
+    ([ADR-D628](../exporter-guide/decisions/entries/D628-the-block-records-only-the-skellyspecs-commit.md)).
   - The guide stays a draft until an exporter rebuild passes with it. The first test run is the
     rebuild of OpenMMLab-Exporter.
   - The step split ([ADR-71ZK](entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md)):
