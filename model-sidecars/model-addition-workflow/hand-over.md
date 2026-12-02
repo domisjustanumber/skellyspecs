@@ -91,7 +91,9 @@ intakes/
   removes a BOM. It refuses a lone CR.
 
 `vector-runs.yaml` gives the run of the numeric vector cases of each section through your host
-code:
+code. A contributor whose ONNX host is the skellytracker package has no host code. It writes no
+`vector-runs.yaml`, and its bundle does not close the Gate item `vectors`
+([ADR-GNN5](../../decisions/entries/GNN5-no-vector-runs-file-when-the-package-is-the-host.md)). The file has this form:
 
 ```yaml
 exporter: <exporter repo>

@@ -66,6 +66,9 @@ file `intake.md` of a `model` bundle ([Hand-over bundles](hand-over.md#payload))
      bundle. [Payload](hand-over.md#payload) gives the cases that are host runs
      (skellytracker ADR-ESP4).
      Do this also when a reference module of the section already exists.
+     When your ONNX host is the skellytracker package, you have no host code. Then skip this
+     item and write no `vector-runs.yaml`
+     ([ADR-GNN5](../../decisions/entries/GNN5-no-vector-runs-file-when-the-package-is-the-host.md)).
    - Walk the validation checklist (see
      [Validation](validation-and-publishing.md#validation)).
    - Prove parity (see [Parity](parity.md#parity)).

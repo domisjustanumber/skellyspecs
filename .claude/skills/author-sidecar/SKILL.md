@@ -78,7 +78,7 @@ Write these files in a `model` bundle, or in the exporter repo where the table s
 | `intake.md` of the bundle `model-<model>@<contributor>` | Always. One bundle for each family. `<model>` is the `model_id` of the family. |
 | The sidecar, from the sidecar writer code of the exporter | Only when no row is blocking and no row is `unverified`. |
 | A draft of the sidecar, the rule walk and the parity plan, in the intake | When no row is blocking, and a row is `unverified`. The results are provisional. |
-| `vector-runs.yaml` of the bundle | When a section that the model uses has numeric vector cases. |
+| `vector-runs.yaml` of the bundle | When a section that the model uses has numeric vector cases, and the exporter has host code of its own. |
 | The parity script, committed in the exporter repo | When you can run the parity check. |
 | `reference/<section_module>.py` of the bundle | For each section that the exporter implements on its host side and that has no reference implementation. |
 | `example/` of the bundle | When the verdict is `describes`. |
@@ -225,6 +225,8 @@ Do this step when no row is blocking (step 5 of
    ([Payload](../../../model-sidecars/model-addition-workflow/hand-over.md#payload)).
    [4. Vectors](../../../model-sidecars/templates/change-proposal.md#4-vectors) gives the cases
    that the host runs.
+   Skip this step when your ONNX host is the skellytracker package: you have no host code, and
+   you write no `vector-runs.yaml` ([ADR-GNN5](../../../decisions/entries/GNN5-no-vector-runs-file-when-the-package-is-the-host.md)).
 10. Prove parity. Follow [Parity](../../../model-sidecars/model-addition-workflow/parity.md#parity). Fill in
    [Parity proof](../../../model-sidecars/templates/model-intake.md#parity-proof). Fill in each cell
    that you can, also when the result is `to run`: the gates, the test images, the upstream reference

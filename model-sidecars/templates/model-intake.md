@@ -449,6 +449,8 @@ result with the upstream library.
   pass each numeric case of each mode that the model uses. Write `not used` for each other case.
   Record the result of each section in `vector-runs.yaml` of the `model` bundle, as "Payload" in
   `model-sidecars/model-addition-workflow/hand-over.md` says (skellytracker ADR-ESP4).
+- When your ONNX host is the skellytracker package, you have no host implementation. Write that
+  here. Write no `vector-runs.yaml` (`skellyspecs` ADR-GNN5).
 - If a reference implementation of a section exists (`model-sidecars/reference/`), use it or match it.
 - If no reference implementation of a section exists, add the reference-implementation step to your
   plan (see [Proposals and reference files](#proposals-and-reference-files)).

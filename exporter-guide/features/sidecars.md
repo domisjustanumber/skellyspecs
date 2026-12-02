@@ -10,7 +10,7 @@ other rule, follow the link. Do not copy a rule from a linked file into your rep
 ## The ONNX host
 
 The ONNX host is the code that runs the sidecar path: the preprocessing, the ONNX session and the
-decode, exactly as the sidecar declares. The vector runs and the parity run use it.
+decode, exactly as the sidecar declares. The parity run uses it.
 
 - Until the 2.0.0 pre-release is published, the exporter uses the skellytracker package of the
   local checkout `../freemocap/skellytracker` (a user ruling of 2026-11-23).
@@ -117,7 +117,7 @@ item 1). The reference files check only the CPU EP. `certify` checks each GPU EP
 
 ## Done when
 
-- Each vector run and the parity run used the ONNX host of this page, and no host code of the
-  exporter.
+- The parity run used the ONNX host of this page, and no host code of the exporter. No bundle has
+  a `vector-runs.yaml`.
 - Each `model` bundle has `parity/` with one array file for each published size and precision.
 - No bundle and no commit holds an image or an ONNX file.

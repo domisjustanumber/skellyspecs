@@ -43,11 +43,10 @@ entries of this phase.
 4. **Sidecar and parity.** When no row is blocking, do step 5 of the skill
    [`author-sidecar`](../../.claude/skills/author-sidecar/SKILL.md#step-5-write-and-check-the-sidecar),
    with these exporter additions:
-   - The ONNX host of the vector runs and of the parity run is the package of skellytracker
+   - The ONNX host of the parity run is the package of skellytracker
      ([The ONNX host](../features/sidecars.md#the-onnx-host)).
-   - **Stop** before you write `vector-runs.yaml`. The workflow does not say yet how an exporter
-     with the package as its host fills it
-     ([known open items](../sidecars/known-open-items.md#open-items-of-this-guide)). Ask the user.
+   - Skip step 9 of the skill. Write no `vector-runs.yaml`: you have no host code of your own
+     ([ADR-GNN5](../../decisions/entries/GNN5-no-vector-runs-file-when-the-package-is-the-host.md)).
    - For a `simcc` model, fit the score map of each size with the fit procedure. The writer code
      writes `sizes.<size>.score_map`.
    - When row K11 is `new`, write the landmark schema file `landmark_schemas/<name>.yaml` of the
