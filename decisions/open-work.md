@@ -28,11 +28,8 @@ task. Delete an item when its work is done. The PR that closes an item records t
     session which repository does each step, then change the text.
   - CI does not run the tests of the spec tools: the doc checks install only the group `dev`.
 - **The kit** ([ADR-P8EE](entries/P8EE-two-way-kit-sync.md)).
-  - The kit commit `f6e8e414` is not on a remote of freemocap/project yet. Push it there before
-    the first push of this repository that holds `kit.toml`.
   - Three changes of kit text wait for the kit: the key `entry_limit` of
     `tools/check_decision_log.py`, the example term of `tools/tests/test_private_data.py`, and
     `DOC_PATHS` in one test of `tools/tests/test_links.py`.
-    They need a PR to freemocap/project. Its commit subject cites `(skellyspecs ADR-P8EE)`. Then
-    run `uv run python tools/kit_sync.py pull`. The kit template `bootstrap/kit.toml` also needs
-    the comment line of the new key.
+    They are in a draft PR of the kit: PR 2 of the fork of freemocap/project, against the kit
+    branch. After its merge, run `uv run python tools/kit_sync.py pull`.
