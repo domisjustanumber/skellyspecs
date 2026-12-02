@@ -24,7 +24,7 @@ PYTHON_VERSION = "3.13.18"  # The Python of the doc checks in CI (.python-versio
 RULES_ENTRY_LINK = "[ADR-0001](decisions/entries/0001-decision-log-agents-md-and-private-data.md)"  # The entry of the rules of the log, of plans/ and of private data.
 
 [check_decision_log]
-module_logs = ["recording-files/decisions", "model-sidecars/decisions", "tracker-pipelines/decisions", "exporter-guide/decisions"]
+module_logs = ["recording-files/decisions", "model-sidecars/decisions", "tracker-pipelines/decisions", "exporter-guide/decisions", "research/decisions"]
 target_branch = "main"
 # The entries 0008 to 0012 of model-sidecars/ are older than the entry limit of skellytracker (ADR-4W0X).
 last_unlimited_entry = 25
@@ -39,12 +39,14 @@ doc_paths = ["README.md", "recording-files/", "tracker-pipelines/", "model-sidec
 # A proposal record is a frozen byte copy of a bundle. Its links name the spec as it was then.
 skipped_folders = ["model-sidecars/proposals/", "tracker-pipelines/proposals/"]
 
+[check_references]
+
 [check_camera_media]
 golden_paths = ["recording-files/golden/"]  # The golden folders of the take-folder spec.
 
 # The table [kit] is written by tools/kit_sync.py pull and propose. Do not edit it.
 [kit]
-commit = "fec4d0fafc9691c8388d08120fa42207b6ceae59"
+commit = "659d99d7a200d49423ba332726d5555855c34ffb"
 values = "4e7ccfb9a472063ff78c6a2ba2552c2d79dd71cc684e68378693b9969cd8b7fe"
 
 [kit.hashes]
@@ -65,8 +67,10 @@ values = "4e7ccfb9a472063ff78c6a2ba2552c2d79dd71cc684e68378693b9969cd8b7fe"
 "AGENTS.md#private-data" = "f13dd3410ac80f8dea8f5d422159afb8140d7588cd63632760f5951b1490a020"
 "AGENTS.md#push-and-attribution" = "4b558027814228f23ca2e368faaf6f6adee0ca65830559477062c24effe2ecab"
 "AGENTS.md#skills" = "335384096aeb7c85b3ff96277e9f652787fae6db7953b631dc4429f0092adbe1"
+"AGENTS.md#sources" = "1961b2bd26fc1e534e7822f185b8744d40970279485a73413ac93a31a618a803"
 "AGENTS.md#tool-calls" = "9952d10d703cd9e1c93a8ac57809adb428db46e7afd85c3ef486f04ac79186a3"
 "AGENTS.md#writing-rules" = "abbd8c642d92191178e2305ba75a462de3b001a53365e5b5316aa004284cf879"
+"CITATIONS.md" = "f71514e06e91a014838ee969f101dd65cfec0dbeca3c0cd9cfba3b4c226ea457"
 "decisions/README.md#reading-rules" = "e3626a0190ff72885a529700b7166dc301f9cc336940c002a02fadc23b790fc4"
 "decisions/evidence.md#evidence-intro" = "b59149330913b70baf3ef90ed1702dfc262f0766bf2850b84d2e608f266c7cdd"
 "decisions/historical.md#historical-intro" = "01d42a29ca311bb750f0bf614b79de414cf96cd039dc1349bab394db7040e2d1"
@@ -77,8 +81,10 @@ values = "4e7ccfb9a472063ff78c6a2ba2552c2d79dd71cc684e68378693b9969cd8b7fe"
 "tools/check_line_ends.py" = "c8ddfb6cf72133c6f3d6691ff919a0ae4504b6891c308b17e32d6b16a1edddd2"
 "tools/check_links.py" = "cb32fa8513010058711ecee52ac5b0ddd1688878393cddda31eeb44223b53969"
 "tools/check_private_data.py" = "efb2f18b02f6cca2df80ab304e531c9d9dd6760536dbfe0962fbb21baa5a43a5"
+"tools/check_references.py" = "ed17d107818e4baef6029729556ad5c4c7b1b4c41296917d47cfbd386ec1112d"
 "tools/kit_config.py" = "d030e5614f1ae4209438b7ca8581defa952b7fc9b018638c5e065228455746c7"
 "tools/kit_sync.py" = "9f14084b82b0e8f5b58992d6e6a9b6c832db640e072c94ae95207b5917a2fc1e"
+"tools/test_references.py" = "f70f71805bacc4525a32222fb5e18e0f48e18aec48c36a8acc318e9b0ca8b194"
 "tools/tests/conftest.py" = "c75d4f61e97a6b96e3ce9b67641621459e51ff29ddaf0095282ce0d77d2d11ee"
 "tools/tests/test_camera_media.py" = "f5296c9f74bd054eb9799313315d1c2517cf21a836348b8406418df641ef711b"
 "tools/tests/test_check_ai_attribution.py" = "f197963b5b68005e7949d5e553a098e3f23ce7bbf2944a19f7b178bbdece45da"
@@ -87,3 +93,4 @@ values = "4e7ccfb9a472063ff78c6a2ba2552c2d79dd71cc684e68378693b9969cd8b7fe"
 "tools/tests/test_line_ends.py" = "da6929899ad275bfb756c37afa39e5c0e8ce7fd82af4ff493bff1ecd6373dbce"
 "tools/tests/test_links.py" = "3261f5ea4f46120a0fc0e111836f9e72cd2fcc7d5e9b8d0f207569015a1a3bce"
 "tools/tests/test_private_data.py" = "554941bd3fdab2507cb03d1bb2089e2e43769950f0a783d753527067f28ffd82"
+"tools/tests/test_references_repo.py" = "c23c8899be0fff1d764ee962280543d6ffaf790854615219b8ffc802fdeb3f0b"

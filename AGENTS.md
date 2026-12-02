@@ -25,8 +25,9 @@ can implement a spec from its text alone.
 | `tracker-pipelines/` | Module: the pipeline spec of skellytracker ([`AGENTS.md`](tracker-pipelines/AGENTS.md)) |
 | `model-sidecars/` | Module: the model sidecar spec of skellytracker ([`AGENTS.md`](model-sidecars/AGENTS.md)) |
 | `exporter-guide/` | Module: the draft guide for model exporters ([`AGENTS.md`](exporter-guide/AGENTS.md)) |
+| `research/` | Module: the research notes and their sources ([`AGENTS.md`](research/AGENTS.md)) |
 | `decisions/` | The root decision log ([`README.md`](decisions/README.md)) and its open work ([`open-work.md`](decisions/open-work.md)): the decisions for the whole repository |
-| `tools/` | Each tool of each module, with its tests in `tools/tests/`: the doc checks `check_decision_log.py`, `check_links.py`, `check_private_data.py`, `check_ai_attribution.py`, `check_camera_media.py`, `check_line_ends.py` and `check_spec_traceability.py`, the kit sync `kit_sync.py`, `make_golden.py` with `goldgen/`, and the spec tools of the two skellytracker specs: `intake_bundle.py`, `make_vectors.py` with `vector_form.py` and `vector_formulas/`, `sidecar_trace.py`, `sidecar_refs.py`, `make_pipeline_schema.py`, `make_parity_sample.py` and `check_ste_tokens.py` |
+| `tools/` | Each tool of each module, with its tests in `tools/tests/`: the doc checks `check_decision_log.py`, `check_links.py`, `check_private_data.py`, `check_ai_attribution.py`, `check_camera_media.py`, `check_line_ends.py`, `check_references.py` and `check_spec_traceability.py`, the kit sync `kit_sync.py`, `make_golden.py` with `goldgen/`, and the spec tools of the two skellytracker specs: `intake_bundle.py`, `make_vectors.py` with `vector_form.py` and `vector_formulas/`, `sidecar_trace.py`, `sidecar_refs.py`, `make_pipeline_schema.py`, `make_parity_sample.py` and `check_ste_tokens.py` |
 | `kit.toml` | The values of this repository for the tools, and the kit commit that it took ([section 4](#4-project-rules)) |
 | `.claude/skills/` | The skills. Git tracks this folder. |
 | `plans/` | A local working folder. Git ignores it. |
@@ -146,6 +147,28 @@ A commit message cannot hold a working link. In the commit body, write `ADR-<ID>
 Cite an entry of another repository with the repository name and `ADR-<ID>`. Also link it with a
 full-SHA permalink when the entry is on the default branch of that repository
 (see the [Rules](.claude/skills/change-decision-log/SKILL.md#rules)).
+<!-- /kit -->
+
+<!-- kit:sources -->
+Cite each source in the form of its kind:
+
+- An external document, for example a paper, a vendor page, a docs page, a README, a licence or a
+  model card: a citation marker and an entry in a bibliography file.
+  [`CITATIONS.md`](CITATIONS.md) gives the form of a marker and of an entry.
+- A measurement: the decision entry that holds it. Its script is in `scripts/` of the log of that
+  entry.
+- Code: a permalink that pins a full commit SHA.
+
+`references.bib` in the repository root and each decision log outside `research/` hold only the
+source of a published or decided thing.
+Research-only work goes in `research/`: its note, and its sources in `research/references.bib`.
+Only a file under `research/` cites an entry of `research/references.bib`.
+A key is in one of the two bibliography files only.
+When the work of a research note is decided, move its sources to `references.bib` in the commit of
+the decision entry. Keep each key.
+`research/` is a module. Its `AGENTS.md` gives the rules of a research note. Its decision log is in
+`research/decisions/`.
+`uv run pytest tools/tests` checks the markers and the two bibliography files.
 <!-- /kit -->
 A root tool that only one module uses counts as a file of that module
 ([ADR-YYP7](decisions/entries/YYP7-skellyspecs-one-repository-for-the-specs.md) item 4).
