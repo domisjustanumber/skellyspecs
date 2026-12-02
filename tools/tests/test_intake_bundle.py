@@ -1528,6 +1528,10 @@ def test_a_node_proposal_link_resolves_from_the_pipeline_record_path(tmp_path: P
         ib.pack(payload(tmp_path / "s", {"proposal.md": text}), proposal_fields(name="gate-y"), root, cwd=tmp_path)
 
 
+# One image of the standard parity image set (ADR-Z6JT).
+STANDARD_IMAGE = yaml.safe_load((ib.REPO_ROOT / ib.PARITY_IMAGES).read_text(encoding="utf-8"))["images"][0]
+
+
 def parity_folder(tmp_path: Path, **arrays: np.ndarray) -> Path:
     folder = tmp_path / "parity"
     folder.mkdir()
@@ -1535,7 +1539,7 @@ def parity_folder(tmp_path: Path, **arrays: np.ndarray) -> Path:
     manifest = {
         "parity_format": 1, "exporter": "OpenMMLab-Exporter", "commit": SOURCE, "script": "decisions/scripts/p.py",
         "upstream": {"library": "mmdet", "version": "3.3.0"}, "onnx_runtime": "1.31.1", "seed": 7,
-        "images": [{"key": "a", "source": "coco-val2017", "id": 87038, "sha256": "b" * 64, "stop_gap": True},
+        "images": [{"key": "a", "source": "coco-val2017", "id": STANDARD_IMAGE["id"], "sha256": STANDARD_IMAGE["sha256"], "stop_gap": True},
                    {"key": "b", "made": {"op": "crop", "from": ["a"], "box": [0, 0, 2, 2]}, "pixels_sha256": "c" * 64, "stop_gap": True}],
         "files": [{"path": "m.fp32.npz", "sha256": ib.sha256((folder / "m.fp32.npz").read_bytes()),
                    "raw_limit": {"boxes": 0.05}, "final_limit": {"box": 1.8, "score": 0.02}, "inputs": {"a": "d" * 64}}],
@@ -1555,6 +1559,27 @@ def test_the_parity_check_reads_the_manifest_and_each_array_file(tmp_path: Path)
         "m.fp32.npz: not a readable .npz file",
         "frame.png: not parity.yaml and not an array file of parity.yaml",
     ]
+
+
+def test_the_parity_check_refuses_an_image_that_is_not_in_the_standard_set(tmp_path: Path) -> None:
+    """A dataset image needs the id and the sha256 of the list, and `from` of a made image names an image of the list."""
+    folder = parity_folder(tmp_path)
+    manifest = yaml.safe_load((folder / "parity.yaml").read_text(encoding="utf-8"))
+    crop = manifest["images"][1]
+    manifest["images"] += [
+        {**manifest["images"][0], "key": "wrong-hash", "sha256": "b" * 64},
+        {**manifest["images"][0], "key": "wrong-id", "id": -1},
+        {**crop, "key": "by-id", "made": {**crop["made"], "from": [STANDARD_IMAGE["id"]]}},
+        {**crop, "key": "by-list-key", "made": {**crop["made"], "from": [STANDARD_IMAGE["key"]]}},
+        {**crop, "key": "unknown", "made": {**crop["made"], "from": ["wrong-hash"]}},
+    ]
+    (folder / "parity.yaml").write_text(yaml.safe_dump(manifest), encoding="utf-8")
+    assert ib.parity_problems(folder, yaml) == [
+        f"parity.yaml images[3] is not an image of {ib.PARITY_IMAGES}, with its source, id and sha256",
+        f"parity.yaml images[4] is not an image of {ib.PARITY_IMAGES}, with its source, id and sha256",
+        f"parity.yaml images[7]: from 'wrong-hash' is not an image of {ib.PARITY_IMAGES}",
+    ]
+    assert ib.parity_problems(folder, yaml, repo=tmp_path) == [f"{ib.PARITY_IMAGES} is not a readable list of the standard parity image set"]
 
 
 def test_the_parity_check_refuses_an_object_array_and_a_bad_manifest(tmp_path: Path) -> None:

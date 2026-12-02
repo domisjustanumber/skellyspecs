@@ -28,8 +28,4 @@ task. Delete an item when its work is done. The PR that closes an item records t
     - Tell skellytracker when the text is final. It then deletes or shortens its copies of the
       four skills.
 - **The standard parity image set** ([ADR-Z6JT](entries/Z6JT-standard-parity-image-set.md)).
-  - `verify` of `tools/intake_bundle.py` does not check a `parity.yaml` against
-    `model-sidecars/model-addition-workflow/parity-images.yaml` yet: a dataset image must be in
-    the list with its `id` and `sha256`, and each image of `from` of a made image must be in the
-    list. The check needs a test.
   - A set of frames that freemocap records replaces the COCO images.

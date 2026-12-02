@@ -89,8 +89,10 @@ Do this procedure for step 1 of phase 3.
    hand. Tell the user that the exporter must change, or that the spec needs a proposal.
 6. Add the new guidance of the intake to the "Authoring guidance" heading of each section that it is
    about. Do the steps of [Guidance](spec-edit-rules.md#guidance).
-7. Land `vector-runs.yaml` of the bundle
-   ([Payload](../../../model-sidecars/model-addition-workflow/hand-over.md#payload)). Do this
+7. Land `vector-runs.yaml` of the bundle, when the bundle has the file
+   ([Payload](../../../model-sidecars/model-addition-workflow/hand-over.md#payload)). A contributor
+   whose host is the skellytracker package writes no such file
+   ([ADR-GNN5](../../../decisions/entries/GNN5-no-vector-runs-file-when-the-package-is-the-host.md)). Do this
    step also for a `model` bundle of another verdict, and for a bundle of procedure C. For each item
    of `runs`:
    - If an earlier commit of this session changed the vector file of the section, run `verify` on

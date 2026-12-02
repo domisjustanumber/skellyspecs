@@ -1356,6 +1356,8 @@ PARITY_ARRAY_FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*\.(fp32|fp16)\.npz$")
 PARITY_KEYS = {"parity_format", "exporter", "commit", "script", "upstream", "onnx_runtime", "seed", "images", "files"}
 PARITY_FILE_KEYS = {"path", "sha256", "raw_limit", "final_limit", "inputs"}
 PARITY_IMAGE_KEYS = ({"key", "source", "id", "sha256", "stop_gap"}, {"key", "made", "pixels_sha256", "stop_gap"})
+# The standard parity image set (ADR-Z6JT): the only dataset images of a `parity.yaml`.
+PARITY_IMAGES = f"{SPEC}/model-addition-workflow/parity-images.yaml"
 
 
 def _npz_problems(path: Path) -> list[str]:
@@ -1377,11 +1379,46 @@ def _npz_problems(path: Path) -> list[str]:
     return []
 
 
-def parity_problems(folder: Path, yaml) -> list[str]:  # noqa: ANN001
+def _image_set_problems(images: list, yaml, repo: Path) -> list[str]:  # noqa: ANN001
+    """Return the findings of the images of a `parity.yaml` against the standard parity image set (ADR-Z6JT).
+
+    A dataset image must be in the list `PARITY_IMAGES`, with the `source`, the `id` and the
+    `sha256` of the list. Each item of `from` of a made image must be an image of the list: a key
+    or an `id` of the list, or the key of a dataset image of the manifest.
+    """
+    try:
+        listed, problem = _load_yaml(repo, PARITY_IMAGES, yaml)
+    except OSError:
+        listed, problem = None, PARITY_IMAGES
+    if problem or not isinstance(listed, dict) or not isinstance(listed.get("images"), list):
+        return [f"{PARITY_IMAGES} is not a readable list of the standard parity image set"]
+    by_id = {image["id"]: image for image in listed["images"]}
+    names = {image["key"] for image in listed["images"]} | set(by_id)
+    problems = []
+    for number, image in enumerate(images, 1):
+        if not isinstance(image, dict) or set(image) not in PARITY_IMAGE_KEYS:
+            continue  # the key check of `parity_problems` reports it
+        if "source" in image:
+            known = by_id.get(image["id"])
+            if image["source"] != listed["source"] or known is None or known["sha256"] != image["sha256"]:
+                problems.append(f"parity.yaml images[{number}] is not an image of {PARITY_IMAGES}, with its source, id and sha256")
+            else:
+                names.add(image["key"])
+    for number, image in enumerate(images, 1):
+        made = image.get("made") if isinstance(image, dict) and set(image) in PARITY_IMAGE_KEYS else None
+        sources = made.get("from", []) if isinstance(made, dict) else []
+        for source in sources if isinstance(sources, list) else [sources]:
+            if not isinstance(source, (str, int)) or source not in names:
+                problems.append(f"parity.yaml images[{number}]: from {source!r} is not an image of {PARITY_IMAGES}")
+    return problems
+
+
+def parity_problems(folder: Path, yaml, repo: Path = REPO_ROOT) -> list[str]:  # noqa: ANN001
     """Return the findings of the reference files in `folder`: a `parity/` folder or its tracked copy (ADR-T41E).
 
     The folder holds `parity.yaml` and one `<size>.<precision>.npz` for each item of `files`. Each
     array file has the SHA-256 of its item, is 256 KiB or smaller and holds only numeric arrays.
+    Each dataset image is an image of the standard parity image set (`_image_set_problems`).
     The function uses only the standard library and YAML. It loads no array and runs no code.
     """
     names = sorted(path.relative_to(folder).as_posix() for path in folder.rglob("*") if path.is_file())
@@ -1398,6 +1435,7 @@ def parity_problems(folder: Path, yaml) -> list[str]:  # noqa: ANN001
             problems.append(f"parity.yaml images[{number}] must have the keys of a dataset image or of a made image")
         elif not SHA64.match(str(image.get("sha256", image.get("pixels_sha256")))):
             problems.append(f"parity.yaml images[{number}] must have a SHA-256 of 64 hex digits")
+    problems += _image_set_problems(data["images"], yaml, repo)
     listed = set()
     for number, item in enumerate(data["files"], 1):
         if not isinstance(item, dict) or set(item) != PARITY_FILE_KEYS or not PARITY_ARRAY_FILE.match(str(item["path"])):

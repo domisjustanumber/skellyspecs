@@ -149,7 +149,7 @@ files:
   dataset image from its local copy of the dataset, and it makes a made image.
 - A dataset image of the manifest must be an image of [`parity-images.yaml`](parity-images.yaml),
   with the `id` and the `sha256` of that list. Each image of `from` of a made image must be an
-  image of that list. No tool checks this rule yet. The session checks it by hand.
+  image of that list. `verify` of `tools/intake_bundle.py` checks this rule.
 - `stop_gap: true` marks an image that is not a frame of a freemocap recording. The standard set
   is a stop-gap. A set of frames that freemocap records replaces it as a new version of
   `parity-images.yaml`. Then a new bundle version gives the new images. The format does not change.
