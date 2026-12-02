@@ -23,10 +23,5 @@ task. Delete an item when its work is done. The PR that closes an item records t
     ([ADR-D628](../exporter-guide/decisions/entries/D628-the-block-records-only-the-skellyspecs-commit.md)).
   - The guide stays a draft until an exporter rebuild passes with it. The first test run is the
     rebuild of OpenMMLab-Exporter.
-  - The step split ([ADR-71ZK](entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md)):
-    the commands, the checkouts and the session steps of the skills and the workflow agree with
-    it. This work stays:
-    - Tell skellytracker when the text is final. It then deletes or shortens its copies of the
-      four skills.
 - **The standard parity image set** ([ADR-Z6JT](entries/Z6JT-standard-parity-image-set.md)).
   - A set of frames that freemocap records replaces the COCO images.
