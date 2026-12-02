@@ -106,7 +106,7 @@ does not implement is a gap: its proposal holds `skellytracker.patch` (step 6).
    [Where to read the spec](../../../exporter-guide/sidecars/where-to-read.md#where-to-read-the-spec). Get the
    commit of the checkout
    ([The commit of the spec text](../../../model-sidecars/model-addition-workflow/reading-the-spec.md#the-commit-of-the-spec-text)).
-3. If the checkout does not exist, or it is not on the branch `dom/sidecars-pipelines-jpegs`, stop.
+3. If a checkout does not exist, or it is not on its branch (`main` for `skellyspecs`, `dom/sidecars-pipelines-jpegs` for skellytracker), stop.
    Ask the user what to do.
 4. Read the [model addition workflow](../../../model-sidecars/model-addition-workflow/README.md#model-addition-workflow) and
    [Read the spec](../../../model-sidecars/model-addition-workflow/reading-the-spec.md#read-the-spec) before your first intake.
@@ -124,7 +124,7 @@ does not implement is a gap: its proposal holds `skellytracker.patch` (step 6).
 3. Follow [How to use this template](../../../model-sidecars/templates/model-intake.md#how-to-use-this-template).
 4. Fill in [Inputs before you start](../../../model-sidecars/templates/model-intake.md#inputs-before-you-start).
 5. Fill in the [Header](../../../model-sidecars/templates/model-intake.md#header). Write the
-   skellytracker commit from step 1.
+   `skellyspecs` commit from step 1.
 
 ### Step 3: Fill in the property table
 
@@ -315,7 +315,7 @@ Do this step for every final verdict, also after step 6. Follow
 
 | Condition | Action |
 |---|---|
-| The checkout does not exist, or it is not on the branch `dom/sidecars-pipelines-jpegs`. | Stop. Ask the user what to do. |
+| A checkout does not exist, or it is not on its branch (`main` for `skellyspecs`, `dom/sidecars-pipelines-jpegs` for skellytracker). | Stop. Ask the user what to do. |
 | A row is blocking, also when other rows are `unverified`. | Do not write the sidecar. Run `propose-sidecar-change` (step 6). Then do steps 7 and 8, and stop. |
 | No row is blocking, and you cannot get the evidence of an `unverified` row. | Do steps 5, 7 and 8 with provisional results. The final verdict is `pending`. |
 | Parity fails while every row is `exact` or `out of scope`. | Go back to step 3. Do not make the tolerance larger. |

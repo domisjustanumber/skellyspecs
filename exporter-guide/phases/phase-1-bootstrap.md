@@ -19,7 +19,7 @@ Outputs: a repository on its branch with the kit files, a decision log with its 
    [Where to read the spec](../sidecars/where-to-read.md#where-to-read-the-spec). Get the commit
    of the checkout
    ([The commit of the spec text](../../model-sidecars/model-addition-workflow/reading-the-spec.md#the-commit-of-the-spec-text)).
-   **Stop** if the checkout does not exist or is not on the branch `dom/sidecars-pipelines-jpegs`.
+   **Stop** if a checkout does not exist or is not on its branch.
 3. **Repository and branch.** The user names the repository and the branch.
    - For a new repository, the user makes it. Do not make a remote repository yourself.
    - For a rebuild, make a new branch with no history: `git switch --orphan <branch>`. Do not read

@@ -7,15 +7,15 @@ skellytracker checkout, the step split and the first test run.
 These items come from the review of [ADR-8EAB](entries/8EAB-corrections-of-the-guide-from-a-review.md).
 
 - **The commit of the spec text.** The source line of the block for the exporter `AGENTS.md`
-  records the `skellyspecs` commit. The final report, the end gate, the intake header and
-  [Where to read the spec](../sidecars/where-to-read.md#where-to-read-the-spec) record and check
-  only the skellytracker commit and branch. Decide how an exporter pins a `skellyspecs` commit,
-  with the step split of the root open work. The block has 1,950 of its 2,000 characters.
-- **Two copies of three tools.** `tools/intake_bundle.py`, `tools/make_vectors.py` and
-  `tools/sidecar_refs.py` are in skellytracker and in `skellyspecs`. The copies differ in their
-  spec paths. [Commands](../features/sidecars.md#commands) runs the skellytracker copies. Name one
-  copy for each command, with the step split of the root open work.
-- **The environment of `pack`.** `pack --dry-run` runs in the environment of the checkout. `pack`
+  records the `skellyspecs` commit.
+  [Where to read the spec](../sidecars/where-to-read.md#where-to-read-the-spec) checks the two
+  checkouts, and the commit of the spec text is the `skellyspecs` commit
+  ([ADR-71ZK](../../decisions/entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md)).
+  The final report, the end gate and the intake header still have a field with the name
+  "skellytracker commit". Decide the names of these fields, and how an exporter pins a
+  `skellyspecs` commit. The block has 1,950 of its 2,000 characters.
+- **The environment of `pack`.** `pack --dry-run` runs in the environment of the `skellyspecs`
+  checkout. `pack`
   runs with the `python` of the exporter. The command lines are equal to their home
   ([Pack a version](../../model-sidecars/model-addition-workflow/hand-over.md#pack-a-version)).
   Change the home first.

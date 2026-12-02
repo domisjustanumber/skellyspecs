@@ -8,7 +8,8 @@ description: Use this skill in skellytracker when you land a pipeline bundle or 
 This skill uses ASD-STE100 Simplified Technical English.
 
 This skill lands the contributions of [Pipeline contributions](../../../tracker-pipelines/contributions.md).
-It runs only in skellytracker. The user decides each acceptance. The bundle rules are in
+The session of this repository does its steps. A step that runs the skellytracker package is a step
+of the skellytracker session ([ADR-71ZK](../../../decisions/entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md)). The user decides each acceptance. The bundle rules are in
 [Hand-over bundles](../../../model-sidecars/model-addition-workflow/hand-over.md)
 (skellytracker ADR-3SF2 item 7;
 skellytracker ADR-271H). The rules of
@@ -27,8 +28,8 @@ skellytracker ADR-271H). The rules of
 
 ## Procedure A: land a pipeline bundle
 
-1. Run `uv run python -B tools/intake_gate.py verify <bundle id>`. It also runs the load checks of
-   the package on the pipeline file. Each finding gives the response
+1. The skellytracker session runs `uv run python -B tools/intake_gate.py verify <bundle id>` in
+   skellytracker. It also runs the load checks of the package on the pipeline file. Each finding gives the response
    `needs-contributor`. If a `depends_on` bundle has not landed, the response is `waiting`, with that
    bundle in `waiting_on`.
 2. Ask the user to accept the pipeline. Use the form of
@@ -38,7 +39,7 @@ skellytracker ADR-271H). The rules of
    `tracker-pipelines/examples/`. After stage 1.10, the target is `core/model_zoo/pipelines/`, with a
    test that loads the pipeline by its key and runs one frame.
 4. Add the entry of the file to `tracker-pipelines/inventory.yaml`, with `bundle: <bundle id>@v<k>`.
-5. Run `uv run python tools/run_checks.py`. `tools/tests/test_pipeline_schema.py` validates each
+5. Run `uv run --group golden --group specs pytest`. `tools/tests/test_pipeline_schema.py` validates each
    example with the reference model.
 6. Put the file and its inventory entry in one non-spec commit. Then write the response `landed`
    with the commit subject
@@ -76,13 +77,13 @@ and its entry is in the pipeline log.
    ```
 
 5. Apply part 7: change each pipeline file that the change makes invalid.
-6. Run `uv run python tools/run_checks.py`. Put the change in one content commit.
+6. Run `uv run --group golden --group specs pytest`. Put the change in one content commit.
 7. Make the non-spec commit on top of the content commit. Do steps 14, 15, 18 and 19 of
    Procedure B of `change-sidecar-spec`, with the pipeline paths. Step 19 absorbs the entry of the
    pipeline log when the absorb documents state each of its rules
    (skellytracker ADR-W823).
    Steps 16 and 17 do not apply: a node proposal has no intake and names no model. Run
-   `uv run python tools/run_checks.py`.
+   `uv run --group golden --group specs pytest`.
 8. Do step 20 of Procedure B of `change-sidecar-spec`, without its first sentence. Write the
    response `landed` for each bundle of the proposal. Procedure E reads the records in
    `tracker-pipelines/proposals/` and the Proposed table of the pipeline log.

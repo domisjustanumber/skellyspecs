@@ -70,7 +70,7 @@ that is missing in part 1.
 
 In skellytracker:
 
-- the proposal bundles in `intakes/`. `uv run --no-sync python -B tools/intake_bundle.py list --root intakes` lists them
+- the proposal bundles in `intakes/`. `uv run --group specs --no-sync python -B tools/intake_bundle.py list --root ../skellytracker/intakes` lists them
   ([Session steps](../../../model-sidecars/model-addition-workflow/hand-over.md#session-steps)).
 
 A gap that a skellytracker session finds goes on the spec-defect list of the
@@ -97,7 +97,7 @@ A contributor writes its proposal bundle.
    [Where to read the spec](../../../exporter-guide/sidecars/where-to-read.md#where-to-read-the-spec). Get the
    commit of the checkout
    ([The commit of the spec text](../../../model-sidecars/model-addition-workflow/reading-the-spec.md#the-commit-of-the-spec-text)).
-2. If the checkout does not exist, or it is not on the branch `dom/sidecars-pipelines-jpegs`, stop.
+2. If a checkout does not exist, or it is not on its branch (`main` for `skellyspecs`, `dom/sidecars-pipelines-jpegs` for skellytracker), stop.
    Ask the user what to do.
 3. Find your model in
    [Scope of this revision](../../../model-sidecars/changelog.md#scope-of-this-revision). If it
@@ -193,6 +193,10 @@ A contributor writes its proposal bundle.
 
 ## Procedure in skellytracker
 
+The session of `skellyspecs` does this procedure, from the root of `skellyspecs`. The heading keeps
+its name. The bundles are in `intakes/` of the skellytracker checkout `../skellytracker`. The
+skellytracker session writes each response file ([ADR-71ZK](../../../decisions/entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md)).
+
 ### Step 1: Prepare
 
 1. Read [section 4](../../../AGENTS.md#4-project-rules) and
@@ -224,7 +228,7 @@ A contributor writes its proposal bundle.
 
 ### Step 3: Copy the proposal into the spec folder
 
-1. Run `uv run --no-sync python -B tools/intake_bundle.py record <bundle id> --root intakes`. It copies the
+1. Run `uv run --group specs --no-sync python -B tools/intake_bundle.py record <bundle id> --root ../skellytracker/intakes`. It copies the
    current version folder `v<k>/` byte for byte to `model-sidecars/proposals/<slug>/`, and a
    contribution to `model-sidecars/proposals/<slug>/contributions/<contributor>/`
    ([Tracked records](../../../model-sidecars/model-addition-workflow/hand-over.md#tracked-records)). Do not copy
@@ -292,7 +296,7 @@ A contributor writes its proposal bundle.
 
 1. Do not change the spec text, the changelog, the vectors or the examples. They come after the user
    accepts the proposal.
-2. Run `uv run python tools/run_checks.py`. It must pass.
+2. Run `uv run --group golden --group specs pytest`. It must pass.
 3. The proposal file and the entry are a non-spec change. Put them in a non-spec PR
    ([section 6](../../../AGENTS.md#6-git-rules) of `AGENTS.md`).
 4. Stop. Tell the user the entry number. Ask the decision in the form of
@@ -339,7 +343,7 @@ until the record is current.
 
 | Condition | Action |
 |---|---|
-| The checkout does not exist, or it is not on the branch `dom/sidecars-pipelines-jpegs` (exporter repo). | Stop. Ask the user what to do. |
+| A checkout does not exist, or it is not on its branch (`main` for `skellyspecs`, `dom/sidecars-pipelines-jpegs` for skellytracker) (exporter repo). | Stop. Ask the user what to do. |
 | You packed the proposal bundles (exporter repo). | Stop. Report to the user. |
 | A proposal bundle has a missing part or a `verify` finding (skellytracker). | Write the response `needs-contributor`. Do not write the part yourself. |
 | You wrote the `proposed` entry (skellytracker). | Stop. The user accepts or rejects the proposal. A met [conditional acceptance](../../../model-sidecars/model-addition-workflow/hand-over.md#conditional-acceptance) is the acceptance of the user. |

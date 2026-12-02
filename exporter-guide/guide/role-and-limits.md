@@ -86,7 +86,7 @@ recommendation.
 
 | Stop point | What to do |
 |---|---|
-| The checkout does not exist, or it is not on the branch `dom/sidecars-pipelines-jpegs`. | Ask the user. Do not change the branch. |
+| A checkout does not exist, or it is not on its branch (`main` for `skellyspecs`, `dom/sidecars-pipelines-jpegs` for skellytracker). | Ask the user. Do not change the branch. |
 | Phase 1, step 4: the scope and the questions of the bootstrap kit. | Ask the user to approve the scope and to answer each kit question. |
 | An upstream library does not run on Python 3.13, and you find no other route. | Ask the user. Do not use an older Python. |
 | No upstream tool can give the reference output of the source model. | Ask the user. |

@@ -18,17 +18,21 @@ task. Delete an item when its work is done. The PR that closes an item records t
     `tools/sidecar_trace.py` and `reference_problems` of `tools/intake_bundle.py`. Add the test.
   - The exporter guide ([ADR-NRH7](entries/NRH7-import-of-the-exporter-guide.md)): the pages of the
     guide, of the model addition workflow and of the skills give the paths of the spec folders, the
-    guide and the skills in the checkout `../freemocap/skellyspecs`. The checkout steps of
-    `exporter-guide/sidecars/where-to-read.md`, the headings "The branch", "The commit of the
-    spec text", "Path bases" and "Links to the spec" of
-    `model-sidecars/model-addition-workflow/reading-the-spec.md` and the tool command lines still
-    name only skellytracker. Change these texts with the step split of the item below.
+    guide and the skills in the checkout `../freemocap/skellyspecs`. The checkout steps and the
+    tool command lines name the two checkouts
+    ([ADR-71ZK](entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md)). The header
+    fields of the templates, the final report and the end gate of the guide still have the name
+    "skellytracker commit" (the open work of the guide log).
   - The guide stays a draft until an exporter rebuild passes with it. The first test run is the
     rebuild of OpenMMLab-Exporter.
-  - The four moved skills and the workflow files still give steps "in skellytracker" and name
-    tools that stay there (`tools/run_checks.py`, `tools/sidecar_trace_package.py`,
-    `tools/intake_gate.py`, `tools/check_ste_tokens.py`). Change the text to this split: a step
-    that runs the skellytracker package stays in skellytracker, with `intakes/` and the session
-    steps on a bundle. A step that reads or changes only spec text, vectors, bundles or records
-    is a step of this repository. A landing has two commits: first the spec commit here, then
-    the pin and the package commit in skellytracker. Tell skellytracker when the text is final.
+  - The step split ([ADR-71ZK](entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md)):
+    the commands, the checkouts and the session steps of the skills and the workflow agree with
+    it. This work stays:
+    - The procedures of the skills `change-sidecar-spec` and `change-pipeline-spec` are not yet
+      examined step by step. Each step that copies a file into the package, or that names the
+      implementation plan, is a step of skellytracker.
+    - The meaning of the state `landed` in
+      `model-sidecars/model-addition-workflow/hand-over.md` still names the working branch of
+      skellytracker. The user decides it.
+    - Tell skellytracker when the text is final. It then deletes or shortens its copies of the
+      four skills.

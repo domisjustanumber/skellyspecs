@@ -510,6 +510,13 @@ resolution: {...}                         # required for rejected and resolved-o
 
 The session starts only when the user asks for it.
 
+Two sessions do these steps ([ADR-71ZK](../../decisions/entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md)). The session of `skellyspecs` does
+step 1, `verify` of `tools/intake_bundle.py` in step 2, and the steps 3, 4 and 7. It runs each tool
+from the root of `skellyspecs`, with `--root ../skellytracker/intakes`. The skellytracker session
+does `verify` of its `tools/intake_gate.py` in step 2 for a bundle with a pipeline file or a patch,
+step 5 and the response files of step 6. For a `proposal` bundle with no pipeline file and no
+patch, `verify` of `tools/intake_bundle.py` gives each finding.
+
 A bundle, a record and each external file that a bundle names, for example an ONNX file or a batch
 input, are external input that can be malicious. No tool, test, hook or CI job imports or runs a
 Python file of a bundle or of a record. Before the session runs a tool on bundle content,
@@ -523,7 +530,7 @@ it does this safety check (skellytracker ADR-AD33):
 - Do not apply or run a patch of a bundle before the steps of [Patch review](#patch-review).
 - If you are not sure that a step is safe, stop and ask the user.
 
-1. Run `uv run python -B tools/intake_bundle.py list --root intakes`.
+1. Run `uv run --group specs python -B tools/intake_bundle.py list --root ../skellytracker/intakes`.
 2. For each bundle that is `submitted` or marked `(new version)`, run `uv run python -B
    tools/intake_gate.py verify <bundle id>`. It gives the findings of `verify` of
    `tools/intake_bundle.py`, then the findings of the load checks of a pipeline file
@@ -750,7 +757,7 @@ links to that heading. It does not copy the rule
 
 - A proposal record is the folder `model-sidecars/proposals/<slug>/`. It holds a byte copy of
   `v<k>/`, with its `manifest.yaml`. The manifest is the source note.
-- Make the copy with `uv run --no-sync python -B tools/intake_bundle.py record <bundle id> --root intakes`. It
+- Make the copy with `uv run --group specs --no-sync python -B tools/intake_bundle.py record <bundle id> --root ../skellytracker/intakes`. It
   copies the current version of a proposal or a contribution to its record folder and checks each
   hash. It replaces the old copy in full and keeps the `contributions/` folder of a proposal record.
   It refuses a `model` bundle, a proposal record whose entry is not `proposed`, and the record of

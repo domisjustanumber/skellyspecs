@@ -89,7 +89,7 @@ To add a pipeline file, or to change a node type of the pipeline spec, follow
 - The skellytracker checkout must be in `../freemocap/skellytracker` from the root of your repo,
   on the branch `dom/sidecars-pipelines-jpegs`
   ([Where to read the spec](sidecars/where-to-read.md#where-to-read-the-spec)).
-- The `skellyspecs` checkout must be in `../freemocap/skellyspecs`. It holds this guide, the
+- The `skellyspecs` checkout must be in `../freemocap/skellyspecs`, on the branch `main`. It holds this guide, the
   sidecar spec, the pipeline spec and the skills.
 - Read this guide in that checkout:
   `../freemocap/skellyspecs/exporter-guide/`. Read its files as normal files. Then
@@ -110,7 +110,6 @@ the model addition workflow and of the skills give each of their paths in the ch
   `skellyspecs`. skellytracker has no copy. The command lines of the pages run them in the
   checkout `../freemocap/skellyspecs`, and give `intakes/` of skellytracker as `--root`.
 - The checkout steps of [Where to read the spec](sidecars/where-to-read.md#where-to-read-the-spec)
-  and the headings "The branch" and "The commit of the spec text" of the workflow still check and
-  record only the skellytracker checkout. No step records the commit of `skellyspecs` yet, except
-  the source line of the block for the exporter `AGENTS.md`. If a step of this guide does not agree
-  with these paths, stop and ask the user.
+  check the two checkouts. The commit of the spec text is the commit of the `skellyspecs` checkout.
+  The final report, the end gate and the header fields still have the name "skellytracker commit".
+  If a step of this guide does not agree with these paths, stop and ask the user.

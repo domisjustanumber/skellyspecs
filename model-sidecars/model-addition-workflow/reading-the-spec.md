@@ -6,11 +6,12 @@ an exporter repo, first do the checkout steps of
 
 ## The branch
 
-Read the spec on the skellytracker branch `dom/sidecars-pipelines-jpegs`. That branch has the newest
-spec work. Do not read the spec from the skellytracker `development` branch. It does not have the
-newest spec work. In a local checkout, examine the branch with
+Read the spec on the branch `main` of the `skellyspecs` repository. That branch has the newest
+spec work. skellytracker has no copy of the spec. In a local checkout, examine the branch with
 `git -C <checkout> branch --show-current`. If it gives a different branch, do not use that text.
-Tell the user or the skellytracker maintainers the name of the branch.
+Tell the user or the maintainers the name of the branch. The skellytracker checkout holds
+`intakes/` and the package. It must be on the branch `dom/sidecars-pipelines-jpegs` until its
+upstream PR merges. Then its branch is `development` ([ADR-71ZK](../../decisions/entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md)).
 
 ## Files
 
@@ -33,18 +34,22 @@ Tell the user or the skellytracker maintainers the name of the branch.
 
 ## The commit of the spec text
 
-Write the skellytracker commit of the spec text that you read in the header of the intake or the
-proposal. Get it with `git -C <checkout> rev-parse HEAD`. `<checkout>` is the folder of your
-skellytracker checkout, for example `../freemocap/skellytracker`. Then run
+Write the `skellyspecs` commit of the spec text that you read in the header of the intake or the
+proposal. The header field still has the name "skellytracker commit of the spec text". Get the
+commit with `git -C <checkout> rev-parse HEAD`. `<checkout>` is the folder of your
+`skellyspecs` checkout, for example `../freemocap/skellyspecs`. Then run
 `git -C <checkout> status --porcelain`. If it lists a file that you read, write
 `+ uncommitted changes` after the commit.
 
 ## Path bases
 
-A path that starts with `skellytracker/`, `specs/` or `decisions/` names a file in the skellytracker
-repo. Read it in your skellytracker checkout, for example `../freemocap/skellytracker/`. A path
-that starts with `plans/` names a file in your repo. skellytracker keeps its logs in `decisions/` and
-`model-sidecars/decisions/`. An exporter repo has `notes/decisions/`. Thus always write the
+A path that starts with `model-sidecars/`, `tracker-pipelines/`, `exporter-guide/` or `tools/` names
+a file in the `skellyspecs` repo. Read it in your `skellyspecs` checkout, for example
+`../freemocap/skellyspecs/`. A path that starts with `skellytracker/` or `intakes/` names a file in
+the skellytracker repo. Read it in your skellytracker checkout, for example
+`../freemocap/skellytracker/`. A path
+that starts with `plans/` names a file in your repo. skellytracker keeps its log in `decisions/`.
+`skellyspecs` keeps the log of the sidecar spec in `model-sidecars/decisions/`. An exporter repo has `notes/decisions/`. Thus always write the
 repo name with the ID of a decision entry: `skellytracker ADR-<ID>` or `<Repo> ADR-<ID>`, for
 example `skellytracker ADR-0012`. Add a full-SHA permalink to an
 entry of another repo when the entry is on the default branch of that repo. This workflow links
@@ -85,13 +90,13 @@ each difference in the intake.
 
 ## Links to the spec
 
-In a tracked file outside skellytracker, for example in an exporter, name the spec as
-`model-sidecars/README.md` of the skellytracker repo. That file is the entry point. You can
+In a tracked file outside `skellyspecs`, for example in an exporter, name the spec as
+`model-sidecars/README.md` of the `skellyspecs` repo. That file is the entry point. You can
 also name a section file under `model-sidecars/`, for example
 `model-sidecars/pre/resize-letterbox.md`. Do not cite `model-sidecars/sidecar-spec.md`
 (skellytracker ADR-CN15). Do not link to a
 URL of a branch. A branch URL breaks when the branch moves or when someone deletes it. Do not link to
-the spec with a relative path into a local skellytracker checkout. That path does not resolve on
+the spec with a relative path into a local `skellyspecs` checkout. That path does not resolve on
 GitHub or in a different folder layout. It also points into a working tree that is often on a
 feature branch. Name the spec in a code span: `model-sidecars/README.md` of the
-skellytracker repo.
+`skellyspecs` repo.
