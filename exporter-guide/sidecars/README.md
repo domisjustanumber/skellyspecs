@@ -40,9 +40,9 @@ spec. If this guide and the spec do not agree, the spec is correct.
 - When the block changes here, the exporters copy it again. A change of the Sidecars section needs no
   copy, because the agents read the section here.
 - Two skills wrap the model addition workflow for exporter agents:
-  [`author-sidecar`](../../.claude/skills/author-sidecar/SKILL.md) for phase 1 and the
+  [`author-sidecar`](../../.claude/skills/author-sidecar/SKILL.md) for workflow phase 1 and the
   reference-implementation step, and
-  [`propose-sidecar-change`](../../.claude/skills/propose-sidecar-change/SKILL.md) for phase 2. The
+  [`propose-sidecar-change`](../../.claude/skills/propose-sidecar-change/SKILL.md) for workflow phase 2. The
   skills give the steps, the inputs, the outputs and the stop points. They link to the workflow and
   to this guide for the rules. The model addition workflow stays the full workflow.
 
@@ -122,7 +122,9 @@ skellytracker ADR-6J8E item 1.
 
   After each `uv sync`, run `git -C ../freemocap/skellytracker status --porcelain`. It must list
   no file that the sync wrote. If it lists one, stop and ask the user. When the checkout moves to a
-  new commit, sync the exporter again, and write the new commit in each new intake.
+  new commit, run `uv sync --reinstall-package skellytracker`, and write the new commit in each new
+  intake. A plain `uv sync` keeps the old build of the package
+  ([ADR-8EAB](../decisions/entries/8EAB-corrections-of-the-guide-from-a-review.md) item 1).
 - From the 2.0.0 pre-release, each exporter adds the pre-release as a dependency with an exact pin,
   in place of the path source. It runs that release as its ONNX host
   (skellytracker ADR-6J8E item 1;

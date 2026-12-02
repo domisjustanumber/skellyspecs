@@ -14,7 +14,7 @@ The user answers each question. A proposed answer below is not an answer.
 | The repo is public, or can become public | yes | The freemocap exporters are public or can become public. The private-data rule applies in both cases. |
 | The branch that PRs target | `main` | One default branch. A rebuild branch merges into it later, when the user decides. |
 | The kinds of change in separate PRs | code, docs, CI | The kit default |
-| The normative documents in addition to `AGENTS.md` and the skills | none in the exporter | The sidecar spec, the workflow and this guide are in skellytracker. The exporter does not change them. |
+| The normative documents in addition to `AGENTS.md` and the skills | none in the exporter | The sidecar spec, the workflow and this guide are in `skellyspecs`. The exporter does not change them. |
 | A sibling repo with the same log rules | no | Each exporter takes its rules from the kit. It shares no log with another exporter. |
 | ASD-STE100 for the docs | yes | The guide, the workflow and the skills use it. A bundle file is read in skellytracker. |
 | Push without asking each time | no | The kit default |

@@ -19,7 +19,7 @@ family needs and the record of where each file comes from.
   ([Opset and GPU placement](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#opset-and-gpu-placement)).
 - **Batches.** Export each size and each precision at the verification batches 1, 2, 3 and 6, with
   the same commit and the same settings. Only the batch changes. b6 is for the check only: you never
-  publish it ([Phase 1](../../model-sidecars/model-addition-workflow/phase-1-intake.md#phase-1-can-the-current-spec-describe-the-model),
+  publish it ([Workflow phase 1](../../model-sidecars/model-addition-workflow/phase-1-intake.md#phase-1-can-the-current-spec-describe-the-model),
   step 1b). Add the `dynamic` export if you plan to publish it.
 - **Published files.** [Publishing](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing)
   gives the batch form that you publish: b3 is the goal, b1 and `dynamic` are the fallbacks. Do not

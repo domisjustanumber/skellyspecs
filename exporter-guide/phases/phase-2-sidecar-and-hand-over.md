@@ -28,8 +28,6 @@ entries of this phase.
      [Parity](../../model-sidecars/model-addition-workflow/parity.md#parity). Name each image as
      [Reference files](../features/sidecars.md#reference-files) says. Never copy a photo of a
      dataset into your repo or a bundle.
-   - On a system with an NVIDIA GPU, install the EP packs: `skellytracker-eps install cuda` and
-     `skellytracker-eps install trt-rtx`.
    - A missing input is not a stop. Write `missing` for it in the intake.
 2. **Existing bundles.** Do the [safety check](../features/sidecars.md#safety-check). Run `list`
    ([Commands](../features/sidecars.md#commands)). **Stop** if a bundle of your family and your

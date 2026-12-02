@@ -1,8 +1,8 @@
 # Known open items for the exporter overhaul
 
 Read this file in step 4 of [Phase 1: bootstrap](../phases/phase-1-bootstrap.md), when you set the
-scope of your exporter. Each item below is true on 2026-11-23. When an item closes, a skellytracker
-session removes it.
+scope of your exporter. Each item below is true on 2026-11-23. When an item closes, a session of
+`skellyspecs` removes it.
 
 ## Items that an existing exporter owes
 

@@ -94,7 +94,6 @@ To add a pipeline file, or to change a node type of the pipeline spec, follow
   the relative links resolve.
 - Do not change a file of the checkout. The only exception: the new version folders of your own
   bundles in `intakes/` ([Hand-over bundles](../model-sidecars/model-addition-workflow/hand-over.md)).
-- The folder `specs/exporter-guide/` does not exist. No stub stays at an old path of this guide.
 
 ### After the move
 

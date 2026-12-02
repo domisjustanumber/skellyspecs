@@ -67,7 +67,7 @@ These rules are in other files. Obey each one.
 - No `onnxruntime`, `onnxruntime-windowsml`, `onnxruntime-gpu` or `onnxruntime-directml` dependency
   in the exporter ([Run the skellytracker tools](../sidecars/README.md#run-the-skellytracker-tools)).
 - No sidecar by hand. The writer code writes it
-  ([Phase 1](../../model-sidecars/model-addition-workflow/phase-1-intake.md#phase-1-can-the-current-spec-describe-the-model)
+  ([Workflow phase 1](../../model-sidecars/model-addition-workflow/phase-1-intake.md#phase-1-can-the-current-spec-describe-the-model)
   step 5).
 - No approximate mapping. A property that the spec does not describe exactly is a `near-miss` or a
   `gap` ([Rules](../../model-sidecars/model-addition-workflow/rules.md#rules)).

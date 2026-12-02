@@ -12,10 +12,10 @@
 *.ckpt
 
 # Scratch output of export runs, trials and parity runs
-temp/
+/temp/
 
 # Datasets and images of the parity run. No image goes into git.
-data/
+/data/
 
 # Python caches
 __pycache__/

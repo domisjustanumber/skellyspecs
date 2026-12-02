@@ -20,6 +20,9 @@ step 1.
    ([Environments](../features/environment.md#environments)).
    - **Stop** when the upstream library does not run on Python 3.13 and you find no other route.
    - **Stop** when no upstream call gives the reference output of the model.
+   - On a system with an NVIDIA GPU, install the EP packs: `skellytracker-eps install cuda` and
+     `skellytracker-eps install trt-rtx`. The graph review uses them for the fp16 placement finding
+     ([Graph review](../features/graph-review.md#rules)).
    - Record the source of each family and the environments as decision entries.
 2. **Raw export.** Write the export code in the adapter of each family
    ([Repository layout](../guide/repository-layout.md#folders)). Export each size and each precision

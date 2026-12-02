@@ -8,8 +8,9 @@ and the user decides each change.
 
 - The user decides each graph change. You propose. You do not change a graph without a decision
   entry that records the decision of the user.
-- Read the graph of each raw export: each size, each precision and each batch form that you plan to
-  publish. Read the graph with `onnx.load(path, load_external_data=False)` when you only need the
+- Read the graph of each raw export: each size, each precision and each batch that you exported:
+  the verification batches, and `dynamic` when you exported it. The batch form that you publish is
+  not chosen yet ([Export chain](export-chain.md#rules)). Read the graph with `onnx.load(path, load_external_data=False)` when you only need the
   structure.
 - Record what [Mapping hints](../../model-sidecars/model-addition-workflow/mapping-hints.md#mapping-hints-for-phase-1)
   asks for in its parts "Graph" and "NMS inside the graph":
