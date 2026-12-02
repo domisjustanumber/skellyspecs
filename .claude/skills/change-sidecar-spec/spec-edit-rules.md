@@ -19,7 +19,7 @@ This file is a part of the skill [`change-sidecar-spec`](SKILL.md).
   `pre/`, `post/`, `examples/detectors/`, `vectors/<section-id>.yaml`,
   `reference/<section_module>.py`, `templates/` and `model-addition-workflow/` (the process to add a
   model and to request a spec change; it is not a section). The draft exporter guide is in
-  `specs/draft/exporter-guide/`.
+  `exporter-guide/`.
 
 ## One algorithm in one place
 

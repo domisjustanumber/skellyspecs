@@ -93,7 +93,7 @@ A contributor writes its proposal bundle.
 ### Step 1: Prepare
 
 1. Do the steps of
-   Where to read the spec (`specs/draft/exporter-guide/sidecars/where-to-read.md` of skellytracker). Get the
+   [Where to read the spec](../../../exporter-guide/sidecars/where-to-read.md#where-to-read-the-spec). Get the
    commit of the checkout
    ([The commit of the spec text](../../../model-sidecars/model-addition-workflow/reading-the-spec.md#the-commit-of-the-spec-text)).
 2. If the checkout does not exist, or it is not on the branch `dom/sidecars-pipelines-jpegs`, stop.

@@ -1,0 +1,38 @@
+# Final report
+
+Use this page at the end of each phase and at each stop point. It gives the form of your report to
+the user. Write the report in the session. Do not commit it. Follow the private-data rules: no user
+name, no absolute path, no host name.
+
+## Form
+
+Write these parts, in this order. Write `none` in a part with no content.
+
+1. **State.** The phase and the step where you stopped, and why: a gate passed, or a stop point.
+2. **Repository.** The branch, the commit, the skellytracker commit of
+   `../freemocap/skellytracker` and the kit commit.
+3. **Scope.** Each family, its sizes and precisions, and the families that the user removed.
+4. **Files.** Each ONNX file of each family: size, batch, precision, `published` and SHA-256.
+5. **Bundles.** For each bundle: the bundle ID, the current version and the state of the latest
+   response ([States](../../model-sidecars/model-addition-workflow/hand-over.md#states)). A
+   bundle with no response is `submitted`.
+6. **Verdicts.** The final verdict of each intake: `describes`, `does not describe` or `pending`.
+7. **Open rows.** Each `unverified` row with the evidence that it needs, each `out of scope` row,
+   each `near-miss` row and each `gap` row with its proposal bundle.
+8. **Results to run.** Each parity result, gate or check that is `to run`, with the reason.
+9. **Defects.** Each exporter defect, each spec defect that you did not propose, and each
+   disagreement between two sources.
+10. **Decisions.** Each decision entry that you added, by ID, with one line.
+11. **Questions.** Each question for the user, one decision for each question, with the options and
+    your recommendation.
+12. **Checks.** Each check of your repo that you ran and its result.
+
+At the end of phase 2, also give the items of the skill `author-sidecar`, step 8, item 4
+([Step 8](../../.claude/skills/author-sidecar/SKILL.md#step-8-write-the-final-verdict-and-stop)),
+and the items of the skill `propose-sidecar-change`, step 4, item 5
+([Step 4](../../.claude/skills/propose-sidecar-change/SKILL.md#step-4-link-and-stop)).
+
+## Done when
+
+- The report has the twelve parts.
+- Each bundle of the report has its ID, its version and its state.

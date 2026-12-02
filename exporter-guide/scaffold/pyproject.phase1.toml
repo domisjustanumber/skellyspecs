@@ -1,0 +1,29 @@
+# The phase 1 part of the pyproject.toml of an exporter (exporter guide, phase 1, step 7).
+# Merge it with the tool block of the bootstrap kit procedure. Replace each <...> value.
+# Rules: exporter-guide/sidecars/README.md, heading "Run the skellytracker tools".
+#
+# - Python 3.13.18 only.
+# - skellytracker comes from the local checkout until the 2.0.0 pre-release is published.
+#   Then replace the path source with the exact pin "skellytracker==<pre-release>".
+# - Each dependency has an exact pin (==). A package that skellytracker also uses takes its
+#   version in ../freemocap/skellytracker/uv.lock (for example numpy, onnx, opencv-contrib-python
+#   and pyyaml). Do not add a second OpenCV distribution.
+# - Do not add onnxruntime, onnxruntime-windowsml, onnxruntime-gpu or onnxruntime-directml.
+#   skellytracker brings ONNX Runtime. A GPU EP comes as a plugin EP pack
+#   (skellytracker-eps install cuda, skellytracker-eps install trt-rtx), never as a dependency.
+# - The upstream library (for example torch) is not in this file when it runs in a second
+#   environment (exporter guide, features/environment.md).
+
+[project]
+name = "<package name>"
+version = "0.1.0"
+requires-python = "==3.13.18"
+dependencies = [
+    "skellytracker",
+    "numpy==<version in the uv.lock of the checkout>",
+    "onnx==<version in the uv.lock of the checkout>",
+    "pyyaml==<version in the uv.lock of the checkout>",
+]
+
+[tool.uv.sources]
+skellytracker = { path = "../freemocap/skellytracker", editable = false }

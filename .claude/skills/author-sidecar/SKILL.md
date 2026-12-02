@@ -12,7 +12,7 @@ spec describe the model exactly?
 
 This skill wraps the
 [model addition workflow](../../../model-sidecars/model-addition-workflow/README.md#model-addition-workflow), the "Sidecars" section
-of the exporter guide (`specs/draft/exporter-guide/sidecars/README.md` of skellytracker) and the
+of the [exporter guide](../../../exporter-guide/sidecars/README.md#sidecars) and the
 [model intake template](../../../model-sidecars/templates/model-intake.md). The workflow, the
 guide and the template give the rules and the details. This skill gives the order of the steps, the
 inputs, the outputs and the stop points. If this skill and the workflow or the guide do not agree,
@@ -29,15 +29,15 @@ follow the workflow or the guide. The spec is normative.
 - Read the files of the checkout as normal files. Do not edit them. Do not commit to skellytracker.
   Do not change its branch.
 - A relative link in this file starts at the folder of this file. In the checkout, the link
-  `../../../specs/draft/exporter-guide/sidecars/README.md` opens the file
-  `../freemocap/skellytracker/specs/draft/exporter-guide/sidecars/README.md`.
+  `../../../exporter-guide/sidecars/README.md` opens the file
+  `../freemocap/skellytracker/exporter-guide/sidecars/README.md`.
 - If your agent does not support skills, read this file. Then do its steps in order.
 
 ## Files
 
 | File | Link | Path from the root of an exporter repo |
 |---|---|---|
-| Exporter guide, section "Sidecars" | `specs/draft/exporter-guide/sidecars/README.md` | `../freemocap/skellytracker/specs/draft/exporter-guide/sidecars/README.md` |
+| Exporter guide, section "Sidecars" | [README.md](../../../exporter-guide/sidecars/README.md#sidecars) | `../freemocap/skellytracker/exporter-guide/sidecars/README.md` |
 | Model intake template | [model-intake.md](../../../model-sidecars/templates/model-intake.md) | `../freemocap/skellytracker/model-sidecars/templates/model-intake.md` |
 | Section map | [README.md](../../../model-sidecars/README.md#section-map) | `../freemocap/skellytracker/model-sidecars/README.md` |
 | The model addition workflow | [README.md](../../../model-sidecars/model-addition-workflow/README.md#model-addition-workflow) | `../freemocap/skellytracker/model-sidecars/model-addition-workflow/README.md` |
@@ -101,9 +101,9 @@ does not implement is a gap: its proposal holds `skellytracker.patch` (step 6).
 
 1. Before the overhaul of the exporter, run this workflow only when the user asks. Then write only the
    files of your bundles, unless the user permits more
-   (How to use this guide (`specs/draft/exporter-guide/sidecars/README.md` of skellytracker)).
+   ([How to use this guide](../../../exporter-guide/sidecars/README.md#how-to-use-this-guide)).
 2. Do the steps of
-   Where to read the spec (`specs/draft/exporter-guide/sidecars/where-to-read.md` of skellytracker). Get the
+   [Where to read the spec](../../../exporter-guide/sidecars/where-to-read.md#where-to-read-the-spec). Get the
    commit of the checkout
    ([The commit of the spec text](../../../model-sidecars/model-addition-workflow/reading-the-spec.md#the-commit-of-the-spec-text)).
 3. If the checkout does not exist, or it is not on the branch `dom/sidecars-pipelines-jpegs`, stop.

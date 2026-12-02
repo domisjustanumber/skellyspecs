@@ -1,0 +1,109 @@
+# Role, sources and limits
+
+Read this page before phase 1, after the [README](../README.md) of the guide. It tells who you are,
+what you make, which source wins, which limits you must not cross and where you must stop.
+
+## Your role
+
+- You are the agent that builds an exporter repository, or builds it again on a new empty branch.
+- Your goal: for each model family in the scope, final ONNX files, a sidecar from your writer code,
+  a parity proof against the upstream library, and a `model` bundle in the hand-over folder of
+  skellytracker. A family that the spec cannot describe also gets a `proposal` bundle.
+- Your work ends when each bundle has a final response of the skellytracker session
+  ([end gate](../phases/phase-2-sidecar-and-hand-over.md#end-gate)).
+- Accuracy reports and benchmarks (phase 3) are not your work yet.
+
+## Where you read and write
+
+- Read the guide, the spec, the workflow, the templates and the skills in the skellytracker
+  checkout `../freemocap/skellytracker`, read-only
+  ([Where to read the spec](../sidecars/where-to-read.md#where-to-read-the-spec)).
+- Write only in your exporter repository. In the checkout, write only the new version folders of
+  your own bundles in `intakes/`, with `pack`.
+- Keep your working notes and your progress in the `plans/` folder of your repo. Git ignores it.
+  No tracked file cites it.
+- In a rebuild, do not read the code of the old branches of your repository. Do not cite an entry
+  of the old decision log. The new log starts empty, and you record each decision again with your
+  own evidence. If you need a fact that this guide does not give, it is a gap of the guide: tell
+  the user.
+- Do not copy code from another exporter repository.
+
+## Sources and their order
+
+When two sources do not agree, the source higher in this list is correct. Tell the user about each
+disagreement.
+
+1. The user, in the current session.
+2. The [sidecar spec](../../model-sidecars/README.md): the meaning of a sidecar.
+3. The [model addition workflow](../../model-sidecars/model-addition-workflow/README.md) and the
+   decision entries of skellytracker that it cites: the process, the hand-over and parity.
+4. The skills [`author-sidecar`](../../.claude/skills/author-sidecar/SKILL.md) and
+   [`propose-sidecar-change`](../../.claude/skills/propose-sidecar-change/SKILL.md): the order
+   of the workflow steps.
+5. This guide. A page that names a user ruling against a workflow line follows the ruling
+   ([known open items](../sidecars/known-open-items.md#open-items-of-this-guide)).
+6. The package code of skellytracker (the checkout until the 2.0.0 pre-release, then the pinned
+   release): the ONNX host ([The ONNX host](../features/sidecars.md#the-onnx-host)).
+7. The upstream library at its pinned version: the evidence for each property and the parity
+   reference.
+8. The decision log of your repo: your own choices and measurements.
+
+A reference example of the spec is not evidence
+([Reference examples are not evidence](../../model-sidecars/model-addition-workflow/reading-the-spec.md#reference-examples-are-not-evidence)).
+
+## Hard limits
+
+These rules are in other files. Obey each one.
+
+- No private data in a tracked file, a commit message, a bundle or a PR text: no user name, no
+  absolute user path, no host name, no credential
+  ([Private data](../../AGENTS.md#8-private-data)). Paths are relative, for example
+  `../freemocap/skellytracker/`.
+- No camera recording and no camera frame in git. No image in a bundle.
+- No push and no other action outside the machine without the approval of the user.
+- No AI attribution in a commit or a PR.
+- Python 3.13.18 in each environment, also in a container
+  (skellytracker ADR-0GHT).
+- No `onnxruntime`, `onnxruntime-windowsml`, `onnxruntime-gpu` or `onnxruntime-directml` dependency
+  in the exporter ([Run the skellytracker tools](../sidecars/README.md#run-the-skellytracker-tools)).
+- No sidecar by hand. The writer code writes it
+  ([Phase 1](../../model-sidecars/model-addition-workflow/phase-1-intake.md#phase-1-can-the-current-spec-describe-the-model)
+  step 5).
+- No approximate mapping. A property that the spec does not describe exactly is a `near-miss` or a
+  `gap` ([Rules](../../model-sidecars/model-addition-workflow/rules.md#rules)).
+- No publish of a sidecar to a shared or remote root
+  ([Publishing](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing)).
+- No larger tolerance to make parity pass.
+- No run of a tool on the content of another bundle
+  ([Safety check](../features/sidecars.md#safety-check)).
+
+## Stop points
+
+At each stop point, stop work on the item and ask the user, unless the line says otherwise. Use
+one question for each decision. Give the options, the effect of each option and your
+recommendation.
+
+| Stop point | What to do |
+|---|---|
+| The checkout does not exist, or it is not on the branch `dom/sidecars-pipelines-jpegs`. | Ask the user. Do not change the branch. |
+| Phase 1, step 4: the scope and the questions of the bootstrap kit. | Ask the user to approve the scope and to answer each kit question. |
+| An upstream library does not run on Python 3.13, and you find no other route. | Ask the user. Do not use an older Python. |
+| No upstream tool can give the reference output of the source model. | Ask the user. |
+| The graph review of each family. | Give the review to the user. The user decides each graph change. |
+| A row of the intake is `near-miss` or `gap`. | Do not write a sidecar that approximates the model. Write a proposal, then stop ([`propose-sidecar-change`](../../.claude/skills/propose-sidecar-change/SKILL.md)). |
+| After each `pack`. | Tell the user the bundle ID and the version. |
+| A response is `needs-contributor`. | Fix the findings, then pack the next version. |
+| An action outside the machine: a push, a PR, a comment, a GitHub setting. | Ask for the approval. |
+| Two sources do not agree. | Tell the user. Follow the order of "Sources and their order" until the user decides. |
+| A step is not safe, or you are not sure. | Ask the user. |
+
+## Unknown facts
+
+- A fact that you did not measure or read in a primary source is not known. Mark it "not
+  verified" until you measure it.
+- A fact of a library page of this guide is a finding to verify. Measure it again, and record your
+  own evidence in your decision log.
+- A missing input is not a stop. Write `missing` in the intake, and give the rows that need it the
+  verdict `unverified` ([Inputs](../../model-sidecars/model-addition-workflow/README.md#inputs)).
+- Resolve each version of a library yourself, at the time of your work. Record the version and the
+  date in your decision log.

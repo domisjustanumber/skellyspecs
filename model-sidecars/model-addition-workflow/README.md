@@ -123,10 +123,10 @@ If your code has no git repo yet, no commit exists. Follow these rules:
 These rules apply only to an agent or a person in an exporter repo:
 
 - Read the sidecar part of the draft exporter guide first. Its entry point is
-  `../freemocap/skellytracker/specs/draft/exporter-guide/sidecars/README.md`. Follow its heading "How to
+  `../freemocap/skellytracker/exporter-guide/sidecars/README.md`. Follow its heading "How to
   use this guide".
 - Before each sidecar task, do the checkout steps of the draft exporter guide:
-  `../freemocap/skellytracker/specs/draft/exporter-guide/sidecars/where-to-read.md`. They check the
+  `../freemocap/skellytracker/exporter-guide/sidecars/where-to-read.md`. They check the
   skellytracker checkout and its branch.
 - Do not change a file in the skellytracker checkout. The only exception: write the new version
   folders of your own bundles in `intakes/` ([Hand-over bundles](hand-over.md)).

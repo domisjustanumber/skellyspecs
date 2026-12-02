@@ -227,7 +227,7 @@ Do this procedure for step 2 of phase 3.
     that the content commit changes. Update each copy in this commit. Where a workflow file or a
     skill can link the home heading, link it in place of the value
     (skellytracker ADR-ESP4 item 1). A
-    template and a tool keep the value. Report each copy in `specs/draft/exporter-guide/` to the
+    template and a tool keep the value. Report each copy in `exporter-guide/` to the
     user. Do not change it (skellytracker ADR-X64Y).
     For a new section or a new required key, add its rows to `templates/model-intake.md` and to the
     [Inputs](../author-sidecar/SKILL.md#inputs) of `author-sidecar` in this commit

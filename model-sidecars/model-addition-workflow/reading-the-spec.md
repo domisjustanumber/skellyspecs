@@ -2,7 +2,7 @@
 
 Read the sidecar spec, the templates and the skills in a skellytracker checkout. Read them only. In
 an exporter repo, first do the checkout steps of
-`../freemocap/skellytracker/specs/draft/exporter-guide/sidecars/where-to-read.md`.
+`../freemocap/skellytracker/exporter-guide/sidecars/where-to-read.md`.
 
 ## The branch
 
@@ -26,7 +26,7 @@ Tell the user or the skellytracker maintainers the name of the branch.
 | `../freemocap/skellytracker/.claude/skills/author-sidecar/SKILL.md` | The skill `author-sidecar`: the steps of phase 1 and of the reference-implementation step. |
 | `../freemocap/skellytracker/.claude/skills/propose-sidecar-change/SKILL.md` | The skill `propose-sidecar-change`: the steps of phase 2. |
 | `../freemocap/skellytracker/model-sidecars/model-addition-workflow/README.md` | The entry point of this workflow. |
-| `../freemocap/skellytracker/specs/draft/exporter-guide/sidecars/README.md` | The sidecar part of the draft exporter guide: the rules that only an exporter needs, the block for the exporter `AGENTS.md` and the checkout steps. |
+| `../freemocap/skellytracker/exporter-guide/sidecars/README.md` | The sidecar part of the draft exporter guide: the rules that only an exporter needs, the block for the exporter `AGENTS.md` and the checkout steps. |
 | `../freemocap/skellytracker/decisions/` | The root decision log of skellytracker. |
 | `../freemocap/skellytracker/model-sidecars/decisions/` | The decision log of the sidecar spec. |
 | `../freemocap/skellytracker/skellytracker/` | The skellytracker package code. Read it for part 6 of a proposal. Do not import it. |

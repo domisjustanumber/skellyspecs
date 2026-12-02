@@ -1,7 +1,7 @@
 # Sidecar Rules
 
 These rules apply to work on the sidecar spec, a sidecar or a reference example.
-Exporter agents use the exporter guide (`specs/draft/exporter-guide/README.md` of skellytracker) instead.
+Exporter agents use the [exporter guide](../exporter-guide/README.md) instead.
 The root [`AGENTS.md`](../AGENTS.md) also applies.
 The decision log of the sidecar spec is in [`decisions/`](decisions/README.md). Read it with the
 root log (skellytracker ADR-GN3D).
