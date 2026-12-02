@@ -46,8 +46,11 @@ hands, and a frame takes 18 to 19 ms (mean).
 Reported by the contributor on 2026-12-02, after the record, for the file of part 1
 (`max_instances: 4`) on the same recording: 28 to 39 tracks for each camera in 222 frames, for the
 two hands of one person. A track changes its side 6 to 12 times after the vote, and its label 13
-to 36 times before the vote. A frame takes 24 to 26 ms (mean). The contributor did not find the
-cause of the track count. No number of upstream exists for this recording.
+to 36 times before the vote. A frame takes 24 to 26 ms (mean). The cause is the
+cost gate: 22 to 35 of the new tracks of a camera start while a live track is free and the match
+cost is above `max_match_cost`. A hand box is 58 to 80 pixels in a 720x1280 image, and
+`keypoint_distance_px` is 200 pixels. With `keypoint_distance_px: 800` the count is 7 to 11. The
+recording has no ground truth of the hand identity. No number of upstream exists for it.
 
 `verify` of `tools/intake_bundle.py` gives no finding for version 2. The reference module was read
 as text and not run. Its SHA-256 is
@@ -66,7 +69,7 @@ Checklist and evidence:
       used a scratch adapter, and one author wrote the node and the reference module. The node
       uses the Hungarian method, and the reference module searches each assignment.
 - [ ] (changed 2026-12-02) The measurement of the file of part 1 is in Evidence, and not in the
-      record. The high track count has no known cause.
+      record.
 - [ ] The header paragraph of the record names two sections outside `node.*`. Part 2 changes
       three: `pipeline.taps` is the third.
 - [ ] Part 2.1 does not list `reference/pipeline_config.py`, the JSON Schema and the changelog.
@@ -90,9 +93,11 @@ Questions for the user. Each one is a choice of the contributor in the record ("
 - [ ] Equal total costs: the node can take any one assignment (step 13). The other way: a tie
       order, as `assign_keypoints` has. The reference module takes the first assignment of its
       search, so a later vector with a tie would fix that order.
-- [ ] A question of the record session: a replay compares the `schema` of `tap.json` with the run
-      ([Taps](../../taps.md#behaviour) item 4). The output schema gets `sided`. The record does not
-      say if a tap from before the change still agrees.
+- [ ] The defaults of `associate` are the upstream numbers. `keypoint_distance_px` is in pixels,
+      so its default depends on the image size and the hand size (see Evidence). The contributor
+      recommends to keep the upstream defaults, and a default relative to the box size later.
+- [ ] A `keypoints` line of a tap gets two keys, and the format name of the tap files stays
+      `skellytracker.tap/1` ([Taps](../../taps.md#fields)). The other way: a new format name.
 
 Landing:
 
