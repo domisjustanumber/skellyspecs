@@ -4,8 +4,6 @@ This file holds the open work of the [decision log](README.md). Read the items t
 task. Delete an item when its work is done. The PR that closes an item records the result.
 
 - **The move to skellyspecs** ([ADR-YYP7](entries/YYP7-skellyspecs-one-repository-for-the-specs.md)).
-  - When the first proposal record lands in `tracker-pipelines/proposals/`, the link check must
-    skip it, as it skips the records of `model-sidecars/proposals/`.
   - The full-SHA links to the skellytracker root log, after that log is on the skellytracker
     default branch.
   - skellytracker reads this repository at its pinned commit. Give skellytracker each of these

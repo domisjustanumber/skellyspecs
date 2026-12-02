@@ -37,7 +37,7 @@ allowed_emails = ["info@freemocap.org"]  # The public contact address of the pro
 # Each tracked Markdown doc: the root README.md and the four spec folders (ADR-YYP7).
 doc_paths = ["README.md", "recording-files/", "tracker-pipelines/", "model-sidecars/", "exporter-guide/"]
 # A proposal record is a frozen byte copy of a bundle. Its links name the spec as it was then.
-skipped_folders = ["model-sidecars/proposals/"]
+skipped_folders = ["model-sidecars/proposals/", "tracker-pipelines/proposals/"]
 
 [check_camera_media]
 golden_paths = ["recording-files/golden/"]  # The golden folders of the take-folder spec.

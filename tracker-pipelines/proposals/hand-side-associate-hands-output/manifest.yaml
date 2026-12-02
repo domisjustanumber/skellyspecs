@@ -1,0 +1,37 @@
+{
+  "bundle_format": 1,
+  "kind": "proposal",
+  "name": "hand-side-associate-hands-output",
+  "contributor": "skellytracker",
+  "source_commit": "99d8fea7d32102c44ebafef4c9aca41caa209584",
+  "spec_commit": "bb3590bc02a8390eb49a02e68ebfd10472b01276",
+  "sections": [
+    "node.associate",
+    "node.mediapipe_tasks"
+  ],
+  "base": null,
+  "depends_on": [],
+  "contributes_to": null,
+  "related": [],
+  "external": [],
+  "spec_version": "2.0.0",
+  "version": 2,
+  "created": "2026-12-02",
+  "files": [
+    {
+      "path": "proposal.md",
+      "sha256": "90aab8a9a78db0a8758fa14a89f023cd409ae2656e4de23aed3de1bcec13915d",
+      "bytes": 26793
+    },
+    {
+      "path": "reference/node_associate.py",
+      "sha256": "f89f227ceb17e32956d87b34ec6f157040038135e8c6dabb9d48e811a7a2d2dc",
+      "bytes": 9172
+    },
+    {
+      "path": "vectors/node.associate.yaml",
+      "sha256": "dd2b421b4baedc6a8c5ded8e3f8d08f6457c7ddf8c51ff57645a0f9299288826",
+      "bytes": 11945
+    }
+  ]
+}

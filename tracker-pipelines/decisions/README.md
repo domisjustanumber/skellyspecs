@@ -23,6 +23,7 @@ section of the change, or `none` when the change has no one section.
 
 | # | Decision | Section | Status |
 |---|----------|---------|--------|
+| [A562](entries/A562-hand-side-associate-hands-output.md) | Spec change: a `keypoints` row gets `side`, the new node `associate` gives track ids for each camera, and the new output key `hands` delivers them | `node.associate` | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).
