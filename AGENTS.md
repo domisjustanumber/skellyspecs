@@ -155,9 +155,22 @@ Cite each source in the form of its kind:
 - An external document, for example a paper, a vendor page, a docs page, a README, a licence or a
   model card: a citation marker and an entry in a bibliography file.
   [`CITATIONS.md`](CITATIONS.md) gives the form of a marker and of an entry.
-- A measurement: the decision entry that holds it. Its script is in `scripts/` of the log of that
-  entry.
+- A measurement: the decision entry that holds it.
 - Code: a permalink that pins a full commit SHA.
+
+Keep the evidence of a measurement in this form:
+
+- Track the script that made the measurement in `scripts/` of the log of its entry, in the commit
+  of the entry. Remove private data from the script first. Do not decide an entry on a script that
+  git does not track.
+- Do not track the raw output of a run, for example logs, arrays and dumps. Keep it outside git.
+  Delete it when the entry is decided.
+- Write the numbers that the entry uses in the entry, or in a file in `evidence/` of its log. Give
+  the tool and its version, the command, the number of runs and the spread.
+- When a run cannot be made again, for example because the hardware or the data is gone, say so in
+  the entry. Then a small summary file in `evidence/` replaces a new run.
+- Do not change a decided entry that says that its script was not kept. Before a new decision uses
+  its numbers, make the run again with a tracked script, in a new entry.
 
 `references.bib` in the repository root and each decision log outside `research/` hold only the
 source of a published or decided thing.
