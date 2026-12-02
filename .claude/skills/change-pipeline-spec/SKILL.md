@@ -36,13 +36,14 @@ skellytracker ADR-271H). The rules of
    [Decision questions](../../../model-sidecars/model-addition-workflow/hand-over.md#decision-questions).
 3. Copy `<pipeline_id>.pipeline.yaml` byte for byte. Before stage 1.10 of the
    implementation plan (`specs/sidecar-implementation-plan.md` of skellytracker), the target is
-   `tracker-pipelines/examples/`. After stage 1.10, the target is `core/model_zoo/pipelines/`, with a
-   test that loads the pipeline by its key and runs one frame.
+   `tracker-pipelines/examples/`. After stage 1.10, the target is `core/model_zoo/pipelines/` of
+   skellytracker, with a test that loads the pipeline by its key and runs one frame. That copy is
+   a step of the skellytracker session.
 4. Add the entry of the file to `tracker-pipelines/inventory.yaml`, with `bundle: <bundle id>@v<k>`.
 5. Run `uv run --group golden --group specs pytest`. `tools/tests/test_pipeline_schema.py` validates each
    example with the reference model.
-6. Put the file and its inventory entry in one non-spec commit. Then write the response `landed`
-   with the commit subject
+6. Put the file and its inventory entry in one non-spec commit. Then the skellytracker session
+   writes the response `landed` with the commit subject. Give it the subject
    ([Responses](../../../model-sidecars/model-addition-workflow/hand-over.md#responses)).
 
 ## Procedure B: land an accepted node proposal
@@ -63,31 +64,39 @@ and its entry is in the pipeline log.
    acceptance gate (`.claude/skills/implement-sidecar-section/proposal-gate.md` of skellytracker) first.
    - Step 10 makes the entry `accepted` in the content commit. Its row moves from the Proposed table
      to the Active table of the pipeline log.
+   - A new section file gets its "Implementer guidance" and "Authoring guidance" headings in the
+     content commit, because a new heading changes the fingerprint of the changelog. Step 14 then
+     has no action for it.
+   - A new node section needs its tolerance in `FILE_TOLERANCE` of `tools/tests/test_vectors.py`.
+     A new output key changes the key set in `tools/tests/test_pipeline_schema.py`.
    - Steps 7, 8, 12 and 13 do not apply. No formula module in `tools/vector_formulas/` is for a node
      type. `tools/sidecar_trace.py` does not read the pipeline spec. The pipeline reference modules
      have no fixtures. Step 4 below is step 9.
 3. Apply part 2.2 of the proposal to `tracker-pipelines/reference/pipeline_config.py`. Run
-   `uv run python tools/make_pipeline_schema.py` to make the JSON Schema and the node tables. Do not
+   `uv run --group specs python tools/make_pipeline_schema.py` to make the JSON Schema and the node tables. Do not
    edit them by hand.
 4. Land the vectors with this command. Give `--contribution` and `--replaces` as step 9 of
    Procedure B of `change-sidecar-spec` gives them.
 
    ```sh
-   uv run python tools/make_vectors.py land tracker-pipelines/proposals/<slug>/vectors/node.<type>.yaml [--contribution <contribution record file>...] --replaces [<id>...]
+   uv run --group specs python tools/make_vectors.py land tracker-pipelines/proposals/<slug>/vectors/node.<type>.yaml [--contribution <contribution record file>...] --replaces [<id>...]
    ```
 
 5. Apply part 7: change each pipeline file that the change makes invalid.
 6. Run `uv run --group golden --group specs pytest`. Put the change in one content commit.
 7. Make the non-spec commit on top of the content commit. Do steps 14, 15, 18 and 19 of
-   Procedure B of `change-sidecar-spec`, with the pipeline paths. Step 19 absorbs the entry of the
+   Procedure B of `change-sidecar-spec`, with the pipeline paths. Step 15 is a step of the
+   skellytracker session: tell it the item. When the non-spec commit would hold only the absorb,
+   put the absorb in the content commit. Step 19 absorbs the entry of the
    pipeline log when the absorb documents state each of its rules
    (skellytracker ADR-W823).
    Steps 16 and 17 do not apply: a node proposal has no intake and names no model. Run
    `uv run --group golden --group specs pytest`.
-8. Do step 20 of Procedure B of `change-sidecar-spec`, without its first sentence. Write the
-   response `landed` for each bundle of the proposal. Procedure E reads the records in
+8. Do step 20 of Procedure B of `change-sidecar-spec`, without its first sentence. The
+   skellytracker session writes the response `landed` for each bundle of the proposal, after the
+   spec commit is on `main`. Give it the commit subject and each editorial fix. Procedure E reads the records in
    `tracker-pipelines/proposals/` and the Proposed table of the pipeline log.
-9. In the implementation stage, implement the node type with the skill
+9. In the implementation stage, the skellytracker session implements the node type with the skill
    `implement-pipeline-node` (`.claude/skills/implement-pipeline-node/SKILL.md` of skellytracker). This is step 21.
 
 ## Procedure C: update the pinned hashes after a re-export
@@ -96,12 +105,14 @@ When a re-exported sidecar lands, its bytes change. Each landed pipeline that pi
 `sidecar_sha256` then fails to load. The session updates the hash. The contributor sends no new
 version (skellytracker ADR-271H item 5).
 
-1. Find each pipeline file in `tracker-pipelines/examples/` and `core/model_zoo/pipelines/` with a
+1. Find each pipeline file in `tracker-pipelines/examples/` with a
    `onnx_model` node whose `key` names the sidecar.
 2. Set its `sidecar_sha256` to the SHA-256 of the bytes of the new sidecar.
 3. Add the edit `sidecar_sha256 of <key> updated after a re-export` to the entry of the file in
    `tracker-pipelines/inventory.yaml`, if the file has an entry.
 4. Put the edits in the commit group that lands the sidecar.
+5. The skellytracker session does the same steps for each file in `core/model_zoo/pipelines/` of
+   skellytracker, in the commit that moves its pin.
 
 ## Procedure D: another pipeline spec edit
 
