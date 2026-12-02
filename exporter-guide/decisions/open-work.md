@@ -6,11 +6,11 @@ skellytracker checkout, the step split and the first test run.
 
 These items come from the review of [ADR-8EAB](entries/8EAB-corrections-of-the-guide-from-a-review.md).
 
-- **The commit of the spec text.** The block for the exporter `AGENTS.md`, the final report, the
-  end gate and [Where to read the spec](../sidecars/where-to-read.md#where-to-read-the-spec) record
-  and check only the skellytracker commit. The spec text is in `skellyspecs`. No step records its
-  commit. Decide how an exporter pins a `skellyspecs` commit, with the path work of the root open
-  work. The block has 1,943 of its 2,000 characters.
+- **The commit of the spec text.** The source line of the block for the exporter `AGENTS.md`
+  records the `skellyspecs` commit. The final report, the end gate, the intake header and
+  [Where to read the spec](../sidecars/where-to-read.md#where-to-read-the-spec) record and check
+  only the skellytracker commit and branch. Decide how an exporter pins a `skellyspecs` commit,
+  with the step split of the root open work. The block has 1,950 of its 2,000 characters.
 - **Two copies of three tools.** `tools/intake_bundle.py`, `tools/make_vectors.py` and
   `tools/sidecar_refs.py` are in skellytracker and in `skellyspecs`. The copies differ in their
   spec paths. [Commands](../features/sidecars.md#commands) runs the skellytracker copies. Name one
