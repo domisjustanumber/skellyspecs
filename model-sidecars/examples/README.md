@@ -41,3 +41,12 @@ For comparison, skellytracker's in-repo `rtmw/wholebody/rtmw-wholebody.yaml` des
 ## RTMO body7 (OpenMMLab-Exporter; bottom-up pose, NMS in the graph)
 
 Removed by the content commit of [ADR-52NQ](../decisions/entries/52NQ-model-id-suffix.md). A user ruling gives this example no rebuild (skellytracker ADR-YS4C). Git history keeps the file.
+
+## Sample parity files
+
+[`parity/`](parity/parity.yaml) is a made-up sample of the reference files of a `model` bundle
+([Reference files](../model-addition-workflow/parity.md#reference-files)). It shows the manifest and
+one array file of an `object_detector` model. No value comes from a model. The parity files of
+real models stay in skellytracker
+([ADR-YYP7](../../decisions/entries/YYP7-skellyspecs-one-repository-for-the-specs.md) item 8).
+`tools/make_parity_sample.py` writes the sample.

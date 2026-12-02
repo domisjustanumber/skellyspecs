@@ -1,0 +1,30 @@
+parity_format: 1
+exporter: Example-Exporter
+commit: '0000000000000000000000000000000000000000'
+script: parity/run_parity.py
+upstream:
+  library: example
+  version: 0.0.0
+onnx_runtime: 0.0.0
+seed: 0
+images:
+- key: flat_gray
+  made:
+    op: flat
+    size:
+    - 64
+    - 48
+    value: 114
+  pixels_sha256: 6d537e0394e59c0e38242c48f8f909eef8cf09bd35bcd8e9e160429783fd4fac
+  stop_gap: true
+files:
+- path: s.fp32.npz
+  sha256: 8703c0aff2f8135de2ea12bf2d0d1e847235304d6ba898caa1afa3aa9127cbec
+  raw_limit:
+    boxes: 0.05
+    scores: 0.0001
+  final_limit:
+    box: 0.01
+    score: 0.0001
+  inputs:
+    flat_gray: 9bfbfef5493746f8d18a1c78c5685c16b86483713761c65d1adf4a7148bfaa2c

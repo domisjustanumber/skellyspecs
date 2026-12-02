@@ -21,8 +21,6 @@ task. Delete an item when its work is done. The PR that closes an item records t
     with the step split of the item below.
   - The guide stays a draft until an exporter rebuild passes with it. The first test run is the
     rebuild of OpenMMLab-Exporter.
-  - One made-up sample parity file for `model-sidecars/examples/parity/`
-    ([ADR-YYP7](entries/YYP7-skellyspecs-one-repository-for-the-specs.md) item 8).
   - The four moved skills and the workflow files still give steps "in skellytracker" and name
     tools that stay there (`tools/run_checks.py`, `tools/sidecar_trace_package.py`,
     `tools/intake_gate.py`, `tools/check_ste_tokens.py`). Decide with the skellytracker

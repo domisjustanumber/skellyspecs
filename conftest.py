@@ -10,6 +10,7 @@ SPEC_TOOL_TESTS = (
     "test_examples.py",
     "test_intake_bundle.py",
     "test_land_fill.py",
+    "test_parity_sample.py",
     "test_pipeline_changelog.py",
     "test_pipeline_schema.py",
     "test_proposal_records.py",
