@@ -1,0 +1,92 @@
+# The values of this repository for the kit tools of the agents and ADR kit of freemocap/project.
+# This repository owns this file, except the table [kit] at its end.
+# tools/kit_sync.py fills each placeholder of the kit text with a value of [values]. The check tools
+# read their tables. Keep each table, also when it is empty: a tool stops when its table is missing,
+# when a key is unknown, or when a value has the wrong type.
+
+[sync]
+# This repository holds specs. It has no certify self-test, so it does not take the other-systems rule.
+skip = [
+    "AGENTS.md#other-systems",
+    ".pre-commit-config.yaml#other-systems-hook",
+    "tools/check_other_systems.py",
+    "tools/tests/test_other_systems.py",
+    ".claude/skills/verify-on-other-systems/SKILL.md",
+]
+
+[values]
+DEFAULT_BRANCH_TEXT = "`main`"  # The branch that PRs target (AGENTS.md section 6).
+AREAS = "a spec, the README, the golden files, the tools"  # What an agent must not change before it reads the decision log.
+NORMATIVE_DOCS = "`README.md`, `recording-files/README.md`, `recording-files/SPEC.md` with its normative parts `recording-files/parts/*.md`, `recording-files/conformance.md`, `recording-files/legacy-annex.md`, `recording-files/golden/README.md` and the files `recording-files/golden/*_CHOICES.md`"
+SIBLING_PATH = "../skellycam/research/"  # A path relative to the repository, as an example in AGENTS.md.
+SECRET_SCAN_BRANCHES = "[main]"  # The branches of a PR that the secret scan checks.
+PYTHON_VERSION = "3.13.18"  # The Python of the doc checks in CI (.python-version).
+RULES_ENTRY_LINK = "[ADR-0001](decisions/entries/0001-decision-log-agents-md-and-private-data.md)"  # The entry of the rules of the log, of plans/ and of private data.
+
+[check_decision_log]
+module_logs = ["recording-files/decisions"]
+target_branch = "main"
+entry_limit = 6_500  # A move to a module log makes the relative links of an entry longer (ADR-YYP7 item 10).
+
+[check_private_data]
+allowed_emails = ["info@freemocap.org"]  # The public contact address of the project.
+
+[check_links]
+# Each tracked Markdown doc: the root README.md and the four spec folders (ADR-YYP7).
+doc_paths = ["README.md", "recording-files/", "tracker-pipelines/", "model-sidecars/", "exporter-guide/"]
+# A proposal record is a frozen byte copy of a bundle. Its links name the spec as it was then.
+skipped_folders = ["model-sidecars/proposals/"]
+
+[check_camera_media]
+golden_paths = ["recording-files/golden/"]  # The golden folders of the take-folder spec.
+
+# The table [kit] is written by tools/kit_sync.py pull and propose. Do not edit it.
+[kit]
+commit = "f6e8e41438334c77f176c513af262267a4db0bc5"
+values = "4e7ccfb9a472063ff78c6a2ba2552c2d79dd71cc684e68378693b9969cd8b7fe"
+
+[kit.hashes]
+".claude/skills/change-decision-log/SKILL.md#log-change-rules" = "808dab142a849deffeed7097fc3f853715ecada35927a759e401f7571695487a"
+".claude/skills/change-decision-log/SKILL.md#log-change-steps" = "434a452001eb0602ba754a6b4a1d2e34ba671938d6c9ba9bc8c590ae6644ea78"
+".claude/skills/commit-files/SKILL.md" = "e30cd83155ed46be265dff34cd26c76ce5b2a53dcb8597c6f0d75bb09c52a920"
+".gitattributes#line-ends" = "5ff3ed9bd1a535220169721be60a4fd39e4625386cfc880d8416a465ed5e931e"
+".github/workflows/doc-checks.yml" = "05c458bf507662a912921e917425fe84f757b8e783aedaf5f5108b8acb932dd2"
+".github/workflows/secrets.yml" = "987b5e4285b5ee905c09b2f7996a2aa9a7528c45917c8465638a2b664058100d"
+".gitignore#ignores" = "811e062ad60ff16c09ca32a9d316fb8f96e6a8adca8c7253fe6e2dd2346df033"
+".gitleaks.toml#gitleaks-config" = "b68c7b85f94590da2631cc3bf62b667163aa0d943460e0c19010b58b08b6637e"
+".pre-commit-config.yaml#gitleaks-hook" = "66032979eaa023970680af93b12e7e1fafb08aa41e0eda660b56fac9213e789f"
+".pre-commit-config.yaml#local-hooks" = "000d530c2ec851d36e6f00f25f8966b4d6b81fde8a550cef416e1db902e9eebf"
+"AGENTS.md#decision-log" = "500b253e0541d43c734d46eaebce8a1671e5acecfbf819256096aec3d0819794"
+"AGENTS.md#kit-text" = "14778b6220fe852d0ebfacc07030544f2c47c937f96a98f0c7cdaf09cade77ac"
+"AGENTS.md#line-ends" = "efd65fe70060456f6329529f4f48bb8aa9e216fe54e1bf33d07d963918c80a48"
+"AGENTS.md#plans-folder" = "0ae7834c5720729a5ceffae6a84a204815ded4c27ec7b63d1b46e6472e50f741"
+"AGENTS.md#private-data" = "f13dd3410ac80f8dea8f5d422159afb8140d7588cd63632760f5951b1490a020"
+"AGENTS.md#push-and-attribution" = "4b558027814228f23ca2e368faaf6f6adee0ca65830559477062c24effe2ecab"
+"AGENTS.md#skills" = "335384096aeb7c85b3ff96277e9f652787fae6db7953b631dc4429f0092adbe1"
+"AGENTS.md#tool-calls" = "9952d10d703cd9e1c93a8ac57809adb428db46e7afd85c3ef486f04ac79186a3"
+"AGENTS.md#writing-rules" = "abbd8c642d92191178e2305ba75a462de3b001a53365e5b5316aa004284cf879"
+"decisions/README.md#reading-rules" = "e3626a0190ff72885a529700b7166dc301f9cc336940c002a02fadc23b790fc4"
+"decisions/evidence.md#evidence-intro" = "b59149330913b70baf3ef90ed1702dfc262f0766bf2850b84d2e608f266c7cdd"
+"decisions/historical.md#historical-intro" = "01d42a29ca311bb750f0bf614b79de414cf96cd039dc1349bab394db7040e2d1"
+"decisions/template.md" = "fc2c1882f20ab407304019056dc2cd042b717897c2fdfcc5e2bc3a380a2dcb3d"
+"tools/check_ai_attribution.py" = "84f333261878045d7060e6bed5d530ba95ec561b0063a1a55cf48d85523b6253"
+"tools/check_camera_media.py" = "56a00c42fcc6edd277bc5cdc67165e170b356eeb5d28d78b9abf0bf37dc4c170"
+"tools/check_decision_log.py" = "5cb78c0698afeadcf724791ea5ee1f151d6cdc7c1ad49cd80049c0b705f42834"
+"tools/check_line_ends.py" = "c8ddfb6cf72133c6f3d6691ff919a0ae4504b6891c308b17e32d6b16a1edddd2"
+"tools/check_links.py" = "cb32fa8513010058711ecee52ac5b0ddd1688878393cddda31eeb44223b53969"
+"tools/check_private_data.py" = "efb2f18b02f6cca2df80ab304e531c9d9dd6760536dbfe0962fbb21baa5a43a5"
+"tools/kit_config.py" = "d030e5614f1ae4209438b7ca8581defa952b7fc9b018638c5e065228455746c7"
+"tools/kit_sync.py" = "9f14084b82b0e8f5b58992d6e6a9b6c832db640e072c94ae95207b5917a2fc1e"
+"tools/tests/conftest.py" = "c75d4f61e97a6b96e3ce9b67641621459e51ff29ddaf0095282ce0d77d2d11ee"
+"tools/tests/test_camera_media.py" = "f5296c9f74bd054eb9799313315d1c2517cf21a836348b8406418df641ef711b"
+"tools/tests/test_check_ai_attribution.py" = "f197963b5b68005e7949d5e553a098e3f23ce7bbf2944a19f7b178bbdece45da"
+"tools/tests/test_decision_log.py" = "b4b485035407d07052b8859d8e7242eab6f4664fbc0576e32ada8e490d381b3a"
+"tools/tests/test_kit_sync.py" = "be8657f108adddc118d5e733120d9998a07f3a733bf4de803d24e1e2f9946e9c"
+"tools/tests/test_line_ends.py" = "da6929899ad275bfb756c37afa39e5c0e8ce7fd82af4ff493bff1ecd6373dbce"
+"tools/tests/test_links.py" = "c8f5871b741e8181aac8e41413453f46a52043093d46bd1c4dfde2bad5635913"
+"tools/tests/test_private_data.py" = "af2398df3c637943ba957c07f09ab5c98b322d1f87743b5dd03e9b3bff9f5af7"
+
+[kit.pending]
+"tools/check_decision_log.py" = "de5e316c5ce67a744add75db6494fffea9671cc9c2cecbcf0d2ef72af11dc737"
+"tools/tests/test_links.py" = "3261f5ea4f46120a0fc0e111836f9e72cd2fcc7d5e9b8d0f207569015a1a3bce"
+"tools/tests/test_private_data.py" = "554941bd3fdab2507cb03d1bb2089e2e43769950f0a783d753527067f28ffd82"

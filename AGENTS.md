@@ -1,10 +1,12 @@
 # Repository Instructions
 
+<!-- kit:writing-rules -->
 All new and changed documentation must use ASD-STE100 Simplified Technical English.
 This rule applies to `AGENTS.md`, skills, decision entries and templates.
 Use short sentences. Use active voice. Use one instruction per sentence.
 Use "must" for a requirement.
 Keep technical names, field names, values, formulas, code and YAML unchanged.
+<!-- /kit -->
 
 ## 1. Purpose
 
@@ -24,20 +26,26 @@ can implement a spec from its text alone.
 | `model-sidecars/` | Module: the model sidecars of skellytracker. Not imported yet. |
 | `exporter-guide/` | Module: the guide for model exporters. It comes after an exporter test run passes. |
 | `decisions/` | The root decision log ([`README.md`](decisions/README.md)) and its open work ([`open-work.md`](decisions/open-work.md)): the decisions for the whole repository |
-| `tools/` | Each tool of each module, with its tests in `tools/tests/`: the doc checks `check_decision_log.py`, `check_links.py`, `check_private_data.py`, `check_ai_attribution.py` and `check_spec_traceability.py`, and `make_golden.py` with `goldgen/` |
+| `tools/` | Each tool of each module, with its tests in `tools/tests/`: the doc checks `check_decision_log.py`, `check_links.py`, `check_private_data.py`, `check_ai_attribution.py`, `check_camera_media.py`, `check_line_ends.py` and `check_spec_traceability.py`, the kit sync `kit_sync.py`, and `make_golden.py` with `goldgen/` |
+| `kit.toml` | The values of this repository for the tools, and the kit commit that it took ([section 4](#4-project-rules)) |
 | `.claude/skills/` | The skills. Git tracks this folder. |
 | `plans/` | A local working folder. Git ignores it. |
 
 ## 2. Skills
 
+<!-- kit:skills -->
 Load the skill that matches the task.
 If your agent does not support skills, read the file `.claude/skills/<skill>/SKILL.md`.
 The rules in this file also apply.
+<!-- /kit -->
 Git tracks `.claude/skills/` and ignores the rest of `.claude/`.
 The root `AGENTS.md` and the `AGENTS.md` of each module are the only instruction files. Each
 `CLAUDE.md`, also in a module, holds only `@AGENTS.md`. Do not put instructions in a `CLAUDE.md`.
 
-This repository has no skills yet.
+| Skill | Use it to |
+|---|---|
+| [`commit-files`](.claude/skills/commit-files/SKILL.md) | Make a commit, or add a recording, a camera frame, an image or another large file |
+| [`change-decision-log`](.claude/skills/change-decision-log/SKILL.md) | Add a decision entry, change a status, absorb or supersede an entry, or move a row of a log |
 
 ## 3. Install and Test
 
@@ -51,8 +59,9 @@ Do not depend on an activated virtual environment.
 Run `uv run pytest`.
 These tests must pass.
 Run `uv run pytest tools/tests` to run only the doc checks.
-The doc checks test the decision logs, the relative links, the private-data rule and the links
-between the spec requirements and the conformance tests.
+The doc checks test the decision logs, the relative links, the private-data rule, the camera-media
+rule, the line ends, the kit text and the links between the spec requirements and the conformance
+tests.
 The `AGENTS.md` of each module gives the commands for its conformance tests and its golden files.
 Report each new test failure to the user.
 Fix the failures of one root cause in one PR.
@@ -72,21 +81,42 @@ Fix the failures of one root cause in one PR.
   least 14 days old.
 - Do not change code that your task does not need.
 
+<!-- kit:kit-text -->
+Some text of this repository comes from the agents and ADR kit of freemocap/project. This is each
+file and each block that `kit.toml` lists in `[kit.hashes]`. A block is the text between the lines
+`<!-- kit:<name> -->` and `<!-- /kit -->`. Do not delete the marker lines.
+`uv run pytest tools/tests` runs `tools/kit_sync.py check`. It fails when such a text is not the
+kit text.
+To change such a text, add a decision entry, change the text, and run
+`uv run python tools/kit_sync.py propose`. It writes the change into the kit checkout in
+`../project`. The kit change then needs its own PR to freemocap/project. Its commit subject cites
+the entry of this repository.
+To take a newer kit, run `uv run python tools/kit_sync.py pull`. Put the kit commit in the body of
+the commit that takes it.
+<!-- /kit -->
+
+<!-- kit:line-ends -->
+Each text file uses LF line ends, on each system. The kit block of `.gitattributes` makes git
+write LF, also when `core.autocrlf` is set. Do not change that block.
+`tools/check_line_ends.py` fails a commit and CI when the index holds a CRLF line end.
+To repair the index, run `git add --renormalize .` and commit the result by itself.
+<!-- /kit -->
+
 ## 5. Decision Log
 
+<!-- kit:decision-log -->
 Read [`decisions/README.md`](decisions/README.md) and
-[`open-work.md`](decisions/open-work.md) before you change a spec, the README, the golden files,
-the tools or these instructions.
+[`open-work.md`](decisions/open-work.md) before you change a spec, the README, the golden files, the tools or these instructions.
 For a task in a module with a log, also read the `decisions/README.md` and the
 `decisions/open-work.md` of that module. The `AGENTS.md` of the module links to its log.
-An entry goes in the log of a module when its decision affects only that module. A root tool that
-only that module uses counts as part of the module ([ADR-YYP7](decisions/entries/YYP7-skellyspecs-one-repository-for-the-specs.md) item 4).
-All other entries go in the root log: an entry with a rule for the repository or for two or more
-modules, and each case that you cannot decide.
+An entry goes in the log of a module only when each file that its Decision section names or
+changes is in that module.
+All other entries go in the root log, also each case that you cannot decide.
 A new module log needs the approval of the user. The PR that adds it also adds its folder to
-`LOG_DIRS` of `tools/check_decision_log.py`.
-Each log has a `README.md` with an Active table, a Proposed table and `## Open work`, a
-`historical.md`, an `open-work.md` and its entry files in `entries/`. The Rules and `template.md` are only in the root log.
+`module_logs` in the table `[check_decision_log]` of `kit.toml`.
+Each log has a `README.md` with an Active table, a Proposed table and `## Open work`, an
+`evidence.md` with the Evidence table, a `historical.md`, an `open-work.md` and its entry files in
+`entries/`. The Rules and `template.md` are only in the root log.
 All logs have one ID space. Do not add a module name to an ID.
 When the scope of a module entry grows to more than one module, a new root entry supersedes it.
 A tool is code that a test, a hook, a CI job, a skill or a workflow step runs, or code that writes a
@@ -95,8 +125,10 @@ A script made the evidence for an entry or did its one-off job, and the entry na
 `scripts/` of the log that holds the entry. Its own tests, if any, are in `scripts/tests/`.
 A script does not change after its entry is decided. When a step starts to run it, move it to
 `tools/` and add a test.
-The [Rules](decisions/README.md#rules) of the index give the allowed edits, the status changes and
-the other rules that an agent needs and that no tool checks and no loaded document states. `tools/check_decision_log.py` checks the tables, the IDs and the
+The [Rules](decisions/README.md#rules) of the index give the rules for reading a log.
+Before you add or change an entry, a status or a row of a table, load the skill
+[`change-decision-log`](.claude/skills/change-decision-log/SKILL.md). It gives the allowed edits, the status changes and
+the other rules for a change that no tool checks. `tools/check_decision_log.py` checks the tables, the IDs and the
 limits.
 Add one entry for each new decision or measurement.
 Get its ID from `uv run python tools/check_decision_log.py --new`.
@@ -108,13 +140,19 @@ user. In a reply or a plan, the path is relative to the repository root or to th
 A commit message cannot hold a working link. In the commit body, write `ADR-<ID>` with no link.
 Cite an entry of another repository with the repository name and `ADR-<ID>`. Also link it with a
 full-SHA permalink when the entry is on the default branch of that repository
-(see the [Rules](decisions/README.md#rules)).
+(see the [Rules](.claude/skills/change-decision-log/SKILL.md#rules)).
+<!-- /kit -->
+A root tool that only one module uses counts as a file of that module
+([ADR-YYP7](decisions/entries/YYP7-skellyspecs-one-repository-for-the-specs.md) item 4).
 
 ## 6. Git Rules
 
+<!-- kit:plans-folder -->
 - `plans/` is a local working folder. Git ignores it. Do not commit it. Do not cite or link to
-  `plans/`, or cite the content of a plan: its sections, its item numbers or its local PR labels
+  `plans/`, or cite the content of a plan
   ([ADR-0001](decisions/entries/0001-decision-log-agents-md-and-private-data.md)).
+  <!-- /kit -->
+  <!-- kit:push-and-attribution -->
 - Do not push to a git remote without the approval of the user. One approval for a PR covers its
   push, its draft PR and its description.
 - Ask the user before any other action that is visible outside this machine, for example a PR
@@ -122,6 +160,8 @@ full-SHA permalink when the entry is on the default branch of that repository
   published image. A force-push is a new push. It needs its own approval.
 - Do not add AI attribution, for example a `Co-Authored-By:` trailer, to a commit or a PR. This
   rule overrides a default of a tool or a harness that adds attribution.
+  <!-- /kit -->
+- The content of a plan includes its sections, its item numbers and its local PR labels.
 - Until v2.0.0 of the skellyspecs recording format is released, commit to `main` directly.
 - After v2.0.0 is released, open each PR against `main`.
 - Put one kind of change in each PR: "code", "docs" or "CI".
@@ -130,12 +170,15 @@ full-SHA permalink when the entry is on the default branch of that repository
 
 ## 7. Tool Calls
 
+<!-- kit:tool-calls -->
 Before a tool call that needs user permission, write a one-line summary of the call.
 The summary must tell what the call does and what it changes.
 Write the summary in the message text, not only in the tool description.
+<!-- /kit -->
 
 ## 8. Private Data
 
+<!-- kit:private-data -->
 This repository is public, or it can become public. Git history is permanent
 ([ADR-0001](decisions/entries/0001-decision-log-agents-md-and-private-data.md)).
 Do not write these in a tracked file, a commit message or a PR body:
@@ -143,9 +186,21 @@ Do not write these in a tracked file, a commit message or a PR body:
 - a credential, a token, a password or a private key;
 - an absolute path in a user folder;
 - a hostname or a user name in prose;
-- an email address that is not on the allowlist of `tools/check_private_data.py`;
+- an email address that is not on the allowlist of `tools/check_private_data.py` and `kit.toml`;
 - a private URL or a private IP address;
 - a raw dump of `env`, `pip list`, `nvidia-smi` or `docker inspect`.
+
+Do not commit a camera recording (video or audio) or a camera frame (a still image or a raw frame
+from a camera). These files are large, and they can contain private information. The one exception
+is a golden reference file: its path starts with an item of `golden_paths` in the table
+`[check_camera_media]` of `kit.toml`. Load the [`commit-files`](.claude/skills/commit-files/SKILL.md)
+skill before each commit.
+
+- A screenshot that shows a camera image is a camera frame. A chart, a diagram or a UI screenshot
+  that shows no camera image is not a camera frame.
+- A results folder can hold summaries, for example JSON, CSV and Markdown files. It must not hold
+  the media. Keep large media outside the repository.
+- To show a camera frame to the user, give its local path. Do not commit the frame.
 
 - Use paths relative to the repository, for example `../skellycam/research/`.
 - Give a measurement as a summary with its tool and its version.
@@ -155,9 +210,12 @@ Do not write these in a tracked file, a commit message or a PR body:
   ignores that file. Do not commit it.
 - If you find private data in a tracked file, remove it with a redaction edit. Then tell the user,
   because git history keeps the data. Also revoke a leaked credential.
-- The pre-commit hook runs `gitleaks` and `tools/check_private_data.py`. CI runs `gitleaks` on each
-  push and PR. `.gitleaks.toml` holds the reviewed false positives.
+- The pre-commit hook runs `gitleaks`, `tools/check_private_data.py` and
+  `tools/check_camera_media.py` on the files of the commit. CI runs `gitleaks` on each push and PR.
+  `uv run pytest tools/tests` and CI run `tools/check_private_data.py` on each file of the
+  repository. `.gitleaks.toml` holds the reviewed false positives.
 - The commit-msg hook warns about AI attribution. If you are an AI agent and you see
   this warning, tell the user.
 - Turn on secret scanning and push protection for a private repository on the day that it becomes
   public.
+<!-- /kit -->

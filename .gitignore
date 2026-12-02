@@ -1,3 +1,4 @@
+# kit:ignores
 # Local working notes (decision 0001)
 plans/
 
@@ -10,6 +11,7 @@ plans/
 *.pem
 *.key
 .private-terms
+# /kit
 
 # Python
 __pycache__/

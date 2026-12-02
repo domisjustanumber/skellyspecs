@@ -152,9 +152,12 @@ the result.
 - **Permalinks to the skellycam evidence.** The new entries cite skellycam `dom/research` files as
   plain paths. Many of them are not committed yet. Change them to full-SHA permalinks after that
   branch is committed and pushed.
-- **Cross-platform test tools.** At the end of this work, draft minimal one-off scripts that a
-  person runs by hand on Linux and macOS (camera identity, clocks, golden bytes, the lock, capture
-  and repair). The list is in skellycam `research/CAPTURE_AND_RECORDING_PLAN.md`, section 4.1.
+- **Cross-platform checks.** Each fact that needs Linux, macOS or other hardware (camera identity,
+  clocks, golden bytes, the lock, capture and repair) becomes a check in the self-test of each
+  program that implements it: skellycam, skellysync, freemocap and the Blender addon. No script is
+  run by hand. Each fact stays "not verified" until a report gives its result
+  ([ADR-P8EE](../../decisions/entries/P8EE-two-way-kit-sync.md) item 8). The list is in skellycam
+  `research/CAPTURE_AND_RECORDING_PLAN.md`, section 4.1.
 - **Idea for a later minor version (no decision).** A journal record type `frame`
   (`frame_number`, `processed_ns`): "the pipeline took this frame"
   ([ADR-1P4N](entries/1P4N-timing-coverage-of-a-realtime-run-and-latency-at-the-fold.md)).

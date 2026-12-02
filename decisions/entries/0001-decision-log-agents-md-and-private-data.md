@@ -8,6 +8,7 @@
 [`AGENTS.md#8-private-data`](../../AGENTS.md#8-private-data),
 [`decisions/README.md#decision-log`](../README.md#decision-log),
 [`decisions/README.md#rules`](../README.md#rules),
+[`.claude/skills/change-decision-log/SKILL.md#rules`](../../.claude/skills/change-decision-log/SKILL.md#rules),
 [`decisions/template.md#decision-log-entry-template`](../template.md#decision-log-entry-template),
 [`tools/check_decision_log.py`](../../tools/check_decision_log.py),
 [`tools/check_links.py`](../../tools/check_links.py),
