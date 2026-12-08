@@ -3,7 +3,7 @@
 Read this page before phase 2 when your scope has a family of an OpenMMLab library (`mmpose`,
 `mmdet`). It gives the facts of the library that the generic pages do not have. Each fact here is a
 finding to verify: measure it again, and record your own evidence in your decision log. Do not cite
-this page as evidence. For the rebuild of OpenMMLab-Exporter, also do the
+this page as evidence. For a rebuild of an OpenMMLab exporter, also read the
 [test run](openmmlab-test-run.md).
 
 ## Families
@@ -23,10 +23,10 @@ each difference
 ## Source and setup
 
 - The library runs in the export environment. The first test run used a container with the old
-  conversion stack, by a ruling of the user
-  ([Environment](../features/environment.md#rules); [ADR-07DC](../decisions/entries/07DC-export-environment-and-chain-from-the-first-test-run.md)). Its route is the
-  [route of the test run](openmmlab-test-run.md#route). Verify it with the trial of that page
-  first.
+  conversion stack, by a ruling of the user ([Environment](../features/environment.md#rules);
+  [ADR-07DC](../decisions/entries/07DC-export-environment-and-chain-from-the-first-test-run.md)).
+  Its route is the [route of the test run](openmmlab-test-run.md#route). Verify it with the trial of
+  that page first.
 - Take each (config, checkpoint) pair from the metafile of the library. Load each checkpoint with
   the upstream API, with a strict load.
 - `mmyolo` is GPL-3.0 (reported, not verified). Do not use it.
@@ -57,8 +57,8 @@ Each item is reported, not verified. Find it again in your own raw graph
 - **IR version.** skellytracker pins `onnx` 1.22.0. Its `pyproject.toml` says: "onnx 1.23 writes IR
   version 14; onnxruntime 1.30 reads IR version 13 or lower." Check the IR version of each export.
   The `batch` check refuses a file that its ONNX Runtime cannot load.
-- **Published upstream ONNX files.** They are a fallback for the pose models only. They use opset 11,
-  and some sizes have no file. Use one only when the user approves it
+- **Published upstream ONNX files.** They are a fallback for the pose models only. They use opset
+  11, and some sizes have no file. Use one only when the user approves it
   ([Source of a family](../features/environment.md#source-of-a-family)).
 - **Other checkpoints.** The Megvii YOLOX repository has other checkpoints than the OpenMMLab
   metafiles. Use a checkpoint of the metafile unless the user decides otherwise.
@@ -84,14 +84,11 @@ Each item is reported, not verified. Find it again in your own raw graph
 
 ## skellytracker decisions that apply
 
-skellytracker ADR-0GHT (Python 3.13; items 1 and 2 replaced for the export environment by [ADR-07DC](../decisions/entries/07DC-export-environment-and-chain-from-the-first-test-run.md)),
-skellytracker ADR-6J8E (the ONNX
-host), skellytracker ADR-8F6E (NMS on the
-host), skellytracker ADR-NPX6
-(opset and fp16 placement), skellytracker ADR-JAA4
-(batch forms), skellytracker ADR-T41E
-(reference files), skellytracker ADR-23F5
-(landmark schemas).
+skellytracker ADR-0GHT (Python 3.13; items 1 and 2 replaced for the export environment by
+[ADR-07DC](../decisions/entries/07DC-export-environment-and-chain-from-the-first-test-run.md)),
+skellytracker ADR-6J8E (the ONNX host), skellytracker ADR-8F6E (NMS on the host), skellytracker
+ADR-NPX6 (opset and fp16 placement), skellytracker ADR-JAA4 (batch forms), skellytracker ADR-T41E
+(reference files), skellytracker ADR-23F5 (landmark schemas).
 
 ## Open items
 

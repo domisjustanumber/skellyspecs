@@ -16,8 +16,8 @@ Outputs: a repository on its branch with the kit files, a decision log with its 
    [Role, sources and limits](../guide/role-and-limits.md), [The phases](README.md) and this page.
    Make the progress file ([Record your progress](README.md#record-your-progress)).
 2. **Check the checkout.** Do the steps of
-   [Where to read the spec](../sidecars/where-to-read.md#where-to-read-the-spec). Get the commit
-   of the checkout
+   [Where to read the spec](../sidecars/where-to-read.md#where-to-read-the-spec). Get the commit of
+   the checkout
    ([The commit of the spec text](../../model-sidecars/model-addition-workflow/reading-the-spec.md#the-commit-of-the-spec-text)).
    **Stop** if a checkout does not exist or is not on its branch.
 3. **Repository and branch.** The user names the repository and the branch.
@@ -69,9 +69,10 @@ Outputs: a repository on its branch with the kit files, a decision log with its 
    ([Decision log](../features/agent-files-and-decision-log.md#decision-log)). Get each ID with
    `uv run --no-project --python 3.13.18 python tools/check_decision_log.py --new`. The repo has
    no `pyproject.toml` before step 7, and the kit tools need only the standard library.
-7. **Toolchain.** Make `pyproject.toml` from [`pyproject.phase1.toml`](../scaffold/pyproject.phase1.toml).
-   Merge the tool block of the kit procedure into it. Replace `<version>`: `0.1.0` for a new
-   exporter, or for a rebuild a version above the last release ([A rebuild](#a-rebuild)). Then:
+7. **Toolchain.** Make `pyproject.toml` from
+   [`pyproject.phase1.toml`](../scaffold/pyproject.phase1.toml). Merge the tool block of the kit
+   procedure into it. Replace `<version>`: `0.1.0` for a new exporter, or for a rebuild a version
+   above the last release ([A rebuild](#a-rebuild)). Then:
    1. Resolve each version with an exact pin (`==`). Take each package that skellytracker also
       uses at its version in `../freemocap/skellytracker/uv.lock`.
    2. Run `uv sync`. Track `uv.lock`. The CI runner has no skellytracker checkout, so the kit CI
@@ -89,8 +90,8 @@ Outputs: a repository on its branch with the kit files, a decision log with its 
 
 ## A rebuild
 
-A rebuild builds an exporter again on a new branch with no history ([ADR-2RP9](../decisions/entries/2RP9-a-rebuild.md)). These rules
-add to the steps.
+A rebuild builds an exporter again on a new branch with no history
+([ADR-2RP9](../decisions/entries/2RP9-a-rebuild.md)). These rules add to the steps.
 
 - **Branch.** In `kit.toml`, set `target_branch` to the rebuild branch until the branch lands on
   `main`. Then set it back to `main`. The kit entry 0001 keeps its number. On the rebuild branch,

@@ -1,8 +1,8 @@
 # Acceptance
 
 Use this page at the end of each phase. It is an index of the "Done when" items of the guide, by
-phase. It states no rule: each row links the page that holds the item. Copy the table of a phase into
-your progress file, and mark each row with the commit or the decision entry that shows it.
+phase. It states no rule: each row links the page that holds the item. Copy the table of a phase
+into your progress file, and mark each row with the commit or the decision entry that shows it.
 
 ## Phase 1: bootstrap
 

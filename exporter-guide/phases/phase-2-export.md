@@ -9,8 +9,8 @@ Inputs: the scope entry of phase 1, the upstream library, the checkpoints.
 Outputs: the final ONNX files of each family in the export root, a lineage record for each file,
 and a decision entry for each source and each graph change.
 
-For a family of OpenMMLab, read [OpenMMLab](../libraries/openmmlab.md) first. For the rebuild of
-OpenMMLab-Exporter, do the [test run](../libraries/openmmlab-test-run.md): its trial comes before
+For a family of OpenMMLab, read [OpenMMLab](../libraries/openmmlab.md) first. For a rebuild of an
+OpenMMLab exporter, do the trial of the [test run](../libraries/openmmlab-test-run.md) before
 step 1.
 
 ## Steps
@@ -22,7 +22,8 @@ step 1.
      A container needs the approval of the user ([Environment](../features/environment.md#rules)).
    - **Stop** when no upstream call gives the reference output of the model.
    - On a system with an NVIDIA GPU, run `skellytracker-eps status`. Install each EP pack that is
-     not ready: `skellytracker-eps install cuda` and `skellytracker-eps install trt-rtx`. The graph review uses them for the fp16 placement finding
+     not ready: `skellytracker-eps install cuda` and `skellytracker-eps install trt-rtx`. The graph
+     review uses them for the fp16 placement finding
      ([Graph review](../features/graph-review.md#rules)).
    - Record the source of each family and the environments as decision entries.
 2. **Raw export.** Write the export code in the adapter of each family

@@ -8,11 +8,11 @@ the source of each family.
 
 - The exporter environment and each CI job run Python 3.13.18
   (skellytracker ADR-0GHT item 1).
-- The export environment runs Python 3.13.18 when the upstream library runs on it. When it does
-  not, and no other library or route works, the export environment can be an isolated container
-  with an older Python. **Stop** and ask the user before you use one. The container must obey these
-  rules ([ADR-07DC](../decisions/entries/07DC-export-environment-and-chain-from-the-first-test-run.md), which replaces skellytracker ADR-0GHT items 1 and 2 for the export
-  environment):
+- The export environment runs Python 3.13.18 when the upstream library runs on it. When it does not,
+  and no other library or route works, the export environment can be an isolated container with an
+  older Python. **Stop** and ask the user before you use one. The container must obey these rules
+  ([ADR-07DC](../decisions/entries/07DC-export-environment-and-chain-from-the-first-test-run.md),
+  which replaces skellytracker ADR-0GHT items 1 and 2 for the export environment):
   - A tracked `Dockerfile` makes it. The base image has a pin by its digest. Each package has a pin
     with `==`.
   - It makes only the ONNX files and the upstream reference values. Each check runs in the

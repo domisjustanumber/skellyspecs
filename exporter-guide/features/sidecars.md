@@ -27,15 +27,16 @@ decode, exactly as the sidecar declares. The parity run uses it.
   and the spec loader of `skellytracker/core/model_spec/`. The rows of these paths in
   `../freemocap/skellytracker/skellytracker/AGENTS.md` name their calls. Do not use the old loader
   `skellytracker/core/sidecar/`: its `load_sidecar` and its `SidecarModel` reject
-  `schema_version: "2.0.0"`. To check a sidecar, you can run `load_sidecar` with `check_sidecar`
-  of the spec loader at the skellytracker commit of the pass
+  `schema_version: "2.0.0"`. To check a sidecar, you can run `load_sidecar` with `check_sidecar` of
+  the spec loader at the skellytracker commit of the pass
   ([Validation](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#validation);
   [ADR-T52S](../../model-sidecars/decisions/entries/T52S-package-check-with-the-model-spec-loader.md)).
 - **Stop** when you find no public call that loads a sidecar of your export root and runs it on the
   CPU EP. Ask the user. Do not write host code of your own to replace it.
 - **Stop** when the package does not implement a section that the model uses. Before the
   pre-release, ask the user. From the pre-release, the section is a gap, and its proposal holds
-  `skellytracker.patch` ([Patches](../../model-sidecars/model-addition-workflow/hand-over.md#patches)).
+  `skellytracker.patch`
+  ([Patches](../../model-sidecars/model-addition-workflow/hand-over.md#patches)).
 
 ## Safety check
 
@@ -71,8 +72,8 @@ here and the linked heading do not agree, the heading is correct.
 - Each command of `tools/intake_bundle.py` and `fill` require `--root`: the hand-over folder
   `intakes/` of the checkout
   (skellytracker ADR-0GHT item 3).
-- `python` is the Python 3.13.18 of your exporter environment. Each environment runs Python 3.13
-  (skellytracker ADR-0GHT item 1).
+- `python` is the Python of your exporter environment
+  ([Environment](environment.md#rules)).
 - The user syncs the checkout one time with `uv sync --all-extras`. If a `uv run --project` command
   cannot import skellytracker, stop. Ask the user to sync the checkout.
 - Run `fill` before `pack`. A run after `pack` changes the file hashes of the manifest.
@@ -110,7 +111,8 @@ item 1). The reference files check only the CPU EP. `certify` checks each GPU EP
 ## Exporter choices
 
 A presentation value that the upstream does not give can be an exporter choice, for example a
-skeleton edge beyond the upstream links, or an `overlay` ([ADR-2RP9](../decisions/entries/2RP9-a-rebuild.md)).
+skeleton edge beyond the upstream links, or an `overlay`
+([ADR-2RP9](../decisions/entries/2RP9-a-rebuild.md)).
 
 - The user decides each choice. A decision entry records it.
 - Cite the source of the choice. Mark a source that is not the upstream `(secondary)`, for example

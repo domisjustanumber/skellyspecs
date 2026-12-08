@@ -10,13 +10,13 @@ and their rules. This page gives only the exporter additions. For each other rul
    section of `AGENTS.md`.
 3. After that section, copy the fenced block of
    [The block for the exporter `AGENTS.md`](../sidecars/README.md#the-block-for-the-exporter-agentsmd)
-   without change. Replace only `<commit>` in its source line with the commit of the
-   `skellyspecs` checkout.
+   without change. Replace only `<commit>` in its source line with the commit of the `skellyspecs`
+   checkout.
 4. Do not copy the "Sidecars" section of the sidecar part, and do not add links to the block. The
    block names each file by its path from the root of the exporter.
 5. At the start of each session, compare the block in your `AGENTS.md` with the block in the
-   `skellyspecs` checkout. If the block in that checkout changed, copy it again, with the new commit. Commit the
-   change by itself.
+   `skellyspecs` checkout. If the block in that checkout changed, copy it again, with the new
+   commit. Commit the change by itself.
 6. Do not copy a skill of skellytracker into the exporter. The block names the skills
    `author-sidecar` and `propose-sidecar-change` by their paths in the `skellyspecs` checkout.
 7. Keep `AGENTS.md` short. A procedure goes in this guide or in a kit skill, not in `AGENTS.md`.

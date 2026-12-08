@@ -68,7 +68,8 @@ These rules are in other files. Obey each one.
 - Python 3.13.18 in the exporter environment. An older Python only in an export container that
   obeys [Environment](../features/environment.md#rules).
 - No `onnxruntime`, `onnxruntime-windowsml`, `onnxruntime-gpu` or `onnxruntime-directml` dependency
-  in the exporter ([Run the skellytracker tools](../sidecars/README.md#run-the-skellytracker-tools)).
+  in the exporter
+  ([Run the skellytracker tools](../sidecars/README.md#run-the-skellytracker-tools)).
 - No sidecar by hand. The writer code writes it
   ([Workflow phase 1](../../model-sidecars/model-addition-workflow/phase-1-intake.md#phase-1-can-the-current-spec-describe-the-model)
   step 5).

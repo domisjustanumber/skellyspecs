@@ -13,20 +13,24 @@ family needs and the record of where each file comes from.
 - **No preprocessing in the graph or in the exporter.** Export the model from its input tensor to
   its raw outputs. The package of skellytracker does the preprocessing and the decode from the
   sidecar ([The ONNX host](sidecars.md#the-onnx-host)). A step of the upstream pipeline that the
-  graph does is a row of the intake ([Mapping hints](../../model-sidecars/model-addition-workflow/mapping-hints.md#mapping-hints-for-phase-1)).
+  graph does is a row of the intake
+  ([Mapping hints](../../model-sidecars/model-addition-workflow/mapping-hints.md#mapping-hints-for-phase-1)).
 - **Opset.** Export at the newest opset that your export tool and the ONNX Runtime of skellytracker
   both support. If you use an older opset, write the reason in the intake
   ([Opset and GPU placement](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#opset-and-gpu-placement)).
 - **Batches.** Export each size and each precision at the verification batches 1, 2, 3 and 6, with
   the same commit and the same settings. Only the batch changes. b6 is for the check only: you never
-  publish it ([Workflow phase 1](../../model-sidecars/model-addition-workflow/phase-1-intake.md#phase-1-can-the-current-spec-describe-the-model),
+  publish it
+  ([Workflow phase 1](../../model-sidecars/model-addition-workflow/phase-1-intake.md#phase-1-can-the-current-spec-describe-the-model),
   step 1b). Add the `dynamic` export if you plan to publish it.
-- **Published files.** [Publishing](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing)
+- **Published files.**
+  [Publishing](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing)
   gives the batch form that you publish: b3 is the goal, b1 and `dynamic` are the fallbacks. Do not
   choose the form before the batch-conversion check gives its verdict.
 - **fp16.** Use the precision export of the upstream library when it has one. Use a converter of
-  your own only when the method of the library is too old for the current toolchain (for example
-  the `mmdeploy` route of OpenMMLab), or when the library has no such method ([ADR-07DC](../decisions/entries/07DC-export-environment-and-chain-from-the-first-test-run.md)).
+  your own only when the method of the library is too old for the current toolchain (for example the
+  `mmdeploy` route of OpenMMLab), or when the library has no such method
+  ([ADR-07DC](../decisions/entries/07DC-export-environment-and-chain-from-the-first-test-run.md)).
   Record the method, its tool, its version and its settings. The first test run used
   onnxconverter-common 1.16.0, `convert_float_to_float16(keep_io_types=True)`, and then removed
   `value_info` from the graph. The sidecar gives the I/O dtype of each precision in `input.dtype`

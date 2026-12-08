@@ -39,8 +39,7 @@ it is for, when to read it, its steps, its inputs, its outputs and its stop poin
   (stage 1.11 (`specs/sidecar-implementation-plan.md` of skellytracker)). Until
   it is published, your exporter uses the package of the checkout
   ([Run the skellytracker tools](sidecars/README.md#run-the-skellytracker-tools)).
-- The exporter environment runs Python 3.13.18. An older Python is allowed only in an export
-  container that obeys [Environment](features/environment.md#rules).
+- [Environment](features/environment.md#rules) gives the Python of each environment.
 
 ## Read order
 
@@ -90,13 +89,14 @@ To add a pipeline file, or to change a node type of the pipeline spec, follow
 - The skellytracker checkout must be in `../freemocap/skellytracker` from the root of your repo,
   on the branch `dom/sidecars-pipelines-jpegs`
   ([Where to read the spec](sidecars/where-to-read.md#where-to-read-the-spec)).
-- The `skellyspecs` checkout must be in `../freemocap/skellyspecs`, on the branch `main`. It holds this guide, the
-  sidecar spec, the pipeline spec and the skills.
+- The `skellyspecs` checkout must be in `../freemocap/skellyspecs`, on the branch `main`. It holds
+  this guide, the sidecar spec, the pipeline spec and the skills.
 - Read this guide in that checkout:
   `../freemocap/skellyspecs/exporter-guide/`. Read its files as normal files. Then
   the relative links resolve.
 - Do not change a file of a checkout. The only exception: the new version folders of your own
-  bundles in `intakes/` ([Hand-over bundles](../model-sidecars/model-addition-workflow/hand-over.md)).
+  bundles in `intakes/`
+  ([Hand-over bundles](../model-sidecars/model-addition-workflow/hand-over.md)).
 
 ### After the move
 
@@ -113,5 +113,6 @@ the model addition workflow and of the skills give each of their paths in the ch
 - The checkout steps of [Where to read the spec](sidecars/where-to-read.md#where-to-read-the-spec)
   check the two checkouts. The commit of the spec text is the commit of the `skellyspecs` checkout.
   A record of a run gives two commits: the skellyspecs commit of the spec text and the skellytracker
-  commit of the package ([ADR-TS5F](../decisions/entries/TS5F-two-commit-fields-skellyspecs-and-skellytracker.md)).
-  If a step of this guide does not agree with these paths, stop and ask the user.
+  commit of the package
+  ([ADR-TS5F](../decisions/entries/TS5F-two-commit-fields-skellyspecs-and-skellytracker.md)). If a
+  step of this guide does not agree with these paths, stop and ask the user.
