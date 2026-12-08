@@ -20,6 +20,7 @@ These entries are `accepted`.
 | [K9X5](entries/K9X5-landed-means-the-spec-commit-on-main.md) | The response state `landed` means that the spec commit is on `main` of skellyspecs; the skellytracker pin follows and does not change the state | accepted |
 | [T52S](entries/T52S-package-check-with-the-model-spec-loader.md) | A contributor can check a sidecar with `skellytracker/core/model_spec/` at a recorded commit; the old `core/sidecar/` stays forbidden | accepted |
 | [5NVK](entries/5NVK-parity-array-file-limit-512-kib.md) | A parity array file must be 512 KiB or smaller; a vector file stays at 256 KiB | accepted |
+| [7QDA](entries/7QDA-pack-runs-in-the-checkout-environment.md) | `pack` runs in the environment of the `skellyspecs` checkout, as `pack --dry-run` | accepted |
 
 ### Proposed
 

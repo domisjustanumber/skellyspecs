@@ -286,10 +286,11 @@ A `pipeline` bundle gives one pipeline file of the [pipeline spec](../../tracker
    `files`, `version`, `created` and `spec_version`. Its `external` items have no `sha256`. Put
    no `@` in its file name: the private-data scan of `pack` reads a name such as
    `<bundle ID>.fields.json` in a text file as an email address.
-3. Run `pack` from your repo root with Python 3.13:
+3. Run `pack` from your repo root, in the environment of the `skellyspecs` checkout
+   ([ADR-7QDA](../decisions/entries/7QDA-pack-runs-in-the-checkout-environment.md)):
 
    ```sh
-   python -B ../freemocap/skellyspecs/tools/intake_bundle.py pack --from <payload folder> --fields <fields file> --root ../freemocap/skellytracker/intakes
+   uv run --project ../freemocap/skellyspecs --group specs --no-sync python -B ../freemocap/skellyspecs/tools/intake_bundle.py pack --from <payload folder> --fields <fields file> --root ../freemocap/skellytracker/intakes
    ```
 
    `pack` checks the keys and the values, scans each text file for private data (it reads
@@ -301,8 +302,7 @@ A `pipeline` bundle gives one pipeline file of the [pipeline spec](../../tracker
    text in a fenced block.
 
    Before the real pack, you can do a dry run. It packs in a temporary folder, takes the external
-   files from the real paths, runs `verify` on the result and writes nothing.
-   It runs `verify`, so run it in the environment of the checkout:
+   files from the real paths, runs `verify` on the result and writes nothing:
 
    ```sh
    uv run --project ../freemocap/skellyspecs --group specs --no-sync python -B ../freemocap/skellyspecs/tools/intake_bundle.py pack --dry-run --from <payload folder> --fields <fields file> --root ../freemocap/skellytracker/intakes
