@@ -172,7 +172,12 @@ files:
   Use 0.01 for a SimCC output. Write a different value only with a measurement, and give the
   measurement in the intake.
 - `final_limit` of an `object_detector` gives the export error of step 3 for this size and
-  precision: `box` in model-input pixels and `score`. `final_limit` of a `keypoint_detector` is
+  precision, measured in the final quantity: `box` in model-input pixels and `score`. Run the
+  upstream decode on the ONNX outputs of the upstream tensors, and compare the result with the
+  upstream final values. An export error of the raw outputs does not show a change of the row that
+  the NMS keeps. `final_limit` is the measured value, with no margin
+  ([ADR-MJ9R](../decisions/entries/MJ9R-final-limit-in-the-final-quantity.md)).
+  `final_limit` of a `keypoint_detector` is
   `{bins: 1, outlier_fraction: 0.15}`, unless your parity run set a different measured gate with
   its negative controls.
 
