@@ -97,6 +97,7 @@ recommendation.
 | After each `pack`. | Tell the user the bundle ID and the version. |
 | A response is `needs-contributor`. | Fix the findings, then pack the next version. |
 | An action outside the machine: a push (unless the kit answer on pushes allows it), a force-push, a PR, a comment, a GitHub setting. | Ask for the approval. |
+| After each push: a CI run of the pushed commit fails. Check the runs with `gh run list --commit <commit>`, and wait until each run ends. | Stop. Give the user the run and its error. A local pass does not replace a CI pass ([ADR-FY1A](../decisions/entries/FY1A-track-uv-lock-and-check-ci-after-each-push.md)). |
 | Two sources do not agree. | Tell the user. Follow the order of "Sources and their order" until the user decides. |
 | A step is not safe, or you are not sure. | Ask the user. |
 

@@ -74,7 +74,9 @@ Outputs: a repository on its branch with the kit files, a decision log with its 
    exporter, or for a rebuild a version above the last release ([A rebuild](#a-rebuild)). Then:
    1. Resolve each version with an exact pin (`==`). Take each package that skellytracker also
       uses at its version in `../freemocap/skellytracker/uv.lock`.
-   2. Run `uv sync`.
+   2. Run `uv sync`. Track `uv.lock`. The CI runner has no skellytracker checkout, so the kit CI
+      syncs with `--frozen` from the lock
+      ([ADR-FY1A](../decisions/entries/FY1A-track-uv-lock-and-check-ci-after-each-push.md)).
    3. Run `git -C ../freemocap/skellytracker status --porcelain`. **Stop** if it lists a file that
       the sync wrote.
    4. Run `uv run python -c "import skellytracker"`. **Stop** if the import fails.

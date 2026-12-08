@@ -16,6 +16,7 @@ These entries are `accepted`.
 
 | # | Decision | Status |
 |---|----------|--------|
+| [FY1A](entries/FY1A-track-uv-lock-and-check-ci-after-each-push.md) | An exporter tracks `uv.lock`; after each push, the agent checks the CI runs of the commit, and a failed run is a stop | accepted |
 | [07DC](entries/07DC-export-environment-and-chain-from-the-first-test-run.md) | Export container under rules; native precision export first; conversion defects fixed in the source; batch conversion in the graph review; `published: null` | accepted |
 | [2RP9](entries/2RP9-a-rebuild.md) | A rebuild: `target_branch`, the old log, shipped and pinned sizes, the version, what carries over, exporter choices, tracked trial scripts | accepted |
 | [Z9SG](entries/Z9SG-phase-1-and-the-kit-from-the-first-test-run.md) | Phase 1: kit commit before the kit questions, `git archive`, IDs with `--no-project`, the push answer, the kit `research/` module | accepted |
