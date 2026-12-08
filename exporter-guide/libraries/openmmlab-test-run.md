@@ -32,30 +32,28 @@ versions yourself, and record them, with the date, in your decision log.
 
 ## Route
 
-1. **Route 1.** Upstream `mmpose` and `mmdet` on Python 3.13.18, without `mmdeploy`. Export with
-   `torch.onnx.export`. Build `mmcv` from its source, with its compiled ops.
-2. **Route 2.** Only when the build of `mmcv` fails: `mmcv-lite`, with a small stand-in module for
-   the compiled `mmcv.ops` that the models import.
-3. **Not allowed:** a container or an environment with an older Python.
+The user ruled the route on 2026-12-02: the export environment is a container with the old
+conversion stack of [Reported facts](#reported-facts) (Python 3.8.10, torch 2.0.0, `mmdeploy`
+1.3.1, `mmdet` 3.3.0, `mmpose` 1.3.2, `mmcv` 2.1.0). The container obeys
+[Environment](../features/environment.md#rules). The exporter environment stays on Python
+3.13.18 ([ADR-07DC](../decisions/entries/07DC-export-environment-and-chain-from-the-first-test-run.md)). The routes on Python 3.13 of the paper study were not used.
 
 ## Trial
 
-Run the trial in your exporter repository, in a throwaway folder that git does not track, for
-example `temp/trial/`. Run it on the CPU. Commit no file of the trial. Each step that fails goes to
-[When a step fails](#when-a-step-fails).
+Run the trial in your exporter repository, on the CPU. Write its outputs (ONNX files, arrays,
+checkpoints) in a folder that git does not track, for example `temp/trial/`. Commit the scripts
+of the trial (the `Dockerfile`, the export script and the compare script) in `decisions/scripts/`
+with the entry of step 10: the kit rule for the evidence of a measurement. Each step that fails
+goes to [When a step fails](#when-a-step-fails).
 
 1. **Gates.** Before the first run, write the gates of steps 7 and 9 in your progress file: for a
    SimCC output 0.01, for a box output 0.05 pixels and for a score output 0.0001, with fp32. These
    are the default `raw_limit` values of
    [Manifest](../../model-sidecars/model-addition-workflow/parity.md#manifest).
-2. **Environment.** Make an environment with Python 3.13.18 in the throwaway folder, with its own
-   `pyproject.toml`. Install the CPU build of torch: the newest release with Python 3.13 wheels that
-   `mmcv` can build against. Pin each version with `==`.
-3. **OpenMMLab packages.** Install `mmengine`. Build `mmcv` from the source of a release tag,
-   against the installed torch, with its compiled ops. Choose the newest tag that `mmdet` accepts.
-   Install `xtcocotools` from a pinned upstream commit (a full 40-character SHA) that has the Python
-   3.13 fix. Install `mmdet` and `mmpose`. Use `--no-deps` where a pin of a package conflicts with a
-   package that you installed. Do not edit an installed file of a library.
+2. **Container.** Write the `Dockerfile` of the container of [Route](#route), with the rules of
+   [Environment](../features/environment.md#rules). Use the CPU build of torch.
+3. **OpenMMLab packages.** Install the stack of [Route](#route) in the container, each version
+   with `==`. Do not edit an installed file of a library.
 4. **Import.** Import `mmcv.ops`, `mmdet` and `mmpose`. Record each version that Python reports.
 5. **Pose model.** Choose one RTMW or RTMPose config and its checkpoint from the `mmpose` metafile.
    Build the model with the upstream API, and load the checkpoint with a strict load: no missing
@@ -91,14 +89,10 @@ tool and the ONNX Runtime of skellytracker support
 ### When a step fails
 
 1. Record the step, the command and the error text, with no private path.
-2. If the build or the import of `mmcv` with its ops fails, do the trial again with route 2. Write
-   the stand-in module in the throwaway folder. It replaces only the ops that the import of the
-   models needs. **Stop** and ask the user before you use it in the real work: when the stand-in
-   replaces an op of the upstream inference (for example the NMS of the detector), the reference
-   output is no longer the output of the upstream library alone.
+2. If the container does not build, or an import fails, **stop**. Give the user the record. Do not
+   replace an op of the upstream inference with a stand-in.
 3. If a difference is above its gate, find the cause. Do not make the gate larger.
-4. If both routes fail, **stop**. Give the user the record of each route. Do not use an older
-   Python.
+4. If the route fails, **stop**. Give the user the record.
 
 ## The real work
 
@@ -106,8 +100,10 @@ When the trial passes, do the phase 2 pages for both families, with these additi
 
 1. **Scope.** The scope entry of phase 1 names the families and their sizes. The package of
    skellytracker ships `yolox-person` with the sizes `n`, `t`, `s`, `m`, `l` and `x`, and
-   `rtmw-wholebody133` with the sizes `m`, `l-256`, `l-384`, `x-256` and `x-384`. The user confirms
-   the sizes of the rebuild.
+   `rtmw-wholebody133` with the sizes `m`, `l-256`, `l-384`, `x-256` and `x-384`. The built-in
+   pipeline `yolox-rtmw-wholebody` pins `rtmw-wholebody133` `m`. A first pass can take one size of
+   each family. Keep each size that a built-in pipeline pins
+   ([A rebuild](../phases/phase-1-bootstrap.md#a-rebuild)). The user confirms the sizes.
 2. **Export environment.** Make the export environment of the route that passed. Record it as a
    decision entry ([Environment](../features/environment.md#environments)).
 3. **Graph review.** Expect the findings of [OpenMMLab](openmmlab.md#known-graph-findings-for-the-review).

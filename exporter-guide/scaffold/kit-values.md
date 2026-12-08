@@ -5,20 +5,23 @@ proposed answer to each question of the bootstrap kit, and the value of each kit
 exporter. The kit is the source of the questions and the placeholders. This page does not copy them.
 It names each question by its subject, not by its number, because the kit can change its order.
 
-The user answers each question. A proposed answer below is not an answer.
+The user answers each question. A proposed answer below is not an answer. Check each row against
+the kit at the kit commit of the run. A question or a placeholder of the kit that is not here, or
+a row that does not agree with the kit, is a gap of this guide: ask the user, and tell the user
+about the gap.
 
 ## Questions of the kit
 
 | Subject of the kit question | Proposed answer for an exporter | Reason |
 |---|---|---|
 | The repo is public, or can become public | yes | An exporter is public or can become public. The private-data rule applies in both cases. |
-| The branch that PRs target | `main` | One default branch. A rebuild branch merges into it later, when the user decides. |
+| The branch that PRs target | `main` | One default branch. A rebuild branch merges into it later, when the user decides. During a rebuild, `target_branch` of `kit.toml` is the rebuild branch ([A rebuild](../phases/phase-1-bootstrap.md#a-rebuild)). |
 | The kinds of change in separate PRs | code, docs, CI | The kit default |
 | The normative documents in addition to `AGENTS.md` and the skills | none in the exporter | The sidecar spec, the workflow and this guide are in `skellyspecs`. The exporter does not change them. |
 | A sibling repo with the same log rules | no | Each exporter takes its rules from the kit. It shares no log with another exporter. |
 | ASD-STE100 for the docs | yes | The guide, the workflow and the skills use it. A bundle file is read in skellytracker. |
-| Push without asking each time | no | The kit default |
-| Modules | no | One package, one log |
+| Push without asking each time | no | The kit default. When the user answers yes, a push needs no approval. A force-push and each other action outside the machine still need it ([Hard limits](../guide/role-and-limits.md#hard-limits)). |
+| Modules | only the kit module `research/` | The kit makes it, with its own log `research/decisions/`. The exporter has no other module. |
 
 ## Placeholders
 

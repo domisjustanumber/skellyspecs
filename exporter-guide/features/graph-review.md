@@ -28,6 +28,10 @@ and the user decides each change.
 - A node of an fp16 file on the CPU EP, when the session runs on a GPU EP, is an exporter defect
   (skellytracker ADR-NPX6).
   When you can run a GPU EP in phase 2, record it as a finding. Else write `to run`.
+- Convert each b3 file to the batches 1, 2 and 6 with `model_batch_convert` of
+  `skellytracker/core/detectors/generic/`, and run each result one time on the CPU EP. A failure
+  is a finding ([Export chain](export-chain.md#rules)). The batch-conversion check of phase 2b
+  still gives the verdict. This check finds a defect before the final files ([ADR-07DC](../decisions/entries/07DC-export-environment-and-chain-from-the-first-test-run.md)).
 - Do not change the math of the model, except by a change that the user approved. Do not add
   preprocessing or a decode to the graph.
 

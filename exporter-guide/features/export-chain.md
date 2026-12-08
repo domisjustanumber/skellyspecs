@@ -24,9 +24,25 @@ family needs and the record of where each file comes from.
 - **Published files.** [Publishing](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing)
   gives the batch form that you publish: b3 is the goal, b1 and `dynamic` are the fallbacks. Do not
   choose the form before the batch-conversion check gives its verdict.
-- **fp16.** Record how you make the fp16 file, for example a conversion of the fp32 file of the
-  same size and batch that keeps float32 inputs and outputs. The sidecar gives the I/O dtype of each
-  precision in `input.dtype` and `outputs[].dtype`.
+- **fp16.** Use the precision export of the upstream library when it has one. Use a converter of
+  your own only when the method of the library is too old for the current toolchain (for example
+  the `mmdeploy` route of OpenMMLab), or when the library has no such method ([ADR-07DC](../decisions/entries/07DC-export-environment-and-chain-from-the-first-test-run.md)).
+  Record the method, its tool, its version and its settings. The first test run used
+  onnxconverter-common 1.16.0, `convert_float_to_float16(keep_io_types=True)`, and then removed
+  `value_info` from the graph. The sidecar gives the I/O dtype of each precision in `input.dtype`
+  and `outputs[].dtype`.
+- **A defect of a conversion.** A converted file that ONNX Runtime refuses, or that fails a batch
+  conversion, is a finding of the [graph review](graph-review.md). Fix it first in the source graph,
+  for example with a constant buffer in place of a calculated constant. Do not repair the converted
+  file. A step that the converter needs in each run, for example the removal of `value_info`, is a
+  setting of the chain, with its decision entry.
+- **Batch conversion.** The profile `static-batch-v1` changes only the int64 shape vectors of a b3
+  file. These fail it: a float constant with the batch size in its shape (for example from
+  `zeros_like`, `ones_like` or `full_like` of a batch tensor: use a scalar), and `value_info` with
+  shape vectors (the fp16 converter of the first test run writes it).
+- **One class of a multi-class head.** When the family is one class of a multi-class head, for
+  example `person` of an 80-class YOLOX head, the user decides the score rule of that class. Give
+  the options in the graph review.
 - **Names.** Name each file `{model_id}-{size}_b{batch}_{precision}.onnx`, or
   `{model_id}-{size}_{precision}.onnx` for `dynamic`
   ([File extension and naming](../../model-sidecars/format/file-layout.md#file-extension-and-naming)).
@@ -54,7 +70,7 @@ for example a JSON file beside the sidecar:
 | Each graph change, with its decision entry | the entry ID of your log |
 | The fp16 conversion, with its tool, version and settings | only for `fp16` |
 | The SHA-256 and the size in bytes of the file | from the bytes on disk |
-| `published` | `true` or `false`, from [Publishing](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing) |
+| `published` | `null` until the verdict of the batch-conversion check of phase 2b. Phase 2b sets `true` or `false` from the bullet on batch artifacts at the end of [Publishing](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing) |
 
 - The fields file of a bundle takes its `external` list from this record
   ([Manifest](../../model-sidecars/model-addition-workflow/hand-over.md#manifest)). Its paths start

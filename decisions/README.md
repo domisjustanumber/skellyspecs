@@ -25,6 +25,7 @@ These entries are `accepted`.
 | [YYP7](entries/YYP7-skellyspecs-one-repository-for-the-specs.md) | skellyspecs: four spec folders as modules, entry placement, rename edit, Apache-2.0 only, import from skellytracker | accepted |
 | [P8EE](entries/P8EE-two-way-kit-sync.md) | Two-way kit sync: `kit_sync.py` and `kit.toml`; other-systems units skipped; local rules after the blocks; `entry_limit` 6 500; log-change rules in the skill | accepted |
 | [4W0X](entries/4W0X-import-of-the-two-skellytracker-specs.md) | Import of `model-sidecars/` and `tracker-pipelines/` from skellytracker: script, link rules, tools, pins, changelog rows, six superseded entries | accepted |
+| [MHY1](entries/MHY1-the-exporter-guide-leaves-draft.md) | Phases 1 and 2 of the exporter guide leave draft after the first test run; two waivers wait for the 2.0.0 pre-release | accepted |
 | [GNN5](entries/GNN5-no-vector-runs-file-when-the-package-is-the-host.md) | A contributor whose ONNX host is the skellytracker package writes no `vector-runs.yaml` and closes no `vectors` item | accepted |
 | [Z6JT](entries/Z6JT-standard-parity-image-set.md) | One standard parity image set for all exporters: 13 CC BY images of COCO val2017, picked by a script; no other dataset image; a stop-gap | accepted |
 | [NRH7](entries/NRH7-import-of-the-exporter-guide.md) | The exporter guide moves now, as a draft: `exporter-guide/` from skellytracker, owned here; no module log yet; its script | accepted |

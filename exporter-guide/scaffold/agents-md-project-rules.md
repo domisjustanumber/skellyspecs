@@ -2,15 +2,17 @@
 
 Use this page in step 5 of [Phase 1: bootstrap](../phases/phase-1-bootstrap.md). Copy the text
 inside the fence into the project rules section of the exporter `AGENTS.md`. Replace `<branch>`
-with your branch. Make no other change. The text has no Markdown links, because relative links break
-in another repo. It must stay under 2,000 characters.
+with your branch. Make no other change. A ruling of the user against a copied line goes in one
+line after the copied text, with its decision entry. The text has no Markdown links, because
+relative links break in another repo. It must stay under 2,000 characters.
 
 ```markdown
 - This repo exports ONNX files and writes their sidecars for skellytracker. Follow the exporter
   guide in `../freemocap/skellyspecs/exporter-guide/README.md`. Do its phases in
   order. Do not start a phase before the gate of the earlier phase passes.
 - Record your progress in `plans/progress.md`. Read it at the start of each session.
-- Each environment runs Python 3.13.18, also a container. Pin each dependency with `==`.
+- The exporter environment runs Python 3.13.18. An export environment with an older Python is
+  only a container that the decision log records. Pin each dependency with `==`.
 - Do not add `onnxruntime`, `onnxruntime-windowsml`, `onnxruntime-gpu` or `onnxruntime-directml`.
   skellytracker brings ONNX Runtime.
 - skellytracker is the ONNX host. Until its 2.0.0 pre-release, take it from the local checkout

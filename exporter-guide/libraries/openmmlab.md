@@ -10,7 +10,7 @@ this page as evidence. For the rebuild of OpenMMLab-Exporter, also do the
 
 | Family | Role | Upstream | Notes |
 |---|---|---|---|
-| `yolox-person` | `object_detector` | A YOLOX person detector of the OpenMMLab model zoo, on `mmdet`. Find its configs in the metafiles. | One class, `person`. |
+| `yolox-person` | `object_detector` | A YOLOX person detector of the OpenMMLab model zoo. The model code is `mmdet`. Its HumanArt configs and checkpoints are in `mmpose` (`projects/rtmpose/yolox/humanart/`), not in the `mmdet` metafiles. | One class, `person`. |
 | `rtmw-wholebody133` | `keypoint_detector` | RTMW of `mmpose` | Top-down, SimCC outputs, the landmark schema `COCO_WholeBody` of the registry. |
 
 skellytracker ships both families today. The package sidecars are byte copies of the
@@ -22,10 +22,11 @@ each difference
 
 ## Source and setup
 
-- The library runs in the export environment, on Python 3.13.18
-  ([Environment](../features/environment.md#rules)). Do not use a container with an older Python.
-- The route without `mmdeploy` is the route of the [test run](openmmlab-test-run.md#route). Verify
-  it with the trial of that page first.
+- The library runs in the export environment. The first test run used a container with the old
+  conversion stack, by a ruling of the user
+  ([Environment](../features/environment.md#rules); [ADR-07DC](../decisions/entries/07DC-export-environment-and-chain-from-the-first-test-run.md)). Its route is the
+  [route of the test run](openmmlab-test-run.md#route). Verify it with the trial of that page
+  first.
 - Take each (config, checkpoint) pair from the metafile of the library. Load each checkpoint with
   the upstream API, with a strict load.
 - `mmyolo` is GPL-3.0 (reported, not verified). Do not use it.
@@ -83,7 +84,7 @@ Each item is reported, not verified. Find it again in your own raw graph
 
 ## skellytracker decisions that apply
 
-skellytracker ADR-0GHT (Python 3.13),
+skellytracker ADR-0GHT (Python 3.13; items 1 and 2 replaced for the export environment by [ADR-07DC](../decisions/entries/07DC-export-environment-and-chain-from-the-first-test-run.md)),
 skellytracker ADR-6J8E (the ONNX
 host), skellytracker ADR-8F6E (NMS on the
 host), skellytracker ADR-NPX6
@@ -101,8 +102,7 @@ old code. A rebuild has no host code, so it adds no reference implementation.
 
 | Finding (reported, not verified) | How to measure it |
 |---|---|
-| `mmpose` and `mmdet` run on Python 3.13 without `mmdeploy`. | The trial of the [test run](openmmlab-test-run.md#trial). |
-| `mmcv` builds from source on Python 3.13 with a torch that has Python 3.13 builds. | The trial, route 1. |
+| The old conversion stack in a container exports both families, and each file loads in the ONNX Runtime of skellytracker. | The trial of the [test run](openmmlab-test-run.md#trial). |
 | The forward pass of RTMW returns the SimCC outputs. | The output names and shapes of the export. |
 | The YOLOX graph needs only a box decode wrapper, and it has no NMS. | The graph review. |
 | The export of each file is deterministic. | Two exports, equal SHA-256. |

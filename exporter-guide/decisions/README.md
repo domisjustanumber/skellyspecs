@@ -16,6 +16,10 @@ These entries are `accepted`.
 
 | # | Decision | Status |
 |---|----------|--------|
+| [07DC](entries/07DC-export-environment-and-chain-from-the-first-test-run.md) | Export container under rules; native precision export first; conversion defects fixed in the source; batch conversion in the graph review; `published: null` | accepted |
+| [2RP9](entries/2RP9-a-rebuild.md) | A rebuild: `target_branch`, the old log, shipped and pinned sizes, the version, what carries over, exporter choices, tracked trial scripts | accepted |
+| [Z9SG](entries/Z9SG-phase-1-and-the-kit-from-the-first-test-run.md) | Phase 1: kit commit before the kit questions, `git archive`, IDs with `--no-project`, the push answer, the kit `research/` module | accepted |
+| [7JSR](entries/7JSR-one-pin-of-each-checkout-for-a-pass.md) | One skellytracker commit and one `skellyspecs` commit (the package pin) for a pass; clean checkouts before each run | accepted |
 | [D628](entries/D628-the-block-records-only-the-skellyspecs-commit.md) | The block for the exporter `AGENTS.md` records only the `skellyspecs` commit; the records of a run give the two commits of TS5F | accepted |
 | [8EAB](entries/8EAB-corrections-of-the-guide-from-a-review.md) | Reinstall skellytracker after the checkout moves; the graph review reads each exported batch; EP packs in phase 2a; "workflow phase"; root-only ignore lines | accepted |
 ### Proposed

@@ -3,8 +3,8 @@
 This guide gives the rules that exporters follow when they write sidecars. An exporter is a repo
 that makes ONNX files and writes their sidecars.
 
-This folder is the sidecar part of the [draft exporter guide](../README.md). The draft guide is not
-complete. The rules in this folder are complete, and they apply now.
+This folder is the sidecar part of the [exporter guide](../README.md). The guide is not complete:
+phase 3 is not written. The rules in this folder are complete, and they apply now.
 
 The [sidecar spec](../../model-sidecars/README.md) is normative for the meaning of a sidecar. The
 [model addition workflow](../../model-sidecars/model-addition-workflow/README.md) is normative for the
@@ -106,9 +106,8 @@ skellytracker ADR-6J8E item 1.
   the hand-over folder `intakes/` of the checkout
   (skellytracker ADR-0GHT item 3).
   [Commands](../features/sidecars.md#commands) lists the command lines and their homes.
-- Each environment of the exporter runs Python 3.13.18. This is also true for a container. If a
-  library does not run on Python 3.13, use another library or another route
-  (skellytracker ADR-0GHT items 1 and 2).
+- The exporter environment runs Python 3.13.18. The export environment of an upstream library can
+  be a container with an older Python ([Environment](../features/environment.md#rules)).
 - Until the 2.0.0 pre-release is published, the exporter takes skellytracker from the local
   checkout (a user ruling of 2026-11-23). The form is a uv path source with no version:
 
@@ -125,6 +124,17 @@ skellytracker ADR-6J8E item 1.
   new commit, run `uv sync --reinstall-package skellytracker`, and write the new commit in each new
   intake. A plain `uv sync` keeps the old build of the package
   ([ADR-8EAB](../decisions/entries/8EAB-corrections-of-the-guide-from-a-review.md) item 1).
+- **One pin for a pass** ([ADR-7JSR](../decisions/entries/7JSR-one-pin-of-each-checkout-for-a-pass.md)). At the start of phase 2, record one skellytracker
+  commit and one `skellyspecs` commit in your progress file and in a decision entry.
+  - The `skellyspecs` commit is the `commit` of `[skellyspecs_pin]` in
+    `../freemocap/skellytracker/kit.toml`. When your `skellyspecs` checkout is at another commit,
+    run `git -C ../freemocap/skellyspecs diff --stat <pin> HEAD -- model-sidecars/`. It must list no
+    file. Write the result in the intake. If it lists a file, stop and ask the user.
+  - Then run `uv sync --reinstall-package skellytracker`.
+  - Before each parity run, each run of your writer code and each `batch` run, check the two
+    checkouts. `git -C <checkout> rev-parse HEAD` must give the recorded commit, and
+    `git -C <checkout> status --porcelain` must list no file. If not, stop and ask the user.
+  - Each record of the pass gives these two commits.
 - From the 2.0.0 pre-release, each exporter adds the pre-release as a dependency with an exact pin,
   in place of the path source. It runs that release as its ONNX host
   (skellytracker ADR-6J8E item 1;

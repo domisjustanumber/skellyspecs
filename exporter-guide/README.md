@@ -1,7 +1,7 @@
-# Exporter guide (draft)
+# Exporter guide
 
-**Status: DRAFT. This guide is not complete. Phase 3 (accuracy reports and benchmarks) is not a
-part of this guide yet.**
+**Status: phases 1 and 2 passed a first rebuild. Phase 3 (accuracy reports and benchmarks) is not
+a part of this guide yet.**
 
 This guide tells an agent how to build an exporter, or how to build one again from an empty branch.
 An exporter is a repository that exports one or more model families of an upstream library to ONNX,
@@ -19,9 +19,10 @@ it is for, when to read it, its steps, its inputs, its outputs and its stop poin
   do, stop and ask the user.
 - This repository, `skellyspecs`, owns the guide. It is in `exporter-guide/`
   ([ADR-NRH7](../decisions/entries/NRH7-import-of-the-exporter-guide.md)). It came from
-  `specs/draft/exporter-guide/` of skellytracker before an exporter rebuild had passed with it. It
-  stays a draft until such a rebuild passes. The first test run is the rebuild of
-  OpenMMLab-Exporter ([OpenMMLab test run](libraries/openmmlab-test-run.md)).
+  `specs/draft/exporter-guide/` of skellytracker. The first test run, the rebuild of
+  OpenMMLab-Exporter ([OpenMMLab test run](libraries/openmmlab-test-run.md)), passed the end gate
+  on 2026-12-08 with two waivers. Phases 1 and 2 are not a draft
+  ([ADR-MHY1](../decisions/entries/MHY1-the-exporter-guide-leaves-draft.md)).
 - The work of this guide ends at the hand-over and the acceptance gate of skellytracker.
 
 ## What applies now
@@ -38,8 +39,8 @@ it is for, when to read it, its steps, its inputs, its outputs and its stop poin
   (stage 1.11 (`specs/sidecar-implementation-plan.md` of skellytracker)). Until
   it is published, your exporter uses the package of the checkout
   ([Run the skellytracker tools](sidecars/README.md#run-the-skellytracker-tools)).
-- Each environment runs Python 3.13.18. No older Python is allowed, also not in a container
-  (skellytracker ADR-0GHT).
+- The exporter environment runs Python 3.13.18. An older Python is allowed only in an export
+  container that obeys [Environment](features/environment.md#rules).
 
 ## Read order
 

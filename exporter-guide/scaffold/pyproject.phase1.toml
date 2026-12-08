@@ -16,7 +16,7 @@
 
 [project]
 name = "<package name>"
-version = "0.1.0"
+version = "<version>"
 requires-python = "==3.13.18"
 dependencies = [
     "skellytracker",

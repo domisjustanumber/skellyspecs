@@ -6,13 +6,18 @@ the source of each family.
 
 ## Rules
 
-- Each environment runs Python 3.13.18: the exporter environment, the export environment, a
-  container and a CI job. No tool keeps a path for an older Python
+- The exporter environment and each CI job run Python 3.13.18
   (skellytracker ADR-0GHT item 1).
-- When a library does not run on Python 3.13, use another library or another route. Do not keep an
-  older Python for it
-  (skellytracker ADR-0GHT item 2).
-  **Stop** and ask the user when you find no route.
+- The export environment runs Python 3.13.18 when the upstream library runs on it. When it does
+  not, and no other library or route works, the export environment can be an isolated container
+  with an older Python. **Stop** and ask the user before you use one. The container must obey these
+  rules ([ADR-07DC](../decisions/entries/07DC-export-environment-and-chain-from-the-first-test-run.md), which replaces skellytracker ADR-0GHT items 1 and 2 for the export
+  environment):
+  - A tracked `Dockerfile` makes it. The base image has a pin by its digest. Each package has a pin
+    with `==`.
+  - It makes only the ONNX files and the upstream reference values. Each check runs in the
+    exporter environment: the graph read, the comparisons, the batch check and the hashes.
+  - A decision entry records it, with each version.
 - Each dependency has an exact pin (`==`)
   (skellytracker ADR-N6E8 item 1).
 - The dependency on skellytracker and the ONNX Runtime rules are in
@@ -26,7 +31,7 @@ the source of each family.
 | Environment | Holds | Phase |
 |---|---|---|
 | Exporter environment | Python 3.13.18, skellytracker (with its ONNX Runtime 1.30.0), the kit tools, the sidecar writer, the tests. | 1 |
-| Export environment | Python 3.13.18, the upstream library and its framework (for example torch), the export code of the adapters, the upstream inference of the parity run. | 2 |
+| Export environment | Python 3.13.18, or the container of [Rules](#rules); the upstream library and its framework (for example torch), the export code of the adapters, the upstream inference of the parity run. | 2 |
 | EP packs | The plugin EP packs `cuda` and `trt-rtx` of skellytracker, installed with `skellytracker-eps install cuda` and `skellytracker-eps install trt-rtx`. Only on a system with an NVIDIA GPU. | 2, for the fp16 GPU placement check |
 | The checkout environment | The `.venv` of `../freemocap/skellytracker`. The user syncs it. You never change it. | 2, for `batch` and `pack --dry-run` |
 
@@ -59,7 +64,8 @@ the source of each family.
 
 ## Done when
 
-- Each environment runs Python 3.13.18, and each dependency has an exact pin.
+- The exporter environment runs Python 3.13.18. The export environment runs it too, or it is a
+  container of [Rules](#rules). Each dependency has an exact pin.
 - The exporter has no `onnxruntime*` dependency.
 - Each family has a decision entry for its source.
 - A strict load of each checkpoint passed.

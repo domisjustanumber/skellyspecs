@@ -21,7 +21,8 @@ task. Delete an item when its work is done. The PR that closes an item records t
     The final report, the end gate and the graph review template of the guide have them too. The
     block for the exporter `AGENTS.md` has only the `skellyspecs` commit
     ([ADR-D628](../exporter-guide/decisions/entries/D628-the-block-records-only-the-skellyspecs-commit.md)).
-  - The guide stays a draft until an exporter rebuild passes with it. The first test run is the
-    rebuild of OpenMMLab-Exporter.
+  - Two waivers of the first test run of the guide wait for the skellytracker 2.0.0 pre-release:
+    the gate on the reference files `parity/`, and the fp16 runs on the GPU EPs
+    ([ADR-MHY1](entries/MHY1-the-exporter-guide-leaves-draft.md)).
 - **The standard parity image set** ([ADR-Z6JT](entries/Z6JT-standard-parity-image-set.md)).
   - A set of frames that freemocap records replaces the COCO images.

@@ -105,6 +105,18 @@ No tool runs the gate on the reference files yet. The skellytracker session runs
 system (skellytracker ADR-XM9C
 item 1). The reference files check only the CPU EP. `certify` checks each GPU EP of the package.
 
+## Exporter choices
+
+A presentation value that the upstream does not give can be an exporter choice, for example a
+skeleton edge beyond the upstream links, or an `overlay` ([ADR-2RP9](../decisions/entries/2RP9-a-rebuild.md)).
+
+- The user decides each choice. A decision entry records it.
+- Cite the source of the choice. Mark a source that is not the upstream `(secondary)`, for example
+  the dlib iBUG 300-W face edges.
+- A choice is not a model property. The rule "no approximate mapping" does not remove it.
+- In a rebuild, keep each choice that landed, unless the user rules otherwise
+  ([A rebuild](../phases/phase-1-bootstrap.md#a-rebuild)).
+
 ## Payload drafts
 
 - Write the payload of each bundle in a folder of your repo. You choose the folder

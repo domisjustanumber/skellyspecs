@@ -3,7 +3,7 @@
 These rules apply to work on the exporter guide. The root [`AGENTS.md`](../AGENTS.md) also applies.
 Exporter agents do not start here. They start from [`README.md`](README.md).
 
-- The guide is a draft. It is not complete
+- Phases 1 and 2 of the guide passed a first rebuild. Phase 3 is not written
   ([Status and owner](README.md#status-and-owner)).
 - The decision log of the guide is in [`decisions/`](decisions/README.md). Read it with the root
   log. An entry whose files are all in `exporter-guide/` goes there. An entry with files in another

@@ -11,6 +11,7 @@ in your decision log.
 | Folder | Content |
 |---|---|
 | `AGENTS.md`, `CLAUDE.md`, `decisions/`, `tools/`, `.claude/skills/` | From the bootstrap kit ([Phase 1: bootstrap](../phases/phase-1-bootstrap.md)) |
+| `research/` | The research module of the kit, with its log `research/decisions/` ([Kit values](../scaffold/kit-values.md#questions-of-the-kit)) |
 | `<package>/` | The Python package of the exporter. Its name is the `source.name` of each sidecar ([`source` and hashes](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#source-and-hashes)). |
 | `<package>/families/<family>/` | The adapter of one family: the export of the upstream model, the graph changes that the user approved, and the values that the writer needs |
 | `<package>/export/` | The export chain that all families share: the raw export, the fp16 file, the batch files, the hashes ([Export chain](../features/export-chain.md)) |
@@ -23,7 +24,8 @@ in your decision log.
 | `plans/` | Your local notes and progress. Git ignores it. |
 
 - The environment of the upstream library can be a second environment, for example a second
-  `pyproject.toml` in its own folder. [Environment](../features/environment.md) gives the rules.
+  `pyproject.toml` in its own folder, or a container with its `Dockerfile` in its own folder.
+  [Environment](../features/environment.md) gives the rules.
 - An exporter has no host preprocessing, no host decode and no ONNX session code of its own for a
   spec section. The ONNX host is the package of skellytracker
   ([The ONNX host](../features/sidecars.md#the-onnx-host)).

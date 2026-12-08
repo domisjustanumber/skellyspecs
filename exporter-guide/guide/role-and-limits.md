@@ -23,10 +23,10 @@ what you make, which source wins, which limits you must not cross and where you 
   `intakes/`, with `pack`.
 - Keep your working notes and your progress in the `plans/` folder of your repo. Git ignores it.
   No tracked file cites it.
-- In a rebuild, do not read the code of the old branches of your repository. Do not cite an entry
-  of the old decision log. The new log starts empty, and you record each decision again with your
-  own evidence. If you need a fact that this guide does not give, it is a gap of the guide: tell
-  the user.
+- In a rebuild, do not read the code of the old branches of your repository. The new log starts
+  empty. Read the old decision log only for the items of
+  [A rebuild](../phases/phase-1-bootstrap.md#a-rebuild), and cite each old entry that you use. If
+  you need another fact that this guide does not give, it is a gap of the guide: tell the user.
 - Do not copy code from another exporter repository.
 
 ## Sources and their order
@@ -61,10 +61,12 @@ These rules are in other files. Obey each one.
   ([Private data](../../AGENTS.md#8-private-data)). Paths are relative, for example
   `../freemocap/skellytracker/`.
 - No camera recording and no camera frame in git. No image in a bundle.
-- No push and no other action outside the machine without the approval of the user.
+- No push without the approval of the user, unless the user answered yes to the kit question on
+  pushes ([Kit values](../scaffold/kit-values.md#questions-of-the-kit)). No force-push and no other
+  action outside the machine without the approval of the user.
 - No AI attribution in a commit or a PR.
-- Python 3.13.18 in each environment, also in a container
-  (skellytracker ADR-0GHT).
+- Python 3.13.18 in the exporter environment. An older Python only in an export container that
+  obeys [Environment](../features/environment.md#rules).
 - No `onnxruntime`, `onnxruntime-windowsml`, `onnxruntime-gpu` or `onnxruntime-directml` dependency
   in the exporter ([Run the skellytracker tools](../sidecars/README.md#run-the-skellytracker-tools)).
 - No sidecar by hand. The writer code writes it
@@ -88,13 +90,13 @@ recommendation.
 |---|---|
 | A checkout does not exist, or it is not on its branch (`main` for `skellyspecs`, `dom/sidecars-pipelines-jpegs` for skellytracker). | Ask the user. Do not change the branch. |
 | Phase 1, step 4: the scope and the questions of the bootstrap kit. | Ask the user to approve the scope and to answer each kit question. |
-| An upstream library does not run on Python 3.13, and you find no other route. | Ask the user. Do not use an older Python. |
+| An upstream library does not run on Python 3.13, and you find no other route. | Ask the user. A container with an older Python needs the approval of the user ([Environment](../features/environment.md#rules)). |
 | No upstream tool can give the reference output of the source model. | Ask the user. |
 | The graph review of each family. | Give the review to the user. The user decides each graph change. |
 | A row of the intake is `near-miss` or `gap`. | Do not write a sidecar that approximates the model. Write a proposal, then stop ([`propose-sidecar-change`](../../.claude/skills/propose-sidecar-change/SKILL.md)). |
 | After each `pack`. | Tell the user the bundle ID and the version. |
 | A response is `needs-contributor`. | Fix the findings, then pack the next version. |
-| An action outside the machine: a push, a PR, a comment, a GitHub setting. | Ask for the approval. |
+| An action outside the machine: a push (unless the kit answer on pushes allows it), a force-push, a PR, a comment, a GitHub setting. | Ask for the approval. |
 | Two sources do not agree. | Tell the user. Follow the order of "Sources and their order" until the user decides. |
 | A step is not safe, or you are not sure. | Ask the user. |
 
