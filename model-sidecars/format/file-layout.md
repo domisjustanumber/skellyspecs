@@ -109,6 +109,15 @@ A sidecar root (`{sidecar_root}`) is a folder that holds sidecars, their ONNX fi
 
 A sidecar root has no index file. The [discovery rule](#discovery) finds the sidecars in a root. A folder in which a host keeps the downloaded `url` artifacts is not a sidecar root.
 
+Each sidecar root has a channel. The place of the root gives the channel. A sidecar has no channel field ([ADR-5HS0](../../decisions/entries/5HS0-channels-and-sidecar-selection.md); skellytracker ADR-T0C1 item 5).
+
+| Channel | Sidecar root |
+|---|---|
+| `builtin` | The package root. |
+| `prod` | The snapshot of the `prod` Hugging Face repository that `skellytracker/core/model_zoo/model_sources.yaml` names. |
+| `experimental` | The snapshot of the `experimental` Hugging Face repository that `skellytracker/core/model_zoo/model_sources.yaml` names. |
+| `user` | The user root, and each local folder and each Hugging Face repository that a user adds. |
+
 A `$ref` target stays inside the root of the file that refers to it (`V-format.composition-4`). The resolver reads each target from that same root (see [File composition](composition.md#ref--reference-another-file-for-any-value)).
 
 ### Discovery
@@ -119,6 +128,14 @@ In each sidecar root, a `.yaml` file is a sidecar when its top level has both of
 - `model_id`, with a value that is equal to the file name without `.yaml`.
 
 Every other YAML file is not a sidecar. Such a file is a fragment, or it is not part of the format. Examples are skeleton fragments, landmark schema files, canonical mappings and MediaPipe point lists. A fragment has no `schema_version` (see [File pairing rules](#file-pairing-rules)), so the discovery rule never finds a fragment.
+
+### Selection
+
+The catalog key of a sidecar is `<model_id>@<source.name>` ([Identity](../common/identity.md#implementer-guidance)). A reference to a sidecar can pin a version: `<key>==<version>`. A host selects one sidecar for a reference in this order ([ADR-5HS0](../../decisions/entries/5HS0-channels-and-sidecar-selection.md); skellytracker ADR-T0C1 items 6 and 7):
+
+1. **Hash.** When the reference gives a SHA-256 hash, for example the `sidecar_sha256` of a pipeline node, the host uses the sidecar of the key whose file bytes have that hash. The host searches each version in each sidecar root. A version pin limits the search to that version. When no sidecar of the key has the hash, the load fails. The error names the hash and each version of the key that the host found.
+2. **Version pin.** Else, when the reference pins a version, the host uses the sidecar of the key with that `source.version`, in each channel. When the key has no sidecar of that version, the load fails.
+3. **No version.** Else, the host uses the sidecar of the key with the newest `source.version` in the channels `builtin` and `prod`, in PEP 440 order. A sidecar in the channel `experimental` or `user` is not a candidate. When the key has no sidecar in `builtin` or `prod`, the load fails. The error lists each version of the key and its channel.
 
 ## Validation rules
 

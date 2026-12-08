@@ -36,16 +36,16 @@ A **name** is a string that matches `^[a-z][a-z0-9_-]*$`.
 4. **No code.** A pipeline file runs no user code. The node types are a closed set. A new node type is a spec change (skellytracker ADR-7NY2 item 6; skellytracker ADR-AD33).
 5. **Sidecar references.** An `onnx_model` node refers to its model by `key` and `sidecar_sha256`. A config never copies the content of a sidecar (skellytracker ADR-7NY2 item 3). The [`onnx_model` node](nodes/onnx_model.md) section gives these params.
 6. **Key.** The key of a pipeline is `<pipeline_id>@<source.name>`. The catalog key rules of the sidecar spec apply ([Identity](../model-sidecars/common/identity.md#implementer-guidance); skellytracker ADR-88WQ item 7):
-   - When the catalog finds more than one version of one key, the newest `source.version` wins, in PEP 440 order.
-   - A load can pin a version with `<pipeline_id>@<source.name>==<version>`. A pin wins over the newest version.
+   - A pipeline file has the channel of its root ([Sidecar roots](../model-sidecars/format/file-layout.md#sidecar-roots)). Steps 2 and 3 of [Selection](../model-sidecars/format/file-layout.md#selection) select one file for a key: a pin `<pipeline_id>@<source.name>==<version>` selects that version in each channel; without a pin, the newest `source.version` of the channels `builtin` and `prod` wins, in PEP 440 order ([ADR-5HS0](../decisions/entries/5HS0-channels-and-sidecar-selection.md); skellytracker ADR-T0C1 items 6 and 8).
    - The name `skellytracker` is reserved for the package root. In another root, a pipeline file with `source.name: skellytracker` is unavailable.
    - When the same key and the same version are in two files, a list of the pipelines shows both files. A load by that key is then an error that names both paths (skellytracker ADR-V7GZ item 2).
    - A load by path always works.
-7. **Discovery.** A host finds the pipeline files that match `*.pipeline.yaml` in two roots (skellytracker ADR-7NY2 item 2):
+7. **Discovery.** A host finds the pipeline files that match `*.pipeline.yaml` in these roots (skellytracker ADR-7NY2 item 2):
    - the package root `core/model_zoo/pipelines/`;
-   - `<user root>/pipelines/`. The user root is the user root of the sidecar catalog ([File layout](../model-sidecars/format/file-layout.md#implementer-guidance); skellytracker ADR-0XW9 item 6).
+   - `<user root>/pipelines/`. The user root is the user root of the sidecar catalog ([File layout](../model-sidecars/format/file-layout.md#implementer-guidance); skellytracker ADR-0XW9 item 6);
+   - `pipelines/` of each other sidecar root ([Sidecar roots](../model-sidecars/format/file-layout.md#sidecar-roots); skellytracker ADR-T0C1 item 8).
 
-   In both roots, the folder `pipelines/` is beside the folder `detectors/` of the sidecar [storage layout](../model-sidecars/format/file-layout.md#storage-layout). The sidecar discovery never takes a pipeline file, because a pipeline file has no `model_id` ([Discovery](../model-sidecars/format/file-layout.md#discovery)).
+   In each root, the folder `pipelines/` is beside the folder `detectors/` of the sidecar [storage layout](../model-sidecars/format/file-layout.md#storage-layout). The sidecar discovery never takes a pipeline file, because a pipeline file has no `model_id` ([Discovery](../model-sidecars/format/file-layout.md#discovery)).
 8. **Export.** An export writes the config in one of two forms (skellytracker ADR-7NY2 item 3):
    - as written: only the keys and the params that the config gives;
    - resolved: each param of each node, with its default when the config does not give it.
