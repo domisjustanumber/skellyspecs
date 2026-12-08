@@ -111,7 +111,8 @@ gate of skellytracker compares the package with these files
 
 - `parity/parity.yaml` is the manifest.
 - `parity/<size>.<precision>.npz` is the array file of one published size and precision, for
-  example `m.fp32.npz`. Write it with `numpy.savez_compressed`. It must be 256 KiB or smaller. It
+  example `m.fp32.npz`. Write it with `numpy.savez_compressed`. It must be 512 KiB or smaller
+  ([ADR-5NVK](../decisions/entries/5NVK-parity-array-file-limit-512-kib.md)). It
   holds only numeric arrays. A reader loads it with `allow_pickle=False`.
 - The folder holds no other file. Do not put an image or an ONNX file in it.
 - `verify` of `tools/intake_bundle.py` checks the manifest keys and each array file.

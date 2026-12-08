@@ -32,7 +32,7 @@ It gives the format checks only. It reads each Python file of a bundle as text a
 (ADR-AD33). It runs no ONNX file (ADR-271H). `pack` and `verify` read
 a proposal patch `skellytracker.patch` as text, never apply it, and check its scope (ADR-6J8E). `verify` checks the
 reference files `parity/` of a `model` bundle with `parity_problems`: the keys of `parity.yaml`, and for each
-array file its name `<size>.<precision>.npz`, its SHA-256, the limit of 256 KiB and that it holds only numeric
+array file its name `<size>.<precision>.npz`, its SHA-256, the limit of 512 KiB and that it holds only numeric
 arrays. It loads no array (ADR-T41E). `pack --dry-run` packs
 in a temporary folder, takes the external files from the real `--root`, runs `verify` on the result
 and writes nothing, so it runs where `verify` runs. `record` copies the bytes of the current version
@@ -1351,7 +1351,7 @@ def _payload_problems(version_dir: Path, rel: str, yaml, repo: Path = REPO_ROOT)
     return problems
 
 
-PARITY_LIMIT = 256 * 1024
+PARITY_LIMIT = 512 * 1024  # ADR-5NVK
 PARITY_ARRAY_FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*\.(fp32|fp16)\.npz$")
 PARITY_KEYS = {"parity_format", "exporter", "commit", "script", "upstream", "onnx_runtime", "seed", "images", "files"}
 PARITY_FILE_KEYS = {"path", "sha256", "raw_limit", "final_limit", "inputs"}
@@ -1417,7 +1417,7 @@ def parity_problems(folder: Path, yaml, repo: Path = REPO_ROOT) -> list[str]:  #
     """Return the findings of the reference files in `folder`: a `parity/` folder or its tracked copy (ADR-T41E).
 
     The folder holds `parity.yaml` and one `<size>.<precision>.npz` for each item of `files`. Each
-    array file has the SHA-256 of its item, is 256 KiB or smaller and holds only numeric arrays.
+    array file has the SHA-256 of its item, is 512 KiB or smaller and holds only numeric arrays.
     Each dataset image is an image of the standard parity image set (`_image_set_problems`).
     The function uses only the standard library and YAML. It loads no array and runs no code.
     """
@@ -1450,7 +1450,7 @@ def parity_problems(folder: Path, yaml, repo: Path = REPO_ROOT) -> list[str]:  #
         if sha256(content) != item["sha256"]:
             problems.append(f"{item['path']}: does not have the sha256 of parity.yaml")
         if len(content) > PARITY_LIMIT:
-            problems.append(f"{item['path']}: an array file must be 256 KiB or smaller")
+            problems.append(f"{item['path']}: an array file must be 512 KiB or smaller")
         problems += [f"{item['path']}: {p}" for p in _npz_problems(path)]
     problems += [f"{name}: not parity.yaml and not an array file of parity.yaml" for name in names if name not in listed | {"parity.yaml"}]
     return problems

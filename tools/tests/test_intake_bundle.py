@@ -1567,10 +1567,17 @@ def test_the_parity_check_reads_the_manifest_and_each_array_file(tmp_path: Path)
     (folder / "m.fp32.npz").write_bytes((folder / "m.fp32.npz").read_bytes() + b"\0" * ib.PARITY_LIMIT)
     assert ib.parity_problems(folder, yaml) == [
         "m.fp32.npz: does not have the sha256 of parity.yaml",
-        "m.fp32.npz: an array file must be 256 KiB or smaller",
+        "m.fp32.npz: an array file must be 512 KiB or smaller",
         "m.fp32.npz: not a readable .npz file",
         "frame.png: not parity.yaml and not an array file of parity.yaml",
     ]
+
+
+def test_an_array_file_of_300_kib_is_in_the_limit(tmp_path: Path) -> None:
+    """ADR-5NVK: the limit of a parity array file is 512 KiB, not 256 KiB."""
+    folder = parity_folder(tmp_path)
+    (folder / "m.fp32.npz").write_bytes((folder / "m.fp32.npz").read_bytes() + bytes(300 * 1024))
+    assert not [p for p in ib.parity_problems(folder, yaml) if "KiB or smaller" in p]
 
 
 def test_the_parity_check_refuses_an_image_that_is_not_in_the_standard_set(tmp_path: Path) -> None:
