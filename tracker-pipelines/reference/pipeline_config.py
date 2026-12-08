@@ -816,7 +816,7 @@ class Source(Strict):
     name: str = Field(
         description="Who made the file, for example `skellytracker`. The key is `<pipeline_id>@<name>`.", pattern=SOURCE_NAME
     )
-    version: str = Field(description="The version of the file. The newest version of a key wins, in PEP 440 order.", min_length=1)
+    version: str = Field(description="The version of the file. Without a version pin, the newest version of a key in the channels builtin and prod wins, in PEP 440 order.", min_length=1)
 
 
 class PipelineConfig(Strict):
