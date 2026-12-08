@@ -396,15 +396,13 @@ result of `V-format.versioning-1` and of `V-format.versioning-2`. For `V-format.
 the value against the version headings under "Revisions" in `model-sidecars/changelog.md`. Then
 run the checks of the exporter.
 
-The skellytracker package cannot check a sidecar of the open target yet:
+You can check the sidecar with `load_sidecar` of `skellytracker/core/model_spec/loader.py` and
+`check_sidecar` of `skellytracker/core/model_spec/rules.py`, at the skellytracker commit of the
+package in the header. These functions do not check each rule: `implemented_by` and `status` in
+the front matter of each section give the package checks. Do not use the old loader
+`skellytracker/core/sidecar/`: it rejects `schema_version: "2.0.0"`.
 
-- `SidecarModel` (`skellytracker/core/sidecar/model.py`) rejects `schema_version: "2.0.0"`. The value
-  does not match the version pattern of `parse_skellytracker_version`
-  (`skellytracker/core/sidecar/versioning.py`).
-- `SidecarModel` forbids undeclared keys, and it does not declare all the fields of the current
-  text. For example, `DetectionDecodeSpec` has no `selection`, and `SidecarModel` has no `license`.
-
-So walk the checklist by hand where the checks of the exporter do not cover a rule.
+So walk the checklist by hand where the package and the checks of the exporter do not cover a rule.
 
 The pre-filled rows are group headers. Under each group, add one row for each rule that you checked.
 Write its rule ID (`V-<section-id>-<n>`). Write `not used` for a group that the sidecar does not use.

@@ -18,6 +18,7 @@ These entries are `accepted`.
 | [2QFX](entries/2QFX-a-new-version-of-a-landed-model-bundle.md) | A new version of a `landed` `model` bundle is `submitted` again; no `@` in the name of a fields file | accepted |
 | [MJ9R](entries/MJ9R-final-limit-in-the-final-quantity.md) | `final_limit` of a detector is the export error in the final quantity, with no margin | accepted |
 | [K9X5](entries/K9X5-landed-means-the-spec-commit-on-main.md) | The response state `landed` means that the spec commit is on `main` of skellyspecs; the skellytracker pin follows and does not change the state | accepted |
+| [T52S](entries/T52S-package-check-with-the-model-spec-loader.md) | A contributor can check a sidecar with `skellytracker/core/model_spec/` at a recorded commit; the old `core/sidecar/` stays forbidden | accepted |
 
 ### Proposed
 

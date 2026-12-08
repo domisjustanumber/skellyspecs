@@ -27,8 +27,14 @@ These rules apply to each contributor that writes a sidecar.
   each result that depends on an `unverified` row as provisional.
 - Run the checks of your repo. Use a skellytracker sidecar checker only if the spec or this section
   names it.
-- Do not use the skellytracker `load_sidecar` to check a sidecar. The package code is frozen until
-  it migrates, and it rejects `schema_version: "2.0.0"` (see "Publishing").
+- You can run `load_sidecar` of `skellytracker/core/model_spec/loader.py`, with `check_sidecar` of
+  `skellytracker/core/model_spec/rules.py`, to check a sidecar. Run it at one skellytracker commit.
+  Write that commit as the "skellytracker commit of the package" and in the column "How checked".
+  These functions do not check each rule: `implemented_by` and `status` in the front matter of each
+  section give the package checks. Walk each other rule by hand, or with the checks of your repo
+  ([ADR-T52S](../decisions/entries/T52S-package-check-with-the-model-spec-loader.md)).
+- Do not use the old loader `skellytracker/core/sidecar/` to check a sidecar. It rejects
+  `schema_version: "2.0.0"` (see "Publishing").
 
 ## Opset and GPU placement
 
@@ -55,7 +61,7 @@ These rules are in skellytracker ADR-NPX6.
   Face test repo ([Authoring guidance](../format/versioning.md#authoring-guidance) of
   `format.versioning`; skellytracker ADR-6GE2).
 - skellytracker `2.0.0` ships the SemVer loader, so its release ends the ban for `"2.0.0"`. The
-  package code before it is frozen: `SidecarModel` requires a CalVer string and rejects `"2.0.0"`.
+  old package loader `skellytracker/core/sidecar/` requires a CalVer string and rejects `"2.0.0"`.
 - A sidecar with a pre-release `schema_version`, for example `"2.0.0-rc.1"`, is a test sidecar. Put
   it only in the private test repo. Only that skellytracker pre-release loads it. After the final
   release, export the sidecar again.
