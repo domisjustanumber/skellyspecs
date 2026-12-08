@@ -41,16 +41,15 @@ examples:
     kind: export
     exporter_layout_path: null
     tracked: true
-    commit: 3e3d98a7a7b0cb7ea1da5206509c4da233eaaca0
+    commit: 7a58b54b7fd9ba529831f19b100ec2105eac3441
     edits: []
     notes: >-
       A byte copy of the sidecar that the writer code of the exporter wrote
-      (openmmlab_exporter.sidecar.writer, branch v2). The exporter tracks the file at exporter_path.
-      The commit is the last exporter commit that changed the file; source_commit 8a6f87ab619b9a30be7e3d9519a098f23c92c746 of the bundle
+      (openmmlab_exporter.sidecar.writer, branch main). The exporter tracks the file at exporter_path.
+      The commit is the last exporter commit that changed the file; source_commit 4887b25e0cd35f7cd843ead26fa3dd53ab1e9639 of the bundle
       has the same bytes. The sidecar has the real SHA-256 of each b3 ONNX file and no $ref. It has
-      one size, m: the rebuild exports only m. It has source.version 1.0.0 and the
-      score_map of a new fit of m.
-    bundle: model-rtmw-wholebody133@openmmlab-exporter@v8
+      three sizes, m, l-256 and l-384, source.version 1.1.0 and the score_map of a fit of each size.
+    bundle: model-rtmw-wholebody133@openmmlab-exporter@v9
 
   detectors/object_detectors/yolox-person/yolox-person.yaml:
     exporter: OpenMMLab-Exporter
