@@ -246,6 +246,18 @@ def test_a_new_version_of_a_closed_model_bundle_is_submitted_again(tmp_path: Pat
     assert f"{name} v2 submitted (new version)" in ib.list_lines(root)
 
 
+def test_a_new_version_of_a_landed_model_bundle_is_submitted_again(tmp_path: Path, root: Path) -> None:
+    """A re-export of a landed model waits for a response: no `(can delete)`, and `verify` checks it."""
+    source = payload(tmp_path, {"intake.md": "text\n"})
+    ib.pack(source, model_fields(), root, cwd=tmp_path)
+    name = "model-yolo26@ultralytics-exporter"
+    respond(root, name, 1, state="landed")
+    assert f"{name} v1 landed (can delete)" in ib.list_lines(root)
+    ib.pack(source, model_fields(spec_commit="0" * 40), root, cwd=tmp_path)
+    assert f"{name} v2 submitted (new version)" in ib.list_lines(root)
+    assert "spec_commit not found in this checkout; pack again on the current checkout" in ib.verify(name, root)
+
+
 def test_list_marks_a_waiting_model_whose_waiting_on_is_finished(tmp_path: Path, root: Path) -> None:
     source = payload(tmp_path, {"proposal.md": "text\n"})
     ib.pack(source, proposal_fields(), root, cwd=tmp_path)

@@ -283,7 +283,9 @@ A `pipeline` bundle gives one pipeline file of the [pipeline spec](../../tracker
 
 1. Write the payload in a folder of your repo. Where you keep your working draft is your choice.
 2. Write a fields file outside the payload folder. It is a JSON file with each manifest key except
-   `files`, `version`, `created` and `spec_version`. Its `external` items have no `sha256`.
+   `files`, `version`, `created` and `spec_version`. Its `external` items have no `sha256`. Put
+   no `@` in its file name: the private-data scan of `pack` reads a name such as
+   `<bundle ID>.fields.json` in a text file as an email address.
 3. Run `pack` from your repo root with Python 3.13:
 
    ```sh
@@ -406,7 +408,7 @@ bundle follow these paths:
 
 | Kind | Path |
 |---|---|
-| `model` | `submitted` -> `needs-contributor` or `waiting` (the response names the proposal bundles) -> `landed` (the example is committed); or -> `closed`. A new version of a `closed` model bundle is `submitted` again (skellytracker ADR-P8Q0) |
+| `model` | `submitted` -> `needs-contributor` or `waiting` (the response names the proposal bundles) -> `landed` (the example is committed); or -> `closed`. A new version of a `closed` or `landed` model bundle is `submitted` again (skellytracker ADR-P8Q0; [ADR-2QFX](../decisions/entries/2QFX-a-new-version-of-a-landed-model-bundle.md)) |
 | `proposal` | `submitted` -> `needs-contributor` or `recorded` -> `accepted` -> `landed`; or `recorded` -> `landed` when the landing is in the same session and part 7 has no `needs-export` row (skellytracker ADR-FM0B); or -> `rejected`; or -> `resolved-otherwise`; or -> `closed` (withdrawn before `recorded`). `recorded` or `accepted` -> `needs-contributor` (a landing stop; the bundle keeps its owner role) -> `recorded` or `accepted` |
 | contribution | `submitted` -> `needs-contributor` or `recorded` -> `landed` with its base; -> `closed` when the base is `rejected`. `recorded` -> `needs-contributor` -> `recorded` |
 | `pipeline` | `submitted` -> `needs-contributor` or `waiting` (the response names the `depends_on` bundles) -> `landed` (the pipeline file is committed); or -> `closed` |
