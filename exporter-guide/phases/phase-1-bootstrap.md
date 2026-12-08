@@ -104,8 +104,8 @@ add to the steps.
   `../freemocap/skellytracker/skellytracker/core/model_zoo/pipelines/`). A landing removes each size
   that the new bundle does not have. A pinned size leaves only by a ruling of the user.
 - **Version.** The user gives the last released version of the exporter. The new `version` is above
-  it. The catalog takes the newest `source.version` for one key
-  ([`common.identity`](../../model-sidecars/common/identity.md#fields)).
+  it. For a reference with no version, a host takes the newest `source.version` of the key in the
+  channels `builtin` and `prod` ([Selection](../../model-sidecars/format/file-layout.md#selection)).
 - **What carries over.** Do not read the old code. You can read the old decision log for these
   items. Each new entry cites the old entry with its ID and a permalink that pins its commit.
   - A ruling of the user and the licence research of a property carry over when the SHA-256 of
