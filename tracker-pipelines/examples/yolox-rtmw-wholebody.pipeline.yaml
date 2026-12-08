@@ -5,7 +5,8 @@ description: |-
   YOLOX person detector, then RTMW whole-body keypoints (133 points) for one person.
 
   Built-in pipeline of v2.0.0. A YOLOX person detector keeps the best person (post_nms_top_k: 1),
-  and RTMW finds 133 whole-body points in the person box. The detector runs on the first frame, then
+  and RTMW finds 133 whole-body points in the person box. RTMW is the size l-256: the large model
+  with an input of 256 x 192 pixels. The detector runs on the first frame, then
   each 150 frames, and on the frame after a lost person. On each other frame, the box comes from the
   points of the previous frame. A One Euro filter smooths the box on each frame.
 nodes:
@@ -65,7 +66,7 @@ nodes:
     inputs: {image: frame.image, boxes: crop.boxes}
     params:
       key: rtmw-wholebody133@openmmlab-exporter
-      size: m
+      size: l-256
 outputs:
   wholebody: wholebody.keypoints
   boxes: crop.boxes
