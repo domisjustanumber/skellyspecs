@@ -40,21 +40,17 @@ examples:
     exporter_path: exports/detectors/keypoint_detectors/rtmw/wholebody133/rtmw-wholebody133.yaml
     kind: export
     exporter_layout_path: null
-    tracked: false
-    commit: 3d1de1543ff469ed17d2aca1033b84aad17ab84d
+    tracked: true
+    commit: 3e3d98a7a7b0cb7ea1da5206509c4da233eaaca0
     edits: []
     notes: >-
-      A byte copy of the sidecar that the exporter writer code wrote for the hand-over bundle. The
-      exporter turns off its sidecar output until the verdict describes, so exporter_path does not
-      exist yet. When the exporter turns it on, the same writer writes the same bytes there. The
-      sidecar has the real SHA-256 of each b3 ONNX file and no $ref. Version 6 has source.version
-      0.4.0 and sizes.<size>.score_map in each size (spec change F067, part 7 needs-export). Each
-      other line is the same as in version 5. The ONNX files and the b3 hashes of versions 4 and 5
-      do not change. Version 5 added the 65 face edges after the 65 links in the skeleton wholebody,
-      the part face in the overlay and the value top_down of keypoint.estimator_type (spec change
-      KY2J). Version 4 was the opset 17 re-export (OpenMMLab-Exporter ADR-69KK) with no CPU node on
-      the cuda or the trt-rtx plugin EP (OpenMMLab-Exporter ADR-DG2G).
-    bundle: model-rtmw-wholebody133@openmmlab-exporter@v6
+      A byte copy of the sidecar that the writer code of the exporter wrote
+      (openmmlab_exporter.sidecar.writer, branch v2). The exporter tracks the file at exporter_path.
+      The commit is the last exporter commit that changed the file; source_commit 8a6f87ab619b9a30be7e3d9519a098f23c92c746 of the bundle
+      has the same bytes. The sidecar has the real SHA-256 of each b3 ONNX file and no $ref. It has
+      one size, m: the rebuild exports only m. It has source.version 1.0.0 and the
+      score_map of a new fit of m.
+    bundle: model-rtmw-wholebody133@openmmlab-exporter@v8
 
   detectors/object_detectors/yolox-person/yolox-person.yaml:
     exporter: OpenMMLab-Exporter
