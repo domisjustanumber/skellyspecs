@@ -120,13 +120,13 @@ nodes:
     inputs: {image: frame.image}
     params:
       key: yolox-person@openmmlab-exporter
-      size: t
+      size: m
       object_decode: {nms: {post_nms_top_k: 1}}
   - id: wholebody
     type: onnx_model
     inputs: {image: frame.image, boxes: person.boxes}
     params:
       key: rtmw-wholebody133@openmmlab-exporter
-      size: m
+      size: l-256
       precision: fp32
 ```
