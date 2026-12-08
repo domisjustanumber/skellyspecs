@@ -61,15 +61,16 @@ examples:
     exporter_path: exports/detectors/object_detectors/yolox-person/yolox-person.yaml
     kind: export
     exporter_layout_path: null
-    tracked: false
-    commit: dd8a72d9730aea0cfff088da7f7b034f6d4717d2
+    tracked: true
+    commit: 1e2a3c4d4ec3c2c784acd3821639811ddd340317
     edits: []
     notes: >-
-      A byte copy of the sidecar that the exporter writer code wrote for the hand-over bundle. The
-      exporter turns off its sidecar output until the verdict describes, so exporter_path does not
-      exist yet. When the exporter turns it on, the same writer writes the same bytes there. The
-      sidecar has the real SHA-256 of each b3 ONNX file and no $ref.
-    bundle: model-yolox-person@openmmlab-exporter@v4
+      A byte copy of the sidecar that the writer code of the exporter wrote
+      (openmmlab_exporter.sidecar.writer, branch v2). The exporter tracks the file at exporter_path.
+      The commit is the last exporter commit that changed the file; source_commit 8a6f87ab619b9a30be7e3d9519a098f23c92c746 of the bundle
+      has the same bytes. The sidecar has the real SHA-256 of each b3 ONNX file and no $ref. It has
+      one size, m: the rebuild exports only m. It has source.version 1.0.0.
+    bundle: model-yolox-person@openmmlab-exporter@v6
 
 fragments: {}
 

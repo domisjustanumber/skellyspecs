@@ -26,7 +26,7 @@ Removed by the content commit of [ADR-NBG2](../decisions/entries/NBG2-license-an
 
 ## YOLOX person (OpenMMLab-Exporter; NMS-free outputs, host NMS)
 
-The mmdet test pipeline letterboxes into the top-left corner with half-up rounding and pad 114. YOLOX takes raw BGR pixels, so the input is `normalization: none` with `color_format: bgr`. The graph ends before NMS. It emits the decoded `xyxy` box in model-input pixels and the person score of each candidate. The host applies the NMS of the family (score > 0.01, IoU 0.65). The sizes `n` and `t` take `416x416` input, and `s`, `m`, `l` and `x` take `640x640`. The candidate count changes with the input size, so the family-level shapes leave it as `-1`, and the `onnx.output_shapes` of each size give it.
+The mmdet test pipeline letterboxes into the top-left corner with half-up rounding and pad 114. YOLOX takes raw BGR pixels, so the input is `normalization: none` with `color_format: bgr`. The graph ends before NMS. It emits the decoded `xyxy` box in model-input pixels and the person score of each candidate. The host applies the NMS of the family (score > 0.01, IoU 0.65). The example has one size, `m`, with `640x640` input. The family-level outputs give no shape. The `onnx.output_shapes` of the size give the candidate count.
 
 Sidecar: [`yolox-person.yaml`](detectors/object_detectors/yolox-person/yolox-person.yaml).
 
