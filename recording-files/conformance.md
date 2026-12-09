@@ -1083,11 +1083,16 @@ provisional: they wait for the freemocap work on the `.blend` scene contents (SF
 the written files and of `<rec>.blend1` do not wait.
 
 **SFT-742** (external: freemocap) Writer: annotated videos
-Checks: SFF-850, SFF-851, SFF-852, SFF-853
-Input: freemocap processing of G3 and G4.
-Pass: each camera has `annotated_videos/<rec>.<label>.annotated.mp4` with as many frames as its
-camera file, in the stored orientation, with the derivation comment. Frame k shows the 2D points of
-frame k of the run. A `.partial.mp4` file is not in the reader result.
+Checks: SFF-850, SFF-851, SFF-852, SFF-853, SFF-896, SFF-897
+Input: freemocap processing of G3 and G4, for run 0 and run 1.
+Pass: for each run, each camera has its annotated video and its sidecar at the paths of section
+18.2. The video has the track and block form of SFF-850, one block for each block of the camera file,
+at the stored size and orientation. Each JPEG that the writer encoded has the quantization tables of
+SFF-850. Block k shows the 2D points of position k of the run. The sidecar has the header, the rows
+and the footer of the camera sidecar, with the writer fields, the byte fields and the CRCs of SFF-896,
+and its byte fields point to the blocks of the annotated video. Each annotated file is a `files` item
+of the manifest with the role `annotated_video`, and `cameras` does not change. A `.partial.mkv` or
+`.partial.csv` file is not in the reader result.
 
 **SFT-743** (external: freemocap) Writer: exports
 Checks: SFF-854, SFF-855, SFF-856, SFF-857, SFF-858, SFF-859

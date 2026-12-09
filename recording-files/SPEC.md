@@ -727,7 +727,7 @@ uses 7, then 8 characters for every camera of the take, until each label is diff
 **SFF-721** (reader) A reader scans only the root of the take folder and the media folder. It
 finds the files of the other subfolders through the manifest, or by their fixed names. To find a
 file by its fixed name, a reader MAY test one exact path of section 18 that it builds from `<rec>`,
-for example `annotated_videos/<rec>.<camera_label>.annotated.mp4`. It does not list another
+for example `annotated_videos/<rec>.<camera_label>.annotated.mkv`. It does not list another
 subfolder. It does not search another subfolder with a glob pattern. It does not look inside other
 subfolders for files of this format. The only exception is the legacy recognition of section 21
 (SFF-875, [ADR-FB8P](decisions/entries/FB8P-refused-pairs-rotation-member-invalid-files-audio-records-legacy-subfolders.md) item 5).
@@ -2217,24 +2217,37 @@ of the reader result.
 
 | Path | Content |
 |---|---|
-| `annotated_videos/<rec>.<camera_label>.annotated.mp4` | A copy of the camera video with the 2D tracking of run 0 drawn on it |
-| `annotated_videos/run-<N>/<rec>.<camera_label>.annotated.run-<N>.mp4` | The same for run N, for N other than 0 |
+| `annotated_videos/<rec>.<camera_label>.annotated.mkv` | A copy of the camera file with the 2D tracking of run 0 drawn on it |
+| `annotated_videos/<rec>.<camera_label>.annotated.csv` | Its video timing sidecar (SFF-896) |
+| `annotated_videos/run-<N>/<rec>.<camera_label>.annotated.run-<N>.mkv` | The same for run N, for N other than 0 |
+| `annotated_videos/run-<N>/<rec>.<camera_label>.annotated.run-<N>.csv` | Its video timing sidecar |
 
-**SFF-850** (writer) An annotated video is H.264 (libx264, `yuv420p`, CRF 18) in MP4, at the
-nominal rate of the camera, with one frame for each frame of the camera file, in position order, and
-index timestamps. Its frames have the orientation of the stored frames. Its container comment is
-`skellycam.video_derivation:` followed by the JSON `{"source_video": <path>, "frame_count": <n>}`.
+A run that writes annotated videos writes one annotated video and its sidecar for each camera of the
+take.
+
+**SFF-850** (writer) An annotated video is a Matroska file with the rules of section 6 for a
+camera file (SFF-732, SFF-733, SFF-735, SFF-736), with two changes: each JPEG is encoded by the
+writer of the annotated video (not SFF-734), and the frame shows the drawing of SFF-851 (not
+SFF-737). It has one block for each block of the camera file, in position order. Block k holds the
+frame of position k with the drawing, at the stored size and in the orientation of the stored frame.
+When the run did not process position k, block k holds the JPEG bytes of block k of the camera file,
+unchanged. A `missing` row of the camera file with a placeholder block gives that placeholder,
+unchanged. A `missing` row with no block gives no block. Each JPEG that the writer encodes is a
+baseline JPEG. Its quantization tables are Tables K.1 and K.2 of ITU-T T.81, each value scaled by
+the IJG rule for quality 90: ⌊(value × 20 + 50) / 100⌋, and 1 when the result is 0. This is the
+quality of the skellycam JPEG encoder ([ADR-4WBW](decisions/entries/4WBW-annotated-videos-in-mjpeg-mkv.md)).
 
 **SFF-851** (writer) An annotated frame shows the 2D keypoints and the connections of each
 tracker of the run, coloured by body region (centre, left, right, hands, face), and the detected
 ChArUco corners. It shows no time stamp or frame number.
 
-**SFF-852** (writer) The writer writes an annotated video as
-`annotated_videos/.<file name>.partial.mp4`, then renames it. A reader ignores a file whose name starts
-with `.`.
+**SFF-852** (writer) The writer writes an annotated video as `.<file name>.partial.mkv` and its
+sidecar as `.<file name>.partial.csv`, in the folder of the final file. It renames the sidecar first,
+then the video. A reader ignores a file whose name starts with `.` ([ADR-4WBW](decisions/entries/4WBW-annotated-videos-in-mjpeg-mkv.md)).
 
 **SFF-853** (reader) An annotated video is derived output. A reader of this format does not
-read tracking data from it.
+read tracking data from it. An annotated sidecar is not a timing sidecar of the take: a reader does
+not count it as a camera of the take ([ADR-4WBW](decisions/entries/4WBW-annotated-videos-in-mjpeg-mkv.md)).
 
 ### 18.3 Exports
 
@@ -2826,6 +2839,19 @@ frame N" with N = p + 1, and N = 0 for `none`
 When a `detail` does not parse, the player shows the warning of the code with no frame number. The
 codes of SFF-727 are not warnings of the reader result: SFF-887 does not change
 ([ADR-5B03](decisions/entries/5B03-choices-for-the-format-changes-f1-to-f10.md) item 7).
+
+**SFF-896** (writer) This requirement belongs to section 18.2. The sidecar of an annotated video
+is a video timing sidecar (sections 7 and 8) of the annotated video. Its header and its footer are a
+copy of those of the camera sidecar, with these changes: `format_version`, `format_prerelease` and
+`writer` are those of the writer of the annotated video. Its rows are a copy of the rows of the camera
+sidecar, in order, with these changes: `byte_offset` and `byte_size` give the block of the row in the
+annotated video, and `crc32` is computed again (SFF-744). A row with no block keeps empty byte
+fields ([ADR-4WBW](decisions/entries/4WBW-annotated-videos-in-mjpeg-mkv.md)).
+
+**SFF-897** (writer, reader) This requirement belongs to section 18.2. `cameras` of the manifest
+names only the camera files and their sidecars. Each annotated video and each annotated sidecar is a
+`files` item with the role `annotated_video` and the owner `freemocap`. A reader does not use
+`cameras` to find the annotated videos of a run ([ADR-4WBW](decisions/entries/4WBW-annotated-videos-in-mjpeg-mkv.md)).
 
 ## Appendix A. Golden folders
 

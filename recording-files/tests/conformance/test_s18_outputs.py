@@ -14,7 +14,7 @@ def test_sft_741_blender_outputs():
 
 @pytest.mark.external("freemocap")
 def test_sft_742_annotated_videos():
-    """SFT-742 (external: freemocap) Writer: annotated videos. Checks: SFF-850, SFF-851, SFF-852, SFF-853. No golden part."""
+    """SFT-742 (external: freemocap) Writer: annotated videos. Checks: SFF-850, SFF-851, SFF-852, SFF-853, SFF-896, SFF-897. No golden part."""
     checks.not_run_here()
 
 
