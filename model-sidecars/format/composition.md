@@ -122,7 +122,7 @@ skellytracker (skellytracker ADR-0016):
 - The package resolver verifies the `sha256` of each `$ref` target before it parses the target. `_resolve_node` reads the bytes of the target and compares their SHA-256 with `sha256`. Then it parses these bytes. It refuses a `$ref` mapping whose keys are not exactly `$ref` and `sha256`. It does not resolve `base`, which the spec does not define (skellytracker ADR-90CE). `parse_yaml_bytes` takes the bytes of a file, not a text-mode read. Thus it finds a BOM and a CR character. `tools/sidecar_refs.py` does not resolve a sidecar. (skellytracker `skellytracker/core/model_spec/resolution.py` (`resolve_sidecar_composition`, `_resolve_node`, `parse_yaml_bytes`); skellytracker ADR-0016, Tools and line endings (skellytracker ADR-0016))
 - The doc test `test_example_has_only_keys_that_the_spec_defines` of `skellytracker/tests/spec/test_package_examples.py` checks V-format.composition-5 on each reference example. In the package, `check_sidecar` checks V-format.composition-5 against the key sets of the spec, for example `_TOP_KEYS`. `SidecarModel` also refuses a key that it does not declare (`extra="forbid"`). It does not declare `preserve_aspect_ratio`, `requires_nms` or `may_include_non_person_classes`. (skellytracker `skellytracker/core/model_spec/rules.py` (`check_sidecar`) and `skellytracker/core/model_spec/model.py` (`SpecModel`, `SidecarModel`); skellytracker ADR-0QKK)
 - The old sidecars of the skellytracker package under `skellytracker/core/detectors/` have no `$ref` hashes. They stay outside the spec until they are deleted. They do not migrate (skellytracker ADR-0QKK; skellytracker ADR-AMJ8). (implementation stage)
-- `tools/sidecar_refs.py` writes and checks the hashes. (skellytracker `tools/sidecar_refs.py`; skellytracker ADR-0016)
+- `tools/sidecar_refs.py` writes and checks the hashes. It is a spec tool of skellyspecs. The package has no command for it (skellytracker ADR-D3FF). ([`tools/sidecar_refs.py`](../../tools/sidecar_refs.py); skellytracker ADR-0016)
   - `--write` works depth first. It writes the hashes inside a fragment before it takes the hash of that fragment.
   - `--write` writes the `sha256` of an artifact only when the ONNX file is present.
   - `--write --placeholder` writes the placeholder on an artifact that has no `sha256`. It never replaces a real hash.
@@ -130,7 +130,6 @@ skellytracker (skellytracker ADR-0016):
   - `--write` edits only the `sha256` entries and the `source` block as text. It keeps all other bytes. It never loads the YAML and writes it out again.
   - `--check` verifies each `$ref` hash. It verifies an ONNX hash only when the ONNX file is present. It reports a CRLF file and a BOM as separate errors. It accepts the placeholder only under `model-sidecars/examples/`.
   - The tool uses only the standard library and PyYAML. It does not import `skellytracker`.
-  - The implementation stage moves `--write` and `--check` into the package as a command, with a thin wrapper in `tools/`. (implementation stage)
 
 ## Authoring guidance
 
