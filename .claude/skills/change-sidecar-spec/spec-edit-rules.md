@@ -193,7 +193,7 @@ A spec change has no class (skellytracker ADR-C0YD item 1).
 
 ## Impact
 
-1. Run `uv run --project ../skellytracker --no-sync python -B ../skellytracker/tools/sidecar_trace_package.py impact <GIT_RANGE>` on the change of the content commit
+1. Run `uv run --project ../skellytracker --no-sync python -B ../skellytracker/skellytracker/tests/repo_tools/sidecar_trace_package.py impact <GIT_RANGE>` on the change of the content commit
    only. Before you commit it, use `HEAD` for the uncommitted changes. After you commit it, use
    `<content commit>^..<content commit>`. Do not use a range that holds other commits.
 2. Write the models, the exporters, the skellytracker functions, the tests and the vectors of the
@@ -207,7 +207,7 @@ A spec change has no class (skellytracker ADR-C0YD item 1).
    [Re-export requests](../../../model-sidecars/decisions/open-work.md#re-export-requests): the
    part 7 row is the request
    (skellytracker ADR-C0YD).
-4. Regenerate the traceability matrix with `uv run --project ../skellytracker --no-sync python -B ../skellytracker/tools/sidecar_trace_package.py matrix`. Do not edit
+4. Regenerate the traceability matrix with `uv run --project ../skellytracker --no-sync python -B ../skellytracker/skellytracker/tests/repo_tools/sidecar_trace_package.py matrix`. Do not edit
    `model-sidecars/TRACEABILITY.md` by hand.
 
 The trace tool scans only `model-sidecars/examples/` for sidecars.
@@ -223,7 +223,7 @@ The normalization and the selector matching are pure functions on the resolved d
 copy is `model-sidecars/reference/sidecar_normalize.py`, and the tool loads it. The package
 copy `skellytracker/core/model_spec/sidecar_normalize.py` must have the same code
 (`skellytracker/tests/spec/test_sidecar_normalize.py` of skellytracker). Change the lead copy first.
-The resolver is the one part that needs the package: `tools/sidecar_trace_package.py` of skellytracker gives
+The resolver is the one part that needs the package: `skellytracker/tests/repo_tools/sidecar_trace_package.py` of skellytracker gives
 `resolve_sidecar_composition` and the package sidecar root to the tool.
 `TRACEABILITY.md` gives: model against section; section to skellytracker functions to tests; section
 to exporter functions; and the `status` of each section. Each `implemented_by` entry that is

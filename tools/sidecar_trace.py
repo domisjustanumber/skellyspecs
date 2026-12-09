@@ -14,7 +14,7 @@ Commands (through the trace entry point of the host; see "Host" below)::
 **Host.** This module imports no package of a host, for example skellytracker, onnx or
 onnxruntime. Each command resolves sidecars, so it needs the sidecar resolver of a host. The host
 gives it to ``main`` as ``resolve``, with its package sidecar root as ``package_root``. In
-skellytracker, ``tools/sidecar_trace_package.py`` is that entry point. ``main`` without ``resolve``
+skellytracker, ``skellytracker/tests/repo_tools/sidecar_trace_package.py`` is that entry point. ``main`` without ``resolve``
 stops with status 2. The functions that scan take the same two keyword arguments.
 
 ``matrix`` writes ``model-sidecars/TRACEABILITY.md``. With ``--check`` it writes nothing and exits

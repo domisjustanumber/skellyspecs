@@ -8,7 +8,7 @@ a sidecar. Each fragment has a `fragments` entry in `inventory.yaml`. A package
 copy is not a source (ADR-VV8B).
 
 This file moves to the specs repository with the spec. It imports no skellytracker, onnx or
-onnxruntime, and it reads no file of the package (`tools/tests/test_intake_gate.py` checks the
+onnxruntime, and it reads no file of the package (`skellytracker/tests/repo_tools/test_intake_gate.py` checks the
 imports). The skellytracker test `skellytracker/tests/spec/test_package_examples.py` resolves and validates
 each example with the spec loader `skellytracker/core/model_spec/`, and checks the package files
 for the placeholder.

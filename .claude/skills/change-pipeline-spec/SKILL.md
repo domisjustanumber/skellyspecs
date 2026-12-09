@@ -28,7 +28,7 @@ skellytracker ADR-271H). The rules of
 
 ## Procedure A: land a pipeline bundle
 
-1. The skellytracker session runs `uv run python -B tools/intake_gate.py verify <bundle id>` in
+1. The skellytracker session runs `uv run python -B skellytracker/tests/repo_tools/intake_gate.py verify <bundle id>` in
    skellytracker. It also runs the load checks of the package on the pipeline file. Each finding gives the response
    `needs-contributor`. If a `depends_on` bundle has not landed, the response is `waiting`, with that
    bundle in `waiting_on`.

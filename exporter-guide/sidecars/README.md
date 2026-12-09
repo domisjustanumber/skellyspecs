@@ -73,7 +73,7 @@ skellytracker ADR-6J8E item 1.
   the checkout:
 
   ```sh
-  uv run --project ../freemocap/skellytracker --no-sync python -B ../freemocap/skellytracker/tools/intake_gate.py batch <args>
+  uv run --project ../freemocap/skellytracker --no-sync python -B ../freemocap/skellytracker/skellytracker/tests/repo_tools/intake_gate.py batch <args>
   ```
 
 - Each command of `tools/intake_bundle.py` and `fill` of `tools/make_vectors.py` require `--root`,
@@ -151,7 +151,7 @@ Do not change this section here. Copy it again when the source changes.
   folders of your own bundles in `intakes/` of skellytracker. Read
   `../freemocap/skellyspecs/model-sidecars/model-addition-workflow/hand-over.md`.
 - Run the batch check in the checkout environment:
-  `uv run --project ../freemocap/skellytracker --no-sync python -B ../freemocap/skellytracker/tools/intake_gate.py batch ...`.
+  `uv run --project ../freemocap/skellytracker --no-sync python -B ../freemocap/skellytracker/skellytracker/tests/repo_tools/intake_gate.py batch ...`.
   Until the 2.0.0 pre-release, take skellytracker from the checkout. Then pin the pre-release.
 - To add a pipeline file or to change a node type, follow
   `../freemocap/skellyspecs/tracker-pipelines/contributions.md`.

@@ -105,7 +105,7 @@ The sidecar spec, the pipeline spec, the skills and this guide are in the reposi
 the model addition workflow and of the skills give each of their paths in the checkout
 `../freemocap/skellyspecs`.
 
-- The package, `intakes/` and `tools/intake_gate.py` are in skellytracker. A page gives their paths
+- The package, `intakes/` and `skellytracker/tests/repo_tools/intake_gate.py` are in skellytracker. A page gives their paths
   in the checkout `../freemocap/skellytracker`.
 - `tools/intake_bundle.py`, `tools/make_vectors.py` and `tools/sidecar_refs.py` are in
   `skellyspecs`. skellytracker has no copy. The command lines of the pages run them in the

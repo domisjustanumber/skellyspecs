@@ -1,7 +1,7 @@
 """The functions of `tools/sidecar_trace.py`, on small repositories made for each test.
 
 This file moves to the specs repository with `tools/sidecar_trace.py`. It imports no
-skellytracker, onnx or onnxruntime (`tools/tests/test_intake_gate.py` checks it). Each function
+skellytracker, onnx or onnxruntime (`skellytracker/tests/repo_tools/test_intake_gate.py` checks it). Each function
 of the trace tool that resolves a sidecar needs the resolver of a host. The skellytracker test
 `skellytracker/tests/spec/test_package_sidecar_trace.py` checks these functions with the package resolver, on
 the same small repositories (`make_repo`, `make_git_repo`).

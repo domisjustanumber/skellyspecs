@@ -22,7 +22,7 @@ the source of each family.
   (skellytracker ADR-N6E8 item 1).
 - The dependency on skellytracker and the ONNX Runtime rules are in
   [Run the skellytracker tools](../sidecars/README.md#run-the-skellytracker-tools).
-- `batch` of `tools/intake_gate.py` runs in the environment of the skellytracker checkout.
+- `batch` of `skellytracker/tests/repo_tools/intake_gate.py` runs in the environment of the skellytracker checkout.
   `pack --dry-run` and `fill` run in the environment of the `skellyspecs` checkout, with its
   group `specs`. They do not run in your environment ([Commands](sidecars.md#commands)).
 

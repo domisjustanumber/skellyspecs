@@ -12,7 +12,7 @@ tests check three things:
 - hand-computed anchors from the section text agree with the files.
 
 This file moves to the specs repository with the vector tools. It imports no skellytracker, onnx
-or onnxruntime (`tools/tests/test_intake_gate.py` checks it). The skellytracker test
+or onnxruntime (`skellytracker/tests/repo_tools/test_intake_gate.py` checks it). The skellytracker test
 `skellytracker/tests/spec/test_package_vectors.py` runs the package functions that `verified_against` names.
 """
 

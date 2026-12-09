@@ -30,7 +30,7 @@ file `intake.md` of a `model` bundle ([Hand-over bundles](hand-over.md#payload))
      gives these rules and the dynamic check (V6)
      (skellytracker ADR-JAA4;
      skellytracker ADR-ESP4).
-   - Write input B with your writer code, and run the `batch` sub-command of `tools/intake_gate.py`
+   - Write input B with your writer code, and run the `batch` sub-command of `skellytracker/tests/repo_tools/intake_gate.py`
      ([Batch-conversion check](batch-conversion-check.md#batch-conversion-check)).
    - The result is the evidence of row G6b. It fills the section "Batch conversion check" of the
      intake. Step 3 gives the verdict of row G6b.

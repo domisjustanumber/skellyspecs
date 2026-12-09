@@ -267,7 +267,7 @@ A `pipeline` bundle gives one pipeline file of the [pipeline spec](../../tracker
   names, landed or in a `depends_on` bundle.
 - A pipeline file runs no code. `verify` checks it with the reference model of the pipeline spec
   and runs no file of the bundle. It refuses a duplicate key.
-- `verify` of `tools/intake_gate.py` then runs the load checks of the package on the pipeline file
+- `verify` of `skellytracker/tests/repo_tools/intake_gate.py` then runs the load checks of the package on the pipeline file
   (skellytracker ADR-ZYS9
   item 7). `verify` of `tools/intake_bundle.py` does not run them. These checks read only the
   package sidecars. They open no session and run no ONNX file.
@@ -519,7 +519,7 @@ The session starts only when the user asks for it.
 Two sessions do these steps ([ADR-71ZK](../../decisions/entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md)). The session of `skellyspecs` does
 step 1, `verify` of `tools/intake_bundle.py` in step 2, and the steps 3, 4 and 7. It runs each tool
 from the root of `skellyspecs`, with `--root ../skellytracker/intakes`. The skellytracker session
-does `verify` of its `tools/intake_gate.py` in step 2 for a bundle with a pipeline file or a patch,
+does `verify` of its `skellytracker/tests/repo_tools/intake_gate.py` in step 2 for a bundle with a pipeline file or a patch,
 step 5 and the response files of step 6. For a `proposal` bundle with no pipeline file and no
 patch, `verify` of `tools/intake_bundle.py` gives each finding.
 
@@ -538,7 +538,7 @@ it does this safety check (skellytracker ADR-AD33):
 
 1. Run `uv run --group specs python -B tools/intake_bundle.py list --root ../skellytracker/intakes`.
 2. For each bundle that is `submitted` or marked `(new version)`, run `uv run python -B
-   tools/intake_gate.py verify <bundle id>`. It gives the findings of `verify` of
+   skellytracker/tests/repo_tools/intake_gate.py verify <bundle id>`. It gives the findings of `verify` of
    `tools/intake_bundle.py`, then the findings of the load checks of a pipeline file
    ([Pipeline bundles](#pipeline-bundles)). `verify` checks the manifest, the hashes, the layout,
    each `reference/` and `vectors/` file that `proposal.md` names, the text form, ONNX files, compiled files, private data, `plans/` paths, the links from the record path with their `#anchor`, the

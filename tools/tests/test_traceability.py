@@ -6,7 +6,7 @@ synthetic sidecars, the note of the generated `TRACEABILITY.md`, and the normali
 
 This file moves to the specs repository with `tools/sidecar_trace.py`. It imports no
 skellytracker, onnx or onnxruntime, and it reads no file of the package
-(`tools/tests/test_intake_gate.py` checks the imports). The selector code is the lead copy of the
+(`skellytracker/tests/repo_tools/test_intake_gate.py` checks the imports). The selector code is the lead copy of the
 spec that `sidecar_trace` loads. The skellytracker test `skellytracker/tests/spec/test_package_traceability.py`
 checks the parts that need the package: the referenced functions, the `Literal` values of the
 package model, the sidecar scan with the package resolver, the generated file and the spec

@@ -1416,7 +1416,7 @@ def test_verify_finds_a_patch_outside_its_scope(tmp_path: Path, root: Path) -> N
 
 
 def test_the_patch_scope_is_a_parameter_of_the_host() -> None:
-    """`verify` takes the folder that a patch can change; `tools/intake_gate.py` gives `skellytracker/`."""
+    """`verify` takes the folder that a patch can change; `skellytracker/tests/repo_tools/intake_gate.py` gives `skellytracker/`."""
     assert ib.patch_problems(GOOD_PATCH, "skellytracker/") == []
     assert ib.patch_problems(GOOD_PATCH, "pkg/") == [
         f"{ib.PATCH_FILE}: skellytracker/core/x.py: a patch changes only pkg/ and no conftest.py; this stops the review"

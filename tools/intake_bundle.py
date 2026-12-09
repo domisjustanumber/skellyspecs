@@ -19,12 +19,12 @@ of the checkout that holds this file. `record` writes the record there.
 
 This tool moves to the specs repository with the specs. So this file and each local module that
 it imports have no import of skellytracker, onnx or onnxruntime, at any level
-(`tools/tests/test_intake_gate.py` checks the whole import chain).
-The checks that need them are in `tools/intake_gate.py`, which stays in this repository: `batch`,
+(`skellytracker/tests/repo_tools/test_intake_gate.py` checks the whole import chain).
+The checks that need them are in `skellytracker/tests/repo_tools/intake_gate.py` of skellytracker: `batch`,
 and `verify` with the load checks of the package on the pipeline file of a `pipeline` bundle.
 `verify` of this file checks a skellytracker entry of `verified_against` for its form only. Its
 pipeline check finds a landed sidecar in the examples of the spec, and also in the package
-sidecars of a host when the host gives them (`package_sidecars`; `tools/intake_gate.py` does).
+sidecars of a host when the host gives them (`package_sidecars`; `skellytracker/tests/repo_tools/intake_gate.py` does).
 
 `pack` and `list` use only the standard library and the check tools of this folder. `verify`
 reads YAML and the producers of this checkout, so it runs in the environment of this repository.
@@ -129,7 +129,7 @@ def refused_file(rel: str) -> str | None:
 PATCH_FILE = "skellytracker.patch"
 # The folder that a patch can change: the package folder that the name of PATCH_FILE gives
 # ([Patches] of hand-over.md). `pack` uses it. `verify` takes it as `patch_scope`, and
-# `tools/intake_gate.py` gives the package folder of its checkout.
+# `skellytracker/tests/repo_tools/intake_gate.py` gives the package folder of its checkout.
 PATCH_SCOPE = "skellytracker/"
 PATCH_PATH = re.compile(r"^(?:diff --git a/(\S+) b/(\S+)|--- a/(\S+)|\+\+\+ b/(\S+)|(?:rename|copy) (?:from|to) (\S+))$")
 PATCH_BINARY = re.compile(r"^(?:GIT binary patch|Binary files .* differ)$")
