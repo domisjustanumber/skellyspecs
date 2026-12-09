@@ -2241,9 +2241,12 @@ quality of the skellycam JPEG encoder ([ADR-4WBW](decisions/entries/4WBW-annotat
 tracker of the run, coloured by body region (centre, left, right, hands, face), and the detected
 ChArUco corners. It shows no time stamp or frame number.
 
-**SFF-852** (writer) The writer writes an annotated video as `.<file name>.partial.mkv` and its
-sidecar as `.<file name>.partial.csv`, in the folder of the final file. It renames the sidecar first,
-then the video. A reader ignores a file whose name starts with `.` ([ADR-4WBW](decisions/entries/4WBW-annotated-videos-in-mjpeg-mkv.md)).
+**SFF-852** (writer) The writer writes an annotated video as `.<stem>.partial.mkv` and its
+sidecar as `.<stem>.partial.csv`, in the folder of the final file. `<stem>` is the final file name
+without its suffix `.mkv` or `.csv`: for `<rec>.<camera_label>.annotated.mkv`, the partial file is
+`.<rec>.<camera_label>.annotated.partial.mkv`
+([ADR-SD6Q](decisions/entries/SD6Q-partial-names-of-annotated-videos.md)). It renames the sidecar
+first, then the video. A reader ignores a file whose name starts with `.` ([ADR-4WBW](decisions/entries/4WBW-annotated-videos-in-mjpeg-mkv.md)).
 
 **SFF-853** (reader) An annotated video is derived output. A reader of this format does not
 read tracking data from it. An annotated sidecar is not a timing sidecar of the take: a reader does
