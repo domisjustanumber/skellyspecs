@@ -53,7 +53,7 @@ See also [Canonical mapping](canonical-mapping.md#validation-rules) and [Keypoin
 
 ## Implementer guidance
 
-- `tools/tests/test_landmark_schemas.py` checks each package file against `V-post.keypoint.landmark_schema-1` to `-3` and `V-post.keypoint.canonical_mapping-1`, and each keypoint example against `V-post.keypoint.schema-10` and `-11`. The host checks `-4` at load, because it needs the user root. (skellytracker `tools/tests/test_landmark_schemas.py`)
+- `skellytracker/tests/spec/test_landmark_schemas.py` checks each package file against `V-post.keypoint.landmark_schema-1` to `-3` and `V-post.keypoint.canonical_mapping-1`, and each keypoint example against `V-post.keypoint.schema-10` and `-11`. The host checks `-4` at load, because it needs the user root. (skellytracker `skellytracker/tests/spec/test_landmark_schemas.py`)
 
 ## Authoring guidance
 

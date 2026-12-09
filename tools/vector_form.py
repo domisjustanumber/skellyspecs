@@ -98,7 +98,7 @@ def entry_problems(entry: Any) -> list[str]:
     `PACKAGE_ENTRY`. A mapping is one `{<Exporter repo>: <file>::<function>}`.
     This check does not find the function. A skellytracker test checks that each
     skellytracker entry of each vector file names a function
-    (`tools/tests/test_package_verified_against.py`).
+    (`skellytracker/tests/spec/test_package_verified_against.py`).
     """
     if isinstance(entry, str):
         if PACKAGE_ENTRY.fullmatch(entry):

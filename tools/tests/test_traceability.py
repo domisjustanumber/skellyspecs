@@ -7,7 +7,7 @@ synthetic sidecars, the note of the generated `TRACEABILITY.md`, and the normali
 This file moves to the specs repository with `tools/sidecar_trace.py`. It imports no
 skellytracker, onnx or onnxruntime, and it reads no file of the package
 (`tools/tests/test_intake_gate.py` checks the imports). The selector code is the lead copy of the
-spec that `sidecar_trace` loads. The skellytracker test `tools/tests/test_package_traceability.py`
+spec that `sidecar_trace` loads. The skellytracker test `skellytracker/tests/spec/test_package_traceability.py`
 checks the parts that need the package: the referenced functions, the `Literal` values of the
 package model, the sidecar scan with the package resolver, the generated file and the spec
 citations in the code.
@@ -227,7 +227,7 @@ def test_every_rule_that_a_section_file_names_is_defined() -> None:
 def test_implemented_by_has_the_form_of_a_package_reference(
     section_id: str, step: str, reference: str
 ) -> None:
-    """The form only. `tools/tests/test_package_traceability.py` finds the file and the symbol."""
+    """The form only. `skellytracker/tests/spec/test_package_traceability.py` finds the file and the symbol."""
     parts = st.split_reference(reference)
     if parts is None:
         return
@@ -444,7 +444,7 @@ def test_each_normalization_rule_cites_an_existing_section_and_heading(
 
 
 # --------------------------------------------------------------------------------------------
-# The heading compare of the spec citations (tools/tests/test_package_traceability.py)
+# The heading compare of the spec citations (skellytracker/tests/spec/test_package_traceability.py)
 # --------------------------------------------------------------------------------------------
 
 

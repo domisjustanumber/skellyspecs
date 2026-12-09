@@ -9,7 +9,7 @@ copy is not a source (ADR-VV8B).
 
 This file moves to the specs repository with the spec. It imports no skellytracker, onnx or
 onnxruntime, and it reads no file of the package (`tools/tests/test_intake_gate.py` checks the
-imports). The skellytracker test `tools/tests/test_package_examples.py` resolves and validates
+imports). The skellytracker test `skellytracker/tests/spec/test_package_examples.py` resolves and validates
 each example with the spec loader `skellytracker/core/model_spec/`, and checks the package files
 for the placeholder.
 """
@@ -156,7 +156,7 @@ def test_a_selector_path_is_a_defined_key() -> None:
 def placeholder_scan_paths(folders: tuple[str, ...] = ("model-sidecars", "tracker-pipelines", "tools")) -> list[Path]:
     """Every YAML file of `folders`, and every Markdown file of the two specs when `folders` holds `model-sidecars`.
 
-    `tools/tests/test_package_examples.py` scans the folder `skellytracker` of the package.
+    `skellytracker/tests/spec/test_package_examples.py` scans the folder `skellytracker` of the package.
     """
     paths = [
         p
@@ -187,7 +187,7 @@ def test_the_placeholder_scan_reads_the_sidecars_and_the_spec() -> None:
 def test_no_file_outside_the_examples_holds_the_placeholder() -> None:
     """The placeholder hash is valid only under `model-sidecars/examples/` (V-common.sizes_and_artifacts-11).
 
-    `tools/tests/test_package_examples.py` checks the files of the package.
+    `skellytracker/tests/spec/test_package_examples.py` checks the files of the package.
     """
     holders = placeholder_holders()
     assert not holders, holders

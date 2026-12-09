@@ -79,7 +79,7 @@ Do this procedure for step 1 of phase 3.
    When row K11 of the intake is `new`, the skellytracker session first copies
    `landmark_schemas/<name>.yaml` of the bundle byte
    for byte to `skellytracker/core/model_zoo/landmark_schemas/`. The example needs a registered
-   schema (`V-post.keypoint.schema-10`). `tools/tests/test_landmark_schemas.py` of skellytracker checks the file
+   schema (`V-post.keypoint.schema-10`). `skellytracker/tests/spec/test_landmark_schemas.py` of skellytracker checks the file
    (skellytracker ADR-23F5).
    When the bundle has `parity/`, the skellytracker session copies it byte for byte to
    `skellytracker/tests/sidecar/fixtures/parity/<model_id>/`

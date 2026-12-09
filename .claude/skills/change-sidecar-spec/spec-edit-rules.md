@@ -159,7 +159,7 @@ A spec change has no class (skellytracker ADR-C0YD item 1).
   and the entries of `verified_against`.
 - A `verified_against` entry is a skellytracker function (`skellytracker/<path>.py::function`) or
   an exporter function (`{<Exporter repo>: <file>::<function>}`). The vector tools check each entry
-  for its form only. `tools/tests/test_package_verified_against.py` imports the module of each
+  for its form only. `skellytracker/tests/spec/test_package_verified_against.py` imports the module of each
   skellytracker entry and checks that the entry names a function.
 - A vector file must be 256 KiB or smaller. The limit applies to the file that
   `tools/make_vectors.py` writes, with the cases of each proposal for the section.
@@ -222,7 +222,7 @@ matches the sidecar against the `selectors` of each section.
 The normalization and the selector matching are pure functions on the resolved dict. Their lead
 copy is `model-sidecars/reference/sidecar_normalize.py`, and the tool loads it. The package
 copy `skellytracker/core/model_spec/sidecar_normalize.py` must have the same code
-(`tools/tests/test_sidecar_normalize.py` of skellytracker). Change the lead copy first.
+(`skellytracker/tests/spec/test_sidecar_normalize.py` of skellytracker). Change the lead copy first.
 The resolver is the one part that needs the package: `tools/sidecar_trace_package.py` of skellytracker gives
 `resolve_sidecar_composition` and the package sidecar root to the tool.
 `TRACEABILITY.md` gives: model against section; section to skellytracker functions to tests; section

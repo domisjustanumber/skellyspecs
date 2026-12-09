@@ -13,7 +13,7 @@ tests check three things:
 
 This file moves to the specs repository with the vector tools. It imports no skellytracker, onnx
 or onnxruntime (`tools/tests/test_intake_gate.py` checks it). The skellytracker test
-`tools/tests/test_package_vectors.py` runs the package functions that `verified_against` names.
+`skellytracker/tests/spec/test_package_vectors.py` runs the package functions that `verified_against` names.
 """
 
 from __future__ import annotations
@@ -269,7 +269,7 @@ def test_unverified_gives_a_reason(path: Path) -> None:
 
 @pytest.mark.parametrize("path", vector_paths(), ids=lambda p: p.name)
 def test_each_verified_against_entry_has_its_form(path: Path) -> None:
-    """`tools/tests/test_package_verified_against.py` checks that each skellytracker entry names a function."""
+    """`skellytracker/tests/spec/test_package_verified_against.py` checks that each skellytracker entry names a function."""
     data = load(path.name)
     for entry in [*data.get("verified_against", []), *(e for c in data["cases"] for e in c.get("verified_against", []))]:
         assert not entry_problems(entry), entry

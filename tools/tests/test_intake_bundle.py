@@ -1364,7 +1364,7 @@ def test_a_section_name_that_is_a_path_never_loads_a_file(tmp_path: Path, marker
     "entry", ["tools/make_vectors.py::main", "skellytracker/../tools/make_vectors.py::main", "skellytracker/x-y.py::f"]
 )
 def test_the_vector_form_refuses_an_entry_that_is_not_a_package_function(entry: str) -> None:
-    """The form check imports nothing (`tools/tests/test_package_verified_against.py` finds the function)."""
+    """The form check imports nothing (`skellytracker/tests/spec/test_package_verified_against.py` finds the function)."""
     from vector_form import entry_problems
 
     assert entry_problems(entry) == [f"{entry}: not a skellytracker/<path>.py::<function> entry"]
