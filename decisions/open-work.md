@@ -5,7 +5,10 @@ task. Delete an item when its work is done. The PR that closes an item records t
 
 - **The move to skellyspecs** ([ADR-YYP7](entries/YYP7-skellyspecs-one-repository-for-the-specs.md)).
   - The full-SHA links to the skellytracker root log, after that log is on the skellytracker
-    default branch.
+    default branch. On 2026-12-09 the log is only on a fork branch (head
+    `6f9e924d0e6b2eb7d89d6cabea49cdcc7eaeed18`). The branch `main` of the fork and of
+    freemocap/skellytracker has no `decisions/`. The user decided to wait for the merge. Then a
+    script adds the links, pinned to the merged commit. A decided entry keeps its plain text.
   - skellytracker reads this repository at its pinned commit. Give skellytracker each of these
     changes with a new commit to pin:
     - a renamed heading or file of `model-sidecars/`, `tracker-pipelines/` or `exporter-guide/`
