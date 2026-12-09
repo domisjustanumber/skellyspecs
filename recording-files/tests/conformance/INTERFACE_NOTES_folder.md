@@ -58,7 +58,7 @@ Test inputs that a test makes ("G3 with X"), and the choices in them:
 - SFT-767: the test adds its files to a copy of G16 with the role `export` and `sha256` null. It
   also adds `canary.pkl` and an NPZ member whose load creates a canary file, because the pickle of
   G16 is harmless (G16_CHOICES.md item 3). The test never loads them.
-- SFT-768: the empty annotated video is `annotated_videos/<rec>.<label of camera 0>.annotated.mp4`,
+- SFT-768: the empty annotated video is `annotated_videos/<rec>.<label of camera 0>.annotated.mkv`,
   with the role `annotated_video`, the owner `freemocap` and the SHA-256 of zero bytes.
 - SFT-770: the test changes the first model that has a joint. The copies are: `detector_type`
   deleted; `scale_reference_name` = 5; `skeleton.x_unknown` = 1; `child` of the first joint =
@@ -104,7 +104,7 @@ implementation:
 | SFT-766 | The privacy list of G7 and of "G1 with its camera pairs deleted" | The list is a writer rule. The test checks the manifest of G3. For the two other inputs it checks only the reader member. |
 | SFT-768 | "The states follow the order of SFF-886" | One result cannot show an order of two states. The test asserts that each state and each code is in its list. The comparison with the committed results checks the order. |
 | SFT-769 | "The checks `take_uuid`, `camera_key`, `rotation` and `files` have only the parts that need no TOML, Parquet or journal" | The result does not show the parts. The comparison with the committed `player` result checks them. The test leaves `links` out of the comparison of the two scopes. |
-| SFT-741, SFT-742 | "A `<rec>.blend1` is not in the reader result"; "A `.partial.mp4` file is not in the reader result" | Each test is external as a whole and has no golden part, so no test of this repository runs these two reader sentences (SFF-849, SFF-852). |
+| SFT-741, SFT-742 | "A `<rec>.blend1` is not in the reader result"; "A `.partial.mkv` or `.partial.csv` file is not in the reader result" | Each test is external as a whole and has no golden part, so no test of this repository runs these two reader sentences (SFF-849, SFF-852). |
 
 Parts that were not run at gate 2:
 

@@ -69,7 +69,7 @@ def test_sft_768_folders_that_the_test_makes(reader, js_reader, variant, golden_
     else:
         folder = variant("G03")
         listed = checks.manifest(folder)
-        path = f"annotated_videos/{listed['recording_name']}.{listed['cameras'][0]['camera_label']}.annotated.mp4"
+        path = f"annotated_videos/{listed['recording_name']}.{listed['cameras'][0]['camera_label']}.annotated.mkv"
         (folder / path).parent.mkdir()
         (folder / path).write_bytes(b"")
         item = {"path": path, "role": "annotated_video", "owner": "freemocap", "sha256": hashlib.sha256(b"").hexdigest()}
@@ -88,7 +88,7 @@ def test_sft_768_folders_that_the_test_makes(reader, js_reader, variant, golden_
         assert (result["folder_state"], result["other_files"], result["folder_warnings"]) == ("unreadable", want, ["orphan_file"])
     else:
         take = checks.the_take(result)
-        video = checks.folder_file(take, ".annotated.mp4")
+        video = checks.folder_file(take, ".annotated.mkv")
         assert video["state"] == "present"
         take["folder_files"].remove(video)
         assert checks.canonical(result) == expected("G03", "take", _scope(kind)), "the other members do not change"
