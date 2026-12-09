@@ -27,5 +27,19 @@ task. Delete an item when its work is done. The PR that closes an item records t
   - Two waivers of the first test run of the guide wait for the skellytracker 2.0.0 pre-release:
     the gate on the reference files `parity/`, and the fp16 runs on the GPU EPs
     ([ADR-MHY1](entries/MHY1-the-exporter-guide-leaves-draft.md)).
+- **The bundle tool `tools/intake_bundle.py`** (taken from the open work of skellytracker on
+  2026-12-09, because the tool is in this repository).
+  - Drift and vector-hash noise. The drift finding needs a section fingerprint: the section body
+    without its front matter and without the text under "Implementer guidance" and "Authoring
+    guidance". The changelog fingerprint does not do this, because it hashes only the heading lines
+    and the `V-` rule lines. `fill` of `tools/make_vectors.py` also needs a `vectors_sha256` of the
+    parsed cases without `verified_against` and `unverified`, which it prints and writes. An
+    excused drift finding still blocks the session run of `batch` (skellytracker ADR-FM0B,
+    skellytracker ADR-8DSW, skellytracker ADR-AD33 item 4).
+  - Vector runs of a bundle that follows a proposal. `verify` accepts a vector run only on a landed
+    vector file (`_payload_problems`). So a `model` bundle cannot record a run on the vectors of a
+    proposal that is not landed, and it records `no vectors`. Example: version 6 of
+    `model-rtmw-wholebody133` for `post.keypoint.score_map`
+    ([ADR-F067](../model-sidecars/decisions/entries/F067-simcc-score-map.md)).
 - **The standard parity image set** ([ADR-Z6JT](entries/Z6JT-standard-parity-image-set.md)).
   - A set of frames that freemocap records replaces the COCO images.
