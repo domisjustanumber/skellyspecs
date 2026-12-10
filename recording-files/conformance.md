@@ -1539,7 +1539,7 @@ G18: the codes of SFF-727 are not warnings of the reader result.
 
 ### Legacy v1 camera files (section 21, continued)
 
-These tests are for SFF-896 to SFF-903
+These tests are for SFF-899 to SFF-906
 ([ADR-3XYN](decisions/entries/3XYN-v1-camera-file-rules-move-to-recording-files.md),
 [ADR-91PB](decisions/entries/91PB-choices-for-the-v1-camera-file-rules.md)). The user approved them
 at gate 1 on 2026-11-25 ([ADR-X7QP](decisions/entries/X7QP-gate-1-approval-of-the-v1-camera-file-rules.md)). The approval of gate 2 for stage 1 does not cover them. Each one starts with the
@@ -1548,10 +1548,10 @@ each test gets its runnable test and its row in [The stage of each test](#the-st
 and the checks of `tools/` then apply to it.
 
 - The tests reach a reader through two detail functions of the Python adapter.
-  `legacy_media(folder)` gives the refusal of the folder (SFF-896), the camera files, the frame
+  `legacy_media(folder)` gives the refusal of the folder (SFF-899), the camera files, the frame
   table and the frame count of each camera file, the state of each time file with its reason, the
-  codes of SFF-897 to SFF-900, K, B, T_k, the camera times with their estimate marks, and r.
-  `legacy_frame_at(folder, t_ns)` gives the multi-camera frame at the play time t (SFF-903). When the
+  codes of SFF-900 to SFF-903, K, B, T_k, the camera times with their estimate marks, and r.
+  `legacy_frame_at(folder, t_ns)` gives the multi-camera frame at the play time t (SFF-906). When the
   implementation is in JavaScript, the JavaScript adapter gives the same facts with the command
   `node <folder>/bin/legacy-media.mjs <folder> [--at <t_ns>]`. The shapes of these functions are
   decided at gate 2.
@@ -1559,8 +1559,8 @@ and the checks of `tools/` then apply to it.
   the group `golden`). No input is committed. These tests decode no frame, so the pictures do not
   matter. Each expected value comes from the boxes and the values that the test wrote.
 
-**Draft SFT-774** Reader: the camera files of a legacy folder and the refused folders
-Checks: SFF-896
+**Draft SFT-775** Reader: the camera files of a legacy folder and the refused folders
+Checks: SFF-899
 Input: legacy folders with MP4 files of 3 frames each in `synchronized_videos/`: the v1 names
 `Camera_000_synchronized.mp4` and `Camera_001_synchronized.mp4`; names of the form of the sample
 data, `sesh_test_synced_Cam1.mp4` and `sesh_test_synced_Cam2.mp4`; one file
@@ -1579,8 +1579,8 @@ have no camera file, and the reader reports that the folder has no camera file. 
 the family `v1`, it does not say that the folder is not a FreeMoCap v1 recording. The reader result of each folder (SPEC.md section 23) is the result that
 SFF-875 to SFF-880 give: these rules change no member of it.
 
-**Draft SFT-775** Reader: the time file
-Checks: SFF-897
+**Draft SFT-776** Reader: the time file
+Checks: SFF-900
 Input: a v1 folder with one camera file of 6 frames, and copies of it with each of these time files:
 a valid file in each of the NPY versions 1.0, 2.0 and 3.0; a valid file whose header has double
 quotes and a `,` after its last item; no file; a wrong magic; a header dictionary that does not
@@ -1596,8 +1596,8 @@ the reader reports `time_file_unusable` with these reasons, in the order of the 
 `bad_header`, `bad_header`, `bad_header`, `dtype`, `dtype`, `shape`, `shape`, `length`, `length`
 and `length`.
 
-**Draft SFT-776** Reader: the frame table and the edit list
-Checks: SFF-898
+**Draft SFT-777** Reader: the frame table and the edit list
+Checks: SFF-901
 Input: MP4 files of one video track that the test writes, and copies whose boxes the test rewrites
 after the mux: `mp4v` with GOP 12 and no B-frames, with `moov` at the end (the v1 form), 30 frames;
 H.264 with B-frames, GOP 30 and an edit with a media time above 0, 150 frames; a copy of that file
@@ -1623,20 +1623,20 @@ copies with the long box, with the time scale 0 and with the sample counts that 
 (`index_damaged`), or the audio file (`no_video_track`). The file with no sample has the frame count
 0.
 
-**Draft SFT-777** Reader: the comparison with the index of a demuxer
-Checks: SFF-899
-Input: each file of SFT-776 that the reader reads, with the `mp4v` file with `moov` first that is
+**Draft SFT-778** Reader: the comparison with the index of a demuxer
+Checks: SFF-902
+Input: each file of SFT-777 that the reader reads, with the `mp4v` file with `moov` first that is
 cut at frame 20; the index entries of each file from PyAV (`stream.index_entries`: `pos`, `size`,
 `timestamp` and `is_discard`); for two of the files, three copies of that index that the test
 changes: one with the entry of frame 3 removed, one with the time stamp of the entry of frame 3 plus 1, and
 one with the entry of frame 3 marked to discard.
-Pass: for each file, the index of PyAV agrees with the frame table by SFF-899. For the cut file, the
+Pass: for each file, the index of PyAV agrees with the frame table by SFF-902. For the cut file, the
 index has the entries of all 30 frames, and only frames 0 to 19 are compared. A reader that
 compares a demuxer index takes the index of PyAV in this test. It reads each file with the index of
 PyAV. With each changed index, it does not read the file, and it reports `index_mismatch`.
 
-**Draft SFT-778** Reader: the multi-camera frames and the time map
-Checks: SFF-900, SFF-901, SFF-902, SFF-903
+**Draft SFT-779** Reader: the multi-camera frames and the time map
+Checks: SFF-903, SFF-904, SFF-905, SFF-906
 Input: v1 folders of 3 cameras, with these time files and frame counts:
 (a) 10 frames each, with time files whose values are about 33.3 ms apart and differ between the
 cameras by a few ms; (b) as (a), with a gap of 2 s after frame 5; (c) as (a), with the frame counts
@@ -1648,10 +1648,10 @@ one camera whose `stts` has two entries; (j) as (a), with one camera file of no 
 with each camera file cut before its `moov`.
 Pass: K is 10, 9 for (c), and 0 for (j) and (k). (j) and (k) give `no_frames`, and they have no
 time map. (c) gives `frame_count_differs` with the counts 10, 9 and 10. B, T_k
-and the camera times equal the values that the test computes by SFF-901. In (e), j is 1, T_0 = 0,
+and the camera times equal the values that the test computes by SFF-904. In (e), j is 1, T_0 = 0,
 T_4 = T_3 and T_7 = T_6. In (d), camera 2 has the camera time T_k with an estimate mark. r is the
 median header rate of each folder: 30000/1001 in (f) and 55/2 in (g). In (f) and (g), T_k is
-k × 10^9 / r with the rounding of SFF-902, and each time has an estimate mark. In (h), K is 1, T_0 is
-0, and r is 30. In (i), r_c follows SFF-902, not the rate of the first `stts` entry. For each folder,
+k × 10^9 / r with the rounding of SFF-905, and each time has an estimate mark. In (h), K is 1, T_0 is
+0, and r is 30. In (i), r_c follows SFF-905, not the rate of the first `stts` entry. For each folder,
 `legacy_frame_at` gives the frame with the largest T_k ≤ t, for t at each T_k and 1 ns before each
 T_k. In (b), it gives frame 5 for each t from T_5 to T_6 − 1, a span of about 2 s.

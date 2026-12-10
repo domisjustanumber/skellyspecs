@@ -39,7 +39,7 @@ the files share, the writing rules, how a reader opens a folder (also when it is
 incomplete), and how a reader recognises a legacy folder of freemocap v1.x
 ([ADR-CZQ9](decisions/entries/CZQ9-read-old-write-new-and-legacy-recognition.md)). It also gives the
 rules to read the camera files and the time files of a v1 folder: the frame table, the time map and
-the folders that a reader refuses (SPEC.md SFF-896 to SFF-903, gate 1 approved on 2026-11-25,
+the folders that a reader refuses (SPEC.md SFF-899 to SFF-906, gate 1 approved on 2026-11-25,
 draft form until gate 2,
 [ADR-3XYN](decisions/entries/3XYN-v1-camera-file-rules-move-to-recording-files.md),
 [ADR-X7QP](decisions/entries/X7QP-gate-1-approval-of-the-v1-camera-file-rules.md),

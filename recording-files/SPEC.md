@@ -569,7 +569,7 @@ Terms:
   next free ID after the last ID of the file. The tests in [conformance.md](conformance.md) follow the
   same rule from SFT-700.
 - **The draft form.** A requirement or a test that waits for gate 1 has the word "Draft" before its
-  ID, for example `**Draft SFF-896**`. Its ID is reserved: no other requirement or test gets it. The
+  ID, for example `**Draft SFF-899**`. Its ID is reserved: no other requirement or test gets it. The
   tools of `tools/` do not read it as a requirement or a test. A draft test is not in the stage
   table of conformance.md, and it has no runnable test. A heading comes between the last test that
   is not a draft and the first draft test, so that the `Checks:` line of a draft test belongs to no
@@ -739,7 +739,7 @@ for example `annotated_videos/<rec>.<camera_label>.annotated.mp4`. It does not l
 subfolder. It does not search another subfolder with a glob pattern. It does not look inside other
 subfolders for files of this format. The only exceptions are the legacy recognition of section 21
 (SFF-875, [ADR-FB8P](decisions/entries/FB8P-refused-pairs-rotation-member-invalid-files-audio-records-legacy-subfolders.md) item 5)
-and the reads of the camera files and the time files of a v1 folder (SFF-896 to SFF-903,
+and the reads of the camera files and the time files of a v1 folder (SFF-899 to SFF-906,
 [ADR-91PB](decisions/entries/91PB-choices-for-the-v1-camera-file-rules.md) item 12).
 
 **SFF-722** (writer) A writer of this format does not write `synchronized_videos_README.md`.
@@ -2466,7 +2466,7 @@ reads the old files is in skellycam, skellysync and freemocap ([ADR-SY2H](decisi
 [legacy annex](legacy-annex.md) describes the files of each layout.
 
 This section also gives the rules to read the camera files and the time files of a FreeMoCap v1
-folder: SFF-896 to SFF-903, in
+folder: SFF-899 to SFF-906, in
 [Section 21, continued](#section-21-continued-the-camera-files-of-a-v1-folder) at the end of
 section 23. They are there because each new ID comes after the last ID of the file (section 2)
 ([ADR-91PB](decisions/entries/91PB-choices-for-the-v1-camera-file-rules.md) item 1).
@@ -2846,7 +2846,7 @@ codes of SFF-727 are not warnings of the reader result: SFF-887 does not change
 ### Section 21, continued: the camera files of a v1 folder
 
 Status: **gate 1 approved on 2026-11-25, draft form until gate 2**
-([ADR-X7QP](decisions/entries/X7QP-gate-1-approval-of-the-v1-camera-file-rules.md)). SFF-896 to SFF-903 belong to section 21. Each one has the
+([ADR-X7QP](decisions/entries/X7QP-gate-1-approval-of-the-v1-camera-file-rules.md)). SFF-899 to SFF-906 belong to section 21 (new IDs, [ADR-Z89M](../decisions/entries/Z89M-new-ids-for-the-v1-camera-file-rules.md)). Each one has the
 draft form of section 2: the word "Draft" before its ID. They tell how a program reads the camera
 files and the time files of a FreeMoCap v1 folder: which folders it reads, the time file, the frame
 table of a camera file, the multi-camera frames and the time map
@@ -2862,7 +2862,7 @@ requirements win ([ADR-91PB](decisions/entries/91PB-choices-for-the-v1-camera-fi
 item 11). The [legacy annex, section 9](legacy-annex.md#9-the-camera-files-and-the-time-files-of-v1)
 gives the background.
 
-**Draft SFF-896** (reader) This requirement belongs to section 21. The camera files of a legacy folder
+**Draft SFF-899** (reader) This requirement belongs to section 21. The camera files of a legacy folder
 (SFF-875) are the files of `synchronized_videos/` whose name ends in `.mp4`, in any case. A reader
 applies these rules in this order:
 
@@ -2875,7 +2875,7 @@ applies these rules in this order:
    reader does not refuse it. It reads its camera files as in rule 3. This spec has no test for such
    a folder and gives no promise for it.
 3. A reader reads the camera files of each other legacy folder with one or more camera files by
-   SFF-897 to SFF-903. This includes a folder of the family `unknown` whose camera file names do not
+   SFF-900 to SFF-906. This includes a folder of the family `unknown` whose camera file names do not
    end in `_synchronized.mp4`, for example the official FreeMoCap sample data and a folder of the v1
    "import videos" wizard.
 4. A legacy folder with no camera file has no camera file to read. A reader that was asked to play
@@ -2887,7 +2887,7 @@ For these rules, a reader reads only the camera files and their time files. It d
 `_timestamps_human_readable.csv` files, the PNG files of `synchronized_videos/`, `annotated_videos/`,
 `output_data/` or the other results of the processing.
 
-**Draft SFF-897** (reader) This requirement belongs to section 21. The time file of the camera file
+**Draft SFF-900** (reader) This requirement belongs to section 21. The time file of the camera file
 `synchronized_videos/<stem>.mp4` (in any case of `.mp4`) is
 `synchronized_videos/timestamps/<stem>_binary.npy`. A reader uses no other name rule. It parses the
 NPY format itself:
@@ -2906,7 +2906,7 @@ NPY format itself:
 - It accepts only `descr` `'<f8'`, `fortran_order` `False` and a shape `(n,)`.
 
 The time file is usable when the parse passes, the file holds exactly n values of 8 bytes after the
-header and no other byte, and n is the frame count of its camera file (SFF-898). Each other time
+header and no other byte, and n is the frame count of its camera file (SFF-901). Each other time
 file is not usable. For a camera with a time file that is not usable, the reader reports
 `time_file_unusable` with one reason:
 
@@ -2924,7 +2924,7 @@ nearest integer, and a half rounds up. A value that is not finite (NaN or an inf
 below 0 and a value of 2^63 or more are frames with no time. A repeated value is a duplicated frame.
 The reader keeps it as a frame.
 
-**Draft SFF-898** (reader) This requirement belongs to section 21. A reader makes the frame table of each
+**Draft SFF-901** (reader) This requirement belongs to section 21. A reader makes the frame table of each
 camera file from the MP4 index of the file (`moov`). It reads 64-bit box sizes. It uses the first
 track whose `hdlr` handler type is `vide`. When the file has two or more video tracks, it reports
 `extra_tracks`. Then:
@@ -2962,7 +2962,7 @@ track whose `hdlr` handler type is `vide`. When the file has two or more video t
   whose bytes are not all inside the file. It is not the duration multiplied by the frame rate. It
   can be 0.
 
-**Draft SFF-899** (reader) This requirement belongs to section 21. The frame table is the index of the
+**Draft SFF-902** (reader) This requirement belongs to section 21. The frame table is the index of the
 camera file. When a reader decodes a camera file through a demuxer that keeps its own index of the
 file (for example the MP4 demuxer of FFmpeg), it compares that index with the frame table when it
 opens the file. It uses the entries of the index for the video track, not the packets that the
@@ -2977,16 +2977,16 @@ is the entry with the byte offset of frame k. For each frame k from 0 to n_c −
 The reader compares no entry for a frame from n_c on: a file cut short keeps its full index. When a
 check fails, the reader does not read the camera file, and it reports `index_mismatch`.
 
-**Draft SFF-900** (reader) This requirement belongs to section 21. The frame index is the truth.
+**Draft SFF-903** (reader) This requirement belongs to section 21. The frame index is the truth.
 Multi-camera frame k is frame k of each camera file that the reader reads. A reader never chooses
 the frame of a camera by its time. K is the smallest frame count n_c of these camera files. A camera
-file that the reader does not read (SFF-898, SFF-899) does not count for K. When the reader reads no
+file that the reader does not read (SFF-901, SFF-902) does not count for K. When the reader reads no
 camera file, K = 0. The frames from K on are not multi-camera frames. When the frame counts differ,
 the reader reports `frame_count_differs`, with the frame count of each camera. When K = 0, the
 folder has no multi-camera frame and no time map, and the reader reports `no_frames`.
 
-**Draft SFF-901** (reader) This requirement belongs to section 21. C is the set of the cameras that the
-reader reads and that have a usable time file (SFF-897). v_c(k) is value k of the time file of
+**Draft SFF-904** (reader) This requirement belongs to section 21. C is the set of the cameras that the
+reader reads and that have a usable time file (SFF-900). v_c(k) is value k of the time file of
 camera c, as an integer. When one or more values v_c(k) are finite, for a camera c of C and a k
 below K, the times are:
 
@@ -3003,15 +3003,15 @@ below K, the times are:
   absent for a camera of C with a v_c(k) that is not finite. It is T_k for a camera that is not in
   C, and the reader shows it as an estimate.
 
-When no camera of C has a finite value below K, SFF-902 gives the times.
+When no camera of C has a finite value below K, SFF-905 gives the times.
 
-**Draft SFF-902** (reader) This requirement belongs to section 21. The header rate r_c of camera c is
+**Draft SFF-905** (reader) This requirement belongs to section 21. The header rate r_c of camera c is
 (n_c − 1) × t_m / (p_last − p_first), as a rational number. p_first and p_last are the frame time
-stamps of frame 0 and of frame n_c − 1 (SFF-898). This rule applies also when `stts` has two or more
+stamps of frame 0 and of frame n_c − 1 (SFF-901). This rule applies also when `stts` has two or more
 entries. A camera with n_c < 2, or with p_last = p_first, has no header rate. r is the median of the
 header rates of the cameras that the reader reads and that have a header rate. For an even number of
 rates, r is the mean of the two middle rates. r is the recorded frame rate of the folder, also when
-the folder has time files. When no camera of C (SFF-901) has a finite value below K:
+the folder has time files. When no camera of C (SFF-904) has a finite value below K:
 
 - T_k is k × 10^9 / r, rounded to the nearest integer nanosecond, and a half rounds up.
 - The camera time of each camera at frame k is T_k.
@@ -3020,7 +3020,7 @@ the folder has time files. When no camera of C (SFF-901) has a finite value belo
 - When no camera has a header rate, T_0 = 0, and T_k is not defined for k > 0. The reader then moves
   only frame by frame, and the folder has no recorded frame rate.
 
-**Draft SFF-903** (reader) This requirement belongs to section 21. A reader that plays a v1 folder at the
+**Draft SFF-906** (reader) This requirement belongs to section 21. A reader that plays a v1 folder at the
 recorded pace shows, at the play time t, the multi-camera frame k with the largest T_k ≤ t. A gap in
 T_k (a stalled capture) plays as a gap of the same length: the reader shows the frame before the gap
 until t reaches the next T_k. The reader does not close or shorten the gap.

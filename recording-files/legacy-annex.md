@@ -4,7 +4,7 @@ Status: **draft v2, for review at gate 1**. This annex is informative. It descri
 freemocap v1.0.25 to v1.8.2 wrote, so that other programs can read old freemocap output
 ([ADR-CZQ9](decisions/entries/CZQ9-read-old-write-new-and-legacy-recognition.md)). The normative
 rules (recognition, the reader result and the warnings) are in [SPEC.md](SPEC.md) section 21. The
-rules to read the camera files and the time files of v1 are SFF-896 to SFF-903 of
+rules to read the camera files and the time files of v1 are SFF-899 to SFF-906 of
 [Section 21, continued](SPEC.md#section-21-continued-the-camera-files-of-a-v1-folder), and section 9
 of this annex gives their background. Pre-v1
 layouts (v0.0.x and v0.1.0) are not described: they are not supported. The layout of the freemocap
@@ -131,7 +131,7 @@ These are rules of the programs, not of the format
   ([ADR-9SJA](../decisions/entries/9SJA-answer-q918-gate-1-wording-skellysync-reads-old-formats-lf-rule-place.md)).
 - skellycam plays old recordings as they are. It converts no old recording, and it has no legacy
   `<video>` path for old H.264 recordings. It has no "upgrade recording" converter. Its player reads
-  the camera files of a v1 folder by SPEC.md SFF-896 to SFF-903.
+  the camera files of a v1 folder by SPEC.md SFF-899 to SFF-906.
 - skellysync is the only converter of old recordings. It is a conversion writer (SPEC.md section
   1, "writer"). skellycam converts no recording.
 - The legacy playback of skellycam does not correct the early audio (9 to 74 ms) of old skellycam
@@ -139,7 +139,7 @@ These are rules of the programs, not of the format
 
 ## 9. The camera files and the time files of v1
 
-This section is the background of SPEC.md SFF-896 to SFF-903
+This section is the background of SPEC.md SFF-899 to SFF-906
 ([ADR-3XYN](decisions/entries/3XYN-v1-camera-file-rules-move-to-recording-files.md)). The rules of
 a player, for example its decoders, its routes by codec and its user interface, are not here. For
 skellycam they are in `specs/player-legacy.md` of skellycam. The sources are:
@@ -163,7 +163,7 @@ skellycam they are in `specs/player-legacy.md` of skellycam. The sources are:
 | v2 alpha builds of freemocap and skellycam | names of the form `<rec>.id-<n>.idx-<n>.mp4` | not described |
 
 The names of the sample data and of an import folder do not end in `_synchronized.mp4`, so the
-reader result gives the family `unknown` for such a folder (SFF-877). SFF-896 still reads its camera
+reader result gives the family `unknown` for such a folder (SFF-877). SFF-899 still reads its camera
 files. The time file name rule `<stem>_binary.npy` finds the time files of the v1 writer and of
 v0.1.0. FreeMoCap v1 itself finds its videos with `*.mp4` and `*.MP4` in `synchronized_videos/`. The
 owner supports only v1: a v2 alpha folder is refused, and a v0.1.0 folder is not refused but has no
@@ -173,12 +173,12 @@ support (skellycam spec question Q713, answered as Q740 of 2026-11-25).
 
 - The codec is MPEG-4 Part 2 (`mp4v`, `esds` object type 0x20), from OpenCV. The GOP is 12 frames,
   with no B-frames. So the decode order is the presentation order. `moov` is at the end of the file.
-- The edit list has the media time 0, so M = 0 in SFF-898.
+- The edit list has the media time 0, so M = 0 in SFF-901.
 - The rotation is in the pixels. v1 writes no rotation matrix in `tkhd`.
 - The frame rate in the header is the median capture rate of the camera. So the header rates of the
-  cameras of one recording can differ, and SFF-902 takes their median.
+  cameras of one recording can differ, and SFF-905 takes their median.
 - The v1 synchronizer cuts the cameras to their overlap. So the cameras of one recording have the
-  same frame count. A difference comes from an import or from a damaged file (SFF-900).
+  same frame count. A difference comes from an import or from a damaged file (SFF-903).
 - An import can be an FFmpeg re-encode to H.264 with the x264 defaults (GOP 250 with B-frames). Then
   the edit list has a media time above 0. This is not verified on a real import.
 
@@ -189,18 +189,18 @@ support (skellycam spec question Q713, answered as Q740 of 2026-11-25).
 - The cameras of one v1 recording are captured on one machine. The values of the cameras are taken
   to be on one clock. This is not verified in the skellycam v1 code.
 - A float64 holds each integer up to 2^53 with no loss: about 104 days of clock time in
-  nanoseconds. Above that, the values lose their last digits. The rounding of SFF-897 then gives the
+  nanoseconds. Above that, the values lose their last digits. The rounding of SFF-900 then gives the
   nearest value that the file holds.
 - The v1 synchronizer writes a copy of a frame for a dropped frame, with a repeated time value. So a
   repeated value is a frame, and T_k can stay the same for two or more frames.
-- FreeMoCap v1 takes the mean of the times over the cameras (`data_loader.py`). SFF-901 does the
+- FreeMoCap v1 takes the mean of the times over the cameras (`data_loader.py`). SFF-904 does the
   same, and makes the result never decrease.
-- The `_timestamps_human_readable.csv` file holds the same values as text. SFF-897 does not use it.
+- The `_timestamps_human_readable.csv` file holds the same values as text. SFF-900 does not use it.
 
 ### Why the frame index is the truth
 
 The v1 synchronizer already matched the frames of the cameras: frame k of each camera is one moment.
-The FreeMoCap processing uses the frames by index. So SFF-900 never chooses a frame by its time, and
+The FreeMoCap processing uses the frames by index. So SFF-903 never chooses a frame by its time, and
 the times serve only the clock, the labels and the pace. The skellycam player chooses a frame by
 its time for a take of this format (`specs/player.md` of skellycam, section 7.3). For a v1 folder it
 does not.
@@ -212,9 +212,9 @@ to the next key frame after the edit end. It marks each frame with a CTS outside
 `AV_PKT_FLAG_DISCARD`, so that the frame is dropped after decoding. It then shifts the time stamps,
 so that the first kept frame of a video track has the time stamp 0, and it sets the start time to E.
 So the time stamps of FFmpeg and of the frame table can differ by a constant. The time stamp of a
-MP4 index entry of FFmpeg is the DTS. So SFF-899 finds the entry of each frame by its byte offset,
+MP4 index entry of FFmpeg is the DTS. So SFF-902 finds the entry of each frame by its byte offset,
 leaves out the entries marked to discard, and compares the DTS after the subtraction of the DTS of
-frame 0. The index of a file cut short still holds each frame, so SFF-899 compares only the frames
+frame 0. The index of a file cut short still holds each frame, so SFF-902 compares only the frames
 below n_c. PyAV 19.0.2 gives these entries as `stream.index_entries`. The skellycam study index kept each
 sample and only shifted the time stamps. It did not drop the samples outside the edit. No real v1
 file has an edit that cuts frames.

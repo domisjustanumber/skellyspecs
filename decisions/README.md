@@ -24,6 +24,7 @@ These entries are `accepted` or `evidence`.
 | [YYP7](entries/YYP7-skellyspecs-one-repository-for-the-specs.md) | skellyspecs: four spec folders as modules, entry placement, rename edit, Apache-2.0 only, import from skellytracker | accepted |
 | [NB40](entries/NB40-lf-line-ends-for-each-text-file.md) | LF line ends for each text file: `* text=auto eol=lf` first in `.gitattributes`; the golden files stay `-text` | accepted |
 | [9SJA](entries/9SJA-answer-q918-gate-1-wording-skellysync-reads-old-formats-lf-rule-place.md) | Answer Q918: gate 1 wording in the recording-files README; skellysync keeps reading old formats; the LF rule stays out of `AGENTS.md` | accepted |
+| [Z89M](entries/Z89M-new-ids-for-the-v1-camera-file-rules.md) | The v1 camera-file rules move to main with new IDs: SFF-896 to 903 become SFF-899 to 906, SFT-774 to 778 become SFT-775 to 779 | accepted |
 
 ### Proposed
 
