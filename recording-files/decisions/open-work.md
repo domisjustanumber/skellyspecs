@@ -149,6 +149,10 @@ the result.
   the candidates of a remembered camera by SFF-752; the repair does each step for the whole take;
   the legacy playback of skellycam does not correct the early audio of old recordings and shows a
   note that it can lead by up to about 74 ms.
+- **Gate 2 of the v1 camera-file rules.** Gate 1 closed on 2026-11-25
+  ([ADR-X7QP](entries/X7QP-gate-1-approval-of-the-v1-camera-file-rules.md)). Gate 2 writes the
+  runnable tests of SFT-775 to SFT-779, their stage rows and the shapes of `legacy_media`,
+  `legacy_frame_at` and `bin/legacy-media.mjs`, and removes the draft form.
 - **Permalinks to the skellycam evidence.** The new entries cite skellycam `dom/research` files as
   plain paths. Many of them are not committed yet. Change them to full-SHA permalinks after that
   branch is committed and pushed.

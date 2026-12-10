@@ -31,6 +31,9 @@ These entries are `accepted`.
 | [NRH7](entries/NRH7-import-of-the-exporter-guide.md) | The exporter guide moves now, as a draft: `exporter-guide/` from skellytracker, owned here; no module log yet; its script | accepted |
 | [71ZK](entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md) | Step split: package steps and `intakes/` in skellytracker, spec text, vectors and records here; two commits for a landing; the checks and the trace tool | accepted |
 | [TS5F](entries/TS5F-two-commit-fields-skellyspecs-and-skellytracker.md) | An exporter writes two commits: the skellyspecs commit of the spec text and the skellytracker commit of the package | accepted |
+| [NB40](entries/NB40-lf-line-ends-for-each-text-file.md) | LF line ends for each text file: `* text=auto eol=lf` first in `.gitattributes`; the golden files stay `-text` | accepted |
+| [9SJA](entries/9SJA-answer-q918-gate-1-wording-skellysync-reads-old-formats-lf-rule-place.md) | Answer Q918: gate 1 wording in the recording-files README; skellysync keeps reading old formats; the LF rule stays out of `AGENTS.md` | accepted |
+| [Z89M](entries/Z89M-new-ids-for-the-v1-camera-file-rules.md) | The v1 camera-file rules move to main with new IDs: SFF-896 to 903 become SFF-899 to 906, SFT-774 to 778 become SFT-775 to 779 | accepted |
 
 ### Proposed
 

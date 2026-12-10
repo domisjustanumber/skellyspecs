@@ -37,8 +37,14 @@ programs add to it later ([ADR-2C9V](../decisions/entries/2C9V-whole-take-folder
 It also covers the folder as a whole: the fixed names, the links between the files, the clock that
 the files share, the writing rules, how a reader opens a folder (also when it is crashed or
 incomplete), and how a reader recognises a legacy folder of freemocap v1.x
-([ADR-CZQ9](decisions/entries/CZQ9-read-old-write-new-and-legacy-recognition.md)). The code that reads
-legacy folders stays in skellycam and freemocap.
+([ADR-CZQ9](decisions/entries/CZQ9-read-old-write-new-and-legacy-recognition.md)). It also gives the
+rules to read the camera files and the time files of a v1 folder: the frame table, the time map and
+the folders that a reader refuses (SPEC.md SFF-899 to SFF-906, gate 1 approved on 2026-11-25,
+draft form until gate 2,
+[ADR-3XYN](decisions/entries/3XYN-v1-camera-file-rules-move-to-recording-files.md),
+[ADR-X7QP](decisions/entries/X7QP-gate-1-approval-of-the-v1-camera-file-rules.md),
+[ADR-9SJA](../decisions/entries/9SJA-answer-q918-gate-1-wording-skellysync-reads-old-formats-lf-rule-place.md)). The code that
+reads legacy folders stays in skellycam, skellysync and freemocap ([ADR-SY2H](decisions/entries/SY2H-answers-q858-to-q861-converter-cases-and-legacy-readers.md)).
 
 ## Compatibility promise (normative)
 
@@ -106,8 +112,10 @@ and there is no package `skellyspecs` or `skellyspecs[write]` ([ADR-YBT1](../dec
 - skellycam, freemocap, skellysync and the Blender addon each implement their own reading and
   writing. skellycam owns its Python writer (the camera files, the CSV sidecars, the Opus fMP4
   audio, the manifest and the capture info JSON), the crash repair, the opening of a folder with
-  the recognition of old formats, the "upgrade recording" converter and a JavaScript reader in
-  skellycam-ui.
+  the recognition of old formats and a JavaScript reader in skellycam-ui. skellycam has no "upgrade
+  recording" converter: it plays old recordings as they are ([ADR-46NQ](../decisions/entries/46NQ-old-recordings-play-as-they-are-no-upgrade-converter.md)).
+  skellysync is the only converter of old recordings. skellycam converts no recording
+  ([ADR-A8Y2](../decisions/entries/A8Y2-skellysync-is-the-only-converter-of-old-recordings.md)).
 - A reader gives the scope `full` or `player` of SFF-892. A JavaScript reader gives only `player`.
 - A writer encodes Opus with libopus (SFF-762, SFF-763)
   ([ADR-92TM](decisions/entries/92TM-opus-audio-in-fragmented-mp4.md) item 2). The library that

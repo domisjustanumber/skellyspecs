@@ -14,6 +14,8 @@ This list is normative. The license of the text is Apache-2.0 ([LICENSE](../LICE
 - An `Input:` line names the inputs, for example a golden folder (G1 to G18 of SPEC.md Appendix A).
   A `Pass:` line gives the pass criteria.
 - A removed test keeps its line, with `(withdrawn)` after its ID.
+- A test that waits for gate 1 has the draft form of SPEC.md section 2: the word "Draft" before its
+  ID.
 - Each requirement of [SPEC.md](SPEC.md) that is not withdrawn has one or more tests.
   `tools/check_spec_traceability.py` checks the IDs and the links.
 - The tests of draft v2 start at SFT-700 and are numbered in file order (SPEC.md section 2).
@@ -27,7 +29,8 @@ This list is normative. The license of the text is Apache-2.0 ([LICENSE](../LICE
   (`<case>.full.json`), byte for byte
   ([ADR-0JVZ](decisions/entries/0JVZ-spec-v2-details-part-9.md) item 21).
 - "skellycam" in an Input line is `TakeWriter` of the test adapter, with synthetic input. "The
-  converter" is that `TakeWriter` in a conversion. The repair is `repair_take` of the test adapter
+  converter" is that `TakeWriter` in a conversion. It stands for the converter of skellysync, the
+  only converter of old recordings ([ADR-A8Y2](../decisions/entries/A8Y2-skellysync-is-the-only-converter-of-old-recordings.md)). The repair is `repair_take` of the test adapter
   ([ADR-QH61](decisions/entries/QH61-spec-v2-details-part-15.md) item 46, [ADR-YBT1](../decisions/entries/YBT1-spec-only-test-adapter-and-labels.md)).
 - A test, or a Pass sentence, is **external** when it needs a run of freemocap, a run of the
   Blender addon, capture hardware or an answer of a user. Its mark is `(external: <program>)`.
@@ -60,7 +63,10 @@ This list is normative. The license of the text is Apache-2.0 ([LICENSE](../LICE
     counts of SFF-885 are the exception. The adapter does not decode pixels or audio samples. It
     gives the stored bytes and the timing, and a test decodes with PyAV;
   - the writer: `TakeWriter` (with `write_frame`, `write_audio`, `add_warning` and `close`),
-    `repair_take` and `release_check`.
+    `repair_take` and `release_check`;
+  - for the v1 camera files (a draft for gate 1), the detail functions `legacy_media` and
+    `legacy_frame_at`
+    ([Legacy v1 camera files](#legacy-v1-camera-files-section-21-continued)).
 - The JavaScript adapter is a command that takes a folder and the switch `--records`. It writes the
   `player` result of SFF-892 as canonical JSON to standard output, and no other byte.
 - The writer of the adapter writes only what a capture or a conversion needs: the camera files, the
@@ -88,8 +94,8 @@ This list is normative. The license of the text is Apache-2.0 ([LICENSE](../LICE
 - The "stage" of a test is its mark: a label that tells which program and which need the test
   serves. It is not a build stage. Each implementing repository plans its own build
   ([ADR-CPM2](decisions/entries/CPM2-stages-of-the-implementation.md), [ADR-YBT1](../decisions/entries/YBT1-spec-only-test-adapter-and-labels.md) item 4). Stage 1
-  is the recording. It has two parts: 1a is the recording and playback of skellycam, with its
-  converter, and 1b is the skellysync folders. Stage 2 is the realtime capture: the calibration
+  is the recording. It has two parts: 1a is the recording and playback of skellycam and the
+  cases of the converter, and 1b is the skellysync folders. Stage 2 is the realtime capture: the calibration
   TOML, the Parquet, the journal and each reader check that needs them. Stage 3 is the posthoc
   capture of freemocap. Stage 4 is the Blender addon. This list and SPEC.md stay whole documents.
   The user approves gate 2 for each stage ([AGENTS.md](AGENTS.md#3-project-rules)).
@@ -132,7 +138,9 @@ This list is normative. The license of the text is Apache-2.0 ([LICENSE](../LICE
   item 1).
 - The cases of the converter are in stage 1a: `names_and_layout[camera_key_0]` of SFT-705 and
   `video_sidecar[converter]` of SFT-717. They run through `TakeWriter` of the test adapter, in a
-  conversion. The use of the converter by skellysync is in stage 1b
+  conversion. The converter is that of skellysync. skellycam converts no recording ([ADR-A8Y2](../decisions/entries/A8Y2-skellysync-is-the-only-converter-of-old-recordings.md)).
+  These cases need no file of a later stage, so they keep the mark `stage1a` ([ADR-VS9Z](decisions/entries/VS9Z-converter-cases-keep-the-mark-stage1a.md)).
+  The skellysync folders (G17, SFT-760) are in stage 1b
   ([ADR-YT1F](decisions/entries/YT1F-stage-1a-converter-blender-g1-copies-and-golden-checks.md)
   item 2).
 - `recording-files/tests/conformance/conftest.py` gives each runnable test the mark `stage1a`, `stage1b`, `stage2`,
@@ -1551,3 +1559,122 @@ Input: the output of SFT-742 for run 0 and run 1; the player opens `annotated_vi
 Pass: the player shows one camera for each annotated video of the folder, in order of
 `group_position`, at the times of the sidecar rows. It shows no `.partial` file and no file of
 another folder. A change of `cameras` of the manifest does not change what it shows.
+
+### Legacy v1 camera files (section 21, continued)
+
+These tests are for SFF-899 to SFF-906
+([ADR-3XYN](decisions/entries/3XYN-v1-camera-file-rules-move-to-recording-files.md),
+[ADR-91PB](decisions/entries/91PB-choices-for-the-v1-camera-file-rules.md)). The user approved them
+at gate 1 on 2026-11-25 ([ADR-X7QP](decisions/entries/X7QP-gate-1-approval-of-the-v1-camera-file-rules.md)). The approval of gate 2 for stage 1 does not cover them. Each one starts with the
+word "Draft" before its ID, and it has no runnable test and no stage yet. At gate 2, the word goes,
+each test gets its runnable test and its row in [The stage of each test](#the-stage-of-each-test),
+and the checks of `tools/` then apply to it.
+
+- The tests reach a reader through two detail functions of the Python adapter.
+  `legacy_media(folder)` gives the refusal of the folder (SFF-899), the camera files, the frame
+  table and the frame count of each camera file, the state of each time file with its reason, the
+  codes of SFF-900 to SFF-903, K, B, T_k, the camera times with their estimate marks, and r.
+  `legacy_frame_at(folder, t_ns)` gives the multi-camera frame at the play time t (SFF-906). When the
+  implementation is in JavaScript, the JavaScript adapter gives the same facts with the command
+  `node <folder>/bin/legacy-media.mjs <folder> [--at <t_ns>]`. The shapes of these functions are
+  decided at gate 2.
+- Each test makes its inputs at test time in a temporary folder, with PyAV `av==19.0.2` (the pin of
+  the group `golden`). No input is committed. These tests decode no frame, so the pictures do not
+  matter. Each expected value comes from the boxes and the values that the test wrote.
+
+**Draft SFT-775** Reader: the camera files of a legacy folder and the refused folders
+Checks: SFF-899
+Input: legacy folders with MP4 files of 3 frames each in `synchronized_videos/`: the v1 names
+`Camera_000_synchronized.mp4` and `Camera_001_synchronized.mp4`; names of the form of the sample
+data, `sesh_test_synced_Cam1.mp4` and `sesh_test_synced_Cam2.mp4`; one file
+`Camera_000_synchronized.MP4`; a v2 alpha folder with `take.id-0.idx-0.mp4` and
+`take.id-1.idx-1.mp4`; the same v2 alpha folder with `Camera_000_synchronized.mp4` added; a v0.1.0
+folder with `Camera_000.mp4` and `timestamps/Camera_000_binary.npy`; a folder with only
+`synchronized_videos/notes.txt`; a folder with only
+`synchronized_videos/timestamps/Camera_000_synchronized_binary.npy` (the family `v1`); a v2 alpha
+folder with `take.id-0.idx-0.MP4`.
+Pass: the first three folders have the camera files of their names, and the `.MP4` file is a camera
+file. Both v2 alpha folders are refused, with a message that says that FreeMoCap v2 alpha recordings
+are not supported, and no camera file of them is read. The folder with `take.id-0.idx-0.MP4` is
+also refused. The v0.1.0 folder is not refused. The test
+checks nothing else of it. The folder with only `notes.txt` and the folder with only the time file
+have no camera file, and the reader reports that the folder has no camera file. For the folder of
+the family `v1`, it does not say that the folder is not a FreeMoCap v1 recording. The reader result of each folder (SPEC.md section 23) is the result that
+SFF-875 to SFF-880 give: these rules change no member of it.
+
+**Draft SFT-776** Reader: the time file
+Checks: SFF-900
+Input: a v1 folder with one camera file of 6 frames, and copies of it with each of these time files:
+a valid file in each of the NPY versions 1.0, 2.0 and 3.0; a valid file whose header has double
+quotes and a `,` after its last item; no file; a wrong magic; a header dictionary that does not
+parse; a header with a fourth key; `descr` `'<f4'`; `descr` `'>f8'`; `fortran_order` `True`; the
+shape `(6, 1)`; the shape `(5,)`; the shape `(6,)` with only 5 values after the header; the shape
+`(6,)` with 8 more bytes after the 6 values. The values of the valid files are 1000000000.4,
+1000000000.5, NaN, 1000000033, 1000000033 and +infinity. One more valid file has −5 at frame 1 and
+2^63 at frame 2.
+Pass: each of the first four valid files is usable, with the values 1000000000, 1000000001, no
+time, 1000000033, 1000000033 and no time. The two frames with the time 1000000033 are two frames.
+The last valid file is usable, and frames 1 and 2 have no time. Each other file is not usable, and
+the reader reports `time_file_unusable` with these reasons, in the order of the input: `missing`,
+`bad_header`, `bad_header`, `bad_header`, `dtype`, `dtype`, `shape`, `shape`, `length`, `length`
+and `length`.
+
+**Draft SFT-777** Reader: the frame table and the edit list
+Checks: SFF-901
+Input: MP4 files of one video track that the test writes, and copies whose boxes the test rewrites
+after the mux: `mp4v` with GOP 12 and no B-frames, with `moov` at the end (the v1 form), 30 frames;
+H.264 with B-frames, GOP 30 and an edit with a media time above 0, 150 frames; a copy of that file
+whose `elst` keeps the frames from the CTS of frame 40 up to the CTS of frame 140 (not included),
+both in the middle of a GOP; a copy with a leading empty edit of 1 s, with a `mvhd` time scale of
+1000 and a `mdhd` time scale of 15360; a copy with two non-empty edits; a copy with a media rate of
+2; a copy with a non-empty edit whose segment duration is 0; a copy with no `stss`; a copy with
+`co64` in place of `stco`; a file with two video tracks; an `mp4v` file with `moov` first, cut in
+the middle of the bytes of its frame 20; the v1 form cut in the middle of its `mdat` (no `moov`); a
+copy whose `stsz` size goes past the end of `stbl`; a copy with an `mdhd` time scale of 0; a copy
+whose `stsz` has one sample more than `stts`; a file with only an audio track; a file with a video
+track of no sample.
+Pass: for each file that the reader reads, the frame table and the sample list equal the tables
+that the test computes from the boxes that it wrote: the number of frames, and for each frame the
+frame time stamp, the position in the sample list, the key flag, the byte offset and the size. The
+copy with the cut edit has 100 frames, and its sample list also holds the samples outside the edit.
+The copy with the empty edit has E = 15360. In the copy with no `stss`, each frame is a key frame.
+The reader does not read the copies with two non-empty edits, with a media rate of 2 and with a
+segment duration of 0, and it reports `edit_list_not_supported` for them. The file with two video
+tracks gives the frames of its first video track and `extra_tracks`. The file with `moov` first that
+is cut has the frame count 20. The reader does not read the cut file with no `moov` (`no_index`), the
+copies with the long box, with the time scale 0 and with the sample counts that differ
+(`index_damaged`), or the audio file (`no_video_track`). The file with no sample has the frame count
+0.
+
+**Draft SFT-778** Reader: the comparison with the index of a demuxer
+Checks: SFF-902
+Input: each file of SFT-777 that the reader reads, with the `mp4v` file with `moov` first that is
+cut at frame 20; the index entries of each file from PyAV (`stream.index_entries`: `pos`, `size`,
+`timestamp` and `is_discard`); for two of the files, three copies of that index that the test
+changes: one with the entry of frame 3 removed, one with the time stamp of the entry of frame 3 plus 1, and
+one with the entry of frame 3 marked to discard.
+Pass: for each file, the index of PyAV agrees with the frame table by SFF-902. For the cut file, the
+index has the entries of all 30 frames, and only frames 0 to 19 are compared. A reader that
+compares a demuxer index takes the index of PyAV in this test. It reads each file with the index of
+PyAV. With each changed index, it does not read the file, and it reports `index_mismatch`.
+
+**Draft SFT-779** Reader: the multi-camera frames and the time map
+Checks: SFF-903, SFF-904, SFF-905, SFF-906
+Input: v1 folders of 3 cameras, with these time files and frame counts:
+(a) 10 frames each, with time files whose values are about 33.3 ms apart and differ between the
+cameras by a few ms; (b) as (a), with a gap of 2 s after frame 5; (c) as (a), with the frame counts
+10, 9 and 10; (d) as (a), with no time file for camera 2; (e) as (a), with NaN at frame 0 of each
+camera, NaN at frame 4 of each camera, and a mean at frame 7 below the mean at frame 6; (f) no time
+files, with the header rates 30, 30000/1001 and 25; (g) no time files, with only cameras 0 and 1, at
+30 and 25; (h) no time files, with the frame counts 1, 10 and 10, at 30 each; (i) no time files, with
+one camera whose `stts` has two entries; (j) as (a), with one camera file of no sample; (k) as (a),
+with each camera file cut before its `moov`.
+Pass: K is 10, 9 for (c), and 0 for (j) and (k). (j) and (k) give `no_frames`, and they have no
+time map. (c) gives `frame_count_differs` with the counts 10, 9 and 10. B, T_k
+and the camera times equal the values that the test computes by SFF-904. In (e), j is 1, T_0 = 0,
+T_4 = T_3 and T_7 = T_6. In (d), camera 2 has the camera time T_k with an estimate mark. r is the
+median header rate of each folder: 30000/1001 in (f) and 55/2 in (g). In (f) and (g), T_k is
+k × 10^9 / r with the rounding of SFF-905, and each time has an estimate mark. In (h), K is 1, T_0 is
+0, and r is 30. In (i), r_c follows SFF-905, not the rate of the first `stts` entry. For each folder,
+`legacy_frame_at` gives the frame with the largest T_k ≤ t, for t at each T_k and 1 ns before each
+T_k. In (b), it gives frame 5 for each t from T_5 to T_6 − 1, a span of about 2 s.
