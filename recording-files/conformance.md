@@ -218,6 +218,7 @@ This list is normative. The license of the text is Apache-2.0 ([LICENSE](../LICE
 | SFT-771 | 1a | |
 | SFT-772 | 1a | |
 | SFT-773 | 1a | |
+| SFT-774 | 3 | |
 
 The second table gives the stage of the committed `full` result and of the committed `player`
 result of each golden case. "each" is each case of the folder. "each other
@@ -1316,7 +1317,8 @@ Checks: SFF-864, SFF-865
 Input: G3 with an extra `.mkv` with no sidecar, and a sidecar of the take with no media file; G3
 with a sidecar of another `take_uuid` with no media file; G3 with a sidecar with no media file and
 no `take_uuid` key, and one with no media file and a `take_uuid` in a wrong form, changed at test
-time; a copy of G1 with each of these changes.
+time; G3 with a copy of the camera file and the sidecar of camera 0 whose names start with `.`;
+a copy of G1 with each of these changes.
 Pass: the extra `.mkv` is in `other_files` as `not_in_format`. The sidecar of the take is in the
 `files` of the take as `invalid`, with the reason `missing_media` and the path of the missing media
 file as its `name`. It gives no `extra_files`. The sidecar of the other `take_uuid` is in
@@ -1324,7 +1326,9 @@ file as its `name`. It gives no `extra_files`. The sidecar of the other `take_uu
 sidecar with no `take_uuid` key is in `other_files` as `invalid` with `missing_metadata`, and the
 sidecar with the wrong form as `invalid` with `bad_metadata`
 ([ADR-E68K](decisions/entries/E68K-camera-match-repair-order-and-g5-g6-files.md) item 5).
-`folder_warnings` has `orphan_file` one time.
+In each of these cases, `folder_warnings` has `orphan_file` one time. The copy whose names start
+with `.` is in no list of the result, and the take gives no `extra_files` and no `orphan_file`
+([ADR-1N59](decisions/entries/1N59-player-opens-an-annotated-folder.md)).
 
 **SFT-762** Reader: takes and counts
 Checks: SFF-866, SFF-869, SFF-870, SFF-871
@@ -1537,3 +1541,13 @@ camera 2 of the case `take`, and null for camera 0. For `last_frame=none`, it gi
 each other camera, and null for the two `detail` texts that do not parse. In the case `no_block`,
 `camera_lost_at` gives 0 for camera 1. The reader result of each copy is the committed result of
 G18: the codes of SFF-727 are not warnings of the reader result.
+
+### Annotated folders opened by a player (section 18.2)
+
+**SFT-774** (external: skellycam) Player: one folder of annotated videos
+Checks: SFF-898
+Input: the output of SFT-742 for run 0 and run 1; the player opens `annotated_videos/` and
+`annotated_videos/run-1/`, each with a `.partial.mkv` and a `.partial.csv` added.
+Pass: the player shows one camera for each annotated video of the folder, in order of
+`group_position`, at the times of the sidecar rows. It shows no `.partial` file and no file of
+another folder. A change of `cameras` of the manifest does not change what it shows.

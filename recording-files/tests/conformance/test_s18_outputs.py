@@ -42,3 +42,9 @@ def test_sft_744_hidden_export_files(reader, variant, base):
 def test_sft_745_logs():
     """SFT-745 (external: freemocap) Writer: logs. Checks: SFF-861. No golden part."""
     checks.not_run_here()
+
+
+@pytest.mark.external("skellycam")
+def test_sft_774_player_opens_an_annotated_folder():
+    """SFT-774 (external: skellycam) Player: one folder of annotated videos. Checks: SFF-898. No golden part."""
+    checks.not_run_here()

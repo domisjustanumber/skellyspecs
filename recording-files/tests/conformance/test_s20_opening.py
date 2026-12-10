@@ -42,15 +42,25 @@ def _on_g3_and_g1(cases: list[str], g3_only: tuple[str, ...] = ()) -> list:
     ]
 
 
-@pytest.mark.parametrize(("base", "case"), _on_g3_and_g1(["sidecar_of_the_take", "sidecar_of_another_take", *UNREADABLE_UUID]))
+@pytest.mark.parametrize(("base", "case"), _on_g3_and_g1(["sidecar_of_the_take", "sidecar_of_another_take", *UNREADABLE_UUID, "dot_named_pair"]))
 def test_sft_761_device_pairs_and_orphan_files(reader, variant, base, case):
     """SFT-761 Reader: device pairs and orphan files. Checks: SFF-864, SFF-865.
 
     The two sidecars whose `take_uuid` the reader cannot read follow ADR-E68K
     item 5: `invalid` in `other_files` with the reason of SFF-748, and `orphan_file`.
+    A pair whose names start with `.` is not a device pair (ADR-1N59).
     """
     folder = variant(base)
     rec = checks.manifest(folder)["recording_name"]
+    if case == "dot_named_pair":
+        for path in _pair(folder, 0):
+            shutil.copy(path, path.with_name(f".{path.name}"))
+        result = checks.read(reader, folder)
+        take = checks.the_take(result)
+        names = [item["name"] for item in [*take["files"], *result["other_files"]]]
+        assert not [name for name in names if name.rsplit("/", 1)[-1].startswith(".")]
+        assert "extra_files" not in take["warnings"] and "orphan_file" not in result["folder_warnings"]
+        return
     if case == "sidecar_of_the_take":
         shutil.copy(_pair(folder, 0)[0], folder / MEDIA / "extra.mkv")  # an extra `.mkv` with no sidecar
         _third_sidecar(folder, f"{rec}.{OTHER_LABEL}", with_media=False)

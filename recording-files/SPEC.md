@@ -729,8 +729,9 @@ finds the files of the other subfolders through the manifest, or by their fixed 
 file by its fixed name, a reader MAY test one exact path of section 18 that it builds from `<rec>`,
 for example `annotated_videos/<rec>.<camera_label>.annotated.mkv`. It does not list another
 subfolder. It does not search another subfolder with a glob pattern. It does not look inside other
-subfolders for files of this format. The only exception is the legacy recognition of section 21
-(SFF-875, [ADR-FB8P](decisions/entries/FB8P-refused-pairs-rotation-member-invalid-files-audio-records-legacy-subfolders.md) item 5).
+subfolders for files of this format. The only exceptions are the legacy recognition of section 21
+(SFF-875, [ADR-FB8P](decisions/entries/FB8P-refused-pairs-rotation-member-invalid-files-audio-records-legacy-subfolders.md) item 5)
+and a player that opens one folder of annotated videos (SFF-898, [ADR-1N59](decisions/entries/1N59-player-opens-an-annotated-folder.md)).
 
 **SFF-722** (writer) A writer of this format does not write `synchronized_videos_README.md`.
 
@@ -2342,7 +2343,9 @@ is `synthetic`.
 **SFF-864** (reader) A device pair is a file in the media folder whose name ends in `.csv` and
 whose first line is `# skellyspecs=video_timing` or `# skellyspecs=audio_timing`, with the
 media file of the same stem and the suffix `.mkv` (video) or `.m4a` (audio). A camera file starts with
-the EBML magic `1A 45 DF A3`. An audio file has `ftyp` as its first box.
+the EBML magic `1A 45 DF A3`. An audio file has `ftyp` as its first box. A reader ignores each file
+whose name starts with `.` when it looks for device pairs. No name of SFF-715 starts with `.`
+([ADR-1N59](decisions/entries/1N59-player-opens-an-annotated-folder.md)).
 
 **SFF-865** (reader) A media file of the media folder with no timing sidecar of this format, and a
 timing sidecar with no media file, are not in a device pair. A media file alone has no mark of this
@@ -2855,6 +2858,13 @@ fields ([ADR-4WBW](decisions/entries/4WBW-annotated-videos-in-mjpeg-mkv.md)).
 names only the camera files and their sidecars. Each annotated video and each annotated sidecar is a
 `files` item with the role `annotated_video` and the owner `freemocap`. A reader does not use
 `cameras` to find the annotated videos of a run ([ADR-4WBW](decisions/entries/4WBW-annotated-videos-in-mjpeg-mkv.md)).
+
+**SFF-898** (reader) This requirement belongs to section 18.2. A player that its host points at
+one folder of annotated videos (`annotated_videos/` or `annotated_videos/run-<N>/`) MAY list that
+one folder. It finds the pairs of an annotated video and its sidecar by their content, with the rule
+of SFF-864 for the media folder, and it ignores each file whose name starts with `.` (SFF-852). It
+does not use `cameras` of the manifest to find them (SFF-897). It lists no other subfolder. Other
+readers do not list such a folder (SFF-721) ([ADR-1N59](decisions/entries/1N59-player-opens-an-annotated-folder.md)).
 
 ## Appendix A. Golden folders
 
