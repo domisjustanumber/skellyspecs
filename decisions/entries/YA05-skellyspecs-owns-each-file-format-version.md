@@ -26,16 +26,15 @@ into skellyspecs as SemVer").
    format says when `N` increases. When the module gives no rule, `N` increases at the first spec
    change after a program release (a pre-release too) wrote files of `alpha.N`.
 6. **Number steps.** skellyspecs increases the version of a format only when the spec of that
-   format changes. A program release that does not change the format makes no format version. The
-   format version is not the release number of a program. Each repository keeps its own release
-   number (ADR-XV3B of the cross-repository versioning task).
+   format changes. A program release that does not change the format makes no format version. Each
+   repository keeps its own release number (ADR-XV3B of the cross-repository versioning task).
 7. **Registry.** The root file `formats.toml` lists each format: its ID, spec folder, version field,
    files, writers, readers, current version and version history. For each released version, it
    records the date, the program release that first wrote it and its changelog heading.
 8. **Release of a format version.** One commit, tagged `<format>/vX.Y.Z`, adds the changelog
    heading and the `formats.toml` entry. `tools/format_versions.py` shows, checks and increases the
    versions. Its check fails on a version in the spec text that is not in `formats.toml`.
-9. **Changelog.** Each spec folder has a `changelog.md` with one heading for each version. Each
+9. **Changelog.** Each spec has a changelog with one heading for each version. Each
    field and each rule of a spec gives the version that added it.
 10. **Writer.** A writer writes the newest format version that it implements. The files of one take
     folder can have different format versions.
@@ -63,7 +62,7 @@ into skellyspecs as SemVer").
 17. **ADR-6GE2.** This entry replaces skellytracker ADR-6GE2 for the versions of the sidecar spec
     and the pipeline spec. skellytracker records this in its own log.
 18. **Certify report.** The spec of the certify report moves from skellycertify to skellyspecs
-    (ADR-6V2R).
+    ([ADR-6V2R](6V2R-certify-report-format-in-skellyspecs.md)).
 
 ## Reason
 

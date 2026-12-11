@@ -55,8 +55,10 @@ task. Delete an item when its work is done. The PR that closes an item records t
   - skellycam: the writer of the recording files, as freemocap. It writes no old MKV metadata
     `"version": "2.0"`.
   - The Blender addon: its reader of the recording files.
-  - skellycertify: the relay checks `schema` against the certify-report spec of the pinned
-    skellyspecs.
+  - skellycertify: `report-format.md` becomes a pointer to `certify-reports/`, its log cites the
+    moved entries as `skellyspecs ADR-<ID>`, it pins skellyspecs, and the relay accepts a pre-release
+    `X.Y.Z-alpha.N` of a known major
+    ([ADR-6V2R](entries/6V2R-certify-report-format-in-skellyspecs.md)).
   - The formats outside skellyspecs, after the user decides how they move: the skelly asset, the
     package catalog and the build identity of the addon, the tensor manifest and the STL object
     definition of skellyforge.

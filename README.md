@@ -10,6 +10,7 @@ own folder, with its own rules and decision log:
 | [`tracker-pipelines/`](tracker-pipelines/README.md) | The pipeline spec of skellytracker |
 | [`model-sidecars/`](model-sidecars/README.md) | The model sidecar spec of skellytracker |
 | [`exporter-guide/`](exporter-guide/README.md) | The guide for model exporters (phases 1 and 2) |
+| [`certify-reports/`](certify-reports/README.md) | The certify report format of the freemocap packages |
 
 This repository holds no reader and no writer of a format that a program implements. The programs
 pin a commit of this repository and run its tests against their own code.
@@ -47,8 +48,8 @@ from skellyspecs. It does not set a format version
   major`, `minor` or `patch`. `uv run pytest tools/tests` runs `format_versions.py check`. It fails
   when a changelog has no heading for a version, or when a scanned file gives a version that is not
   in `formats.toml`.
-- **Changelog.** Each spec folder has a `changelog.md` with one heading for each version. Each field
-  and each rule of a spec gives the version that added it.
+- **Changelog.** Each spec has a changelog with one heading for each version. `changelog` of
+  `formats.toml` names it. Each field and each rule of a spec gives the version that added it.
 - **Code repositories.** A code repository pins an exact tag of skellyspecs, with no range. It
   declares, in `[tool.skellyspecs]` of its `pyproject.toml`, the version that it writes and the
   majors that it reads, for each format. Its tests check the declaration against `formats.toml` of
