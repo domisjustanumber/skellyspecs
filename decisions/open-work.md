@@ -43,3 +43,20 @@ task. Delete an item when its work is done. The PR that closes an item records t
     ([ADR-F067](../model-sidecars/decisions/entries/F067-simcc-score-map.md)).
 - **The standard parity image set** ([ADR-Z6JT](entries/Z6JT-standard-parity-image-set.md)).
   - A set of frames that freemocap records replaces the COCO images.
+- **File format versions** ([ADR-YA05](entries/YA05-skellyspecs-owns-each-file-format-version.md)).
+  The code repositories change in their own tasks:
+  - skellytracker: the sidecar loader and the pipeline loader accept the versions of `formats.toml`
+    (not CalVer). The exporters export the reference examples again with `"2.0.0-alpha.1"`, and the
+    pipelines get the new `sidecar_sha256` values. The skellytracker log records that ADR-YA05
+    replaces skellytracker ADR-6GE2 for the spec versions.
+  - freemocap: the writers of the recording files write one SemVer `format_version` and no
+    `format_prerelease`. The inner integer versions go. freemocap adds `[tool.skellyspecs]` and the
+    release-set check.
+  - skellycam: the writer of the recording files, as freemocap. It writes no old MKV metadata
+    `"version": "2.0"`.
+  - The Blender addon: its reader of the recording files.
+  - skellycertify: the relay checks `schema` against the certify-report spec of the pinned
+    skellyspecs.
+  - The formats outside skellyspecs, after the user decides how they move: the skelly asset, the
+    package catalog and the build identity of the addon, the tensor manifest and the STL object
+    definition of skellyforge.
