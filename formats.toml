@@ -42,3 +42,31 @@ writers = ["skellytracker"]
 readers = ["skellytracker"]
 current = "2.0.0-alpha.1"
 scan = []
+
+[[format]]
+id = "recording-files"
+title = "Take folder (recording files)"
+spec = "recording-files"
+changelog = "recording-files/changelog.md"
+field = "format_version"
+files = [
+    "recording_manifest.json",
+    "each timing sidecar <rec>.<label>.csv",
+    "<rec>_info.json",
+    "<rec>_recording_info.json",
+    "<rec>_camera_calibration.toml",
+    "the descriptor of <rec>_data.parquet",
+    "the header record of <rec>_realtime_journal.bin",
+    "the export inventory",
+    "the BVH metadata JSON",
+]
+writers = ["skellycam", "skellysync", "freemocap"]
+readers = ["skellycam", "skellysync", "freemocap", "freemocap_blender_addon"]
+current = "2.0.0-alpha.1"
+scan = [
+    "recording-files/README.md",
+    "recording-files/SPEC.md",
+    "recording-files/conformance.md",
+    "recording-files/changelog.md",
+    "recording-files/parts/*.md",
+]

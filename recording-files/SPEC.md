@@ -606,7 +606,7 @@ another value (reason `bad_metadata`)
 
 **SFF-702** (writer, reader) A JSON file is RFC 8259 JSON with one object at the top. In it, each
 integer that can be outside the range −2^53 to 2^53 is a JSON string in the form of SFF-701. Other
-integers are JSON numbers. In version 2.0, no member of a JSON file is an integer in a string,
+integers are JSON numbers. In version 2.0.0, no member of a JSON file is an integer in a string,
 because each time in a JSON file is relative to the take start. A writer writes the members in the
 order that this spec lists them. A writer writes a JSON number with an integer value with no
 fraction and no exponent (`30`). It writes each other number in the shortest decimal form that reads
@@ -632,17 +632,20 @@ not as an inexact number.
 
 ## 3. Versioning
 
-The rules of the README section [Versioning](README.md#versioning-normative) apply
-([ADR-9DV4](decisions/entries/9DV4-format-version-from-freemocap.md)). The format version is the
-`major.minor` of the freemocap release that last changed any file of the folder.
+The rules of the README section [Versioning](README.md#versioning-normative) apply. The format
+version is the SemVer version that skellyspecs gives to the take folder: the entry
+`recording-files` of [`formats.toml`](../formats.toml). [changelog.md](changelog.md) gives the
+changes of each version ([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md),
+[ADR-P3HY](decisions/entries/P3HY-one-semver-format-version-and-no-inner-versions.md)).
 
-**SFF-707** (writer) These files record the format version as `format_version` (the text
-`major.minor`, for example `2.0`) and `format_prerelease` (an integer): the manifest, each timing
+**SFF-707** (writer) These files record the format version as `format_version`, the text of a
+SemVer version, for example `2.0.0-alpha.1`: the manifest, each timing
 sidecar, the capture info JSON, the processing info JSON, the calibration TOML, the descriptor of the
 Parquet, the header record of the journal, the export inventory and the BVH metadata JSON
 (section 18). No other file of section 18 records the format version or a writer string
-([ADR-72QQ](decisions/entries/72QQ-spec-v2-details-part-8.md)). `major`, `minor` and
-`format_prerelease` are integers from 0 to 65,535. The section of
+([ADR-72QQ](decisions/entries/72QQ-spec-v2-details-part-8.md)). `major`, `minor`, `patch` and
+the `N` of the pre-release tag `alpha.N` are integers from 0 to 65,535. No other pre-release tag
+and no build metadata is valid [ADR-P3HY](decisions/entries/P3HY-one-semver-format-version-and-no-inner-versions.md). The section of
 each file gives the place of these fields. A media file is a standard file with no added field: a
 writer writes no version field and no writer string of this format into a camera file or an audio
 file. The timing sidecar of a device pair holds the format version and the writer string for its
@@ -651,21 +654,22 @@ media file ([ADR-E45D](decisions/entries/E45D-spec-draft-v2-corrections-after-re
 **SFF-708** (reader) A reader MUST refuse a file with a `major` that it does not know (state
 `unsupported_version`). It does not report the file as legacy.
 
-**SFF-709** (reader) A reader MUST read a file with a higher `minor` of a `major` that it
-knows. It ignores the header keys, columns, JSON members, TOML keys, flag bits and record types that
+**SFF-709** (reader) A reader MUST read a file with a higher `minor` or `patch` of a `major`
+that it knows. It ignores the header keys, columns, JSON members, TOML keys, flag bits and record types that
 it does not know. In a camera file and an audio file, a reader ignores each Matroska element and
 each MP4 box that this spec does not name ([ADR-W389](decisions/entries/W389-format-rules-from-the-golden-conventions.md)
 item 3).
 
-**SFF-710** (writer) A writer writes only the latest format version. Before v2.0.0 is
-released, a writer writes `2.0` and the `format_prerelease` of the current draft. This requirement
-is the only place that gives the value. The value is 1 until the draft goes to external review. An
-internal draft change does not change it. From that review on, each revised draft that goes to the
-reviewers adds 1 to the value. The value of this draft is 1. A released writer of 2.0 writes
-`format_prerelease` = 0. A reader treats each value above 0 in the same way (SFF-891)
-([ADR-0JVZ](decisions/entries/0JVZ-spec-v2-details-part-9.md) item 20, [ADR-2MQE](decisions/entries/2MQE-tests-prerelease-serial-and-exports.md) item 8).
+**SFF-710** (writer) A writer writes the newest format version that it implements. Before a
+final program release writes 2.0.0, a writer writes `2.0.0-alpha.N`, with the `N` of the current
+draft. This requirement is the only place that gives `N`. `N` is 1 until the draft goes to external
+review. An internal draft change does not change it. From that review on, each revised draft that
+goes to the reviewers adds 1 to `N`. The `N` of this draft is 1, so a writer writes
+`2.0.0-alpha.1`. A released writer of 2.0.0 writes `2.0.0`. A reader treats each pre-release in the
+same way (SFF-891)
+([ADR-0JVZ](decisions/entries/0JVZ-spec-v2-details-part-9.md) item 20, [ADR-2MQE](decisions/entries/2MQE-tests-prerelease-serial-and-exports.md) item 8, [ADR-P3HY](decisions/entries/P3HY-one-semver-format-version-and-no-inner-versions.md)).
 
-**SFF-711** (reader) A reader MAY refuse a file with `format_prerelease` > 0.
+**SFF-711** (reader) A reader MAY refuse a file whose `format_version` has a pre-release tag.
 
 **SFF-712** (writer, reader) Each file that SFF-707 names holds a writer string `writer`, for
 example `skellycam 2.1.3`. A media file holds none: the `writer` of its timing sidecar is the writer
@@ -677,8 +681,9 @@ brands, the Parquet format version) is not the format version. A reader does not
 format version.
 
 **SFF-714** (reader) A reader uses a field or a rule only when the `minor` of the file is equal
-to or higher than the minor version that added it. In version 2.0, every field and rule of this spec
-has minor 0.
+to or higher than the minor version that added it. [changelog.md](changelog.md) gives the version
+that added each field and each rule. In version 2.0.0, every field and rule of this spec has minor
+0.
 
 ## 4. The take folder: layout and names
 
@@ -754,7 +759,7 @@ The manifest `recording_manifest.json` links the files of the take
 | Member | Value |
 |---|---|
 | `skellyspecs` | `"recording_manifest"` |
-| `format_version`, `format_prerelease` | The format version (section 3) |
+| `format_version` | The format version (section 3) |
 | `writer` | The writer string of the program that wrote this version of the file |
 | `take_uuid` | The ID of the take (SFF-703) |
 | `recording_name` | `<rec>` |
@@ -955,8 +960,7 @@ has, in this order: header lines, one column line, data rows, and footer lines.
 
 ```
 # skellyspecs=video_timing
-# format_version=2.0
-# format_prerelease=1
+# format_version=2.0.0-alpha.1
 # writer=skellycam 2.0.0
 # take_uuid=6f1c2c1e1d7e4c479a3e2f2b3c4d5e6f
 ...
@@ -1016,7 +1020,7 @@ The header of a video timing sidecar holds these keys, in this order:
 | Key | Value |
 |---|---|
 | `skellyspecs` | `video_timing` |
-| `format_version`, `format_prerelease` | Section 3. They apply to the device pair (SFF-707). |
+| `format_version` | Section 3. It applies to the device pair (SFF-707). |
 | `writer` | The writer string. It applies to the device pair (SFF-712). |
 | `take_uuid` | The ID of the take (SFF-703) |
 | `take_start_host_ns` | The take start on the host clock (absolute) |
@@ -1180,7 +1184,7 @@ frame number of the row before. `gap` is 0 in the first row, and when the row or
 an empty `source_frame_number`. Bit 1 (2): `filled` (provisional: the slot assembly of the skellycam
 plan, row 2.2, and desk tests DT4 and DT7), the writer copied the JPEG of the row before, because
 the camera gave no new frame for this multi-camera frame
-([ADR-VPD9](decisions/entries/VPD9-spec-draft-v2-details.md)). A writer of version 2.0 writes 0
+([ADR-VPD9](decisions/entries/VPD9-spec-draft-v2-details.md)). A writer of version 2.0.0 writes 0
 to bit 1, because it copies no frame. Bit 2 (4): `encode_skip`, the writer did not store one or more
 frames before this frame because the JPEG encoder failed. Bit 3 (8): `repeat`, the source frame
 number is equal to the source frame number of the row before. Bit 4 (16): `missing`, the camera gave
@@ -1273,8 +1277,8 @@ its test adapter, a reader does not decode: the detail function `audio_details` 
 ## 10. Audio timing sidecar
 
 The header of the audio timing sidecar holds, in this order: `skellyspecs` (`audio_timing`),
-`format_version`, `format_prerelease`, `writer`, the take keys of section 8 (`take_uuid` to
-`audio_count`), and these keys. The version keys and `writer` apply to the device pair, as in
+`format_version`, `writer`, the take keys of section 8 (`take_uuid` to
+`audio_count`), and these keys. `format_version` and `writer` apply to the device pair, as in
 section 8:
 
 | Key | Value |
@@ -1622,7 +1626,7 @@ skellycam writes `<rec>_info.json` with the capture facts of the take, and no ot
 | Member | Value |
 |---|---|
 | `skellyspecs` | `"capture_info"` |
-| `format_version`, `format_prerelease` | Section 3 |
+| `format_version` | Section 3 |
 | `writer` | The writer string |
 | `take_uuid` | The ID of the take |
 | `camera_configs` | An object. Each key is a `camera_key` (16 hexadecimal characters, or `0` with the label after it, as `0:<camera_label>`). Each value is a camera config (below). A writer MUST write the keys in order of `group_position` ([ADR-W389](decisions/entries/W389-format-rules-from-the-golden-conventions.md) item 4). |
@@ -1676,10 +1680,10 @@ with these members, in this order:
 | Member | Value |
 |---|---|
 | `skellyspecs` | `"processing_info"` |
-| `format_version`, `format_prerelease` | Section 3 |
+| `format_version` | Section 3 |
 | `writer` | The writer string |
 | `take_uuid` | The ID of the take |
-| `processed` | An object: `schema_version` (1), `parquet_sha256` (the SHA-256 of `<rec>_data.parquet`, 64 lowercase hexadecimal characters), `recording_id` (`<rec>`), `parquet` (`<rec>_data.parquet`), `selected_run_id`, `runs`, `conventions` and `export_inventories` |
+| `processed` | An object: `parquet_sha256` (the SHA-256 of `<rec>_data.parquet`, 64 lowercase hexadecimal characters), `recording_id` (`<rec>`), `parquet` (`<rec>_data.parquet`), `selected_run_id`, `runs`, `conventions` and `export_inventories` |
 
 In `processed`:
 - `runs` is an object with a member for each run (the key is the `run_id` as text). Each run has
@@ -1721,8 +1725,7 @@ The file has one table `[metadata]` and one table for each camera:
 
 ```toml
 [metadata]
-format_version = "2.0"
-format_prerelease = 1
+format_version = "2.0.0-alpha.1"
 writer = "freemocap 2.0.0"
 calibration_uuid = "0c5e9a3b2d1f4e6a8b7c9d0e1f2a3b4c"
 source_take_uuid = "6f1c2c1e1d7e4c479a3e2f2b3c4d5e6f"
@@ -1767,7 +1770,7 @@ gain = 32
 
 | Key | Value |
 |---|---|
-| `format_version`, `format_prerelease`, `writer` | Section 3 |
+| `format_version`, `writer` | Section 3 |
 | `calibration_uuid` | The ID of this calibration (SFF-703) |
 | `source_take_uuid` | The `take_uuid` of the take that made it, when known. It stays when that take is deleted. Absent when not known. |
 | `reprojection_error_px`, `initial_cost`, `final_cost`, `n_iterations`, `solver_time_seconds`, `n_observations_used`, `n_observations_rejected` | The solver results |
@@ -1854,7 +1857,7 @@ diagnostics ([ADR-P76Y](decisions/entries/P76Y-tracking-parquet.md)). It is an A
 file. The descriptor and its models are in [parts/parquet-descriptor.md](parts/parquet-descriptor.md),
 which is normative. SFF-893 gives what a reader checks in a model of the descriptor. The current
 writer is freemocap `development-streaming` at c27fc299, with the
-changes of this section (descriptor `schema_version` 2).
+changes of this section.
 
 The file is a tall table: one row for each value (a frame × a name × a component). Its columns are,
 in this order:
@@ -1879,8 +1882,8 @@ order, with these types and this nullability. A string column is `string`, not `
 dictionary type. A required column has no null.
 
 **SFF-817** (writer) The Arrow schema metadata has the key `freemocap.recording`. Its value is the
-UTF-8 JSON of the descriptor `RecordingMetadata` (parts/parquet-descriptor.md), with
-`schema_version` 2.
+UTF-8 JSON of the descriptor `RecordingMetadata` (parts/parquet-descriptor.md). The descriptor
+has no `schema_version` [ADR-P3HY](decisions/entries/P3HY-one-semver-format-version-and-no-inner-versions.md).
 
 **SFF-818** (writer) The file uses ZSTD compression at level 3. The columns `value` and
 `value_f64` use the `BYTE_STREAM_SPLIT` encoding and no dictionary. A writer MUST NOT use LZ4,
@@ -1915,7 +1918,7 @@ against `<rec>` of the take, not against the name of the take folder. A wrong `r
 the `folder_files` item of the Parquet `invalid`, with the reason `take_fact_mismatch`
 ([ADR-72QQ](decisions/entries/72QQ-spec-v2-details-part-8.md)).
 
-**SFF-825** (writer) The descriptor holds `take_uuid`, `format_version`, `format_prerelease` and
+**SFF-825** (writer) The descriptor holds `take_uuid`, `format_version` and
 `writer`.
 
 **SFF-826** (writer) Each camera source is `camera:<camera_label>`, with the definition of
@@ -2084,7 +2087,7 @@ Record types:
 
 | `type` | Record | Payload |
 |---|---|---|
-| 1 | header | UTF-8 JSON (SFF-702): `skellyspecs` (`"realtime_journal"`), `format_version`, `format_prerelease`, `writer`, `take_uuid`, `origin` (`"realtime"`) and `channels`: an array of channel declarations, each with `channel_index` and the members of a Parquet channel (section 16) |
+| 1 | header | UTF-8 JSON (SFF-702): `skellyspecs` (`"realtime_journal"`), `format_version`, `writer`, `take_uuid`, `origin` (`"realtime"`) and `channels`: an array of channel declarations, each with `channel_index` and the members of a Parquet channel (section 16) |
 | 2 | data | `channel_index` (`u16`), `frame_number` (`i32`, the Parquet `frame_number` of SFF-827), `processed_ns` (`i64`, the host-clock time at which the pipeline finished the result, relative to the take start), `n` (`u32`, the number of names), `k` (`u32`, the number of components), then n × k `f32` values in name order, then component order |
 | 3 | event | UTF-8 JSON: a parameter change, with `time_ns`, `stage`, `parameter` and `value` (SFF-834). `stage` is `timing` or the `stage` of a channel of the header (SFF-844) |
 | 4 | end | UTF-8 JSON: `data_records` (the number of data records that the writer wrote) and `clean_close` (`true`) |
@@ -2194,7 +2197,7 @@ in its name. Each subsection gives the place of `run-<N>` for its files. A write
 replace a file of this section when the selected run changes. `selected_run_id` of the processing info JSON
 (section 14) names the selected run ([ADR-E45D](decisions/entries/E45D-spec-draft-v2-corrections-after-review.md)).
 Of the files of this section, only the export inventory and the BVH metadata JSON hold the version
-fields and the writer string (SFF-707).
+field and the writer string (SFF-707).
 
 ### 18.1 Blender
 
@@ -2203,7 +2206,7 @@ fields and the writer string (SFF-707).
 | `<rec>.blend` | The Blender scene of run 0 |
 | `blender/run-<N>/<rec>.run-<N>.blend` | The scene of run N, for N other than 0 |
 | `blender/3d_models/<root>.fbx`, `<root>.bvh` | The rig of run 0 as FBX or BVH, when the user asks for them. `<root>` is `FreeMoCap_<route>`. `<route>` is `parquet_segments` or `parquet_constraints`. |
-| `blender/3d_models/<root>.bvh.metadata.json` | The BVH metadata JSON. For a BVH: `format_version`, `format_prerelease`, `writer` (section 3), `import_route`, `run_id`, `sensor_group`, `source`, `missing_sample_policy` and `missing_frames_by_bone` |
+| `blender/3d_models/<root>.bvh.metadata.json` | The BVH metadata JSON. For a BVH: `format_version`, `writer` (section 3), `import_route`, `run_id`, `sensor_group`, `source`, `missing_sample_policy` and `missing_frames_by_bone` |
 
 A 3D model file of a run N other than 0 is in the folder `run-<N>/` inside `blender/3d_models/`, and
 it has `.run-<N>` before the last suffix of its file name.
@@ -2308,7 +2311,7 @@ holds no object array (SFF-884). The NPZ file holds `<table>.values.npy`, `frame
 `timestamps.npy` and `recording_info.json`.
 
 **SFF-858** (writer) The export inventory is a JSON file with `format_version`,
-`format_prerelease`, `writer` (section 3), `version` (5), `status` (`complete`),
+`writer` (section 3), `status` (`complete`),
 `artifacts` (each export file with `filename`, `location` (`exports`), `sha256`, `rows`, `columns`,
 `source_sha256`, `run_id` and `format`), `snapshots` and `csv`. `format` is one of `tall_csv`,
 `static_tall_csv`, `wide_csv`, `static_wide_csv`, `npy`, `npz`, `notebook` and `metadata`.
@@ -2465,7 +2468,7 @@ are evaluated and none fails, and `not_checked` when no part is evaluated. So, w
 `calibration` and `camera_key` are `not_checked`, `hashes` has only its Parquet part, `files` has
 only its Parquet part and `rotation` has only its capture info part
 ([ADR-0XX2](decisions/entries/0XX2-spec-v2-details-part-5.md)). A capture info JSON of version
-2.0 that holds the member `rotation`, which SFF-800 forbids, stays `present`: its part of `rotation`
+2.0.0 that holds the member `rotation`, which SFF-800 forbids, stays `present`: its part of `rotation`
 fails, and the check is `mismatch`
 ([ADR-FB8P](decisions/entries/FB8P-refused-pairs-rotation-member-invalid-files-audio-records-legacy-subfolders.md) item 2).
 
@@ -2492,8 +2495,8 @@ section 23. They are there because each new ID comes after the last ID of the fi
 
 **SFF-875** (reader) A file of this format is one of these: a timing sidecar with the first line of
 SFF-864; a JSON file whose `skellyspecs` member has a value of this spec; a TOML file with
-`[metadata].calibration_uuid`; a Parquet file with a `freemocap.recording` descriptor of
-`schema_version` 2; a journal with a header record; and a media file in a device pair. A media file
+`[metadata].calibration_uuid`; a Parquet file whose `freemocap.recording` descriptor has the
+member `format_version` [ADR-P3HY](decisions/entries/P3HY-one-semver-format-version-and-no-inner-versions.md); a journal with a header record; and a media file in a device pair. A media file
 alone has no mark of this format (SFF-865)
 ([ADR-Q4BK](decisions/entries/Q4BK-spec-v2-details-part-4.md)). A folder is legacy when it has no
 file of this format, and it has one or more
@@ -2520,7 +2523,7 @@ for the program that shows the folder. It is not in the reader result
 `synchronized_videos/*_synchronized.mp4` or `synchronized_videos/timestamps/*_synchronized_binary.npy`.
 When a folder has a signal of `pre_v1` (SFF-876) and a signal of `v1`, `v1` wins
 ([ADR-XR63](decisions/entries/XR63-reader-rules-of-the-golden-review.md) item 1). A legacy folder that is not `v1` and not `pre_v1` has the family `unknown`, with `release_range`
-null, `ambiguous` false, and empty `eras` and `warnings`. Version 2.0 does not recognise the layout
+null, `ambiguous` false, and empty `eras` and `warnings`. Version 2.0.0 does not recognise the layout
 of the freemocap development code
 ([ADR-0XX2](decisions/entries/0XX2-spec-v2-details-part-5.md)).
 
@@ -2642,7 +2645,6 @@ use this result to compare readers
 JSON Canonicalization Scheme (RFC 8785). A result has no byte after the canonical JSON: it has no
 line end ([ADR-W389](decisions/entries/W389-format-rules-from-the-golden-conventions.md) item 2):
 
-- `result_version`: 2;
 - `folder_state`: `ok`, `unreadable`, `legacy` or `empty` (SFF-888);
 - `folder_warnings`: an array of warning codes;
 - `takes`: an array, in order of `take_uuid`. Each take has `take_uuid`, `recording_name`, `state`
@@ -2661,7 +2663,7 @@ line end ([ADR-W389](decisions/entries/W389-format-rules-from-the-golden-convent
   `torn_bytes` is an integer. For each state, also `invalid` and `unsupported_version`, the
   `camera_key` and `camera_label` of a camera item are the header values only when the reader can
   read their header lines and the value has the correct form (section 8). A value of the wrong form
-  is null. A reader of an unknown `major` checks the form of version 2.0
+  is null. A reader of an unknown `major` checks the form of version 2.0.0
   ([ADR-FB8P](decisions/entries/FB8P-refused-pairs-rotation-member-invalid-files-audio-records-legacy-subfolders.md) items 1 and 3,
   [ADR-783H](decisions/entries/783H-text-corrections-of-the-second-golden-review.md) item 8,
   [ADR-7JJJ](decisions/entries/7JJJ-audio-repair-refused-header-values-and-the-rules-of-w5ak.md) item 11;
@@ -2708,7 +2710,7 @@ line end ([ADR-W389](decisions/entries/W389-format-rules-from-the-golden-convent
 Each member that the list names is present. A member that does not apply is null. A code is at most
 one time in a `warnings` array. Times are relative
 to the take start, as JSON numbers. They can be negative. Each integer member is a JSON number:
-`result_version`, `rows`, `torn_bytes`, `records` and `rejected_records` of the journal item, and
+`rows`, `torn_bytes`, `records` and `rejected_records` of the journal item, and
 each integer of the `records` of a `files` item (a position, a source frame
 number, a sample index, a number of samples and a time). No integer member is a JSON string
 (SFF-702). `camera_key` is a text, not an integer
@@ -2776,16 +2778,16 @@ that is alone gives the folder warning `orphan_file` (SFF-865)
 SFF-872. Each `warnings` array is sorted by code point.
 
 **SFF-891** (reader) The readers of skellycam, skellysync, freemocap and the Blender addon, in
-Python and in JavaScript ([ADR-YBT1](../decisions/entries/YBT1-spec-only-test-adapter-and-labels.md)), read a file with
-`format_prerelease` > 0 and give it the warning `prerelease`. They treat each value above 0 in the
-same way. Another reader MAY refuse it as
+Python and in JavaScript ([ADR-YBT1](../decisions/entries/YBT1-spec-only-test-adapter-and-labels.md)), read a file whose
+`format_version` has a pre-release tag and give it the warning `prerelease`. They treat each
+pre-release in the same way. Another reader MAY refuse it as
 `unsupported_version`
-([ADR-2MQE](decisions/entries/2MQE-tests-prerelease-serial-and-exports.md) item 8). A file with
-the state `invalid` or `unsupported_version` also gets the warning `prerelease` when the reader can
-read its `format_prerelease` and the value is above 0 ([ADR-XR63](decisions/entries/XR63-reader-rules-of-the-golden-review.md) item 7,
+([ADR-2MQE](decisions/entries/2MQE-tests-prerelease-serial-and-exports.md) item 8, [ADR-P3HY](decisions/entries/P3HY-one-semver-format-version-and-no-inner-versions.md)). A file
+with the state `invalid` or `unsupported_version` also gets the warning `prerelease` when the
+reader can read its `format_version` and it has a pre-release tag ([ADR-XR63](decisions/entries/XR63-reader-rules-of-the-golden-review.md) item 7,
 [ADR-W5AK](decisions/entries/W5AK-details-for-the-decisions-q83-to-q111.md) item 6,
 [ADR-FB8P](decisions/entries/FB8P-refused-pairs-rotation-member-invalid-files-audio-records-legacy-subfolders.md) item 3). The manifest is not an item of the result (SFF-889), so its
-`format_prerelease` gives no warning: each other file of the take has the warning
+`format_version` gives no warning: each other file of the take has the warning
 ([ADR-94YQ](decisions/entries/94YQ-golden-g1-review-decisions.md) item 3).
 
 **SFF-892** (reader) A reader gives its result for a scope: `full` or `player`. The scope is an
@@ -2834,7 +2836,7 @@ a member that its row lets the writer omit when null can also be null
 each member has its JSON type; and a closed type has no other member. For this check, an "integer" is a JSON number with no fraction in
 its value (`1` and `1.0` pass), a "float" is each JSON number, and a text is a JSON string
 ([ADR-6VRQ](decisions/entries/6VRQ-spec-v2-details-part-13.md) item 39). A structure fault makes the `folder_files` item of the Parquet
-`invalid`, with the reason `bad_schema`. In version 2.0, the reader does not check a writer rule of
+`invalid`, with the reason `bad_schema`. In version 2.0.0, the reader does not check a writer rule of
 the part: it does not refuse a model that breaks only a writer rule
 ([ADR-W5JC](decisions/entries/W5JC-nested-model-types-in-the-descriptor-part.md) item 3).
 
@@ -2864,7 +2866,7 @@ codes of SFF-727 are not warnings of the reader result: SFF-887 does not change
 
 **SFF-896** (writer) This requirement belongs to section 18.2. The sidecar of an annotated video
 is a video timing sidecar (sections 7 and 8) of the annotated video. Its header and its footer are a
-copy of those of the camera sidecar, with these changes: `format_version`, `format_prerelease` and
+copy of those of the camera sidecar, with these changes: `format_version` and
 `writer` are those of the writer of the annotated video. Its rows are a copy of the rows of the camera
 sidecar, in order, with these changes: `byte_offset` and `byte_size` give the block of the row in the
 annotated video, and `crc32` is computed again (SFF-744). A row with no block keeps empty byte
@@ -3069,9 +3071,9 @@ until t reaches the next T_k. The reader does not close or shorten the gap.
 Gate 2 makes these folders. Each is committed with its SHA-256 sums and the script that made it,
 from synthetic frames and pinned tools. Each case of a folder has two committed reader results of
 SFF-885, with records: one for each scope of SFF-892. The section "Layout and cases" gives the
-files. Each file of each case that holds `format_prerelease` has the value 1 (SFF-710), and so the
-warning `prerelease` (SFF-891). The only exception is the case `prerelease_0` of G10. A file that
-does not hold `format_prerelease` does not have the warning ([ADR-2MQE](decisions/entries/2MQE-tests-prerelease-serial-and-exports.md) item 2). Each capture info JSON of a golden
+files. Each file of each case that holds `format_version` has a pre-release tag `alpha.1` (SFF-710),
+and so the warning `prerelease` (SFF-891). The only exception is the case `prerelease_0` of G10. A
+file that does not hold `format_version` does not have the warning ([ADR-2MQE](decisions/entries/2MQE-tests-prerelease-serial-and-exports.md) item 2). Each capture info JSON of a golden
 folder has `key_origin` and `device.os_device_id` (section 13). `key_origin` is `computed`, except
 in the case `confirmed_key` of G1
 ([ADR-70VP](decisions/entries/70VP-camera-identity-forms-and-remembered-keys.md)).
@@ -3087,7 +3089,7 @@ in the case `confirmed_key` of G1
 | G7 | Two copies of G3: one with its manifest deleted, and one whose manifest has another `take_uuid` | 5, 20 |
 | G8 | A renamed take folder: a copy of G3 in a folder with another name | 4, 16, 20 |
 | G9 | Mismatch vectors: `take_uuid`, `camera_key`, a Parquet frame range, finished camera files with different numbers of rows, image dimensions, a rotation in `camera_configs`, an unresolved file name, a stale `parquet_sha256`, a calibration hash, a `calibration_uuid`, a Parquet with a wrong `recording_id` | 16, 20 |
-| G10 | Version vectors: a higher `minor` with an unknown header key and an unknown column in a timing sidecar, and with an unknown member in a JSON file; an unknown `major` in a timing sidecar, and in a folder file; a journal with a higher `minor` and a record of an unknown type; `format_prerelease` 0 | 3 |
+| G10 | Version vectors: a higher `minor` with an unknown header key and an unknown column in a timing sidecar, and with an unknown member in a JSON file; an unknown `major` in a timing sidecar, and in a folder file; a journal with a higher `minor` and a record of an unknown type; a `format_version` with no pre-release tag | 3 |
 | G11 | Header and row error vectors: an integer with a leading zero; a `+` sign; a row integer of 2^53; a `nominal_rate` of 0/1 and of 2^20 + 1; a `display_rotation` of 45; a bad label; a missing header key; an unknown `clock` | 2, 7, 8, 11 |
 | G12 | Fit vectors: two video segments; a source frame gap; a `period_ps` with a remainder; an audio fit with `period_fs`; a sidecar with no fit; two rows with equal fitted times; a row with the flag `encode_skip` | 8, 11 |
 | G13 | A realtime take in the state after the fold and before the verified delete of the journal: a complete small take (2 camera files, their timing sidecars, a manifest and both info JSONs) that also holds a realtime journal (good records, a record with a wrong CRC, a 4 KiB zero hole, a torn tail) and the Parquet run of its fold | 5 to 8, 13, 14, 16, 17 |
@@ -3126,15 +3128,15 @@ results are beside the case folder: `<case>.full.json` (the scope `full`) and `<
   `unresolved_file`, `stale_parquet_sha256`, `calibration_hash`, `calibration_uuid` and
   `recording_id`.
 - G10: `higher_minor`, `unknown_major_sidecar`, `unknown_major_folder_file`,
-  `higher_minor_journal` and `prerelease_0`. `higher_minor` is G3 with `2.1` in each version field.
+  `higher_minor_journal` and `prerelease_0`. `higher_minor` is G3 with `2.1.0-alpha.1` in each version field.
   It has `x_future` as the last header key and as a column before `crc32` in each sidecar, and as a
   member of the manifest and of the info JSONs. It also has an unknown key in `[metadata]` and in
   one camera table of the TOML, and the flag bit 7 (128) in one row of one video sidecar.
-  `unknown_major_sidecar` is G1 with `3.0` in one video sidecar. `unknown_major_folder_file` is G1
-  with `3.0` in the capture info JSON. `higher_minor_journal` is a copy of G13 whose journal header
-  has `2.1` and whose journal has one good record of the unknown type 200. That record counts in
-  `records`. `prerelease_0` is a copy of G1 in which each file has `format_prerelease` 0. It has no
-  warning `prerelease`.
+  `unknown_major_sidecar` is G1 with `3.0.0-alpha.1` in one video sidecar.
+  `unknown_major_folder_file` is G1 with `3.0.0-alpha.1` in the capture info JSON. `higher_minor_journal` is a copy of G13 whose journal header
+  has `2.1.0-alpha.1` and whose journal has one good record of the unknown type 200. That record counts in
+  `records`. `prerelease_0` is a copy of G1 in which each file has the `format_version` `2.0.0`, with no
+  pre-release tag. It has no warning `prerelease`.
 - G11, each a copy of G1 with one changed video sidecar: `leading_zero`, `plus_sign`,
   `row_integer_2_53`, `rate_0_1`, `rate_2_20_plus_1`, `rotation_45`, `bad_label`, `missing_key` and
   `unknown_clock`.

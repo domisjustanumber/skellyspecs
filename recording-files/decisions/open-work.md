@@ -29,9 +29,9 @@ the result.
   section", section 14 has nested members (`processed.runs` and others), and no test makes an
   invalid processing info JSON. The check of this file is in stage 1a
   ([ADR-CPM2](entries/CPM2-stages-of-the-implementation.md) item 11). Also, whether a reader reads
-  the export inventory and the BVH metadata JSON: both hold `format_prerelease` (SFF-707) and no
-  `skellyspecs` member, and SFF-891 gives the warning `prerelease` to each file that holds
-  `format_prerelease`. No golden case has either file, and no test checks it.
+  the export inventory and the BVH metadata JSON: both hold `format_version` (SFF-707) and no
+  `skellyspecs` member, and SFF-891 gives the warning `prerelease` to each file whose
+  `format_version` has a pre-release tag. No golden case has either file, and no test checks it.
 - **Complete section 18.3** ([ADR-PVG8](entries/PVG8-spec-v2-details-part-10.md) item 23).
   Exports are not in gate 2, and section 18.3 is provisional
   ([ADR-2MQE](entries/2MQE-tests-prerelease-serial-and-exports.md) item 12). G3 holds no export,
@@ -43,9 +43,11 @@ the result.
   the facts in which the freemocap code does not agree with section 18.3. Item 3 of
   [ADR-E45D](entries/E45D-spec-draft-v2-corrections-after-review.md) waits with section 18.3
   ([ADR-H2HQ](entries/H2HQ-descriptor-members-deferred-points-and-old-audio.md) item 4): the place
-  of the three version members in the export inventory and in the BVH metadata JSON (the spec lists
-  them first). [ADR-G9ER](entries/G9ER-consolidation-of-the-pushed-entries.md) holds the version
-  rules of ADR-9DV4 and ADR-VPD9 now.
+  of `format_version` and `writer` in the export inventory and in the BVH metadata JSON (the spec
+  lists them first).
+  [ADR-P3HY](entries/P3HY-one-semver-format-version-and-no-inner-versions.md) replaces the version
+  rules of ADR-9DV4 and ADR-VPD9 that [ADR-G9ER](entries/G9ER-consolidation-of-the-pushed-entries.md)
+  kept.
 - **Provisional parts of spec draft v2.** Close each of them before v2.0.0:
   - SFF-752 (Q107, [ADR-2MQE](entries/2MQE-tests-prerelease-serial-and-exports.md) item 11): the
     source and the text form of `port_path` and `os_device_id` on each OS are not
@@ -109,7 +111,7 @@ the result.
   of the capture JSON in `<rec>_recording_info.json`, the reader through the manifest, the realtime
   journal node, and the names of `RECORDING_CONTRACT.md` and `shared/recording-contract/paths.json`.
   The Blender addon: MKV video planes, the `blender/` outputs and no pickle. freemocap and the addon:
-  `format_version`, `format_prerelease` and `writer` in the export inventory and in the BVH metadata
+  `format_version` and `writer` in the export inventory and in the BVH metadata
   JSON, and `run-<N>` in the name of each file of a run other than 0
   ([ADR-E45D](entries/E45D-spec-draft-v2-corrections-after-review.md) items 3 and 4). From the
   details of 2026-11-16: skellycam takes `.processing.lock` for each write of the manifest, and
@@ -117,13 +119,15 @@ the result.
   freemocap removes `selected_run_id` from the descriptor, writes `calibration_uuid_before` and
   `calibration_uuid_after` in `CalibrationUpdateRequest`, writes `coverage.events`, starts the fold
   only after `state` is `finished`, folds no journal and repairs no file at start-up before the user
-  agrees ([ADR-1HH0](entries/1HH0-lock-startup-repair-and-reader-model-check.md)), rewrites the times of a realtime run after a repair, and writes
-  `version` 5 in the export inventory. From
+  agrees ([ADR-1HH0](entries/1HH0-lock-startup-repair-and-reader-model-check.md)), and rewrites the times of a realtime run after a repair. From
   [ADR-JB3A](entries/JB3A-repair-state-question-and-skellycam-lock.md): skellycam also takes
   `.processing.lock` for each write of the capture info JSON, the repair sets the manifest `state`
   to `finished`, and freemocap asks one time for the whole take, also before it folds a left-over
   journal of a finished take. From the details of parts 9 to 15: each writer writes
-  `format_prerelease` 1; the repair writes the manifest again
+  `format_version` `2.0.0-alpha.1` and no `format_prerelease`, the Parquet descriptor, the
+  processing info JSON and the export inventory have no inner version, and the reader result has no
+  `result_version`
+  ([ADR-P3HY](entries/P3HY-one-semver-format-version-and-no-inner-versions.md)); the repair writes the manifest again
   ([ADR-YYE3](entries/YYE3-spec-v2-details-part-11.md) item 26a); freemocap writes the summary
   values of [ADR-PVG8](entries/PVG8-spec-v2-details-part-10.md) item 24, `data_records` in the
   journal end record, the `coverage` values, the integer group time, `segment_topology`, the source
@@ -169,3 +173,11 @@ the result.
   signature of the times into the input signatures of each stage. If the fold copies that, a repair
   that rewrites the times of a realtime run leaves those signatures stale. No rule covers it. It is
   not in gate 2. It is decided when the freemocap fold is ported (Q162, 2026-11-17).
+- **Gate 2 of the SemVer format version**
+  ([ADR-P3HY](entries/P3HY-one-semver-format-version-and-no-inner-versions.md)). The text of
+  SPEC.md, README.md, conformance.md and the Parquet part waits for the gate 1 review of the user.
+  After it, gate 2 changes `tools/goldgen/` (the value `2.0.0-alpha.1`, no `format_prerelease`, no
+  inner versions, no `result_version`), makes the golden folders again with their decision entry,
+  and changes the conformance tests, the interface notes and the choices files of the golden
+  folders. The G10 cases keep their names: `higher_minor` holds `2.1.0-alpha.1`, the two
+  `unknown_major` cases hold `3.0.0-alpha.1` and `prerelease_0` holds `2.0.0`.
