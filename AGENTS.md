@@ -27,7 +27,7 @@ can implement a spec from its text alone.
 | `exporter-guide/` | Module: the guide for model exporters ([`AGENTS.md`](exporter-guide/AGENTS.md)) |
 | `research/` | Module: the research notes and their sources ([`AGENTS.md`](research/AGENTS.md)) |
 | `decisions/` | The root decision log ([`README.md`](decisions/README.md)) and its open work ([`open-work.md`](decisions/open-work.md)): the decisions for the whole repository |
-| `tools/` | Each tool of each module, with its tests in `tools/tests/`: the doc checks `check_decision_log.py`, `check_links.py`, `check_private_data.py`, `check_ai_attribution.py`, `check_camera_media.py`, `check_line_ends.py`, `check_references.py` and `check_spec_traceability.py`, the kit sync `kit_sync.py`, `make_golden.py` with `goldgen/`, and the spec tools of the two skellytracker specs: `intake_bundle.py`, `make_vectors.py` with `vector_form.py` and `vector_formulas/`, `sidecar_trace.py`, `sidecar_refs.py`, `make_pipeline_schema.py`, `make_parity_sample.py` and `check_ste_tokens.py` |
+| `tools/` | Each tool of each module, with its tests in `tools/tests/`: the doc checks `check_decision_log.py`, `check_links.py`, `check_private_data.py`, `check_ai_attribution.py`, `check_camera_media.py`, `check_line_ends.py`, `check_references.py` and `check_spec_traceability.py`, the kit sync `kit_sync.py`, the format version tool `format_versions.py`, `make_golden.py` with `goldgen/`, and the spec tools of the two skellytracker specs: `intake_bundle.py`, `make_vectors.py` with `vector_form.py` and `vector_formulas/`, `sidecar_trace.py`, `sidecar_refs.py`, `make_pipeline_schema.py`, `make_parity_sample.py` and `check_ste_tokens.py` |
 | `kit.toml` | The values of this repository for the tools, and the kit commit that it took ([section 4](#4-project-rules)) |
 | `.claude/skills/` | The skills. Git tracks this folder. |
 | `plans/` | A local working folder. Git ignores it. |
@@ -81,6 +81,8 @@ Fix the failures of one root cause in one PR.
   of the module names them.
 - No tool, test or reference module imports a package of another repository.
 - A spec change lands here first. A program then moves its pin to the new commit.
+- skellyspecs gives each file format version. Change a version in `formats.toml` only with
+  `tools/format_versions.py` ([README](README.md#file-format-versions-normative)).
 - Each file has the license Apache-2.0 ([LICENSE](LICENSE), [ADR-YYP7](decisions/entries/YYP7-skellyspecs-one-repository-for-the-specs.md) item 6).
 - A bug fix needs a test that fails before the fix.
 - Pin each dependency, tool, toolchain and CI action to an exact version. Use a release that is at

@@ -14,6 +14,48 @@ own folder, with its own rules and decision log:
 This repository holds no reader and no writer of a format that a program implements. The programs
 pin a commit of this repository and run its tests against their own code.
 
+## File format versions (normative)
+
+skellyspecs gives the version of each file format of its specs. A code repository takes the version
+from skellyspecs. It does not set a format version
+([ADR-YA05](decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
+
+- **Scope.** A file format is in scope when one program writes a file and another program, or a
+  later release of the same program, reads it. These are not in scope: development tools,
+  experiments, fixtures, external standards, configs that a person writes and that have no version
+  field, and network data that is not a file.
+- **SemVer.** A format version is SemVer `MAJOR.MINOR.PATCH`. A new major: a reader of an older major
+  cannot read the file. A new minor: an added field, value or rule that a reader of an older minor
+  can skip. A new patch: the spec text changes and the files do not.
+- **One string.** A file records its format version as one SemVer string in its version field.
+- **Pre-release.** A format version that no final program release wrote is a pre-release. Its files
+  record `X.Y.Z-alpha.N`. `N` starts at 1. The spec of each format says when `N` increases. When the
+  spec gives no rule, `N` increases at the first spec change after a program release (a pre-release
+  too) wrote files of `alpha.N`.
+- **Steps.** A format version increases only when the spec of the format changes. A program release
+  with no format change makes no format version. A format version is not the release number of a
+  program.
+- **Writer.** A writer writes the newest format version that it implements.
+- **Reader.** A reader reads each version of a major that it knows and skips the fields that it does
+  not know. It refuses a file of a major that it does not know.
+- **Registry.** [`formats.toml`](formats.toml) lists each format, its version field, its current
+  version and its released versions. For each released version, it records the date and the program
+  release that first wrote it. `uv run python tools/format_versions.py show` prints the table.
+- **Release of a format version.** Run `uv run python tools/format_versions.py bump <format>
+  release --first-written-by "<program> <version>"`. In the same commit, add the changelog heading
+  of the version. Tag the commit `<format>/vX.Y.Z`. To start the next version, run `bump <format>
+  major`, `minor` or `patch`. `uv run pytest tools/tests` runs `format_versions.py check`. It fails
+  when a changelog has no heading for a version, or when a scanned file gives a version that is not
+  in `formats.toml`.
+- **Changelog.** Each spec folder has a `changelog.md` with one heading for each version. Each field
+  and each rule of a spec gives the version that added it.
+- **Code repositories.** A code repository pins an exact tag of skellyspecs, with no range. It
+  declares, in `[tool.skellyspecs]` of its `pyproject.toml`, the version that it writes and the
+  majors that it reads, for each format. Its tests check the declaration against `formats.toml` of
+  the pinned commit. The release CI of freemocap makes the table of what each program of the release
+  set writes and reads, and fails when a reader in the set cannot read the major of a writer in the
+  set.
+
 ## Licenses
 
 Each file of this repository, also the spec text, has the license Apache-2.0 ([LICENSE](LICENSE),

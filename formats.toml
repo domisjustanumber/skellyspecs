@@ -1,0 +1,44 @@
+# The file formats of skellyspecs and their versions (ADR-YA05).
+#
+# skellyspecs gives the version of each format. A code repository takes the version from this
+# file, at the skellyspecs commit that it pins. Change `current` and the released versions only
+# with `uv run python tools/format_versions.py bump`. `uv run pytest tools/tests` runs the check.
+#
+# Each [[format]] has:
+#   id        the ID of the format, and the first part of its tags `<id>/vX.Y.Z`
+#   title     the name of the format for a person
+#   spec      the spec folder
+#   changelog the file with one heading for each version
+#   field     the name of the version field in each file
+#   value_prefix  text in front of the version in the field, if any
+#   files     the files that hold the field (the spec gives the place)
+#   writers, readers  the repositories that write and read the files (for a person; each
+#             repository declares its own versions in `[tool.skellyspecs]` of its pyproject.toml)
+#   current   the version that a writer of this skellyspecs commit writes: `X.Y.Z-alpha.N` until
+#             a final program release writes `X.Y.Z`
+#   scan      the files where each value of the field must be `current` or a released version
+#   [[format.version]]  one table for each released version: version, date, first_written_by
+
+[[format]]
+id = "model-sidecars"
+title = "Model sidecar"
+spec = "model-sidecars"
+changelog = "model-sidecars/changelog.md"
+field = "schema_version"
+files = ["<model_id>.yaml (a sidecar)"]
+writers = ["the exporter repositories", "skellytracker"]
+readers = ["skellytracker"]
+current = "2.0.0-alpha.1"
+scan = []
+
+[[format]]
+id = "tracker-pipelines"
+title = "Tracker pipeline file"
+spec = "tracker-pipelines"
+changelog = "tracker-pipelines/changelog.md"
+field = "schema_version"
+files = ["<pipeline_id>.pipeline.yaml"]
+writers = ["skellytracker"]
+readers = ["skellytracker"]
+current = "2.0.0-alpha.1"
+scan = []
