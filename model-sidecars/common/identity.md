@@ -22,7 +22,7 @@ status: {spec: stable, validate: implemented, load: implemented}
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `schema_version` | string | yes | The spec version that the sidecar follows: a SemVer skellytracker version in quotes, for example `"2.0.0"`. [Schema versioning](../format/versioning.md) gives the valid values (`V-format.versioning-1`; skellytracker ADR-6GE2). |
+| `schema_version` | string | yes | The spec version that the sidecar follows: a SemVer version of `formats.toml` in quotes, for example `"2.0.0-alpha.1"`. [Schema versioning](../format/versioning.md) gives the valid values (`V-format.versioning-1`; [ADR-YA05](../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)). |
 | `source` | object | yes | The library that wrote the sidecar. The mapping has exactly two fields: `name` and `version`. `source` has no default (skellytracker ADR-0QKK). |
 | `source.name` | string | yes | The package name of the library that wrote the sidecar. Examples: `openmmlab-exporter` and `skellytracker`. The pattern is `^[a-z0-9]+(-[a-z0-9]+)*$`. |
 | `source.version` | string | yes | The released version of that library, for example `0.1.0`. |

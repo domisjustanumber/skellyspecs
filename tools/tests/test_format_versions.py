@@ -139,3 +139,11 @@ def test_bump_changes_only_its_own_block(tmp_path: Path) -> None:
     fv.bump("demo", "alpha", root=root)
     formats = {f.id: f.current for f in fv.load(root)}
     assert formats == {"demo": "2.0.0-alpha.2", "other": "5.0.0-alpha.1"}
+
+
+def test_check_skips_an_excluded_file(tmp_path: Path) -> None:
+    block = BLOCK.format(current="2.0.0-alpha.1").replace(
+        'scan = ["spec/SPEC.md"]', 'scan = ["spec/*.md"]\nscan_exclude = ["spec/changelog.md"]'
+    )
+    root = _repo(tmp_path, block, changelog="### 2.0.0\n| 1 | `format_version: 1.0` |\n")
+    assert fv.check(root) == []

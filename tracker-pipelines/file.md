@@ -18,7 +18,7 @@ A **name** is a string that matches `^[a-z][a-z0-9_-]*$`.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `schema_version` | string | yes | The pipeline spec version, in SemVer, in quotes, for example `"2.0.0"`. The [changelog](changelog.md#revisions) gives the versions. |
+| `schema_version` | string | yes | The pipeline spec version, in SemVer, in quotes, for example `"2.0.0-alpha.1"`. skellyspecs gives the version in [`formats.toml`](../formats.toml) ([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)). The [changelog](changelog.md#revisions) gives the versions. |
 | `pipeline_id` | name | yes | The id of the pipeline. The file name is `<pipeline_id>.pipeline.yaml`. |
 | `source` | mapping | yes | Who made the file, as the sidecar [`source`](../model-sidecars/common/identity.md#fields): `{name, version}`, for example `{name: skellytracker, version: "2.0.0"}`. The key of the pipeline is `<pipeline_id>@<source.name>`. |
 | `source.name` | string | yes | The name of the source. It matches `^[a-z0-9]+(-[a-z0-9]+)*$`, as `source.name` of a sidecar. |
@@ -52,7 +52,7 @@ A **name** is a string that matches `^[a-z][a-z0-9_-]*$`.
 
 ## Validation rules
 
-- [ ] `V-pipeline.file-1` `schema_version` must be a SemVer string. It must be a version heading of [`changelog.md`](changelog.md#revisions) or a pre-release that the changelog records. Until 2.0.0 is released, the only valid value is `"2.0.0"`.
+- [ ] `V-pipeline.file-1` `schema_version` must be a SemVer string. It must be a version heading of [`changelog.md`](changelog.md#revisions) or a pre-release that the changelog records. Until 2.0.0 is released, only the recorded pre-releases of 2.0.0 are valid.
 - [ ] `V-pipeline.file-2` `pipeline_id` must be a name. `source` must have exactly the keys `name` and `version`. `source.name` must match `^[a-z0-9]+(-[a-z0-9]+)*$`, and `source.version` must be a non-empty string. The name of a pipeline file must be `<pipeline_id>.pipeline.yaml`.
 - [ ] `V-pipeline.file-3` The config must have no unknown key at any level.
 - [ ] `V-pipeline.file-4` The config must have `schema_version`, `pipeline_id`, `source`, `nodes` with at least one node, and `outputs` with at least one entry.
@@ -72,7 +72,7 @@ A **name** is a string that matches `^[a-z][a-z0-9_-]*$`.
 ## Examples
 
 ```yaml
-schema_version: "2.0.0"
+schema_version: "2.0.0-alpha.1"
 pipeline_id: mediapipe-holistic-tasks
 source: {name: skellytracker, version: "2.0.0"}
 description: MediaPipe Holistic, one Tasks landmarker on the full frame.

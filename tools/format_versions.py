@@ -16,8 +16,10 @@ version of each format. A code repository takes the version from this file, at i
   last released version;
 - the changelog of a format has no `X.Y.Z` heading for a released version or for the current
   version;
-- a file of `scan` gives a value of the version field that is not the current version or a
-  released version.
+- a file of `scan` (less the files of `scan_exclude`) gives a value of the version field that is
+  not the current version or a released version. A value is the field name, then `:` or `=`, then
+  the value. To name an old value in a fact, write it in another form, for example "`schema_version`
+  with the value `"2.0.0"`".
 
 `bump` writes only `formats.toml`. PART is one of:
 
@@ -103,6 +105,7 @@ class Format:
     writers: list[str] = field(default_factory=list)
     readers: list[str] = field(default_factory=list)
     scan: list[str] = field(default_factory=list)
+    scan_exclude: list[str] = field(default_factory=list)
     versions: list[dict] = field(default_factory=list)
 
 
@@ -166,11 +169,14 @@ def check(root: Path = REPO_ROOT) -> list[str]:
                 problems.append(f"{fmt.changelog}: no heading for the version {version}")
         allowed = {str(current), *(str(v) for v in released)}
         pattern = _value_pattern(fmt)
+        excluded = {p for glob in fmt.scan_exclude for p in root.glob(glob)}
         for glob in fmt.scan:
             paths = sorted(p for p in root.glob(glob) if p.is_file())
             if not paths:
                 problems.append(f"{where}: scan {glob!r} matches no file")
             for path in paths:
+                if path in excluded:
+                    continue
                 text = path.read_text(encoding="utf-8", errors="replace")
                 for number, line in enumerate(text.splitlines(), start=1):
                     for match in pattern.finditer(line):

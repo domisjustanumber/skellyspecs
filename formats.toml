@@ -17,6 +17,7 @@
 #   current   the version that a writer of this skellyspecs commit writes: `X.Y.Z-alpha.N` until
 #             a final program release writes `X.Y.Z`
 #   scan      the files where each value of the field must be `current` or a released version
+#   scan_exclude  files of `scan` that the check skips, for example a changelog with old values
 #   [[format.version]]  one table for each released version: version, date, first_written_by
 
 [[format]]
@@ -29,7 +30,23 @@ files = ["<model_id>.yaml (a sidecar)"]
 writers = ["the exporter repositories", "skellytracker"]
 readers = ["skellytracker"]
 current = "2.0.0-alpha.1"
-scan = []
+scan = [
+    "model-sidecars/*.md",
+    "model-sidecars/common/*.md",
+    "model-sidecars/format/*.md",
+    "model-sidecars/pre/*.md",
+    "model-sidecars/post/**/*.md",
+    "model-sidecars/model-addition-workflow/*.md",
+    "model-sidecars/templates/*.md",
+    "exporter-guide/*.md",
+    "exporter-guide/features/*.md",
+    "exporter-guide/guide/*.md",
+    "exporter-guide/phases/*.md",
+    ".claude/skills/author-sidecar/*.md",
+    ".claude/skills/change-sidecar-spec/*.md",
+    ".claude/skills/propose-sidecar-change/*.md",
+]
+scan_exclude = ["model-sidecars/changelog.md"]
 
 [[format]]
 id = "tracker-pipelines"
@@ -41,7 +58,13 @@ files = ["<pipeline_id>.pipeline.yaml"]
 writers = ["skellytracker"]
 readers = ["skellytracker"]
 current = "2.0.0-alpha.1"
-scan = []
+scan = [
+    "tracker-pipelines/*.md",
+    "tracker-pipelines/nodes/*.md",
+    "tracker-pipelines/templates/*.md",
+    ".claude/skills/change-pipeline-spec/*.md",
+]
+scan_exclude = ["tracker-pipelines/changelog.md"]
 
 [[format]]
 id = "recording-files"

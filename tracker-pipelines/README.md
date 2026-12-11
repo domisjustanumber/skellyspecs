@@ -10,7 +10,7 @@ Also: [Changelog](changelog.md), [examples](examples/) and the [decision log](de
 
 ## Status
 
-The pipeline spec is a draft. Each section is `draft`. The `schema_version` of a pipeline file follows the skellytracker version. The open target is `2.0.0` ([Changelog](changelog.md#revisions)).
+The pipeline spec is a draft. Each section is `draft`. skellyspecs gives the `schema_version` of a pipeline file in [`formats.toml`](../formats.toml) ([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)). It does not follow the skellytracker version. A pipeline file writes `"2.0.0-alpha.1"`. The open target is `2.0.0` ([Changelog](changelog.md#revisions)).
 
 ## Reading order
 

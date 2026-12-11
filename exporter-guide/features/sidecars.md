@@ -27,7 +27,7 @@ decode, exactly as the sidecar declares. The parity run uses it.
   and the spec loader of `skellytracker/core/model_spec/`. The rows of these paths in
   `../freemocap/skellytracker/skellytracker/AGENTS.md` name their calls. Do not use the old loader
   `skellytracker/core/sidecar/`: its `load_sidecar` and its `SidecarModel` reject
-  `schema_version: "2.0.0"`. To check a sidecar, you can run `load_sidecar` with `check_sidecar` of
+  each `schema_version` of spec 2.0.0. To check a sidecar, you can run `load_sidecar` with `check_sidecar` of
   the spec loader at the skellytracker commit of the pass
   ([Validation](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#validation);
   [ADR-T52S](../../model-sidecars/decisions/entries/T52S-package-check-with-the-model-spec-loader.md)).

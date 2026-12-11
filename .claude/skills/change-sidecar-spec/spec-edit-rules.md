@@ -83,19 +83,21 @@ A spec change has no class (skellytracker ADR-C0YD item 1).
   line of Revisions.
 - Do not reuse the number of a deleted row, because decided entries cite rows by number.
 - The open target has the line `- Released: no.`. The session of the release sets
-  `- Released: yes.` in the release PR ([procedure D](SKILL.md#procedure-d-another-spec-edit), a skellytracker
+  `- Released: yes.` and runs `tools/format_versions.py bump model-sidecars release` in the release PR ([procedure D](SKILL.md#procedure-d-another-spec-edit), a skellytracker
   release). A released version does not change.
-- After a release, the next content change adds the heading of the version that the user bumps
-  skellytracker to on `development`, with `- Released: no.`. It also adds the row of that version to
-  the [`schema_version` history](../../../model-sidecars/changelog.md#schema_version-history).
-- The session of a skellytracker pre-release appends ``- Pre-release X.Y.Z-<tag>: row N.`` under the
-  open target. `N` is the last row that the pre-release holds.
+- After a release, the next content change runs `bump model-sidecars major`, `minor` or `patch`
+  and adds the heading of that version, with `- Released: no.`. It also adds the row of that
+  version to the [`schema_version` history](../../../model-sidecars/changelog.md#schema_version-history)
+  ([ADR-YA05](../../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
+- When `bump model-sidecars alpha` gives a new pre-release, the same commit appends
+  ``- Pre-release X.Y.Z-alpha.N: row N.`` under the open target. `N` after `row` is the last row
+  that the pre-release holds.
 
 ## The open target
 
 - Each spec change and each proposal targets
-  [the open target](../../../model-sidecars/changelog.md#revisions): the next skellytracker
-  release that includes a spec change (skellytracker ADR-6GE2).
+  [the open target](../../../model-sidecars/changelog.md#revisions): the next spec version in
+  [`formats.toml`](../../../formats.toml) (skellytracker ADR-6GE2; [ADR-YA05](../../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
 - If a model that needs the change is not in
   [Scope of this revision](../../../model-sidecars/changelog.md#scope-of-this-revision), add the
   model to the list in the non-spec commit of the change

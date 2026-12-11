@@ -27,7 +27,7 @@ skellytracker session does it in [phase 3](phase-3-skellytracker.md), for a mode
     [`TRACEABILITY.md`](../TRACEABILITY.md). It maps each example to the sections that it uses.
   - `uv run --project ../skellytracker --no-sync python -B ../skellytracker/skellytracker/tests/repo_tools/sidecar_trace_package.py examples --exporters-root <dir>` compares each example
     with the copy of its exporter.
-- The package `SidecarModel` does not accept an example yet. It rejects `schema_version: "2.0.0"`,
+- The package `SidecarModel` does not accept an example yet. It rejects the `schema_version` of spec 2.0.0,
   and it forbids the `source` and `sha256` keys. When the package accepts them, the examples can be
   validated with `SidecarModel`. They are never run.
 
@@ -44,7 +44,8 @@ Replace the example when the copy of its exporter obeys each rule
 1. **Preconditions.**
    - The writer code of the exporter writes the sidecar. A sidecar that is written by hand is not
      a candidate.
-   - The sidecar has `schema_version: "2.0.0"`, the open target, and only the keys that the spec
+   - The sidecar has `schema_version: "2.0.0-alpha.1"`, the current version in
+     [`formats.toml`](../../formats.toml), and only the keys that the spec
      defines. An export with another `schema_version` is not a candidate.
    - The checks of the exporter pass.
    - The parity check against the upstream library passes for at least one size: first the

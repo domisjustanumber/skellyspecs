@@ -1,12 +1,12 @@
 """Each change of a normative heading or a `V-` rule comes with a summary row and a `Row` line.
 
-ADR-6GE2 item 4 (it restates the rule of ADR-SS2E item 2, item 6): a spec version is the
-skellytracker version, in SemVer, that first releases a spec change. Each `### X.Y.Z` heading under
+ADR-6GE2 item 4 (it restates the rule of ADR-SS2E item 2, item 6), with the version rule of
+ADR-YA05: skellyspecs gives each spec version, in SemVer, in `formats.toml`. Each `### X.Y.Z` heading under
 `## Revisions` of `model-sidecars/changelog.md` is one version. Its first line is
 `- Released: no.` or `- Released: yes.`. Each content commit appends one line
 ``- Row N: `<fingerprint>`.`` under the open target, the one unreleased version, and adds row `N`
-to the summary of changes. The session of a skellytracker pre-release appends
-`- Pre-release X.Y.Z-<tag>: row N.` (ADR-6GE2 item 7).
+to the summary of changes. A commit that runs `format_versions.py bump model-sidecars alpha` appends
+`- Pre-release X.Y.Z-alpha.N: row N.` (ADR-6GE2 item 7; ADR-YA05).
 
 A test cannot see the commit that it runs in, so the baseline is a value in the changelog: the
 fingerprint of the last `Row` line. The fingerprint is the SHA-256 of the sorted heading lines and

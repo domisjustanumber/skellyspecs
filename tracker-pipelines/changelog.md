@@ -58,12 +58,14 @@ the lines is the form of the [sidecar changelog](../model-sidecars/changelog.md#
 | 48 | Graph, outputs, taps, nodes, example | A `keypoints` row has the new field `side` (0 left, 1 right, -1 none). The variant `hand` of `mediapipe_tasks` sets it from the MediaPipe handedness label. New node type `associate`: it gives each row a track id for each camera, from a match of boxes and points with the minimum total cost, and it votes the side over the last frames of a track. Its input can have `I` > 1. New output key `hands`, for a sided port with one group: its delivered value has `side` and `track_ids`. New output schema field `sided`. A `keypoints` line of a tap has the new keys `side` and `track_id`. New example `mediapipe-hands-tasks`. | user decision of 2026-12-02 ([ADR-A562](decisions/entries/A562-hand-side-associate-hands-output.md)) | [Node: associate](nodes/associate.md) |
 | 49 | `mediapipe_tasks` | The side label of the variant `hand` follows the anatomy as the image shows it: it is the side of the subject on an image that is not mirrored, and the opposite side on a mirrored image. The text said the opposite, with no measurement. The node does not change. | measurement of 2026-12-02 ([ADR-Q230](decisions/entries/Q230-the-hand-side-label-follows-the-image.md)) | [`mediapipe_tasks`](nodes/mediapipe_tasks.md#behaviour) |
 | 50 | `onnx_model`, file | `V-node.onnx_model-1`: a node with `sidecar_sha256` uses the sidecar of its `key` with that hash, in each version and each sidecar root. The load fails only when no sidecar of the key has the hash. The old rule compared the hash with the newest sidecar only. A pipeline file has the channel of its root, and a key with no version selects only from the channels `builtin` and `prod`. Each sidecar root can hold pipeline files in `pipelines/`. | user decision of 2026-12-08, skellytracker ADR-T0C1 items 6 to 8 ([ADR-5HS0](../decisions/entries/5HS0-channels-and-sidecar-selection.md)) | [Node: onnx_model](nodes/onnx_model.md#validation-rules) |
+| 51 | File | skellyspecs gives the spec version in `formats.toml`. The version changes only with a spec change and does not follow the skellytracker release. `V-pipeline.file-1`: until 2.0.0 is released, only the recorded pre-releases of 2.0.0 are valid. A pipeline file writes `"2.0.0-alpha.1"`. | user decision of 2026-12-11 ([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)) | [File](file.md#validation-rules) |
 
 ## Revisions
 
-A spec version is the skellytracker version, in SemVer, that first releases a spec change. Each
-heading below is one spec version. The open target is the next skellytracker release that includes
-a spec change (skellytracker ADR-6GE2).
+skellyspecs gives each spec version, in SemVer, in [`formats.toml`](../formats.toml). The version
+changes only with a spec change. It does not follow the release number of skellytracker. Each
+heading below is one spec version. The open target is the next spec version (skellytracker
+ADR-6GE2; [ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
 
 Each version heading has these lines:
 
@@ -73,8 +75,9 @@ Each version heading has these lines:
   [summary of changes](#summary-of-changes). The fingerprint is the SHA-256 of the headings and the
   `V-` rule lines of the section files of this spec. `tools/tests/test_pipeline_changelog.py`
   checks it. When the value is not current, that test fails and gives the new value.
-- `- Pre-release X.Y.Z-<tag>: row N.`: the session of a skellytracker pre-release appends this
-  line under its target. `N` is the last row that the pre-release holds.
+- `- Pre-release X.Y.Z-alpha.N: row N.`: when `tools/format_versions.py bump tracker-pipelines
+  alpha` gives a new pre-release, the same commit appends this line under its target. `N` after
+  `row` is the last row that the pre-release holds.
 
 ### 2.0.0
 
@@ -129,3 +132,5 @@ Each version heading has these lines:
 - Row 48: `a33ccb9ce3536d5e91e7c120041c6f1605bd46b465c0b6699a5c16f27cd4e581`.
 - Row 49: `a33ccb9ce3536d5e91e7c120041c6f1605bd46b465c0b6699a5c16f27cd4e581`.
 - Row 50: `f86f713cfdad02054357b42aadfe1574b9161028088e866acd9bf0e3133c5b3b`.
+- Row 51: `d5bd18a9c273d3863f57d4f2874f74464be3f1fc904d941a8bf21e7c516712ac`.
+- Pre-release 2.0.0-alpha.1: row 51.
