@@ -139,7 +139,6 @@ def build(out: Path) -> None:
         listed = [n for n in names if "/" not in n or (n.startswith("synchronized_videos/") and n.count("/") == 1)]
         for scope in ("full", "player"):
             result = {
-                "result_version": 2,
                 "folder_state": "legacy",
                 "folder_warnings": [],
                 "takes": [],

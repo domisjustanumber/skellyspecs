@@ -30,8 +30,13 @@ recording files.
    member `format_version` of its descriptor (SFF-875).
 7. **Changelog.** [changelog.md](../../changelog.md) gives each version of the format and its
    changes.
-8. **Gate.** The text changes go to gate 1. The conformance tests, the golden folders and the
-   choices files of the golden folders change at gate 2.
+8. **Gate.** The text changes went to gate 1, and the user approved them (2026-12-11). At gate 2,
+   `tools/goldgen/` writes `2.0.0-alpha.1`, no `format_prerelease` and no inner version. The G10
+   cases keep their names: `higher_minor` and `higher_minor_journal` hold `2.1.0-alpha.1`, the two
+   `unknown_major` cases hold `3.0.0-alpha.1` and `prerelease_0` holds `2.0.0`.
+   `tools/make_golden.py` makes each golden folder again, with new `SHA256SUMS`. The media files
+   do not change. This entry is the decision entry of that change. The conformance tests, their
+   interface notes and the choices files of the golden folders change with it.
 
 ## Reason
 

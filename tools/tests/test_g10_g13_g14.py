@@ -81,7 +81,7 @@ def test_scan_of_the_test():
 
 # ---------------------------------------------------------------- G13 and G10 `higher_minor_journal`
 
-JOURNAL_CASES = [(G13, "take", "2.0"), (G10, "higher_minor_journal", "2.1")]
+JOURNAL_CASES = [(G13, "take", "2.0.0-alpha.1"), (G10, "higher_minor_journal", "2.1.0-alpha.1")]
 
 
 @pytest.mark.parametrize(("folder", "case", "version"), JOURNAL_CASES, ids=lambda v: getattr(v, "name", v))
@@ -95,8 +95,8 @@ def test_journal_bytes(folder, case, version):
     offset, kind, payload = found["good"][0]
     assert offset == 0 and kind == 1
     header = json.loads(payload)
-    assert list(header) == ["skellyspecs", "format_version", "format_prerelease", "writer", "take_uuid", "origin", "channels"]
-    assert (header["skellyspecs"], header["format_version"], header["format_prerelease"]) == ("realtime_journal", version, 1)
+    assert list(header) == ["skellyspecs", "format_version", "writer", "take_uuid", "origin", "channels"]
+    assert (header["skellyspecs"], header["format_version"]) == ("realtime_journal", version)
     assert (header["take_uuid"], header["origin"]) == (m["take_uuid"], "realtime")
     for index, channel in enumerate(header["channels"]):
         assert channel["channel_index"] == index and channel["dtype"] == "float32" and channel["kind"] != "TIMESTAMPS"  # SFF-841
@@ -113,7 +113,7 @@ def test_journal_bytes(folder, case, version):
     assert found["torn"] == truth["torn_tail"] and data[found["torn"] :].startswith(MAGIC)
     assert not any(kind == 4 for _, kind, _ in found["good"]), "no end record"
     kinds = [kind for _, kind, _ in found["good"]]
-    assert kinds.count(200) == (version == "2.1")  # SFF-709: the unknown type counts in `records`
+    assert kinds.count(200) == (version == "2.1.0-alpha.1")  # SFF-709: the unknown type counts in `records`
 
     for _, kind, payload in found["good"]:
         if kind == 2:  # SFF-840: 22 + 4 × n × k bytes
@@ -294,7 +294,7 @@ def test_g10_higher_minor():
     flagged = 0
     for path in sidecars(case):
         header, sidecar_rows, _ = read_sidecar(path)
-        assert header["format_version"] == "2.1" and list(header)[-1] == "x_future"
+        assert header["format_version"] == "2.1.0-alpha.1" and list(header)[-1] == "x_future"
         column = next(line for line in path.read_text(encoding="utf-8").split("\n") if not line.startswith("#"))
         assert column.endswith(",x_future,crc32")
         old = read_sidecar(g03 / "synchronized_videos" / path.name)[1]
@@ -304,13 +304,13 @@ def test_g10_higher_minor():
     m = manifest(case)
     for path in ["recording_manifest.json"] + [item["path"] for item in m["files"] if item["path"].endswith(".json")]:
         data = json.loads((case / path).read_bytes())
-        assert data["format_version"] == "2.1" and list(data)[-1] == "x_future"
+        assert data["format_version"] == "2.1.0-alpha.1" and list(data)[-1] == "x_future"
         if path != "recording_manifest.json":
             assert next(i for i in m["files"] if i["path"] == path)["sha256"] == hashlib.sha256((case / path).read_bytes()).hexdigest()
     toml = tomllib.loads((case / m["calibration"]["file"]).read_bytes().decode())
-    assert toml["metadata"]["format_version"] == "2.1" and "x_future" in toml["metadata"]
+    assert toml["metadata"]["format_version"] == "2.1.0-alpha.1" and "x_future" in toml["metadata"]
     assert sum("x_future" in table for key, table in toml.items() if key != "metadata") == 1
-    assert descriptor(case / f"{m['recording_name']}_data.parquet")["format_version"] == "2.1"
+    assert descriptor(case / f"{m['recording_name']}_data.parquet")["format_version"] == "2.1.0-alpha.1"
 
 
 def g01_differences(case: Path) -> set[str]:
@@ -326,14 +326,14 @@ def g01_differences(case: Path) -> set[str]:
 def test_g10_unknown_major():
     case = G10 / "unknown_major_sidecar"
     (changed,) = g01_differences(case)
-    assert read_sidecar(case / changed)[0]["format_version"] == "3.0"
+    assert read_sidecar(case / changed)[0]["format_version"] == "3.0.0-alpha.1"
     item = next(f for f in take(G10 / "unknown_major_sidecar.full.json")["files"] if Path(f["name"]).with_suffix(".csv").as_posix() == changed)
     assert (item["state"], item["reason"], item["rows"], item["records"]) == ("unsupported_version", None, None, None)  # SFF-708
 
     case = G10 / "unknown_major_folder_file"
     m = manifest(case)
     assert g01_differences(case) == {"recording_manifest.json", f"{m['recording_name']}_info.json"}
-    assert json.loads((case / m["files"][0]["path"]).read_bytes())["format_version"] == "3.0"
+    assert json.loads((case / m["files"][0]["path"]).read_bytes())["format_version"] == "3.0.0-alpha.1"
     for scope in ("full", "player"):
         (item,) = take(G10 / f"unknown_major_folder_file.{scope}.json")["folder_files"]
         assert (item["state"], item["reason"]) == ("unsupported_version", None)  # SFF-886
@@ -342,9 +342,9 @@ def test_g10_unknown_major():
 def test_g10_prerelease_0():
     case = G10 / "prerelease_0"
     m = manifest(case)
-    assert m["format_prerelease"] == 0
-    assert json.loads((case / m["files"][0]["path"]).read_bytes())["format_prerelease"] == 0
-    assert all(read_sidecar(p)[0]["format_prerelease"] == "0" for p in sidecars(case))
+    assert m["format_version"] == "2.0.0"  # no pre-release tag (SFF-710)
+    assert json.loads((case / m["files"][0]["path"]).read_bytes())["format_version"] == "2.0.0"
+    assert all(read_sidecar(p)[0]["format_version"] == "2.0.0" for p in sidecars(case))
     for scope in ("full", "player"):
         text = (G10 / f"prerelease_0.{scope}.json").read_text(encoding="utf-8")
         assert "prerelease" not in text  # SFF-891

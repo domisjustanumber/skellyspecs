@@ -78,8 +78,8 @@ The `player` result differs from the `full` result only in the NPY item and in t
    `allow_pickle`, whose body is a pickle that names NumPy functions (`REDUCE`). Then the
    repository would hold a pickle that calls code. A test with NumPy 2.4.6 confirms that NumPy
    reads the header as an object type and refuses the file with `allow_pickle=False`.
-9. **The warnings of the NPY item.** SFF-891 gives `prerelease` to a file with
-   `format_prerelease` > 0. An NPY file has no such member. Choice: `[]`.
+9. **The warnings of the NPY item.** SFF-891 gives `prerelease` to a file whose
+   `format_version` has a pre-release tag. An NPY file has no such member. Choice: `[]`.
 10. **The manifest is written two times.** `common.write_take` has no input for one more `files`
     item. The generator reads the manifest that `write_take` wrote, adds the item in order of
     `path` and writes the file again with the same white space. `privacy` and `summary` do not

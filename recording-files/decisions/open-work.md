@@ -173,11 +173,7 @@ the result.
   signature of the times into the input signatures of each stage. If the fold copies that, a repair
   that rewrites the times of a realtime run leaves those signatures stale. No rule covers it. It is
   not in gate 2. It is decided when the freemocap fold is ported (Q162, 2026-11-17).
-- **Gate 2 of the SemVer format version**
-  ([ADR-P3HY](entries/P3HY-one-semver-format-version-and-no-inner-versions.md)). The text of
-  SPEC.md, README.md, conformance.md and the Parquet part waits for the gate 1 review of the user.
-  After it, gate 2 changes `tools/goldgen/` (the value `2.0.0-alpha.1`, no `format_prerelease`, no
-  inner versions, no `result_version`), makes the golden folders again with their decision entry,
-  and changes the conformance tests, the interface notes and the choices files of the golden
-  folders. The G10 cases keep their names: `higher_minor` holds `2.1.0-alpha.1`, the two
-  `unknown_major` cases hold `3.0.0-alpha.1` and `prerelease_0` holds `2.0.0`.
+- **The gate 2 review of the SemVer format version**
+  ([ADR-P3HY](entries/P3HY-one-semver-format-version-and-no-inner-versions.md) item 8). The
+  golden folders, the conformance tests, their interface notes and the choices files of the golden
+  folders have the SemVer `format_version`. They wait for the gate 2 review of the user.

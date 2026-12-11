@@ -27,6 +27,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 GOLDEN = ROOT / "golden"
 MEDIA = "synchronized_videos"
+FORMAT_VERSION = "2.0.0-alpha.1"  # SFF-710, the same value as checks_capture.FORMAT_VERSION
 
 # ---------------------------------------------------------------- general
 
@@ -185,11 +186,9 @@ def result_faults(raw: bytes) -> list[str]:
     """The faults of one reader result against SFF-885, SFF-886, SFF-887 and SFF-890 (SFT-768)."""
     result = json.loads(raw)
     faults = [] if raw == canonical(result) else ["the bytes are not the canonical form of RFC 8785"]
-    top = {"result_version", "folder_state", "folder_warnings", "takes", "other_files", "legacy"}
+    top = {"folder_state", "folder_warnings", "takes", "other_files", "legacy"}  # no `result_version` (ADR-P3HY)
     if set(result) != top:
         return [*faults, f"the members of the result are {sorted(result)}"]
-    if result["result_version"] != 2 or isinstance(result["result_version"], bool):
-        faults.append("result_version is not 2")
     if result["folder_state"] not in {"ok", "unreadable", "legacy", "empty"}:
         faults.append(f"folder_state is {result['folder_state']}")
     faults += _warnings_faults("folder_warnings", result["folder_warnings"], FOLDER_WARNINGS)
@@ -378,7 +377,7 @@ CONTROLS = {
     "exposure_us", "gain", "white_balance_k", "focus", "zoom", "pan_deg", "tilt_deg", "power_line_hz",
     "auto_exposure_priority", "brightness", "contrast", "saturation", "sharpness", "gamma", "backlight_compensation",
 }  # fmt: skip
-INFO_MEMBERS = ["skellyspecs", "format_version", "format_prerelease", "writer", "take_uuid"]
+INFO_MEMBERS = ["skellyspecs", "format_version", "writer", "take_uuid"]
 CONFIG_MEMBERS = ["camera_label", "user_name", "key_origin", "device", "requested", "controls", "exposure_step"]
 DEVICE_MEMBERS = [
     "model", "os_name", "vendor_id", "product_id", "serial", "port_path", "os_device_id", "backend", "os_index",
@@ -469,8 +468,7 @@ def privacy_faults(folder: Path) -> list[str]:
 # ---------------------------------------------------------------- processing info JSON (section 14, SFT-737)
 
 PROCESSED_MEMBERS = [
-    "schema_version", "parquet_sha256", "recording_id", "parquet", "selected_run_id", "runs", "conventions",
-    "export_inventories",
+    "parquet_sha256", "recording_id", "parquet", "selected_run_id", "runs", "conventions", "export_inventories",
 ]  # fmt: skip
 INFO_DATA_KINDS = {"LANDMARKS_3D", "KEYPOINTS_3D", "RAW_KEYPOINTS_3D", "OVERLAY_2D", "SEGMENT_ORIGINS", "ROTATIONS_WORLD"}
 
@@ -512,7 +510,7 @@ def processing_info_parquet_faults(folder: Path) -> list[str]:
 # ---------------------------------------------------------------- calibration TOML (section 15, SFT-738, SFT-739)
 
 TOML_METADATA = {
-    "format_version", "format_prerelease", "writer", "calibration_uuid", "reprojection_error_px", "initial_cost",
+    "format_version", "writer", "calibration_uuid", "reprojection_error_px", "initial_cost",
     "final_cost", "n_iterations", "solver_time_seconds", "n_observations_used", "n_observations_rejected", "aligned",
     "solver_method", "transformation_history", "board",
 }  # fmt: skip
@@ -1043,8 +1041,8 @@ _RUN = closed({
     "checkpoints": arr(closed({"sensor_group": TXT, "stage": TXT, "signature": TXT})),
 }, defaults=("calibration_updates", "scale_fits", "camera_geometry", "static_channels", "checkpoints"))  # fmt: skip
 RECORDING = closed({
-    "schema_version": INT, "format_version": TXT, "format_prerelease": INT, "writer": TXT, "take_uuid": TXT,
-    "recording_id": TXT, "recording_info": OBJ, "runs": mp(_RUN),
+    "format_version": TXT, "writer": TXT, "take_uuid": TXT, "recording_id": TXT, "recording_info": OBJ,
+    "runs": mp(_RUN),
 })  # fmt: skip
 _CAMERA_SOURCE = closed({
     "camera_key": TXT, "camera_label": TXT, "video_filename": TXT, "timing_filename": TXT, "timing_method": TXT,
@@ -1322,12 +1320,12 @@ def descriptor_faults(folder: Path) -> list[str]:
     faults = descriptor_structure_faults(described)
     if faults:
         return faults
-    if described["schema_version"] != 2 or "selected_run_id" in described:
-        faults.append("schema_version is not 2, or the descriptor has selected_run_id")
+    if "selected_run_id" in described:
+        faults.append("the descriptor has selected_run_id")
     listed = manifest(folder)
     if (described["take_uuid"], described["recording_id"]) != (listed["take_uuid"], listed["recording_name"]):
         faults.append("take_uuid or recording_id is not that of the take")
-    if described["format_version"] != "2.0" or not described["writer"]:
+    if described["format_version"] != FORMAT_VERSION or not described["writer"]:
         faults.append("the format version or the writer")
     for run_id, run in described["runs"].items():
         at = f"run {run_id}"

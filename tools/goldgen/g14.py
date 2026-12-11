@@ -42,7 +42,6 @@ def corner(c: int):
 def toml(files: list[dict], cameras: list[dict]) -> bytes:
     metadata = {
         "format_version": common.FORMAT_VERSION,
-        "format_prerelease": common.FORMAT_PRERELEASE,
         "writer": common.WRITER,
         "calibration_uuid": CALIBRATION_UUID,
         "source_take_uuid": CALIBRATION["take_uuid"],  # the take that made it

@@ -102,7 +102,7 @@ def test_sft_703_version_fields_and_rules(reader, writer, js_reader, golden_or_s
     """SFT-703 Writer and reader: version fields and rules.
 
     Checks: SFF-707, SFF-708, SFF-709, SFF-710, SFF-711, SFF-712, SFF-714, SFF-891.
-    SFF-714 has no case in version 2.0. The two sentences about the export inventory, the BVH
+    SFF-714 has no case in version 2.0.0. The two sentences about the export inventory, the BVH
     metadata JSON and the other files of section 18 are external (test_sft_703_external).
     """
     vector, _, impl = vector.partition(":")
@@ -115,8 +115,8 @@ def test_sft_703_version_fields_and_rules(reader, writer, js_reader, golden_or_s
         for item in c.only_take(c.read(reader, folder))["files"]:
             details = (reader.camera_details if item["kind"] == "camera" else reader.audio_details)(folder, item["name"])
             header = c.read_sidecar(c.sidecar_path(folder, item["name"])).header
-            found = (details["format_version"], details["format_prerelease"], details["writer"])
-            assert found == (header["format_version"], int(header["format_prerelease"]), header["writer"])
+            found = (details["format_version"], details["writer"])
+            assert found == (header["format_version"], header["writer"])
     elif vector == "unknown_major_sidecar":
         result = c.read(reader, golden_or_skip("G10", vector))
         states = [item["state"] for item in c.only_take(result)["files"]]
@@ -163,7 +163,7 @@ def test_sft_703_check_on_golden(golden_or_skip, target):
     """
     if target != "results":
         name, case = target.split("/")
-        c.check_version_fields(golden_or_skip(name, case), prerelease=0 if case == "prerelease_0" else 1)
+        c.check_version_fields(golden_or_skip(name, case), c.RELEASED if case == "prerelease_0" else c.FORMAT_VERSION)
         return
     for path in _result_files():
         result = c.load_json(GOLDEN / path)
@@ -174,14 +174,15 @@ def test_sft_703_check_on_golden(golden_or_skip, target):
 
 
 def test_sft_703_descriptor_and_journal_header_on_golden(golden_or_skip):
-    """SFT-703, the Parquet descriptor of G3 and the journal header of G13 have the three fields (SFF-707, SFF-710)."""
+    """SFT-703, the Parquet descriptor of G3 and the journal header of G13 have the version and the writer (SFF-707, SFF-710)."""
     import checks_folder as f
 
     descriptor = f.descriptor(f.one(golden_or_skip("G03"), "*_data.parquet"))
     golden_or_skip("G13")
     header = f.journal_header(f.scan_journal(f.one(golden_or_skip("G13"), "*_realtime_journal.bin").read_bytes()))
     for name, value in (("the Parquet descriptor", descriptor), ("the journal header", header)):
-        assert value.get("format_version") == "2.0" and value.get("format_prerelease") == 1 and value.get("writer"), name
+        assert value.get("format_version") == c.FORMAT_VERSION and value.get("writer"), name
+        assert "format_prerelease" not in value and "schema_version" not in value, name  # ADR-P3HY
 
 
 @pytest.mark.external("freemocap, Blender addon")

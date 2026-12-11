@@ -88,8 +88,7 @@ def test_result_is_canonical_json(path):
 @pytest.mark.parametrize("path", RESULTS, ids=relative)
 def test_result_members_codes_and_orders(path):
     result = load(path)
-    assert set(result) == {"result_version", "folder_state", "folder_warnings", "takes", "other_files", "legacy"}
-    assert result["result_version"] == 2
+    assert set(result) == {"folder_state", "folder_warnings", "takes", "other_files", "legacy"}  # no `result_version` (ADR-P3HY)
     assert result["folder_state"] in {"ok", "unreadable", "legacy", "empty"}
     assert warnings_ok(result["folder_warnings"], FOLDER_WARNINGS)
     assert [t["take_uuid"] for t in result["takes"]] == sorted(t["take_uuid"] for t in result["takes"])
@@ -214,11 +213,11 @@ def test_g01_results_agree_with_the_sidecars(case):
     take_keys = set()
     for position, item in enumerate(take["files"]):
         header, rows, footer = read_sidecar(case / Path(item["name"]).with_suffix(".csv"))
-        take_keys.add(tuple(list(header.items())[4:12]))  # `take_uuid` to `audio_count` (SFF-749)
+        take_keys.add(tuple(list(header.items())[3:11]))  # `take_uuid` to `audio_count` (SFF-749)
         end = footer_values(footer, "end")
         assert footer[-1].startswith("# end ") and item["rows"] == len(rows) == int(end["rows"])
         assert [int(r[0]) for r in rows] == list(range(len(rows)))
-        assert header["format_prerelease"] == "1"
+        assert header["format_version"] == "2.0.0-alpha.1"  # SFF-710
         has_gap = item["kind"] == "camera" and any(int(r[4]) & 1 for r in rows)  # SFF-887: a usable row with `gap`
         assert item["warnings"] == ["gap"] * has_gap + ["prerelease"]
         segment = footer_values(footer, "fit_segment")

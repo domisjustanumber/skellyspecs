@@ -1,12 +1,10 @@
 {
   "skellyspecs": "processing_info",
-  "format_version": "2.0",
-  "format_prerelease": 1,
+  "format_version": "2.0.0-alpha.1",
   "writer": "skellyspecs-goldgen 1.0.0",
   "take_uuid": "00000000000040008000000000000013",
   "processed": {
-    "schema_version": 1,
-    "parquet_sha256": "c6c4f804be2a7cf4310b5d34ca79c4ce04ee43ac8cb13572d49051e6d17c70af",
+    "parquet_sha256": "a034829eca45ae0ca465ddd8444bcaad9a13359a8e28cde93f870a7367c0a7b0",
     "recording_id": "g13_synthetic_take",
     "parquet": "g13_synthetic_take_data.parquet",
     "selected_run_id": 0,

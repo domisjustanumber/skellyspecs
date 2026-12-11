@@ -281,7 +281,6 @@ def write_case(folder: Path) -> tuple[dict, list[dict], dict]:
     toml = fc.calibration_toml(
         {
             "format_version": common.FORMAT_VERSION,
-            "format_prerelease": common.FORMAT_PRERELEASE,
             "writer": common.WRITER,
             "calibration_uuid": CALIBRATION_UUID,
             "source_take_uuid": SOURCE_TAKE_UUID,
@@ -301,9 +300,7 @@ def write_case(folder: Path) -> tuple[dict, list[dict], dict]:
     )
     run, rows = run_and_rows(cameras, files)
     descriptor = {
-        "schema_version": 2,
         "format_version": common.FORMAT_VERSION,
-        "format_prerelease": common.FORMAT_PRERELEASE,
         "writer": common.WRITER,
         "take_uuid": facts["take_uuid"],
         "recording_id": facts["recording_name"],

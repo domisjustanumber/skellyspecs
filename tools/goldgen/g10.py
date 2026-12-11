@@ -1,8 +1,8 @@
 """Golden folder G10 (recording-files/SPEC.md Appendix A): version vectors (SPEC.md section 3).
 
-The cases are `higher_minor` (G3 with `2.1`), `unknown_major_sidecar` and `unknown_major_folder_file`
-(G1 with `3.0` in one file), `higher_minor_journal` (G13 with a journal of `2.1`) and `prerelease_0`
-(G1 with `format_prerelease` 0). recording-files/golden/G10_G13_G14_CHOICES.md gives each value that the spec does not
+The cases are `higher_minor` (G3 with `2.1.0-alpha.1`), `unknown_major_sidecar` and `unknown_major_folder_file`
+(G1 with `3.0.0-alpha.1` in one file), `higher_minor_journal` (G13 with a journal of `2.1.0-alpha.1`) and
+`prerelease_0` (G1 with `2.0.0`, no pre-release tag). recording-files/golden/G10_G13_G14_CHOICES.md gives each value that the spec does not
 give.
 """
 
@@ -18,19 +18,22 @@ from goldgen import folder_common as fc
 FLAG_ROW, FLAG_BIT_7 = 10, 128  # the row of camera 0 of `higher_minor` with the unknown flag bit 7
 
 
+HIGHER_MINOR, UNKNOWN_MAJOR, RELEASED = "2.1.0-alpha.1", "3.0.0-alpha.1", "2.0.0"  # ADR-P3HY
+
+
 @contextlib.contextmanager
-def versions(version: str = common.FORMAT_VERSION, prerelease: int = common.FORMAT_PRERELEASE):
-    """Write the files of the block with other version fields.
+def versions(version: str):
+    """Write the files of the block with another `format_version`.
 
     shortcut: this changes the globals of `common` for the block, because the shared writers read
     them at each call; upgrade to a parameter of the shared writers when a second user needs it.
     """
-    old = common.FORMAT_VERSION, common.FORMAT_PRERELEASE
-    common.FORMAT_VERSION, common.FORMAT_PRERELEASE = version, prerelease
+    old = common.FORMAT_VERSION
+    common.FORMAT_VERSION = version
     try:
         yield
     finally:
-        common.FORMAT_VERSION, common.FORMAT_PRERELEASE = old
+        common.FORMAT_VERSION = old
 
 
 def _replace_once(path: Path, old: bytes, new: bytes) -> bytes:
@@ -65,7 +68,7 @@ def _add_member(path: Path) -> bytes:
 
 
 def higher_minor(case: Path) -> dict:
-    with versions("2.1"):
+    with versions(HIGHER_MINOR):
         facts, _, _ = g03.write_case(case)
     for item in facts["files"]:
         _add_x_future_to_sidecar(case / Path(item["name"]).with_suffix(".csv"), FLAG_ROW if item is facts["files"][0] else None)
@@ -94,22 +97,22 @@ def refused(item: dict) -> dict:
 
 
 def build(out: Path) -> None:
-    # higher_minor: each version field is 2.1; the reader gives the result of G3 (SFF-709).
+    # higher_minor: each version field is 2.1.0-alpha.1; the reader gives the result of G3 (SFF-709).
     facts = higher_minor(out / "higher_minor")
     for scope in ("full", "player"):
         (out / f"higher_minor.{scope}.json").write_bytes(common.canonical_json(fc.expected_result(facts, scope)))
 
-    # unknown_major_sidecar: the sidecar of camera 1 has 3.0.
+    # unknown_major_sidecar: the sidecar of camera 1 has 3.0.0-alpha.1.
     case = out / "unknown_major_sidecar"
     facts = common.write_take(case, g01.TAKE, g01.cameras(), g01.audio())
-    _replace_once((case / facts["files"][1]["name"]).with_suffix(".csv"), b"# format_version=2.0\n", b"# format_version=3.0\n")
+    _replace_once((case / facts["files"][1]["name"]).with_suffix(".csv"), f"# format_version={common.FORMAT_VERSION}\n".encode(), f"# format_version={UNKNOWN_MAJOR}\n".encode())
     files = [facts["files"][0], refused(facts["files"][1] | {"warnings": ["prerelease"]}), facts["files"][2]]
     capture_cases.write_results(out, case.name, facts | {"files": files})  # SFF-872: `frames` has one finished file
 
-    # unknown_major_folder_file: the capture info JSON has 3.0.
+    # unknown_major_folder_file: the capture info JSON has 3.0.0-alpha.1.
     case = out / "unknown_major_folder_file"
     facts = common.write_take(case, g01.TAKE, g01.cameras(), g01.audio())
-    info = _replace_once(case / facts["info_path"], b'"format_version": "2.0"', b'"format_version": "3.0"')
+    info = _replace_once(case / facts["info_path"], f'"format_version": "{common.FORMAT_VERSION}"'.encode(), f'"format_version": "{UNKNOWN_MAJOR}"'.encode())
     manifest_path = case / capture_cases.MANIFEST
     manifest = json.loads(manifest_path.read_bytes())
     manifest["files"][0]["sha256"] = common.sha256_hex(info)
@@ -119,11 +122,12 @@ def build(out: Path) -> None:
         result["takes"][0]["folder_files"][0] |= {"state": "unsupported_version", "reason": None}  # SFF-886
         (out / f"{case.name}.{scope}.json").write_bytes(common.canonical_json(result))
 
-    # higher_minor_journal: G13 with a journal header of 2.1 and one good record of the type 200.
-    g13.write_results(out, "higher_minor_journal", g13.write_case(out / "higher_minor_journal", "2.1", unknown_record=True))
+    # higher_minor_journal: G13 with a journal header of 2.1.0-alpha.1 and one good record of the type 200.
+    g13.write_results(out, "higher_minor_journal", g13.write_case(out / "higher_minor_journal", HIGHER_MINOR, unknown_record=True))
 
-    # prerelease_0: each file has `format_prerelease` 0, so no file has the warning `prerelease` (SFF-891).
-    with versions(prerelease=0):
+    # prerelease_0: each file has `format_version` 2.0.0, with no pre-release tag, so no file has the warning
+    # `prerelease` (SFF-891).
+    with versions(RELEASED):
         facts = common.write_take(out / "prerelease_0", g01.TAKE, g01.cameras(), g01.audio())
     for scope in ("full", "player"):
         result = common.expected_result(facts, scope)

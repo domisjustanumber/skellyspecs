@@ -1,7 +1,6 @@
 {
   "skellyspecs": "recording_manifest",
-  "format_version": "2.0",
-  "format_prerelease": 1,
+  "format_version": "2.0.0-alpha.1",
   "writer": "skellyspecs-goldgen 1.0.0",
   "take_uuid": "00000000000040008000000000001401",
   "recording_name": "g14_calibration_take",
@@ -29,7 +28,7 @@
   "calibration": {
     "calibration_uuid": "00000000000040008000000000001403",
     "file": "g14_calibration_take_camera_calibration.toml",
-    "sha256": "fc55c83515e9324ce88882ae109a165c3705bcd5e428f3933fdc8eceaa3fee39"
+    "sha256": "167fb09f1c2b2d2a2ca6d7f7f4d79a03b792b74689406fad73fda42d2d020682"
   },
   "files": [
     {
@@ -42,13 +41,13 @@
       "path": "g14_calibration_take_info.json",
       "role": "capture_info",
       "owner": "skellycam",
-      "sha256": "82e1ca487a8d26f58a8c859ce0460e73b28a663649f5f6ad69b904190acb555f"
+      "sha256": "114c69ec5e1e372919932b6a0720052ddf65e5089977174d6e4d542031a3ae6c"
     },
     {
       "path": "g14_calibration_take_recording_info.json",
       "role": "processing_info",
       "owner": "freemocap",
-      "sha256": "4169fb8e73ca492f03a1fcda1394a1d0b185b1003b41e281ec5b7c8db546dc13"
+      "sha256": "060e638e6bed4fd19279b29ba99531143d4339bbc6cfa74fba2457944e0bb7ea"
     }
   ],
   "warnings": [],
