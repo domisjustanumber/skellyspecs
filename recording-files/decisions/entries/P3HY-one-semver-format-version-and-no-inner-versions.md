@@ -36,7 +36,8 @@ recording files.
    `unknown_major` cases hold `3.0.0-alpha.1` and `prerelease_0` holds `2.0.0`.
    `tools/make_golden.py` makes each golden folder again, with new `SHA256SUMS`. The media files
    do not change. This entry is the decision entry of that change. The conformance tests, their
-   interface notes and the choices files of the golden folders change with it.
+   interface notes and the choices files of the golden folders change with it. The user approved
+   gate 2 (2026-12-11).
 
 ## Reason
 

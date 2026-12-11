@@ -173,7 +173,3 @@ the result.
   signature of the times into the input signatures of each stage. If the fold copies that, a repair
   that rewrites the times of a realtime run leaves those signatures stale. No rule covers it. It is
   not in gate 2. It is decided when the freemocap fold is ported (Q162, 2026-11-17).
-- **The gate 2 review of the SemVer format version**
-  ([ADR-P3HY](entries/P3HY-one-semver-format-version-and-no-inner-versions.md) item 8). The
-  golden folders, the conformance tests, their interface notes and the choices files of the golden
-  folders have the SemVer `format_version`. They wait for the gate 2 review of the user.
