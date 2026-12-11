@@ -106,6 +106,8 @@ class Format:
     readers: list[str] = field(default_factory=list)
     scan: list[str] = field(default_factory=list)
     scan_exclude: list[str] = field(default_factory=list)
+    planned: bool = False
+    owner: str = ""
     versions: list[dict] = field(default_factory=list)
 
 
@@ -156,6 +158,15 @@ def check(root: Path = REPO_ROOT) -> list[str]:
             problems.append(f"{where}: the current version {current} is lower than {released[-1]}")
         if current.alpha is None and current not in released:
             problems.append(f"{where}: the current version {current} is not a pre-release and is not released")
+        if fmt.planned:
+            # A format with no spec yet (ADR-3P3G): only a pre-release, and no spec, changelog or scan.
+            if current.alpha is None or released:
+                problems.append(f"{where}: a planned format has only a pre-release and no released version")
+            if fmt.spec or fmt.changelog or fmt.scan:
+                problems.append(f"{where}: a planned format has no spec, changelog or scan")
+            if not fmt.owner:
+                problems.append(f"{where}: a planned format names the repository that holds its code")
+            continue
         if not (root / fmt.spec).is_dir():
             problems.append(f"{where}: no spec folder {fmt.spec}")
         log = root / fmt.changelog
@@ -194,7 +205,8 @@ def show(root: Path = REPO_ROOT) -> str:
     lines = ["| Format | Field | Current | Released |", "|---|---|---|---|"]
     for fmt in load(root):
         released = ", ".join(v["version"] for v in fmt.versions) or "none"
-        lines.append(f"| {fmt.id} | `{fmt.field}` | {fmt.current} | {released} |")
+        name = f"{fmt.id} (planned, {fmt.owner})" if fmt.planned else fmt.id
+        lines.append(f"| {name} | `{fmt.field}` | {fmt.current} | {released} |")
     return "\n".join(lines)
 
 
@@ -230,6 +242,8 @@ def bump(
     if fmt is None:
         raise ValueError(f"no format {format_id!r} in {REGISTRY}")
     new = next_version(Version.parse(fmt.current), part)
+    if part == "release" and fmt.planned:
+        raise ValueError(f"{format_id!r} is planned: write its spec and changelog before a release (ADR-3P3G)")
     if part == "release" and not first_written_by:
         raise ValueError("release needs --first-written-by, for example 'skellycam 2.0.0'")
     path = root / REGISTRY

@@ -147,3 +147,41 @@ def test_check_skips_an_excluded_file(tmp_path: Path) -> None:
     )
     root = _repo(tmp_path, block, changelog="### 2.0.0\n| 1 | `format_version: 1.0` |\n")
     assert fv.check(root) == []
+
+
+PLANNED = """
+[[format]]
+id = "later"
+title = "Later"
+spec = ""
+changelog = ""
+field = "schema_version"
+current = "{current}"
+planned = true
+owner = "{owner}"
+"""
+
+
+def test_check_passes_a_planned_format(tmp_path: Path) -> None:
+    root = _repo(tmp_path, PLANNED.format(current="1.0.0-alpha.1", owner="code"))
+    assert fv.check(root) == []
+
+
+@pytest.mark.parametrize(
+    ("block", "problem"),
+    [
+        (PLANNED.format(current="1.0.0", owner="code"), "only a pre-release"),
+        (PLANNED.format(current="1.0.0-alpha.1", owner=""), "names the repository"),
+        (PLANNED.format(current="1.0.0-alpha.1", owner="code").replace('spec = ""', 'spec = "spec"'), "no spec"),
+    ],
+)
+def test_check_refuses_a_planned_format(tmp_path: Path, block: str, problem: str) -> None:
+    root = _repo(tmp_path, block)
+    assert any(problem in line for line in fv.check(root))
+
+
+def test_bump_refuses_a_release_of_a_planned_format(tmp_path: Path) -> None:
+    root = _repo(tmp_path, PLANNED.format(current="1.0.0-alpha.1", owner="code"))
+    with pytest.raises(ValueError, match="planned"):
+        fv.bump("later", "release", first_written_by="code 1.0.0", root=root)
+    assert fv.bump("later", "alpha", root=root) == fv.Version.parse("1.0.0-alpha.2")

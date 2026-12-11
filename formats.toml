@@ -18,6 +18,9 @@
 #             a final program release writes `X.Y.Z`
 #   scan      the files where each value of the field must be `current` or a released version
 #   scan_exclude  files of `scan` that the check skips, for example a changelog with old values
+#   planned   true for a format whose spec is not written yet (ADR-3P3G). It has `owner`, the
+#             repository that holds its code, an empty `spec` and `changelog`, no `scan`, and only a
+#             pre-release. Its spec and changelog come before its first release.
 #   [[format.version]]  one table for each released version: version, date, first_written_by
 
 [[format]]
@@ -171,3 +174,58 @@ first_written_by = "not recorded (before ADR-YA05)"
 version = "1.12.0"
 date = "2026-12-10"
 first_written_by = "not recorded (before ADR-YA05)"
+
+# The formats that skellyspecs has no spec for yet (ADR-3P3G). Each writes `1.0.0-alpha.1` when its
+# code repository changes its version field to SemVer text.
+
+[[format]]
+id = "skelly-asset"
+title = "Skelly mesh asset"
+spec = ""
+changelog = ""
+field = "schema_version"
+files = ["skelly_mesh.json.gz"]
+writers = ["freemocap_blender_addon (tools/extract_skelly_asset.py)"]
+readers = ["freemocap_blender_addon", "freemocap (the UI)"]
+current = "1.0.0-alpha.1"
+planned = true
+owner = "freemocap_blender_addon"
+
+[[format]]
+id = "addon-packages"
+title = "Addon package catalog and build identity"
+spec = ""
+changelog = ""
+field = "schema_version"
+files = ["package-catalog.json", "build-info.json"]
+writers = ["freemocap_blender_addon"]
+readers = ["freemocap_blender_addon", "freemocap"]
+current = "1.0.0-alpha.1"
+planned = true
+owner = "freemocap_blender_addon"
+
+[[format]]
+id = "tensor-manifest"
+title = "skellyforge NumPy dataset manifest"
+spec = ""
+changelog = ""
+field = "version"
+files = ["dataset.json"]
+writers = ["skellyforge"]
+readers = ["skellyforge"]
+current = "1.0.0-alpha.1"
+planned = true
+owner = "skellyforge"
+
+[[format]]
+id = "stl-objects"
+title = "STL object definition"
+spec = ""
+changelog = ""
+field = "schema_version"
+files = ["the STL object definition JSON"]
+writers = ["skellyforge (tools/stl_training)"]
+readers = ["skellyforge"]
+current = "1.0.0-alpha.1"
+planned = true
+owner = "skellyforge"

@@ -36,6 +36,7 @@ These entries are `accepted`.
 | [Z89M](entries/Z89M-new-ids-for-the-v1-camera-file-rules.md) | The v1 camera-file rules move to main with new IDs: SFF-896 to 903 become SFF-899 to 906, SFT-774 to 778 become SFT-775 to 779 | accepted |
 | [YA05](entries/YA05-skellyspecs-owns-each-file-format-version.md) | skellyspecs owns each file format version: one SemVer string, `alpha.N`, `formats.toml`, steps only on a spec change; replaces skellytracker ADR-6GE2 | accepted |
 | [6V2R](entries/6V2R-certify-report-format-in-skellyspecs.md) | The certify report format moves to the module `certify-reports/` with its 29 entries; the version stays `1.12.0` | accepted |
+| [3P3G](entries/3P3G-formats-with-no-spec-yet.md) | Four formats outside skellyspecs get a `formats.toml` entry at `1.0.0-alpha.1` with `planned = true`; their specs come later | accepted |
 
 ### Proposed
 
