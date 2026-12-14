@@ -1,6 +1,6 @@
 # Report format
 
-**Status:** draft. Format version 1.13.0-alpha.1. skellyspecs gives the version in
+**Status:** draft. Format version 1.13.0-alpha.2. skellyspecs gives the version in
 [`formats.toml`](../formats.toml) ([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
 
 This document is the contract between the freemocap packages, the freemocap app and skellycertify,
@@ -458,15 +458,38 @@ writes `null`. This does not apply to `name` and `id` of a GPU.
 | `os.release`, `os.version`, `os.build` | The release, the version and the build number of the OS. |
 | `os.label` | The OS as a person reads it, for example `Windows 11 Home 26H2`. |
 | `os.arch` | The CPU architecture, for example `x86_64` or `arm64`. |
+| `os.key` | From 1.13.0. The OS key of [3.10](#310-the-os-key), for example `windows-11-x86_64` or `ubuntu-24.04-x86_64`. `null` when the writer cannot make it. |
+| `os.distro` | From 1.13.0. Only on Linux: the `ID` of `/etc/os-release` in lower case, for example `ubuntu`. Else absent or `null`. |
 | `cpu.name` | The model name of the CPU. |
 | `memory_bytes` | The total memory in bytes. |
-| `gpus` | A list. Each item has `vendor`, `name`, `id` (the PCI vendor id and device id in lower-case hex, for example `10de:2484`), `driver_version`, `vram_bytes` (the dedicated memory of the GPU in bytes) and `shared_memory_bytes` (the shared system memory that the GPU can use, in bytes, for example `SharedSystemMemory` of DXGI on Windows; `null` when the OS gives no value). |
+| `gpus` | A list. Each item has `vendor`, `name`, `id` (the PCI vendor id and device id in lower-case hex, for example `10de:2484`), `driver_version`, `vram_bytes` (the dedicated memory of the GPU in bytes) and `shared_memory_bytes` (the shared system memory that the GPU can use, in bytes, for example `SharedSystemMemory` of DXGI on Windows; `null` when the OS gives no value). From 1.13.0, an item can also have `driver_stack` (see "Driver of a GPU" below). |
+| `recording_disk` | From 1.13.0. An object or `null`: the disk of the recording folder. `kind` is `nvme`, `ssd`, `hdd`, `usb`, `network` or `unknown`. `write_mib_s` is the measured write speed in MiB/s, rounded to a multiple of 10: an integer of 0 or more, or `null`. It holds no model, no serial number, no path and no free space. freemocap writes it ([ADR-E4S8](decisions/entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md)). |
 
 **Memory in whole MiB.** A writer writes `memory_bytes`, `vram_bytes` and `shared_memory_bytes` in
 bytes, rounded down to a whole MiB: a multiple of 1,048,576. For example, 68388003840 bytes
 become 68387078144 bytes (65219 MiB). The exact count of bytes identifies one configuration more than a model. A
 reader accepts a value that is not a multiple of 1,048,576, for example in an older report. The
 relay does not refuse it ([ADR-2EXP](decisions/entries/2EXP-format-1-10-0.md)).
+
+**Driver of a GPU.** From 1.13.0, an item of `gpus` can have `driver_stack`. It names the driver
+stack whose version is in `driver_version`. So a reader compares two versions of one stack only,
+and a failure description can name the driver ([ADR-E4S8](decisions/entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md)):
+
+| `driver_stack` | `driver_version` | Pattern of `driver_version` | Text of the driver |
+|---|---|---|---|
+| `nvidia` | The NVIDIA driver version, on each OS. On Windows it is not the four-part version of Windows. | `^\d{3}\.\d{2}(\.\d{2})?$` | `NVIDIA driver 591.44` |
+| `wddm` | The Windows driver version of an AMD, Intel or Qualcomm GPU on Windows. | `^\d{1,5}(\.\d{1,5}){3}$` | `Windows driver 32.0.15.6094` |
+| `rocm` | The ROCm version of an AMD GPU on Linux, when ROCm is installed. | `^\d{1,3}\.\d{1,3}(\.\d{1,3})?$` | `ROCm 6.4.1` |
+| `mesa` | The Mesa version of an AMD or Intel GPU on Linux, when no compute stack of this table is installed. | `^\d{1,3}\.\d{1,3}(\.\d{1,3})?$` | `Mesa 24.2.8` |
+| `intel-compute` | The version of the Intel compute runtime of an Intel GPU on Linux, when it is installed. | `^\d{1,3}\.\d{1,3}\.\d{1,6}(\.\d{1,6})?$` | `Intel compute runtime 24.35.30872` |
+| `apple` | The macOS version, because macOS holds the GPU driver. | `^\d{1,3}(\.\d{1,3}){0,2}$` | `macOS 15.2` |
+
+- An item with a `driver_stack` that is not `null` has a `driver_version` of the pattern of that
+  stack. The relay refuses another form.
+- An item with no `driver_stack`, or with `null`, keeps the rule of the older versions:
+  `driver_version` is a string or `null`.
+- A version of four parts obeys rule 20 of [section 6](#6-privacy-rules) in a line for a person.
+  So a description prints `Windows driver 32 0 15 6094`.
 
 The fields have these forms. The relay refuses another form.
 
@@ -477,7 +500,11 @@ The fields have these forms. The relay refuses another form.
   ([ADR-9FHP](decisions/entries/9FHP-format-1-6-0.md)).
 - `gpus` is a list or `null`. It has at most 16 items. Each item is an object. `name` (at most 200
   characters) and `id` (at most 40 characters) are strings, and each item must have them. `vendor`
-  and `driver_version` are strings or `null`.
+  and `driver_version` are strings or `null`. `driver_stack` is absent, `null` or a word of the
+  table "Driver of a GPU".
+- `os.key` is absent, `null` or a key of the pattern of [3.10](#310-the-os-key). `os.distro` is
+  absent, `null` or a string of the pattern of a reason code ([5.2](#52-reason-codes)).
+- `recording_disk` is absent, `null` or an object with only the keys `kind` and `write_mib_s`.
 - A reader shows nothing for a `null` value.
 
 ### 3.4 Check
@@ -490,6 +517,7 @@ The fields have these forms. The relay refuses another form.
 | `reason` | yes | A reason code, or `null`. It must not be `null` for `fail` and `not-run`. |
 | `module` | no | The tested part, as a short label from the vocabulary of the package, for example `CUDA`. It is equal to the `name` of the summary item of the tested part ([3.7](#37-summary)): for a camera, the camera model name; for an EP, the EP name; for a component, the name of the component. At most 80 characters. |
 | `numbers` | no | A flat object of facts. Each value is a number, a boolean, `null`, a reason code, a list of reason codes, or a string from a fixed vocabulary of the package. It holds no free text. |
+| `facts` | no | From 1.13.0. Only when `result` is `fail`. A flat object of at most 16 failure facts of [5.9](#59-failure-facts). Each key is a fact of the word list of skellyspecs, and its value has the type of that fact. `numbers` keeps the measurements, and `facts` tells why the check failed ([ADR-P5TB](decisions/entries/P5TB-format-1-13-0-failure-facts.md)). |
 
 **One test, one check.** A package gives one check for each test that it runs. A check has exactly
 one result of [5.1](#51-results). `partial` is never the result of a check. It exists only for a
@@ -512,6 +540,7 @@ checks that each roll-up check requires. Each test of the group keeps its own ch
 | `summary` | no | One line for a person. The package makes it from fixed words and from the facts of the report only. |
 | `seconds`, `exit_code` | no | The time and the exit code of the child process of the section. |
 | `details` | no | Facts of the section. They obey [section 6](#6-privacy-rules). |
+| `facts` | no | From 1.13.0. The failure facts of the section, as for a check ([3.4](#34-check)). |
 
 ### 3.6 Example: skellytracker
 
@@ -778,13 +807,16 @@ person ([4.2](#42-layout)). It is not the `summary` of a section ([3.5](#35-sect
 
 | Field | Meaning |
 |---|---|
-| `group` | `ep`, `gpu-jpeg`, `camera`, `benchmark` or `component`. |
-| `name` | A short fixed name from the vocabulary of the package, for example `TensorRT RTX`, `CUDA`, `DirectML` or `CPU`. For a camera, the camera name of rule 16 of [section 6](#6-privacy-rules), for example `Logitech C922` ([ADR-6C0M](decisions/entries/6C0M-sources-of-a-camera-name.md)). For `benchmark`, the tested part, as for `ep`. For `component`, the name of the component, for example `MediaPipe`. |
-| `device` | For `ep`, `gpu-jpeg` and `benchmark`: the `id` of the GPU in `host.gpus`. For a PCI device this is `vvvv:dddd`. For `camera`: the USB id `vvvv:pppp`, or `null` for a camera with no USB id (its name is `Camera (no USB id)`). For `component`: always `null`. Else `null`. |
-| `product` | Optional. Only for `camera`, from 1.13.0. The product text of the camera after the filter of rule 16 source 3 of [section 6](#6-privacy-rules), or `null`. It is `null` for a camera with no USB id, for a personal device (rule 16 source 2), and when the package cannot read the product text or a rule of section 6 refuses it. With `device`, it identifies the camera model ([ADR-ABF7](decisions/entries/ABF7-format-1-13-0-camera-model-by-usb-id-and-product-text.md)). At most 60 characters. A value that is not `null` needs a `device` that is not `null`. |
+| `group` | `ep`, `gpu-jpeg`, `codec`, `camera`, `usb-controller`, `platform`, `benchmark` or `component`. `codec`, `usb-controller` and `platform` are from 1.13.0. |
+| `name` | A short fixed name from the vocabulary of the package, for example `TensorRT RTX`, `CUDA`, `DirectML` or `CPU`. For a camera, the camera name of rule 16 of [section 6](#6-privacy-rules), for example `Logitech C922` ([ADR-6C0M](decisions/entries/6C0M-sources-of-a-camera-name.md)). For `benchmark`, the tested part, as for `ep`. For `component`, the name of the component, for example `MediaPipe`. For `codec`, a short fixed name of the package, for example `nvJPEG decode`. For `usb-controller`, `USB controller`. For `platform`, `FreeMoCap`. For a camera whose `source` is not `usb`, the class text of its source. |
+| `device` | For `ep`, `gpu-jpeg` and `benchmark`: the `id` of the GPU in `host.gpus`. For a PCI device this is `vvvv:dddd`. For `codec`: the `id` of the GPU in `host.gpus`, or `null` for a codec on the CPU. For `camera`: the USB id `vvvv:pppp`, or `null` for a camera with no USB id (its name is `Camera (no USB id)`) and for a camera whose `source` is not `usb`. For `usb-controller`: the PCI vendor id and device id of the USB host controller, `vvvv:dddd`, never its bus address (rule 3 of [section 6](#6-privacy-rules)). For `component` and `platform`: always `null`. Else `null`. |
+| `product` | Optional. Only for `camera`, from 1.13.0. The product text of the camera after the filter of rule 16 source 3 of [section 6](#6-privacy-rules), or `null`. It is `null` for a camera with no USB id, for a camera whose `source` is not `usb`, for a personal device (rule 16 source 2), and when the package cannot read the product text or a rule of section 6 refuses it. With `device`, it identifies the camera model ([ADR-ABF7](decisions/entries/ABF7-format-1-13-0-camera-model-by-usb-id-and-product-text.md)). At most 60 characters. A value that is not `null` needs a `device` that is not `null`. |
+| `source` | Optional. Only for `camera`, from 1.13.0. How the camera reaches the system: a word of the table "Camera source" below. No `source` means `usb`. |
+| `codec`, `direction`, `implementation` | Only for `codec`, from 1.13.0. See "Codec" below. |
+| `capacity` | Only for `usb-controller`, from 1.13.0. See "USB controller" below. |
 | `result` | Not for `benchmark`. `pass`, `fail`, `record-only`, `partial` or `skipped`. |
 | `reason` | Not for `benchmark`. For `skipped`: `busy`, `reviewed` or `declined`, and for a `component` item also `not-installed`. For each other result: absent or `null`. |
-| `gate` | Optional. Only for `ep`, `gpu-jpeg`, `camera` and `component`. The `name` of one roll-up check ([3.4](#34-check)) of the same module report, for example `046d-085c:gate` for a camera. It matches the pattern of a check name. The relay refuses another form. The package names it. [7.2](#72-kinds-of-evidence) tells what it gives ([ADR-T191](decisions/entries/T191-gate-of-a-summary-item.md)). |
+| `gate` | Optional. Only for `ep`, `gpu-jpeg`, `codec`, `camera`, `usb-controller`, `platform` and `component`. The `name` of one roll-up check ([3.4](#34-check)) of the same module report, for example `046d-085c:gate` for a camera. It matches the pattern of a check name. The relay refuses another form. The package names it. [7.2](#72-kinds-of-evidence) tells what it gives ([ADR-T191](decisions/entries/T191-gate-of-a-summary-item.md)). |
 | `stage` | Only for `benchmark`. A short fixed name of the package for the measured stage. At most 80 characters. |
 | `ms_per_frame`, `fps` | Only for `benchmark`. Two numbers, each 0 or more: the time in milliseconds to process one frame set, and the frame sets for each second. `fps` is 1000 / `ms_per_frame`. |
 
@@ -800,6 +832,50 @@ It has the fields of an `ep` item, and its `device` is `null`. Its `result` and 
 Only a `component` item can also have `skipped` with the reason `not-installed`
 ([ADR-9FHP](decisions/entries/9FHP-format-1-6-0.md)).
 
+**Codec.** From 1.13.0, a `codec` item gives the result of one path that encodes or decodes images:
+one codec, one direction and one implementation, on one device ([ADR-E4S8](decisions/entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md)).
+
+- `codec` is `jpeg` in this version.
+- `direction` is `encode` or `decode`.
+- `implementation` is a fixed word of the package for the library or the API, for example
+  `nvjpeg`, `libjpeg-turbo`, `vaapi`, `videotoolbox` or `mediafoundation`. It has the pattern of a
+  reason code ([5.2](#52-reason-codes)).
+- skellytracker gives the `decode` items. skellycam gives the `encode` items.
+- A `gpu-jpeg` item stays in 1.13.0. skellytracker writes it beside the `codec` item of the same
+  decode. The major version 2.0.0 removes `gpu-jpeg`, and `codec` replaces it.
+
+**Camera source.** From 1.13.0, a `camera` item can have `source` ([ADR-E4S8](decisions/entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md)). A camera whose
+`source` is not `usb` has no USB id and no product text. Its `device` and `product` are `null`, and
+its `name` is the class text of the table. Two cameras of one source class give one item.
+
+| `source` | The camera | Class text |
+|---|---|---|
+| `usb` | A USB camera. The name comes from rule 16 of [section 6](#6-privacy-rules). | none |
+| `continuity-camera` | An iPhone that macOS uses as a camera (Continuity Camera). | `iPhone used as camera` |
+| `phone-link` | A phone that Windows uses as a camera through Phone Link. | `Phone used as camera` |
+| `phone-app` | A phone that an app on the phone and on the computer uses as a camera. | `Phone app camera` |
+| `obs-virtual` | The virtual camera of OBS Studio. | `OBS virtual camera` |
+| `v4l2loopback` | A virtual camera of v4l2loopback on Linux. | `Virtual camera (v4l2loopback)` |
+| `gige-vision` | A GigE Vision camera on the network. | `GigE Vision camera` |
+
+**USB controller.** From 1.13.0, a `usb-controller` item gives the camera load that one USB host
+controller held in the run ([ADR-E4S8](decisions/entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md)). skellycam gives these items.
+
+- `capacity` is a list of at most 8 objects, one for each load that the package tried. Each
+  object has `cameras` (an integer of 1 or more: the count of cameras on the controller), `mode`
+  (the capture mode of each camera, in the form of the type `mode` of [5.9](#59-failure-facts))
+  and `fps_held` (the lowest frame rate of a camera in the trial, a number of 0 or more with one
+  decimal place).
+- `result` is `pass` when each load that the package planned held its frame rate, `partial` when
+  some loads held, and `fail` when no load held.
+- A camera check that fails names the controller of the camera in the fact `controller`
+  ([5.9](#59-failure-facts)).
+
+**Platform.** From 1.13.0, a `platform` item gives the result of the checks of freemocap that depend
+on the OS and not on a device, for example the install and the start of the app. A run has at most
+one. freemocap gives it. Its evidence key is the OS key ([7.5](#75-evidence-of-a-platform-a-codec-and-a-usb-controller))
+([ADR-E4S8](decisions/entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md)).
+
 The results of an item:
 
 - `partial`: some checks of the item passed. Other checks could not run, or failed in a way that
@@ -810,7 +886,8 @@ The results of an item:
   component is not installed on the system, for example Blender. Only a `component` item can have
   `not-installed`. The reason `declined` tells that the person declined each setup that the checks
   of the item need, so no check of the item ran ([2.6](#26-the-plan-function), "Setups"). An `ep`,
-  `gpu-jpeg`, `camera` or `component` item can have `declined`. When a check of the item ran, the
+  `gpu-jpeg`, `codec`, `camera`, `usb-controller`, `platform` or `component` item can have
+  `declined`. When a check of the item ran, the
   item does not have `declined`
   ([ADR-T3BD](decisions/entries/T3BD-format-1-9-0-skipped-reason-declined.md)).
 
@@ -824,7 +901,9 @@ A `gate` does not change the result of its item. An item with the result `partia
   items ([3.6](#36-example-skellytracker)). skellycam gives the `camera` items. Each package that
   measures a benchmark gives its `benchmark` items. Each package that checks a component gives its
   `component` items, for example skellytracker for the MediaPipe library and freemocap for the
-  checks of its own module.
+  checks of its own module. From 1.13.0, skellytracker gives the `codec` items that decode,
+  skellycam gives the `codec` items that encode and the `usb-controller` items, and freemocap gives
+  the `platform` item.
 - A `gpu-jpeg` item has the same `name` and `device` as its `ep` item.
 - The `name` of an item is equal to the `module` of each check of the tested part
   ([3.4](#34-check)).
@@ -880,6 +959,30 @@ Example: `{"code": "camera-wedged", "values": {"camera": "Logitech C922"}}`. The
   to `name`. Rule 7 applies to each other field of the item.
 - The relay checks the form of `test_media`. The issue does not show it
   ([ADR-9FHP](decisions/entries/9FHP-format-1-6-0.md)).
+
+### 3.10 The OS key
+
+From 1.13.0, `host.os.key` ([3.3](#33-host)) is a short key of the OS and of the CPU architecture.
+skellycertify keys the evidence of a `platform` item and of a `usb-controller` item, and the
+failure state, by it. Each writer makes the key with these rules, so two packages on one system
+give the same key ([ADR-E4S8](decisions/entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md)):
+
+- The key is `<id>-<version>-<arch>`, in lower case. It matches
+  `^[a-z0-9][a-z0-9._-]{0,31}-[a-z0-9][a-z0-9._]{0,31}-(x86_64|arm64)$`. `<id>` can hold `-`, and
+  `<version>` cannot. So a reader splits the key from the right.
+- Windows: `<id>` is `windows`. `<version>` is `11` when the build number is 22000 or more, else
+  `10`.
+- macOS: `<id>` is `macos`. `<version>` is the major version, for example `15`.
+- Linux: `<id>` is the `ID` of `/etc/os-release`. `<version>` is its `VERSION_ID`, with each `-`
+  replaced by `_`, or `rolling` when the file has no `VERSION_ID`, for example on Arch Linux.
+- `<arch>` is `x86_64` for `x86_64`, `AMD64`, `amd64` and `x64`. It is `arm64` for `arm64`,
+  `ARM64` and `aarch64`. For another architecture, the key is `null`.
+- The feature release and the build stay out of the key, for example `24H2` or `15.2`. `os.label`
+  and `os.build` keep them.
+- When the writer cannot read a part, the key is `null`.
+
+Examples: `windows-11-x86_64`, `macos-15-arm64`, `ubuntu-24.04-x86_64`, `fedora-41-x86_64` and
+`arch-rolling-x86_64`.
 
 ## 4. The report file
 
@@ -959,7 +1062,7 @@ line between two parts:
      has the word `incomplete` directly before the validity text, for example
      `… · full run · incomplete · not valid as evidence: interrupted`.
 3. The system, as a list. The writer prints it one time for the whole file: `- OS: …`, `- CPU: …`,
-   `- RAM: …`. It has no `- GPU:` line. It is never one list for each module. Each value comes from
+   `- RAM: …` and, from 1.13.0, `- Recording disk: …`. It has no `- GPU:` line. It is never one list for each module. Each value comes from
    the first module in `modules` whose `host` has that key. The values are display names (see
    below). A line is absent when no module has its key.
 4. The GPU table: `| GPU | Module | Result |`. In this table, `Module` means the tested part (an EP or
@@ -993,6 +1096,11 @@ line between two parts:
    row for each `component` item, in the order of `modules`, then of `summary`. `Module` is the
    `name` of the item. `Result` uses the display words of the GPU table
    ([ADR-VV80](decisions/entries/VV80-format-1-5-0.md)).
+   - From 1.13.0, a `platform`, `codec` or `usb-controller` item also gets a row in this table, and
+     the table exists when a module has one of them. `Module` is the `name` of the item. For a
+     `codec` item with a `device`, it is `<name> on <GPU>`, with the display name of the GPU of the
+     GPU table. For a `usb-controller` item, it is `USB controller vvvv:dddd`, with its `device`
+     ([ADR-E4S8](decisions/entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md)).
 7. The cameras: a table `| Camera | Result |` with one row for each `camera` item. When no module
    has a `camera` item, this part is the line `Cameras: not checked on this system.`
 8. The checks that did not pass: the line `Checks that did not pass:` and a table
@@ -1056,6 +1164,9 @@ change. A writer shortens a name only for the Markdown:
   `64 GB`. A VRAM of less than 1 GB is not shown in the `GPU` cell.
 - OS: `os.label` without the edition words `Home` and `Pro`. Example: `Windows 11 Home 26H2` →
   `Windows 11 26H2`.
+- Recording disk: the `kind` as `NVMe`, `SSD`, `HDD`, `USB disk`, `network disk` or `unknown`,
+  then `, ` and `write_mib_s` with ` MiB/s`, for example `NVMe, 1450 MiB/s`. With no
+  `write_mib_s`, the kind alone. The line is absent when no module has `recording_disk`.
 - A four-part number in a value, for example `2.1.0.5`: each dot becomes a space, so
   `2 1 0 5`. Rule 20 of [section 6](#6-privacy-rules) gives the rule.
 
@@ -1226,6 +1337,8 @@ Each package owns its other reason codes. This repository does not own them.
   the package that owns the code, also when an app writes the file
   ([ADR-MC3T](decisions/entries/MC3T-format-1-12-0-readable-reasons-of-checks-that-did-not-pass.md)).
 - The package must add a code to the list in the same commit that adds the code to its checks.
+- From 1.13.0, the template file of the package ([5.10](#510-failure-descriptions)) is this list.
+  A package can keep its old list until it writes the template file.
 - [Section 9](#9-packages) gives the place of the list of each package.
 
 ### 5.5 How a package adds a check
@@ -1346,6 +1459,9 @@ Each package keeps one list of all its check names
   characters of the alphabet of a check name ([3.4](#34-check)), `:` included. A name must not be
   one placeholder alone. Each name has a fixed part.
 - A new check goes into the list before its code, or in the same commit.
+- From 1.13.0, an entry can have `failure_facts`: a list of the failure facts
+  ([5.9](#59-failure-facts)) that the check can write. The package tests that each key of `facts`
+  that a run writes is in the list of its entry ([ADR-P5TB](decisions/entries/P5TB-format-1-13-0-failure-facts.md)).
 - The package must have two tests. First, each check name that a run writes matches an entry of the
   list. Second, each entry is known to the code of the package, or the list marks it as not built.
 
@@ -1401,6 +1517,57 @@ information ([2.7](#27-the-two-levels), "Aims";
    or a USB camera. The entry of the check in the list of check names
    ([5.7](#57-the-list-of-check-names-of-a-package)) gives its device classes. The check does not
    run on a device of another class, and the report has no row of it for that device (rule 1).
+9. **Failure facts.** From 1.13.0, a check with the result `fail` writes the facts of rules 3 and 4
+   in `facts`, with the names of [5.9](#59-failure-facts): for example `error`, `hresult`,
+   `errno`, `code` and `failed_index`. It does not write them in `numbers`. `numbers` keeps the
+   measurements. A reader of an older report reads these facts from `numbers` or `details`
+   ([ADR-P5TB](decisions/entries/P5TB-format-1-13-0-failure-facts.md)).
+
+### 5.9 Failure facts
+
+From 1.13.0, a check or a section with the result `fail` can have `facts` ([3.4](#34-check)). The
+facts tell why the check failed, in a form that skellycertify can group and compare ([ADR-P5TB](decisions/entries/P5TB-format-1-13-0-failure-facts.md)).
+
+- The word list of the facts is [`failure-facts.toml`](failure-facts.toml). skellyspecs owns it.
+  Each key of `facts` is a fact of this list. A new fact needs a change of the list, a decision
+  entry and a minor step of this format.
+- `facts` has at most 16 keys. It holds no free text. Each value has the type of its fact in the
+  list:
+
+| Type | Form |
+|---|---|
+| `word` | A string with the pattern of a reason code ([5.2](#52-reason-codes)). |
+| `symbol` | A fixed name of an API call: `^[A-Za-z_][A-Za-z0-9_.:]{0,79}$`. |
+| `integer` | An integer from -9223372036854775808 to 9223372036854775807. |
+| `uint32` | An integer from 0 to 4294967295. |
+| `index`, `mib` | An integer of 0 or more. |
+| `pci-id` | A PCI vendor id and device id in lower-case hex: `^[0-9a-f]{4}:[0-9a-f]{4}$`. |
+| `mode` | A capture mode: `^\d{1,5}x\d{1,5}@\d{1,3}(\.\d{1,3})?/[A-Za-z0-9 ]{4}$`, for example `1920x1080@60/MJPG`. |
+| `usb-link` | A word of `usb_link_words` of the list. |
+| `driver` | A word of `driver_stack`, a space and a driver version of the pattern of that stack ([3.3](#33-host)), for example `rocm 6.4.1`. |
+| `words` | A list of at most 16 values of the type `word`. |
+| `names` | A list of at most 32 base names of files, each `^[A-Za-z0-9][A-Za-z0-9._+-]{0,79}$`. The package writes only names from a fixed list of its own. |
+
+- The entry of the check in the list of check names gives the facts that the check can write
+  ([5.7](#57-the-list-of-check-names-of-a-package)).
+- The facts obey the privacy rules of [section 6](#6-privacy-rules). A name of the type `names` has
+  no path.
+- The relay refuses a key that is not in the list, a value of another form and a `facts` on a check
+  whose result is not `fail`.
+
+### 5.10 Failure descriptions
+
+From 1.13.0, skellycertify and the certify job of each package write the description of a failure
+issue from fixed templates. [failure-text.md](failure-text.md) gives the template file of a package,
+its placeholders, the text rules and the checker ([ADR-8Q3X](decisions/entries/8Q3X-failure-text-templates-and-the-ste-check.md)).
+
+- Each package keeps one template file with one entry for each of its reason codes. The CI of the
+  package refuses a code with no entry.
+- The entries of the common codes of [5.3](#53-common-reason-codes) are in
+  [`common-templates.toml`](common-templates.toml). A new common code of a check or a section needs
+  its entry in the same commit.
+- A placeholder takes its value only from a fixed table or from the failure state of
+  skellycertify. No text of a report goes into a description.
 
 ## 6. Privacy rules
 
@@ -1475,6 +1642,9 @@ These rules apply to the writer. A test of the writer can check them. A reviewer
        text, or when the filter leaves no character (for example `!!! ###`). A product text that
        holds the user name or the host name of the system is refused (rule 12)
        ([ADR-W2TK](decisions/entries/W2TK-camera-name-when-the-product-text-is-empty.md)).
+
+    From 1.13.0, a camera whose `source` ([3.7](#37-summary)) is not `usb` has the class text of
+    its source as its name. Sources 1 to 5 do not apply to it.
 
     The relay cannot find a first name, so this rule is a duty of the writer.
 
@@ -1599,6 +1769,22 @@ The definition must obey these constraints:
 Camera evidence comes later, as its own record type. Its key is the camera model (the USB VID:PID
 and the product text, [3.7](#37-summary)), the capture backend and the OS
 ([ADR-ABF7](decisions/entries/ABF7-format-1-13-0-camera-model-by-usb-id-and-product-text.md)). Camera evidence is not part of an EP row.
+From 1.13.0, the key also has the `source` of the camera, and the OS is the OS key
+([3.10](#310-the-os-key)). For a camera whose `source` is not `usb`, the source replaces the camera
+model ([ADR-E4S8](decisions/entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md)).
+
+### 7.5 Evidence of a platform, a codec and a USB controller
+
+From 1.13.0, skellycertify keys the evidence of the new items of [3.7](#37-summary) like this
+([ADR-E4S8](decisions/entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md)):
+
+| Item | Key |
+|---|---|
+| `platform` | The OS key ([3.10](#310-the-os-key)). |
+| `codec` | `codec`, `direction`, `implementation`, `device`, the driver of that GPU (`driver_stack` and `driver_version`) and the OS key. |
+| `usb-controller` | `device` and the OS key. |
+
+A key with an OS key of `null` gives no evidence row.
 
 ## 8. Versioning of the format
 
@@ -1636,6 +1822,22 @@ list of known cameras of rule 16 can key an entry by the USB id and the product 
 camera evidence ([7.4](#74-camera-evidence)) adds the product text. This is a minor change: it adds
 an optional field. A report of 1.12.0 or earlier keys a camera model by the USB id alone
 ([ADR-ABF7](decisions/entries/ABF7-format-1-13-0-camera-model-by-usb-id-and-product-text.md)).
+
+1.13.0 also adds these optional fields and groups. Each is a minor change ([ADR-E4S8](decisions/entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md)):
+
+- `host.os.key` and `host.os.distro` ([3.3](#33-host)). The OS key ([3.10](#310-the-os-key)) is
+  one key that each writer makes with the same rule.
+- `driver_stack` on each item of `host.gpus`, with a fixed pattern of `driver_version` for each
+  stack ([3.3](#33-host), "Driver of a GPU").
+- `host.recording_disk`: the kind of the disk and its write speed.
+- The groups `codec`, `usb-controller` and `platform` of [3.7](#37-summary), and `source` on a
+  `camera` item. `gpu-jpeg` stays until 2.0.0. Then `codec` replaces it.
+- The evidence keys of the new items ([7.5](#75-evidence-of-a-platform-a-codec-and-a-usb-controller)).
+
+It also adds `facts` on a check or a section that fails, with the word list of
+[5.9](#59-failure-facts), and `failure_facts` on an entry of the list of check names ([ADR-P5TB](decisions/entries/P5TB-format-1-13-0-failure-facts.md)).
+The text of a failure issue comes from the template files of [5.10](#510-failure-descriptions) and
+[failure-text.md](failure-text.md) ([ADR-8Q3X](decisions/entries/8Q3X-failure-text-templates-and-the-ste-check.md)).
 
 #### 1.12.0
 
