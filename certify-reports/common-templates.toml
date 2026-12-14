@@ -1,0 +1,81 @@
+# The template file of the common reason codes of report-format.md 5.3 (failure-text.md, ADR-8Q3X).
+#
+# skellyspecs owns these codes, so this repository keeps their entries. Each code of a check or a
+# section in the table of 5.3 has an entry. `uv run pytest tools/tests` refuses a code of that table
+# with no entry. The `text` of each entry is the text for the person of 5.3.
+
+format = "skellycertify.templates/1.0.0-alpha.1"
+package = "skellyspecs"
+names = []
+checks = {}
+
+[codes.timed-out]
+meaning = "The check ran longer than its time limit."
+results = ["fail"]
+text = "The check took longer than its time limit."
+summary = "The {check_text} check of {package} takes longer than its time limit on {os_name}."
+affects.all = "This failure occurs with all drivers seen so far."
+affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
+fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.crashed]
+meaning = "The child process ended with no result, or ended with an error after its result."
+results = ["fail"]
+text = "The check stopped with an error."
+summary = "The {check_text} check of {package} stops with an error on {os_name}."
+affects.all = "This failure occurs with all drivers seen so far."
+affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
+fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.bad-output]
+meaning = "The child process gave output that is not a result."
+results = ["fail"]
+text = "The check gave a result that cannot be read."
+summary = "The {check_text} check of {package} gives a result that cannot be read on {os_name}."
+affects.all = "This failure occurs with all drivers seen so far."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.hung-at-exit]
+meaning = "The child process did not end after its result. The package stopped it."
+results = ["fail"]
+text = "The check did not close after it finished."
+summary = "The {check_text} check of {package} does not close after it finishes on {os_name}."
+affects.all = "This failure occurs with all drivers seen so far."
+fix.none = "No workaround is known. The result of the check is still correct."
+
+[codes.cancelled]
+meaning = "The caller set `cancel`."
+results = ["not-run"]
+text = "The run was cancelled before this check ended."
+
+[codes.gpu-busy]
+meaning = "The package refused the run because a pipeline holds the GPU."
+results = ["not-run"]
+text = "Another task used the GPU."
+
+[codes.cameras-busy]
+meaning = "The package refused the run because it cannot get the cameras."
+results = ["not-run"]
+text = "Another app used the cameras."
+
+[codes.interrupted]
+meaning = "The app or the process of the package ended before the run ended."
+results = ["not-run"]
+text = "The run stopped before it ended."
+
+[codes.not-selected]
+meaning = "The person or the caller did not select the check."
+results = ["not-run"]
+text = "This check was not selected for the run."
+
+[codes.not-built]
+meaning = "The check does not exist in this version of the package yet."
+results = ["not-run"]
+team_note = true
+
+[codes.over-budget]
+meaning = "The check did not run because the time limit of the level was used up."
+results = ["not-run"]
+text = "The time limit of the run ended before this check."
