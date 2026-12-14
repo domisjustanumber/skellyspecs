@@ -1,4 +1,4 @@
-"""Every relative link in each `AGENTS.md`, `decisions/`, `.claude/skills/` and doc folder resolves, except in the skipped folders."""
+"""Every relative link in each `AGENTS.md`, `decisions/`, `.agents/skills/` and doc folder resolves, except in the skipped folders."""
 
 import shutil
 import subprocess
@@ -125,7 +125,7 @@ def test_decision_logs_in_any_folder_are_checked_and_pinned(tmp_path: Path) -> N
 
 
 def test_the_doc_paths_of_kit_toml_are_covered(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(check_links, "DOC_PATHS", (".claude/skills/", "model-sidecars/", "README.md"))
+    monkeypatch.setattr(check_links, "DOC_PATHS", (".agents/skills/", "model-sidecars/", "README.md"))
     (tmp_path / "README.md").write_text("[gone](gone.md)\n", encoding="utf-8")
     (tmp_path / "OTHER.md").write_text("[gone](gone.md)\n", encoding="utf-8")
     for folder in ("model-sidecars", "specs"):
@@ -155,3 +155,15 @@ def test_files_that_git_ignores_are_skipped(tmp_path: Path) -> None:
             (tmp_path / folder / name).write_text("[gone](gone.md)\n", encoding="utf-8")
     log = tmp_path / "ui" / "decisions"
     assert markdown_files(tmp_path) == [log / "AGENTS.md", log / "x.md"]
+
+
+def test_a_link_into_the_untracked_claude_skills_folder_is_an_error(tmp_path: Path) -> None:
+    for folder in (".agents", ".claude"):
+        (tmp_path / folder / "skills/one").mkdir(parents=True)
+        (tmp_path / folder / "skills/one/SKILL.md").write_text("# One\n", encoding="utf-8")
+    doc = tmp_path / "decisions/entries/A.md"
+    doc.parent.mkdir(parents=True)
+    doc.write_text("[a](../../.agents/skills/one/SKILL.md)\n[b](../../.claude/skills/one/SKILL.md#one)\n", encoding="utf-8")
+    errors = check_file(doc, tmp_path)
+    assert len(errors) == 1
+    assert errors[0].startswith("decisions/entries/A.md:2: git does not track .claude/skills")

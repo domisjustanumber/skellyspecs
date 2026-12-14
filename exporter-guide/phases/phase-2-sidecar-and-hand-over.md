@@ -19,7 +19,7 @@ entries of this phase.
 
 1. **Inputs.** Get the inputs of the workflow
    ([Inputs](../../model-sidecars/model-addition-workflow/README.md#inputs)) and of the skill
-   ([Inputs](../../.claude/skills/author-sidecar/SKILL.md#inputs)): the upstream inference
+   ([Inputs](../../.agents/skills/author-sidecar/SKILL.md#inputs)): the upstream inference
    config, the upstream pre- and postprocessing code, one reference output of the upstream library,
    the keypoint convention when the registry does not have it, the license of the weights and the
    training configs, and for a `simcc` model a labelled validation set for the
@@ -36,13 +36,13 @@ entries of this phase.
    new version of it. Read the open
    [re-export requests](../../model-sidecars/model-addition-workflow/hand-over.md#re-export-requests).
 3. **Intake.** Do steps 1 to 4 of the skill
-   [`author-sidecar`](../../.claude/skills/author-sidecar/SKILL.md#procedure).
+   [`author-sidecar`](../../.agents/skills/author-sidecar/SKILL.md#procedure).
    - Step 1 of the skill asks: "run this workflow only when the user asks". The user asks by the
      scope of phase 1.
    - Step 3 of the skill runs the batch-conversion check. Do the safety check first. Then run
      `batch` ([Commands](../features/sidecars.md#commands)). Your writer code writes input B.
 4. **Sidecar and parity.** When no row is blocking, do step 5 of the skill
-   [`author-sidecar`](../../.claude/skills/author-sidecar/SKILL.md#step-5-write-and-check-the-sidecar),
+   [`author-sidecar`](../../.agents/skills/author-sidecar/SKILL.md#step-5-write-and-check-the-sidecar),
    with these exporter additions:
    - The ONNX host of the parity run is the package of skellytracker
      ([The ONNX host](../features/sidecars.md#the-onnx-host)).
@@ -56,16 +56,16 @@ entries of this phase.
      ([Reference files](../features/sidecars.md#reference-files)).
    - Do the opset and GPU placement check (skill step 5, item 13).
 5. **Proposals.** When a row is blocking, or row G6b is `gap`, do step 6 of the skill
-   [`author-sidecar`](../../.claude/skills/author-sidecar/SKILL.md#step-6-hand-over-each-near-miss-and-gap)
+   [`author-sidecar`](../../.agents/skills/author-sidecar/SKILL.md#step-6-hand-over-each-near-miss-and-gap)
    and the exporter procedure of
-   [`propose-sidecar-change`](../../.claude/skills/propose-sidecar-change/SKILL.md#procedure-in-an-exporter-repo).
+   [`propose-sidecar-change`](../../.agents/skills/propose-sidecar-change/SKILL.md#procedure-in-an-exporter-repo).
    - Before each `fill`, do the safety check. Give `fill` only the `reference/` folder of the same
      payload.
    - A `skellytracker.patch` applies only from the 2.0.0 pre-release
      ([Patches](../../model-sidecars/model-addition-workflow/hand-over.md#patches)).
    - Do not write a sidecar with proposed fields.
 6. **Reference implementations and final verdict.** Do steps 7 and 8, item 1, of the skill
-   [`author-sidecar`](../../.claude/skills/author-sidecar/SKILL.md#step-7-prepare-the-reference-implementations).
+   [`author-sidecar`](../../.agents/skills/author-sidecar/SKILL.md#step-7-prepare-the-reference-implementations).
    With the package as the ONNX host, the list of step 7 is empty.
 7. **Pack.** For each bundle, write the fields file
    ([Pack a version](../../model-sidecars/model-addition-workflow/hand-over.md#pack-a-version)).

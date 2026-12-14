@@ -21,7 +21,8 @@ the rules for a change to a log.
    `README.md`. An `evidence` entry goes in `evidence.md`. A `proposed` entry goes in the Proposed
    table of `README.md`. Each other status goes in `historical.md`.
 5. Apply the [Rules](#rules) to each status change, absorb and edit.
-6. Run `uv run python tools/check_decision_log.py`. It must print no error.
+6. Run `uv run python tools/check_decision_log.py`. It must print no error. When it prints a
+   warning about a limit, read [SIZE-LIMITS.md](SIZE-LIMITS.md) and apply it.
 <!-- /kit -->
 
 ## Rules
@@ -40,21 +41,24 @@ the rules for a change to a log.
   four edits apply from the first push.
 - An absorb document is one of these: the root or a nested `AGENTS.md`, the skills, the normative
   documents, the Rules of the index with [template.md](../../../decisions/template.md), and the
-  docstring of a tool in `tools/` for the rules that it checks. The normative documents of this
-  repository are these: `README.md`, `recording-files/README.md`, `recording-files/SPEC.md` with its normative parts `recording-files/parts/*.md`, `recording-files/conformance.md`, `recording-files/legacy-annex.md`, `recording-files/golden/README.md` and the files `recording-files/golden/*_CHOICES.md`. A test in `tools/tests/` or in the
+  docstring of a tool in `tools/` for the rules that it checks, or the header comment of a tool or a
+  test in a language with no docstrings. The normative documents of this
+  repository are these: `README.md`, `recording-files/README.md`, `recording-files/SPEC.md` with its normative parts `recording-files/parts/*.md`, `recording-files/conformance.md`, `recording-files/legacy-annex.md`, `recording-files/golden/README.md`, the files `recording-files/golden/*_CHOICES.md`, `certify-reports/report-format.md` and `certify-reports/failure-text.md`. A test in `tools/tests/` or in the
   tests of the package is a tool here: its docstring states the rules that it checks.
   `pyproject.toml` is an absorb document for a rule that a test checks. Its `absorbed into` link
   stands beside the link of that test. An accepted entry is absorbed when the absorb
   documents together state all of its rules. Open work of the entry does not stop the absorb when
   `open-work.md` states that work in full. A link to the entry is not
-  enough.
+  enough. A complete one-off action, or a rule with an end date that has passed, needs no absorb
+  text. An entry that holds such an item and also lasting rules is absorbed when the absorb
+  documents state its lasting rules.
 - A normative document is binding text. Read each normative document that applies to your task.
   Absorb an accepted entry into a heading of a normative document only after you check, entry by
   entry, that the document states each rule of that entry.
-- Absorb at landing. The commit group that writes or lands an entry, or that writes the rules of an
-  entry into the absorb documents, absorbs the entry in its last commit when the absorb documents
-  state all of its rules. This applies in each log, in each skill and without a skill. If an absorb
-  document does not state a rule, the entry stays `accepted`. Do not ask the user.
+- Absorb at landing. The commit group that lands an accepted entry writes each of its rules into an
+  absorb document. Its last commit absorbs the entry. This applies to each landing, with a skill or
+  without one. Do not ask the user. The entry stays `accepted` only when a rule has no absorb
+  document in this repository. Its status paragraph then names that rule.
 - The status `absorbed into` has one link for each heading that states a rule of the entry. Link a
   heading one time, also when it states two or more rules. Link a file with no anchor only when the
   rule is not under a heading, for example in a tool docstring or a YAML file. When the status
@@ -82,15 +86,10 @@ the rules for a change to a log.
   and the full-SHA permalinks. A tool is the source of a rule that it checks.
 - A consolidation entry states the rules that stay from a group of entries, and it supersedes each
   entry of the group. It changes no decision.
-- When the read path or an index is at 90% of its limit or more, first absorb each accepted entry whose rules
-  the absorb documents state. Then
-  write each rule that no absorb document states in the absorb document where it belongs, and
-  absorb its entry.
 - A commit that only makes a workflow, skill, template or tool copy agree with a landed entry
   cites that entry. It needs no entry of its own. A new rule is not a copy.
-- Put long evidence in a tracked file in `evidence/` of the log folder, and link to it. A PR that raises a limit
-  of `tools/check_decision_log.py`, in the tool or in `[check_decision_log]` of `kit.toml`, must add
-  an entry.
+- The size limits of the log, and what to do near them, are in [SIZE-LIMITS.md](SIZE-LIMITS.md).
+  Read it when `tools/check_decision_log.py` warns about a limit, and before a PR raises a limit.
 - Do not shorten the index row of an entry that you did not write.
 - An ID changes only on a `re-ID:` line of `tools/check_decision_log.py`, to the ID of a new `--new`
   run.

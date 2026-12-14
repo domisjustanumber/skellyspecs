@@ -25,7 +25,7 @@ root log.
   (skellytracker ADR-AD33). A new node type is a
   spec change.
 - A pipeline file or a node change comes through [Pipeline contributions](contributions.md). The
-  skill [`change-pipeline-spec`](../.claude/skills/change-pipeline-spec/SKILL.md) lands it
+  skill [`change-pipeline-spec`](../.agents/skills/change-pipeline-spec/SKILL.md) lands it
   (skellytracker ADR-271H).
 - An entry whose files are all in `tracker-pipelines/` goes in [`decisions/`](decisions/README.md). An
   entry with files in another module goes in the [root log](../decisions/README.md).

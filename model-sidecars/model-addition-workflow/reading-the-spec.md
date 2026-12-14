@@ -24,8 +24,8 @@ upstream PR merges. Then its branch is `development` ([ADR-71ZK](../../decisions
 | `../freemocap/skellyspecs/model-sidecars/inventory.yaml` | The provenance of each reference example. |
 | `../freemocap/skellyspecs/model-sidecars/templates/model-intake.md` | The template for phase 1. |
 | `../freemocap/skellyspecs/model-sidecars/templates/change-proposal.md` | The template for phase 2. |
-| `../freemocap/skellyspecs/.claude/skills/author-sidecar/SKILL.md` | The skill `author-sidecar`: the steps of phase 1 and of the reference-implementation step. |
-| `../freemocap/skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md` | The skill `propose-sidecar-change`: the steps of phase 2. |
+| `../freemocap/skellyspecs/.agents/skills/author-sidecar/SKILL.md` | The skill `author-sidecar`: the steps of phase 1 and of the reference-implementation step. |
+| `../freemocap/skellyspecs/.agents/skills/propose-sidecar-change/SKILL.md` | The skill `propose-sidecar-change`: the steps of phase 2. |
 | `../freemocap/skellyspecs/model-sidecars/model-addition-workflow/README.md` | The entry point of this workflow. |
 | `../freemocap/skellyspecs/exporter-guide/sidecars/README.md` | The sidecar part of the draft exporter guide: the rules that only an exporter needs, the block for the exporter `AGENTS.md` and the checkout steps. |
 | `../freemocap/skellytracker/decisions/` | The root decision log of skellytracker. |

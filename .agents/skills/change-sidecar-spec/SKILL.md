@@ -229,7 +229,7 @@ Do this procedure for step 2 of phase 3.
 17. If a model that needs the change is not in
     [Scope of this revision](../../../model-sidecars/changelog.md#scope-of-this-revision), add
     the model to the list (skellytracker ADR-6GE2).
-18. Search `.claude/skills/`, `model-sidecars/model-addition-workflow/`,
+18. Search `.agents/skills/`, `model-sidecars/model-addition-workflow/`,
     `model-sidecars/templates/`, `tools/` and `tools/tests/` for each field, value and rule ID
     that the content commit changes. Update each copy in this commit. Where a workflow file or a
     skill can link the home heading, link it in place of the value

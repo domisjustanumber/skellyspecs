@@ -6,7 +6,7 @@
 [`spec/parts/parquet-descriptor.md#structure-rules-and-writer-rules`](../../parts/parquet-descriptor.md#structure-rules-and-writer-rules),
 [`spec/legacy-annex.md#8-old-recordings-in-skellycam-and-freemocap`](../../legacy-annex.md#8-old-recordings-in-skellycam-and-freemocap),
 [`golden/G03_CHOICES.md#the-descriptor`](../../golden/G03_CHOICES.md#the-descriptor),
-[`.claude/skills/change-decision-log/SKILL.md#rules`](../../../.claude/skills/change-decision-log/SKILL.md#rules),
+[`.agents/skills/change-decision-log/SKILL.md#rules`](../../../.agents/skills/change-decision-log/SKILL.md#rules),
 2026-11-17 (commit to main; was accepted, 2026-11-16 (user; questions Q121 and Q125 to Q129 of round 3 of the review
 of the golden folders)).
 
@@ -50,3 +50,4 @@ See [open-work.md](../open-work.md).
 _Edited 2026-11-23 (commit to main): link repair._
 
 _Edited 2026-11-23 (commit to main): rename._
+_Edited 2026-12-14 (this PR): link repair._
