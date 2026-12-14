@@ -1,6 +1,6 @@
 # E4S8 — Format 1.13.0: the platform, codec and USB controller items, the OS key, the GPU driver stack and the recording disk
 
-**Status:** accepted, 2026-12-14 (user; answers Q1, Q5 to Q10 of the task "Add the certification
+**Status:** absorbed into [`report-format.md` 3.3](../../report-format.md#33-host), [3.7](../../report-format.md#37-summary), [3.10](../../report-format.md#310-the-os-key), [4.2](../../report-format.md#42-layout), [6](../../report-format.md#6-privacy-rules), [7.5](../../report-format.md#75-evidence-of-a-platform-a-codec-and-a-usb-controller), [8](../../report-format.md#8-versioning-of-the-format), 2026-12-14 (#2). Accepted 2026-12-14 (user; answers Q1, Q5 to Q10 of the task "Add the certification
 report format changes to skellyspecs").
 
 ## Decision

@@ -1,6 +1,6 @@
 # P5TB — Format 1.13.0: failure facts from one word list
 
-**Status:** accepted, 2026-12-14 (user; answers Q3 and Q4 of the task "Add the certification report
+**Status:** absorbed into [`report-format.md` 3.4](../../report-format.md#34-check), [5.7](../../report-format.md#57-the-list-of-check-names-of-a-package), [5.8](../../report-format.md#58-what-a-check-writes), [5.9](../../report-format.md#59-failure-facts), 2026-12-14 (#2). Accepted 2026-12-14 (user; answers Q3 and Q4 of the task "Add the certification report
 format changes to skellyspecs").
 
 ## Decision
