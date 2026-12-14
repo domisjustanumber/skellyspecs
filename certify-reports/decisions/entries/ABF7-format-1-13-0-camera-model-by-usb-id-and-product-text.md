@@ -1,6 +1,7 @@
 # ABF7 — Format 1.13.0: the camera model is the USB id and the product text
 
-**Status:** proposed, 2026-12-14 (agent, from the request of the user of 2026-12-14).
+**Status:** accepted, 2026-12-14 (user: "yes, accept ABF7", in the session of this repository). Proposed
+2026-12-14 (agent, from the request of the user of 2026-12-14).
 
 ## Decision
 
