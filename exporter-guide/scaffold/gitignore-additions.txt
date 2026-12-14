@@ -1,5 +1,5 @@
 # Exporter lines (exporter guide, phase 1, step 5). Append them after the kit lines of .gitignore.
-# The kit lines already hold plans/, .claude/* and the secret files.
+# The kit lines already hold plans/, .claude/ and the secret files.
 
 # Exported files. The ONNX files never go into git or into a bundle.
 *.onnx

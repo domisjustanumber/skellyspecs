@@ -20,6 +20,7 @@ and their rules. This page gives only the exporter additions. For each other rul
 6. Do not copy a skill of skellytracker into the exporter. The block names the skills
    `author-sidecar` and `propose-sidecar-change` by their paths in the `skellyspecs` checkout.
 7. Keep `AGENTS.md` short. A procedure goes in this guide or in a kit skill, not in `AGENTS.md`.
+   The skills of the kit are in `.agents/skills/`.
 
 ## Decision log
 
@@ -39,7 +40,7 @@ The kit gives the log in `decisions/`, its rules, its first entry and the check
 | Phase and step | Entry |
 |---|---|
 | 1, step 4 | The scope: the families, sizes, precisions, the upstream library and the target EP keys. |
-| 1, step 5 | The kit commit and the answers of the user to the kit questions. |
+| 1, step 5 | The kit version and the kit commit, the skipped units, and the answers of the user to the kit questions. |
 | 1, step 7 | The dependency on skellytracker (the path source and the checkout commit), and the folder names of the repository. |
 | 2, step 1 | The source of each family ([Source of a family](environment.md#source-of-a-family)), and the environments with their versions. |
 | 2, step 4 | Each graph change that the user decided ([Graph review](graph-review.md#procedure)). |

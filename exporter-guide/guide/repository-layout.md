@@ -10,7 +10,8 @@ in your decision log.
 
 | Folder | Content |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md`, `decisions/`, `tools/`, `.claude/skills/` | From the bootstrap kit ([Phase 1: bootstrap](../phases/phase-1-bootstrap.md)) |
+| `AGENTS.md`, `CLAUDE.md`, `CITATIONS.md`, `kit.toml`, `decisions/`, `tools/`, `.agents/skills/` | From the bootstrap kit ([Phase 1: bootstrap](../phases/phase-1-bootstrap.md)) |
+| `.claude/skills/` | A link to `.agents/skills/`, or a copy on Windows. `tools/link_skills.py` of the kit makes it. Git ignores it. Do not edit it. |
 | `research/` | The research module of the kit, with its log `research/decisions/` ([Kit values](../scaffold/kit-values.md#questions-of-the-kit)) |
 | `<package>/` | The Python package of the exporter. Its name is the `source.name` of each sidecar ([`source` and hashes](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#source-and-hashes)). |
 | `<package>/families/<family>/` | The adapter of one family: the export of the upstream model, the graph changes that the user approved, and the values that the writer needs |

@@ -23,6 +23,8 @@ These entries are `accepted`.
 | [7JSR](entries/7JSR-one-pin-of-each-checkout-for-a-pass.md) | One skellytracker commit and one `skellyspecs` commit (the package pin) for a pass; clean checkouts before each run | accepted |
 | [D628](entries/D628-the-block-records-only-the-skellyspecs-commit.md) | The block for the exporter `AGENTS.md` records only the `skellyspecs` commit; the records of a run give the two commits of TS5F | accepted |
 | [8EAB](entries/8EAB-corrections-of-the-guide-from-a-review.md) | Reinstall skellytracker after the checkout moves; the graph review reads each exported batch; EP packs in phase 2a; "workflow phase"; root-only ignore lines | accepted |
+| [K7FR](entries/K7FR-the-guide-uses-the-layout-of-kit-1-0-0.md) | The guide uses the layout of kit 1.0.0 (`repo-kit/`, `.agents/skills/`); an exporter skips four groups of kit units | accepted |
+
 ### Proposed
 
 These entries wait for a decision of the user. Section is `none`.

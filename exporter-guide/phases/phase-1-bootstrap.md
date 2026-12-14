@@ -4,8 +4,8 @@ Do this phase first. It makes the repository, the agent files, the decision log,
 checks and the toolchain that phase 2 needs. It installs no upstream library, no execution-provider
 pack, no dataset and no scorer.
 
-Inputs: the skellytracker checkout `../freemocap/skellytracker`, a local checkout of the bootstrap
-kit (freemocap/project, folder `agents-and-adr-process/`), and the answers of the user.
+Inputs: the skellytracker checkout `../freemocap/skellytracker`, the bootstrap kit on GitHub
+(folder `repo-kit/`, kit version 1.0.0-alpha.0 or later), and the answers of the user.
 
 Outputs: a repository on its branch with the kit files, a decision log with its first entries, a
 `pyproject.toml` that takes skellytracker, and one commit. Nothing is pushed.
@@ -29,10 +29,14 @@ Outputs: a repository on its branch with the kit files, a decision log with its 
      what to do with them.
    - Record the repository name, the branch, the date, the skellyspecs commit of the spec text and
      the skellytracker commit of the package in the progress file.
-4. **Scope.** Ask the user for the path of the kit checkout and the kit commit. Today the kit is
-   not on the default branch of freemocap/project
-   ([known open items](../sidecars/known-open-items.md#open-items-of-this-guide)). Read
-   `agents-and-adr-process/README.md` of the kit at that commit, read-only. Then write a scope
+4. **Scope.** Ask the user for the kit commit. The kit is in the repository
+   [domisjustanumber/project](https://github.com/domisjustanumber/project)
+   ([known open items](../sidecars/known-open-items.md#open-items-of-this-guide)). Propose the
+   newest commit, which this command gives:
+   `git ls-remote https://github.com/domisjustanumber/project refs/heads/dom/agents-and-adr-kit`.
+   Read the kit README at that commit:
+   `https://github.com/domisjustanumber/project/blob/<kit commit>/repo-kit/README.md`. **Stop** if the
+   commit has no folder `repo-kit/`: this guide does not describe an older kit. Then write a scope
    proposal in the progress file:
    - each family, its sizes and its precisions (`fp32`, `fp16`). For a family that skellytracker
      already ships, also list the sizes of the package sidecar and each size that a built-in
@@ -42,20 +46,36 @@ Outputs: a repository on its branch with the kit files, a decision log with its 
      ([Opset and GPU placement](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#opset-and-gpu-placement));
    - the items of [known open items](../sidecars/known-open-items.md) that apply to your exporter;
    - the questions of the bootstrap kit, each with the proposed answer of
-     [kit values](../scaffold/kit-values.md).
+     [kit values](../scaffold/kit-values.md#questions-of-the-kit);
+   - the units of the kit that the exporter skips
+     ([Skipped units](../scaffold/kit-values.md#skipped-units)).
 
-   **Stop.** The user approves the scope and answers each kit question. Use the default of a kit
-   question only when the user tells you to.
+   **Stop.** The user approves the scope and the skipped units, and answers each kit question. Use
+   the default of a kit question only when the user tells you to.
 5. **Bootstrap kit.** Do each step of the heading "Procedure" of the kit README, at the kit
    commit of step 4, in its order, with these exporter additions:
-   - Copy each kit folder with `git -C <kit checkout> archive <kit commit> <kit folder> | tar -x`
-     and the `--strip-components` value of that folder, not with `cp -r`. The archive holds only
-     the tracked files of the kit commit. `cp -r` also copies ignored files, for example
-     `__pycache__/`.
-   - Replace the example path `../project` of the kit commands with the path of your kit checkout,
-     for example `../freemocap/project`.
-   - Take the values of the kit placeholders from [kit values](../scaffold/kit-values.md) and from
-     the answers of step 4.
+   - Copy each kit folder from the GitHub archive of the kit commit. You need no local copy of the
+     kit repository. Copy `repo-kit/root` into the root of the repository. Copy `repo-kit/module`
+     into `research/`, and then `repo-kit/research` into `research/`. The second copy replaces
+     `AGENTS.md` of the first:
+
+     ```sh
+     curl -sSfL -o <temporary folder>/kit.tar.gz https://github.com/domisjustanumber/project/archive/<kit commit>.tar.gz
+     tar -xzf <temporary folder>/kit.tar.gz --strip-components=3 project-<kit commit>/repo-kit/root
+     mkdir research
+     tar -xzf <temporary folder>/kit.tar.gz --strip-components=3 -C research project-<kit commit>/repo-kit/module
+     tar -xzf <temporary folder>/kit.tar.gz --strip-components=3 -C research project-<kit commit>/repo-kit/research
+     ```
+   - In the table `[sync]` of `kit.toml`, set `url = "https://github.com/domisjustanumber/project"`.
+   - Run each tool of the kit with `uv run --no-project --python 3.13.18 python tools/<tool>`. The
+     repository has no `pyproject.toml` before step 7.
+   - Remove each unit that the user skips, before the pull
+     ([Skipped units](../scaffold/kit-values.md#skipped-units)). The copy brings the files of all
+     units.
+   - Take the values of the kit placeholders from
+     [kit values](../scaffold/kit-values.md#placeholders) and from the answers of step 4.
+   - Pull with the commit of step 4: `tools/kit_sync.py pull <kit commit>`. The tool fetches the
+     kit from `url`. Without the commit, it takes the default branch, which has no kit.
    - Write the text of [project rules](../scaffold/agents-md-project-rules.md) in the project rules
      section of `AGENTS.md`.
    - Copy the fenced block of
@@ -67,8 +87,8 @@ Outputs: a repository on its branch with the kit files, a decision log with its 
    - Do the commit step of the kit procedure only in step 8 of this page.
 6. **Decision log.** The kit gives `decisions/` and its first entry. Add the entries of phase 1
    ([Decision log](../features/agent-files-and-decision-log.md#decision-log)). Get each ID with
-   `uv run --no-project --python 3.13.18 python tools/check_decision_log.py --new`. The repo has
-   no `pyproject.toml` before step 7, and the kit tools need only the standard library.
+   `uv run --no-project --python 3.13.18 python tools/check_decision_log.py --new`. The kit tools
+   need only the standard library.
 7. **Toolchain.** Make `pyproject.toml` from
    [`pyproject.phase1.toml`](../scaffold/pyproject.phase1.toml). Merge the tool block of the kit
    procedure into it. Replace `<version>`: `0.1.0` for a new exporter, or for a rebuild a version
@@ -81,7 +101,8 @@ Outputs: a repository on its branch with the kit files, a decision log with its 
    3. Run `git -C ../freemocap/skellytracker status --porcelain`. **Stop** if it lists a file that
       the sync wrote.
    4. Run `uv run python -c "import skellytracker"`. **Stop** if the import fails.
-   5. Run each check of the kit procedure. Each check must pass.
+   5. Run each check of the kit procedure. Each check must pass. Leave out a check of a unit that
+      the user skipped, for example `check_other_systems.py`.
    6. Make the folders of [Repository layout](../guide/repository-layout.md) that phase 2 needs
       first. Record the folder names in your decision log.
 8. **GitHub settings and commit.** Tell the user the GitHub settings of the kit procedure. Change
@@ -118,9 +139,9 @@ A rebuild builds an exporter again on a new branch with no history
 
 Phase 2 starts only when each statement is true:
 
-- The user approved the scope and answered each kit question.
+- The user approved the scope and the skipped units, and answered each kit question.
 - The placeholder search of the kit procedure finds nothing.
-- Each check of the kit procedure passes.
+- Each check of the kit procedure passes, without the checks of the skipped units.
 - `pyproject.toml` has `requires-python = "==3.13.18"`, skellytracker from the local checkout, an
   exact pin for each dependency, and no `onnxruntime*` dependency.
 - `import skellytracker` works in the exporter environment, and the checkout has no new file.
