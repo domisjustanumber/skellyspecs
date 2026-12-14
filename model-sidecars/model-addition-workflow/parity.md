@@ -84,9 +84,7 @@ Do these steps:
    quantity. Use the unit of that quantity, for example pixels for a keypoint. The error above that
    change comes from the sidecar path.
 6. Commit the parity script in your repo, so that a commit can be cited. A script that is
-   only in the local `plans/` folder or only in a bundle is not evidence. A tracked copy of a bundle
-   file is evidence ([Tracked records](hand-over.md#tracked-records)), but the script must still
-   have a commit in your repo. Use the folder of your repo for evidence
+   only in the local `plans/` folder or only in a bundle is not evidence. Use the folder of your repo for evidence
    scripts.
 7. If you cannot run the check, or if you cannot commit the script, write `to run` as the result.
    Give the reason. Describe the script and its gates. You can write the numbers of a run without a
@@ -115,7 +113,7 @@ gate of skellytracker compares the package with these files
   ([ADR-5NVK](../decisions/entries/5NVK-parity-array-file-limit-512-kib.md)). It
   holds only numeric arrays. A reader loads it with `allow_pickle=False`.
 - The folder holds no other file. Do not put an image or an ONNX file in it.
-- `verify` of `tools/intake_bundle.py` checks the manifest keys and each array file.
+- `pack --dry-run` of `tools/intake_bundle.py` checks the manifest keys and each array file.
 - Use the images of your parity run. Do not make a second image list.
 
 ### Manifest
@@ -146,14 +144,14 @@ files:
     inputs: {<item key>: <64 hex>}
 ```
 
-- No image goes into a bundle or into git. The manifest names each image. The session gets a
+- No image goes into a bundle or into git. The manifest names each image. The reviewer gets a
   dataset image from its local copy of the dataset, and it makes a made image.
 - A dataset image of the manifest must be an image of [`parity-images.yaml`](parity-images.yaml),
   with the `id` and the `sha256` of that list. Each image of `from` of a made image must be an
-  image of that list. `verify` of `tools/intake_bundle.py` checks this rule.
+  image of that list. `pack --dry-run` of `tools/intake_bundle.py` checks this rule.
 - `stop_gap: true` marks an image that is not a frame of a freemocap recording. The standard set
   is a stop-gap. A set of frames that freemocap records replaces it as a new version of
-  `parity-images.yaml`. Then a new bundle version gives the new images. The format does not change.
+  `parity-images.yaml`. Then a new model PR gives the new images. The format does not change.
 - A made image has one of these operations. Each resize is `cv2.resize` with `INTER_AREA`.
   - `flat`, with `size: [w, h]` and `value`: each value of the image is `value`.
   - `crop`, with `box: [x1, y1, x2, y2]`: the rows `y1` to `y2 - 1` and the columns `x1` to
@@ -218,17 +216,17 @@ A model of another role or with another output form needs a proposal for its arr
 
 ### The gate on the reference files
 
-The skellytracker session does these steps for each array file. The package runs on the CPU EP.
+The reviewer does these steps in skellytracker for each array file. The package runs on the CPU EP.
 
 1. Get each image. A dataset image must have the `sha256` of the manifest. A made image must have
    the `pixels_sha256` of the manifest. Another OpenCV build can give other pixels for a resize.
-   The session reports such an image as "image not reproduced" and does not use it. The gate fails
-   when the session can use fewer than half of the images.
+   The reviewer reports such an image as "image not reproduced" and does not use it. The gate fails
+   when the reviewer can use fewer than half of the images.
 2. For each item, compare the SHA-256 of the input tensor of the package with `inputs`.
    - Equal: each raw value of the package must be within `raw_limit` of the stored value. For a
      peak, the value of the package at the stored bin must be within `raw_limit` of the stored
      value.
-   - Not equal: the session reports "raw check not run: input differs" for the item. This is not
+   - Not equal: the reviewer reports "raw check not run: input differs" for the item. This is not
      a failure. A crop of two OpenCV builds can differ.
 3. Compare the final output of the package with the final values, for each item.
    - `object_detector`: pair each stored row with the package row of the same class that has the
@@ -245,6 +243,5 @@ The skellytracker session does these steps for each array file. The package runs
 4. The reference files do not check a GPU EP. `certify` compares each GPU EP with the CPU run of
    the package, with the thresholds of the EP catalog.
 
-At landing, the session copies `parity/` byte for byte to
-`skellytracker/tests/sidecar/fixtures/parity/<model_id>/` of the skellytracker repository
-([Tracked records](hand-over.md#tracked-records)).
+The model PR puts `parity/` in `skellytracker/tests/sidecar/fixtures/parity/<model_id>/` of the
+skellytracker repository, with no change ([Submit a model](submit-your-work.md#submit-a-model)).

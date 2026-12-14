@@ -2,14 +2,14 @@
 
 This template uses ASD-STE100 Simplified Technical English.
 
-Copy this file to `proposal.md` in the payload of a `proposal` bundle whose `sections` are only
-`node.<type>` sections. Fill in each part. Delete these instructions. The workflow is
-"Pipeline contributions" in `tracker-pipelines/contributions.md`. The bundle rules are in
-`model-sidecars/model-addition-workflow/hand-over.md` (skellytracker ADR-3SF2, item 7).
+Open the issue of the change first. Then copy this file to `proposal.md` of a local draft, a `proposal`
+bundle whose `sections` are only `node.<type>` sections. Fill in each part. Delete these instructions. The workflow is
+"Pipeline contributions" in `tracker-pipelines/contributions.md`. "Submit a spec change" in
+`model-sidecars/model-addition-workflow/submit-your-work.md` gives the PR.
 
 A node change never changes model processing. A change of preprocessing, inference or decode is a
-sidecar proposal. A node change that needs a sidecar change is two proposals, linked with
-`depends_on`.
+sidecar proposal. A node change that needs a sidecar change is two issues and two PRs that
+link to each other.
 
 ## Header
 
@@ -59,7 +59,7 @@ A glue node with an algorithm: `reference/node_<type>.py`. A node with no algori
 ## 4. Vectors
 
 `vectors/node.<type>.yaml`, with the cases of the change. Run `fill` of `tools/make_vectors.py`
-before `pack`. A node with no vectors: name the tests that skellytracker adds.
+before `pack --dry-run`. A node with no vectors: name the tests that skellytracker adds.
 
 ## 5. Evidence
 

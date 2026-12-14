@@ -39,10 +39,15 @@ task. Delete an item when its work is done. The PR that closes an item records t
     proposal that is not landed, and it records `no vectors`. Example: version 6 of
     `model-rtmw-wholebody133` for `post.keypoint.score_map`
     ([ADR-F067](../model-sidecars/decisions/entries/F067-simcc-score-map.md)).
-- **The intake with GitHub issues and PRs** ([ADR-7MDK](entries/7MDK-exporters-read-and-install-from-github.md) item 6).
-  A spec change starts as an issue and lands with a PR. A new model comes with a PR. It replaces
-  `intakes/`, the bundles and the commands `list`, `fill`, `pack` and `batch` of an exporter. It needs a
-  decision entry here and one in skellytracker.
+- **The intake with GitHub issues and PRs** ([ADR-S0TT](entries/S0TT-spec-changes-and-models-come-as-issues-and-prs.md)).
+  - skellytracker: its own entry, its PR template with the place of each file of a model PR, a CI filter that
+    starts the checks for a PR to its working branch, a `permissions` block and SHA pins in each workflow.
+  - The user sets the approval of each fork run to all outside contributors in the two repositories, and
+    makes the labels `direction-ok` and `blocked`.
+  - Later stages: CI checks the files of a model PR, then CI runs the model. The decision whether CI can run
+    an ONNX file of a contributor is open.
+  - After the first model PR is merged, remove `list`, `verify`, `record` and the real `pack` from
+    `tools/intake_bundle.py`. `pack --dry-run` stays.
 - **skellytracker after [ADR-7MDK](entries/7MDK-exporters-read-and-install-from-github.md)**. Its
   `AGENTS.md` still gives the command lines and the rule for the checkout `../freemocap/skellytracker`.
   Its entry ADR-G682 item 3 gives the path source. skellytracker changes them in its own task, and it

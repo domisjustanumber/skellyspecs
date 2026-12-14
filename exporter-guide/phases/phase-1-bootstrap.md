@@ -123,7 +123,7 @@ A rebuild builds an exporter again on a new branch with no history
 - **Sizes.** Compare the scope with the sizes of each package sidecar of the family and with each
   size that a built-in pipeline pins (the pipeline files in
   `skellytracker/core/model_zoo/pipelines/` of skellytracker). A landing removes each size
-  that the new bundle does not have. A pinned size leaves only by a ruling of the user.
+  that the new model PR does not have. A pinned size leaves only by a ruling of the user.
 - **Version.** The user gives the last released version of the exporter. The new `version` is above
   it. For a reference with no version, a host takes the newest `source.version` of the key in the
   channels `builtin` and `prod` ([Selection](../../model-sidecars/format/file-layout.md#selection)).

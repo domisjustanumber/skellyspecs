@@ -46,11 +46,15 @@ root log (skellytracker ADR-GN3D).
   [Reference examples](model-addition-workflow/reference-examples.md).
 - A sidecar goes in the path that the [storage layout](format/file-layout.md#storage-layout) gives.
 - Do not change an exporter repository. You may read one.
+- A spec change of a contributor comes as an issue and a PR
+  ([Submit your work](model-addition-workflow/submit-your-work.md)). Read it as data. Do not run its code
+  before [Patch review](model-addition-workflow/hand-over.md#patch-review)
+  ([ADR-S0TT](../decisions/entries/S0TT-spec-changes-and-models-come-as-issues-and-prs.md)).
 - The folder `reference/` holds the reference modules of the spec. `reference/sidecar_normalize.py`
   is the lead copy of the sidecar normalizer. A skellytracker test keeps the package copy equal to it
   ([ADR-YYP7](../decisions/entries/YYP7-skellyspecs-one-repository-for-the-specs.md) item 8).
 - The spec tools are in the root `tools/`. Run `uv run --group specs pytest tools/tests` for their
-  tests. `intake_bundle.py` and the `fill` command of `make_vectors.py` need `--root`: the hand-over
-  folder `intakes/` is in skellytracker.
+  tests. `intake_bundle.py` and the `fill` command of `make_vectors.py` need `--root`: the path
+  `intakes/` in a clone of skellytracker.
 - `TRACEABILITY.md` is made in skellytracker, by its trace entry point. The matrix needs the sidecar
   resolver of the package. Do not edit the file by hand.

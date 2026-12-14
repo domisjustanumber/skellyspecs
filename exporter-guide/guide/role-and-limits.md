@@ -7,9 +7,9 @@ what you make, which source wins, which limits you must not cross and where you 
 
 - You are the agent that builds an exporter repository, or builds it again on a new empty branch.
 - Your goal: for each model family in the scope, final ONNX files, a sidecar from your writer code,
-  a parity proof against the upstream library, and a `model` bundle in the hand-over folder of
-  skellytracker. A family that the spec cannot describe also gets a `proposal` bundle.
-- Your work ends when each bundle has a final response of the skellytracker session
+  a parity proof against the upstream library, and a model PR to skellytracker. A family that the spec
+  cannot describe also gets an issue and a spec PR to `skellyspecs`.
+- Your work ends when the model PR of each family is merged
   ([end gate](../phases/phase-2-sidecar-and-hand-over.md#end-gate)).
 - Accuracy reports and benchmarks (phase 3) are not your work yet.
 
@@ -18,9 +18,9 @@ what you make, which source wins, which limits you must not cross and where you 
 - Read the guide, the spec, the workflow, the templates and the skills on GitHub, at one commit of
   `skellyspecs`
   ([Where to read the spec](../sidecars/where-to-read.md#where-to-read-the-spec)).
-- Write only in your exporter repository. The one exception is the hand-over: `pack` writes the new
-  version folders of your own bundles in `intakes/` of skellytracker
-  ([known open items](../sidecars/known-open-items.md#open-items-of-this-guide)).
+- Write in your exporter repository. A change of `skellyspecs` or of skellytracker goes only in a branch of
+  your clone, and then in a PR
+  ([Submit your work](../../model-sidecars/model-addition-workflow/submit-your-work.md)).
 - Keep your working notes and your progress in the `plans/` folder of your repo. Git ignores it.
   No tracked file cites it.
 - In a rebuild, do not read the code of the old branches of your repository. The new log starts
@@ -56,7 +56,7 @@ A reference example of the spec is not evidence
 
 These rules are in other files. Obey each one.
 
-- No private data in a tracked file, a commit message, a bundle or a PR text: no user name, no
+- No private data in a tracked file, a commit message, an issue, a comment or a PR text: no user name, no
   absolute user path, no host name, no credential
   ([Private data](../../AGENTS.md#8-private-data)). Paths are relative to the
   repository, for example `decisions/`.
@@ -78,7 +78,7 @@ These rules are in other files. Obey each one.
 - No publish of a sidecar to a shared or remote root
   ([Publishing](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing)).
 - No larger tolerance to make parity pass.
-- No run of a tool on the content of another bundle
+- No run of a tool on the content of another contributor
   ([Safety check](../features/sidecars.md#safety-check)).
 
 ## Stop points
@@ -90,15 +90,14 @@ recommendation.
 | Stop point | What to do |
 |---|---|
 | A commit or an address of [Where to read the spec](../sidecars/where-to-read.md#where-to-read-the-spec) does not exist. | Ask the user. Do not use a local copy. |
-| Before your first hand-over command: `list`, `fill`, `pack` or `batch`. | Ask the user ([known open items](../sidecars/known-open-items.md#open-items-of-this-guide)). |
 | Phase 1, step 4: the scope and the questions of the bootstrap kit. | Ask the user to approve the scope and to answer each kit question. |
 | An upstream library does not run on Python 3.13, and you find no other route. | Ask the user. A container with an older Python needs the approval of the user ([Environment](../features/environment.md#rules)). |
 | No upstream tool can give the reference output of the source model. | Ask the user. |
 | The graph review of each family. | Give the review to the user. The user decides each graph change. |
-| A row of the intake is `near-miss` or `gap`. | Do not write a sidecar that approximates the model. Write a proposal, then stop ([`propose-sidecar-change`](../../.agents/skills/propose-sidecar-change/SKILL.md)). |
-| After each `pack`. | Tell the user the bundle ID and the version. |
-| A response is `needs-contributor`. | Fix the findings, then pack the next version. |
-| An action outside the machine: a push (unless the kit answer on pushes allows it), a force-push, a PR, a comment, a GitHub setting. | Ask for the approval. |
+| A row of the intake is `near-miss` or `gap`. | Do not write a sidecar that approximates the model. Ask the user for the approval of an issue. Then write the proposal ([`propose-sidecar-change`](../../.agents/skills/propose-sidecar-change/SKILL.md)). |
+| `pack --dry-run` gives no finding. | Tell the user. Ask for the approval of the upload, the push and the PR. |
+| A review asks for a change. | Fix the findings, then ask for the approval of the push. |
+| An action outside the machine: a push (unless the kit answer on pushes allows it), a force-push, an upload, an issue, a PR, a comment, a GitHub setting. | Ask for the approval. |
 | After each push: a CI run of the pushed commit fails. Check the runs with `gh run list --commit <commit>`, and wait until each run ends. | Stop. Give the user the run and its error. A local pass does not replace a CI pass ([ADR-FY1A](../decisions/entries/FY1A-track-uv-lock-and-check-ci-after-each-push.md)). |
 | Two sources do not agree. | Tell the user. Follow the order of "Sources and their order" until the user decides. |
 | A step is not safe, or you are not sure. | Ask the user. |

@@ -6,7 +6,7 @@ a part of this guide yet.**
 This guide tells an agent how to build an exporter, or how to build one again from an empty branch.
 An exporter is a repository that exports one or more model families of an upstream library to ONNX,
 writes the sidecar of each family, proves parity with the upstream library, and gives the result to
-skellytracker as a bundle. A sidecar is one YAML file that describes the runtime contract of one
+skellytracker as a pull request (PR). A sidecar is one YAML file that describes the runtime contract of one
 model family ([sidecar spec](../model-sidecars/README.md)).
 
 Read this file first. It is the only entry point. You need no other context: each page tells what
@@ -23,7 +23,7 @@ it is for, when to read it, its steps, its inputs, its outputs and its stop poin
   OpenMMLab-Exporter ([OpenMMLab test run](libraries/openmmlab-test-run.md)), passed the end gate
   on 2026-12-08 with two waivers. Phases 1 and 2 are not a draft
   ([ADR-MHY1](../decisions/entries/MHY1-the-exporter-guide-leaves-draft.md)).
-- The work of this guide ends at the hand-over and the acceptance gate of skellytracker.
+- The work of this guide ends when skellytracker merges the model PR of each family.
 
 ## What applies now
 
@@ -54,7 +54,7 @@ it is for, when to read it, its steps, its inputs, its outputs and its stop poin
 |---|---|---|
 | 1. Bootstrap | [Phase 1: bootstrap](phases/phase-1-bootstrap.md) | Gate 1: the repository, the agent files, the decision log and the toolchain pass their checks. |
 | 2a. Export | [Phase 2: export](phases/phase-2-export.md) | The final ONNX files, after the graph review of the user. |
-| 2b. Sidecar and hand-over | [Phase 2: sidecar and hand-over](phases/phase-2-sidecar-and-hand-over.md) | The end gate: each bundle has a final response of the skellytracker session. |
+| 2b. Sidecar and hand-over | [Phase 2: sidecar and hand-over](phases/phase-2-sidecar-and-hand-over.md) | The end gate: the model PR of each family is merged, and each spec PR is merged or closed. |
 | 3. Accuracy and benchmarks | not written | Not a part of this guide yet. |
 
 ## Files
@@ -77,7 +77,7 @@ it is for, when to read it, its steps, its inputs, its outputs and its stop poin
 
 To add a model, or to request a change to the sidecar spec, follow the
 [model addition workflow](../model-sidecars/model-addition-workflow/README.md). It is the same
-process for an exporter agent, a human contributor and a skellytracker session. It holds the rules
+process for an exporter agent, a human contributor and the maintainer. It holds the rules
 for the sidecar files, the validation, the publishing, parity and the hand-over. This guide does not
 repeat them. It gives the order of the steps and links each rule.
 
@@ -86,7 +86,7 @@ To add a pipeline file, or to change a node type of the pipeline spec, follow
 
 ## Paths
 
-- An exporter needs no local copy of `skellyspecs`, skellytracker or the kit. Your repo can be in any
+- You build an exporter with no local copy of `skellyspecs`, skellytracker or the kit. Your repo can be in any
   folder ([ADR-7MDK](../decisions/entries/7MDK-exporters-read-and-install-from-github.md)).
 - Read this guide, the sidecar spec, the pipeline spec and the skills on GitHub, in
   [skellyspecs](https://github.com/domisjustanumber/skellyspecs). The relative links resolve there.
@@ -94,8 +94,8 @@ To add a pipeline file, or to change a node type of the pipeline spec, follow
   [skellytracker](https://github.com/domisjustanumber/skellytracker).
 - [Where to read the spec](sidecars/where-to-read.md#where-to-read-the-spec) gives the commits and
   the addresses.
-- The hand-over commands are the one exception today
-  ([known open items](sidecars/known-open-items.md#open-items-of-this-guide)).
+- The local checks of phase 2 and the PRs need a clone of `skellyspecs` and of skellytracker
+  ([Make the two clones](../model-sidecars/model-addition-workflow/submit-your-work.md#make-the-two-clones)).
 
 ### After the move
 
@@ -103,7 +103,7 @@ The sidecar spec, the pipeline spec, the skills and this guide are in the reposi
 ([ADR-NRH7](../decisions/entries/NRH7-import-of-the-exporter-guide.md)). The pages of this guide, of
 the model addition workflow and of the skills link their files in that repository.
 
-- The package, `intakes/` and `skellytracker/tests/repo_tools/intake_gate.py` are in skellytracker. A page gives their paths
+- The package and `skellytracker/tests/repo_tools/intake_gate.py` are in skellytracker. A page gives their paths
   from the root of that repository.
 - `tools/intake_bundle.py`, `tools/make_vectors.py` and `tools/sidecar_refs.py` are in
   `skellyspecs`. skellytracker has no copy.

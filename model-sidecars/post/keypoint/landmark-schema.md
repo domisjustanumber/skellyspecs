@@ -38,7 +38,7 @@ The point names of a schema are the `points` of its groups, in the order of the 
 2. **Lookup.** A schema is found by its `name`. A name that no file of the registry holds is an error. The error names the schema. A name in two files is an error. The error names both paths (`V-post.keypoint.landmark_schema-4`).
 3. **Sidecar load.** The load of a keypoint sidecar finds the schema that `keypoint.landmark_schema` names, and checks `V-post.keypoint.schema-10` and `V-post.keypoint.schema-11` ([Keypoint schema](schema.md#validation-rules)). Thus the i-th keypoint of the model is in the group that holds the i-th point of the schema. The sidecar keeps `point_names` and `skeletons`.
 4. **Canonical mappings.** The registry holds the canonical mappings. A sidecar has no canonical mapping ([Canonical mapping](canonical-mapping.md#behaviour)).
-5. **New schemas.** A model with a convention that the registry does not hold brings a new schema file, with its canonical mapping, in its `model` bundle ([Payload](../../model-addition-workflow/hand-over.md#payload)).
+5. **New schemas.** A model with a convention that the registry does not hold brings a new schema file, with its canonical mapping, in its model PR ([Payload](../../model-addition-workflow/hand-over.md#payload)).
 
 ## Validation rules
 

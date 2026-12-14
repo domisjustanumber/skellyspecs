@@ -26,7 +26,8 @@ follow the workflow or the guide. The spec is normative.
 - This skill file is in the `skellyspecs` repo. Read it and each linked file on GitHub, at the commit
   that [Where to read the spec](../../../exporter-guide/sidecars/where-to-read.md#where-to-read-the-spec)
   gives. The relative links resolve there. You need no local copy.
-- Do not change a file of `skellyspecs` or of skellytracker.
+- You write in your repo. Only the last step writes in a clone of skellytracker
+  ([Submit a model](../../../model-sidecars/model-addition-workflow/submit-your-work.md#submit-a-model)).
 - If your agent does not support skills, read this file. Then do its steps in order.
 
 ## Files
@@ -66,7 +67,7 @@ If an input is missing, do not stop. Write `missing` for it in the intake.
 
 ## Outputs
 
-Write these files in a `model` bundle, or in the exporter repo where the table says so
+Write these files in a `model` bundle, a draft folder in your repo, or where the table says so
 ([Hand-over bundles](../../../model-sidecars/model-addition-workflow/hand-over.md)):
 
 | Output | When |
@@ -80,10 +81,10 @@ Write these files in a `model` bundle, or in the exporter repo where the table s
 | `example/` of the bundle | When the verdict is `describes`. |
 | `landmark_schemas/<name>.yaml` of the bundle | When row K11 is `new`: the schema file with its canonical mapping ([Landmark schema](../../../model-sidecars/post/keypoint/landmark-schema.md#fields); skellytracker ADR-23F5). |
 | `batch/` of the bundle | When you run the batch-conversion check. [Publishing](../../../model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing) gives when you can skip it. |
-| A `proposal` bundle | The skill `propose-sidecar-change` writes one bundle for each contract unit with a `near-miss` or a `gap`. |
+| An issue, and a `proposal` bundle | The skill `propose-sidecar-change` makes them for each contract unit with a `near-miss` or a `gap`. |
+| `parity/` of the bundle | When the parity check ran ([Reference files](../../../model-sidecars/model-addition-workflow/parity.md#reference-files)). |
 
-Keep your working draft where you like. The bundle is the hand-over
-([Pack a version](../../../model-sidecars/model-addition-workflow/hand-over.md#pack-a-version)).
+The PR to skellytracker is the hand-over ([Submit your work](../../../model-sidecars/model-addition-workflow/submit-your-work.md)).
 
 ## Procedure
 
@@ -91,7 +92,7 @@ From the 2.0.0 pre-release, the exporter runs the pinned skellytracker release a
 ([Patches](../../../model-sidecars/model-addition-workflow/hand-over.md#patches);
 skellytracker ADR-6J8E item 1). Then
 the host code of steps 5 and 8 is that release. Step 7 does not apply. A section that the release
-does not implement is a gap: its proposal holds `skellytracker.patch` (step 6).
+does not implement is a gap: its proposal links a PR to skellytracker (step 6).
 
 ### Step 1: Prepare
 
@@ -112,7 +113,7 @@ does not implement is a gap: its proposal holds `skellytracker.patch` (step 6).
 ### Step 2: Start the intake
 
 1. Copy the model intake template to `intake.md` of your working draft of the `model` bundle.
-2. Read the responses of your bundles and the
+2. Read the open issues and PRs of `skellyspecs` that name your model, and the
    [Re-export requests](../../../model-sidecars/model-addition-workflow/hand-over.md#re-export-requests).
    When the user opens a re-export item, do it first
    (skellytracker ADR-C0YD).
@@ -236,7 +237,7 @@ Do this step when no row is blocking (step 5 of
     step 8 as an exporter defect
     (skellytracker ADR-NPX6).
 
-### Step 6: Hand over each `near-miss` and `gap`
+### Step 6: Open an issue for each `near-miss` and `gap`
 
 Do this step when a row is blocking, also when other rows are `unverified`. Do it also for row G6b
 when it is `gap`. A near-miss is a gap.
@@ -244,16 +245,17 @@ when it is `gap`. A near-miss is a gap.
 1. Group the `near-miss` rows and the `gap` rows by contract unit. A unit can change more than one
    section.
 2. For each group, run the skill [`propose-sidecar-change`](../propose-sidecar-change/SKILL.md). Give
-   it the intake file and the rows of the group.
+   it the intake file and the rows of the group. It opens the issue first, so that the decision of the
+   maintainer does not wait for the end of your work.
 3. In each vector file of a proposal bundle, write only the author keys. Then run `fill` of
-   `tools/make_vectors.py` before `pack`. `fill` writes `expect`
+   `tools/make_vectors.py` before `pack --dry-run`. `fill` writes `expect`
    ([4. Vectors](../../../model-sidecars/templates/change-proposal.md#4-vectors);
    skellytracker ADR-8DSW, item 6).
    `fill` runs the code of `--reference`. Give only the reference folder of your own payload. Do
-   not give a folder of another bundle or of skellytracker. Never give the code of
-   another bundle or of a record, also as a copy
+   not give a folder of skellytracker. Never give the code of
+   another contributor or of a record, also as a copy
    (skellytracker ADR-AD33).
-4. Write each proposal file in
+4. Write the issue and the PR of each proposal in
    [Proposals and reference files](../../../model-sidecars/templates/model-intake.md#proposals-and-reference-files).
 
 ### Step 7: Prepare the reference implementations
@@ -278,15 +280,8 @@ Do this step for every final verdict, also after step 6. Follow
    [Final verdict](../../../model-sidecars/templates/model-intake.md#final-verdict):
    `describes`, `does not describe` or `pending`. A blocking row gives `does not describe`, also
    when other rows are `unverified`.
-2. Pack the `model` bundle
-   ([Pack a version](../../../model-sidecars/model-addition-workflow/hand-over.md#pack-a-version)).
-   Pack each proposal bundle that it names first. Before each pack, you can do a dry run with
-   `pack --dry-run`. It gives the `verify` findings and writes nothing.
-   `pack` writes the newest version heading of the changelog, today
-   [the open target](../../../model-sidecars/changelog.md#revisions), to the manifest as
-   `spec_version`
-   (skellytracker ADR-ZXD7). Then stop. Do not change
-   another file in skellytracker.
+2. Run `pack --dry-run` on the `model` bundle
+   ([Pack a version](../../../model-sidecars/model-addition-workflow/hand-over.md#pack-a-version)). Correct each finding.
 3. Publish a sidecar only when the publish ban allows it
    ([Publishing](../../../model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing)).
 4. Tell the user these items:
@@ -298,22 +293,21 @@ Do this step for every final verdict, also after step 6. Follow
    - the exporter defects;
    - the spec defects that you found and did not propose;
    - each result that is `to run`;
-   - the bundle ID and the version that you packed;
-   - each bundle that the user can delete
-     ([Retention](../../../model-sidecars/model-addition-workflow/hand-over.md#retention)).
-5. A skellytracker session does phase 3
-   ([Phase 3](../../../model-sidecars/model-addition-workflow/phase-3-skellytracker.md#phase-3-what-skellytracker-does-next)).
+   - the result of `batch` and of `pack --dry-run`;
+   - the issue and the PR of each proposal.
+5. With the verdict `describes`, ask the user for the approval of the upload and of the PR. Then do
+   [Submit a model](../../../model-sidecars/model-addition-workflow/submit-your-work.md#submit-a-model). With another verdict, stop: the
+   model waits for its issues, its spec PRs or its missing evidence.
 6. To add a pipeline that uses the model, follow
-   [Add a pipeline](../../../tracker-pipelines/contributions.md#add-a-pipeline). Name the `model`
-   bundle in `depends_on` of the `pipeline` bundle
-   (skellytracker ADR-271H).
+   [Add a pipeline](../../../tracker-pipelines/contributions.md#add-a-pipeline).
 
 ## Stop points
 
 | Condition | Action |
 |---|---|
 | A commit or an address does not exist. | Stop. Ask the user what to do. |
-| You come to your first hand-over command: `list`, `fill`, `pack` or `batch`. | Stop. Ask the user for the two folders ([Paths and words](../../../model-sidecars/model-addition-workflow/README.md#paths-and-words)). |
+| You come to your first local check (`batch`, `fill` or `pack --dry-run`) and the user has no clones. | Stop. Ask the user to fork the two repositories ([Make the two clones](../../../model-sidecars/model-addition-workflow/submit-your-work.md#make-the-two-clones)). |
+| A step is visible outside the machine: an issue, a comment, an upload, a push or a PR. | Show the text to the user. Ask for the approval. |
 | A row is blocking, also when other rows are `unverified`. | Do not write the sidecar. Run `propose-sidecar-change` (step 6). Then do steps 7 and 8, and stop. |
 | No row is blocking, and you cannot get the evidence of an `unverified` row. | Do steps 5, 7 and 8 with provisional results. The final verdict is `pending`. |
 | Parity fails while every row is `exact` or `out of scope`. | Go back to step 3. Do not make the tolerance larger. |

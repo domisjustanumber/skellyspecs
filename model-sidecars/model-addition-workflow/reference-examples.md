@@ -1,8 +1,9 @@
 # Reference examples
 
-This file gives the procedure that adds a reference example to the spec or replaces one. A
-skellytracker session does it in [phase 3](phase-3-skellytracker.md), for a model with the verdict
-`describes`.
+This file gives the procedure that adds a reference example to the spec or replaces one. The maintainer
+does it in [phase 3](phase-3-skellytracker.md), for a model with the verdict `describes` that covers
+something that no other example covers
+([ADR-S0TT](../../decisions/entries/S0TT-spec-changes-and-models-come-as-issues-and-prs.md)).
 
 ## What the examples are
 
@@ -50,8 +51,8 @@ Replace the example when the copy of its exporter obeys each rule
    - The checks of the exporter pass.
    - The parity check against the upstream library passes for at least one size: first the
      preprocessed input, then the final outputs.
-2. **Copy. Do not edit.** Copy the sidecar of the exporter byte for byte. The source is `example/`
-   of the current version of the `model` bundle ([Payload](hand-over.md#payload)). Only these
+2. **Copy. Do not edit.** Copy the sidecar of the exporter byte for byte. The source is the
+   sidecar of the merged model PR. Only these
    changes are allowed:
    1. Remove the sizes after the first size. Replace them with the comment
       `# <sizes>: identical to <first> except input.shape, input.resize.target_size, output_shapes and filenames`.
@@ -86,10 +87,9 @@ Replace the example when the copy of its exporter obeys each rule
      agree. The second exporter uses the bytes of the first copy, or a different file name.
 4. **Provenance.** Write the entry of the example in `model-sidecars/inventory.yaml`. Its
    header gives the keys and their meaning. Record each allowed edit from step 2 in `edits`, and the
-   bundle ID and its version as `bundle: <bundle id>@v<k>`. Each new entry must have `bundle`.
+   model PR in `bundle`, for example `bundle: skellytracker#12`. Each new entry must have `bundle`.
 
-   The entries come from `example/provenance.yaml` of the bundle. Check each entry against the bundle
-   manifest. An entry has no `source`: the example sidecar holds it
+   The values come from the intake and the text of the model PR. An entry has no `source`: the example sidecar holds it
    (skellytracker ADR-ZXD7). Add `edits` (a list, which can be
    empty), `notes` (required) and `bundle`.
 
@@ -133,10 +133,7 @@ is not a correction of the example, and it is not a new copy. Steps 1, 2 and 7 o
    edit (skellytracker ADR-C0YD). Run
    `uv run --project ../skellytracker --no-sync python -B ../skellytracker/skellytracker/tests/repo_tools/sidecar_trace_package.py impact <range>` on the range of the content commit. Compare
    its report with part 7. The report is the cross-check, not the authority. If the change makes an
-   example invalid and part 7 does not list it, stop. The proposal is already `accepted`, so the
-   response gives the state `needs-contributor` with a finding: send a follow-up bundle
-   (`base: <bundle id>`) with the missing part 7 row. The session lands the base and the follow-up in
-   one content commit ([States](hand-over.md#states)).
+   example invalid and part 7 does not list it, the PR is not complete: add the row and the edit to it.
 2. `forced-edit`: make only the edit that the change gives. These edits are allowed:
    - Remove a field or a value.
    - Rename a key or an enum value.
@@ -145,8 +142,8 @@ is not a correction of the example, and it is not a new copy. Steps 1, 2 and 7 o
    - Change a comment line that names an old value.
    - After an edit of a fragment, update each `sha256` of a `$ref` with
      `uv run python tools/sidecar_refs.py --write <example path>`. Do not use `--placeholder`.
-3. Do not add a value that the change does not give. The only exception is a value that the
-   session reads from the graph of an ONNX file of the exporter of the example
+3. Do not add a value that the change does not give. The only exception is a value that you
+   read from the graph of an ONNX file of the exporter of the example
    (skellytracker ADR-C0YD item 3):
    - Read only the graph, with `onnx.load(path, load_external_data=False)`. Do not run the file
      (skellytracker ADR-AD33).
@@ -156,10 +153,9 @@ is not a correction of the example, and it is not a new copy. Steps 1, 2 and 7 o
 4. `needs-export`: the example needs a value that the change does not give and that step 3 cannot
    give. Do not edit the example. The part 7 row of the accepted proposal is the request
    (skellytracker ADR-C0YD).
-   When the proposal is `accepted`, the exporter packs a new version of its `model` bundle, with
-   `related` set to the proposal bundle. Its verdict `describes` uses the current spec text plus the
-   accepted part 2 of that proposal. The content commit of the proposal lands that bundle as the
-   replacement of the example. Step 12 gives the exception.
+   The exporter makes the sidecar again with the text of the spec PR, and gives its commit in a comment on
+   that PR. The spec PR then replaces the example with that sidecar, because the examples must obey the
+   spec at each commit. Step 12 gives the exception.
 
    A fragment is always a copy with no change, so a forced edit of a fragment is also
    `needs-export` (skellytracker ADR-VV8B).
@@ -182,7 +178,7 @@ is not a correction of the example, and it is not a new copy. Steps 1, 2 and 7 o
     example and its `spec change` items, except when step 12 removes it.
 12. **Removal by a user ruling.** A decision entry can record a user ruling that names an example
     that gets no rebuild. A content commit that makes such an example invalid removes it. It does not
-    wait for a rebuild bundle (skellytracker ADR-C0YD):
+    wait for a new export (skellytracker ADR-C0YD):
     - Delete the example file and its entry in `model-sidecars/inventory.yaml`. Delete each
       fragment that only this example used.
     - Keep the heading of the example in the
@@ -197,4 +193,4 @@ is not a correction of the example, and it is not a new copy. Steps 1, 2 and 7 o
       [changelog](../changelog.md) until a decision entry removes them.
     - The example comes back only with
       [How to provide or replace an example](#how-to-provide-or-replace-an-example), from a new
-      `model` bundle.
+      model PR.

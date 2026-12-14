@@ -65,6 +65,11 @@ from skellyspecs. It does not set a format version
 Each file of this repository, also the spec text, has the license Apache-2.0 ([LICENSE](LICENSE),
 [ADR-YYP7](decisions/entries/YYP7-skellyspecs-one-repository-for-the-specs.md) item 6).
 
+## Contribute
+
+To add a model or to change a spec, follow
+[Submit your work](model-sidecars/model-addition-workflow/submit-your-work.md).
+
 ## Development
 
 Read [AGENTS.md](AGENTS.md). Run `uv sync`, then `uv run pre-commit install`, then `uv run pytest`.

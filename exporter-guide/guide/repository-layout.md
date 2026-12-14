@@ -21,7 +21,7 @@ in your decision log.
 | `decisions/scripts/` | The evidence scripts that your decision entries name. The kit `AGENTS.md` gives the rule: a script goes in `scripts/` of the log that holds its entry. |
 | `tests/` | The tests of the exporter |
 | `exports/` | The export root. It holds `detectors/...` in the storage layout ([Path](../../model-sidecars/model-addition-workflow/sidecar-files.md#path)). Git ignores the ONNX files. |
-| A folder for the payload drafts | The working drafts of your bundles ([Payload drafts](../features/sidecars.md#payload-drafts)) |
+| A folder for the payload drafts | The local drafts that the checks read ([Payload drafts](../features/sidecars.md#payload-drafts)) |
 | `plans/` | Your local notes and progress. Git ignores it. |
 
 - The environment of the upstream library can be a second environment, for example a second
@@ -43,8 +43,8 @@ in your decision log.
   `skellytracker/AGENTS.md` of skellytracker name. Do not import a private module (a name
   that starts with `_`). Do not import a file of `tools/` or `specs/` of skellytracker: run the
   tools as commands ([Commands](../features/sidecars.md#commands)).
-- **A change of skellytracker.** You never change its repository. From the 2.0.0 pre-release, a
-  needed change of the package code is `skellytracker.patch` in a proposal bundle
+- **A change of skellytracker.** From the 2.0.0 pre-release, a needed change of the package code
+  is a PR to skellytracker
   ([Patches](../../model-sidecars/model-addition-workflow/hand-over.md#patches)). Before the
   pre-release, stop and ask the user.
 - **The bootstrap kit.** The kit files take changes only through the sync of the kit. Follow the kit

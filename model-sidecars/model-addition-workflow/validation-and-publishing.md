@@ -56,8 +56,8 @@ These rules are in skellytracker ADR-NPX6.
 
 - The publish ban. Do not publish a sidecar to a shared or remote sidecar root, for example a
   Hugging Face repo, until a final skellytracker release loads its `schema_version`. The ban applies
-  to each target. A pre-release does not end it. Keep the sidecar in your repo and in the spec
-  examples. One exception: in the implementation stage, skellytracker can use a private Hugging
+  to each target. A pre-release does not end it. Keep the sidecar in your repo, in the model PR to
+  skellytracker and in the spec examples. One exception: in the implementation stage, skellytracker can use a private Hugging
   Face test repo ([Authoring guidance](../format/versioning.md#authoring-guidance) of
   `format.versioning`; skellytracker ADR-6GE2).
 - skellytracker `2.0.0` ships the SemVer loader. The release of the spec version `2.0.0` ends the
@@ -107,15 +107,15 @@ These rules are in skellytracker ADR-NPX6.
     `not applicable`. With `batch_forced`, publish only that form.
   - `dynamic` needs a passed dynamic check of the batch-conversion check (V6). If it fails, do not
     publish the `dynamic` export.
-  - With the verdict `to run`, mark as `published` the files of the form that you plan. The session
-    verdict then decides ([The session run](hand-over.md#the-session-run)). b3 needs the session
-    verdict `converts`. The reason `missing-verification-batch` allows no form: export the
+  - With the verdict `to run`, mark as `published` the files of the form that you plan. The verdict
+    of the reviewer then decides ([The session run](hand-over.md#the-session-run)). b3 needs the
+    verdict `converts` of the reviewer. The reason `missing-verification-batch` allows no form: export the
     verification batches, force a fallback form, or, if the model cannot export a static graph,
     give `no_static_reason` (skellytracker ADR-ESP4).
   - The other files of the check (for example b2 and b6, and b1 of a b3 family) have
-    `published: false` in `external` of the bundle manifest. Do not publish them.
-  - No validation rule checks the publication. `intake_bundle.py verify` checks this rule for each
-    verdict. `V-common.sizes_and_artifacts-12` checks the batch form of the sidecar.
+    `published: false` in `external` of the fields file. Do not publish them.
+  - No validation rule checks the publication. `pack --dry-run` of `tools/intake_bundle.py` checks this rule for
+    each verdict. `V-common.sizes_and_artifacts-12` checks the batch form of the sidecar.
 
 ## `source` and hashes
 

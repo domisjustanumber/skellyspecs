@@ -18,10 +18,9 @@ GitHub, at the two commits of the header.
 
 ## How to use this template
 
-1. Copy this file to `intake.md` of a `model` bundle. Write one intake for each family. Its bundle ID
-   is `model-<model>@<contributor>`, and `<model>` is the `model_id` of the family. The hand-over
-   rules give the layout, the manifest and the `pack` command
-   (`model-sidecars/model-addition-workflow/hand-over.md`).
+1. Copy this file to `intake.md` of a local draft, a `model` bundle. Write one intake for each family.
+   `<model>` is the `model_id` of the family. "Payload" in
+   `model-sidecars/model-addition-workflow/hand-over.md` gives the other files.
 2. Change the title to `# Model intake: <model>`.
 3. Fill in every slot. Do not delete a pre-filled row. Do not leave a cell empty. If a value does not
    apply or is not known, write `not used`, `missing`, `unknown`, `to run`, `skipped` or `none`, with
@@ -33,8 +32,9 @@ GitHub, at the two commits of the header.
 6. Group the `near-miss` and `gap` rows by the part of the spec that they change. Write one change
    proposal for each new or changed part. Then do the reference-implementation step. Then write the
    final verdict and stop. The skill `author-sidecar` gives this order.
-7. Do not change a file in skellytracker. The only exception: `pack` writes the new version folder of
-   your bundle in `intakes/`.
+7. Submit the intake with the model PR, as "Submit a model" in
+   `model-sidecars/model-addition-workflow/submit-your-work.md` says. The PR is public: write no private
+   data in the intake.
 
 **Section IDs.** "Section IDs" in `model-sidecars/model-addition-workflow/reading-the-spec.md`
 tells what a section ID is. Write the section ID in the section column. Each pre-filled row names the
@@ -83,7 +83,7 @@ missing.
 | Upstream config (file path, and upstream commit or release) | |
 | skellyspecs commit of the spec text that you read (full SHA) | |
 | skellytracker commit of the package that you ran (full SHA, or `none` when you ran no skellytracker tool) | |
-| Spec version that you read: the newest version heading under "Revisions" in `model-sidecars/changelog.md`, today the open target `2.0.0`. `pack` writes it to the manifest as `spec_version`. | |
+| Spec version that you read: the newest version heading under "Revisions" in `model-sidecars/changelog.md`, today the open target `2.0.0`. | |
 | Date | |
 
 **ONNX files.** Write one row for each file. Fill in the SHA-256 now, for example with
@@ -274,7 +274,7 @@ Source: the upstream postprocessing code and the upstream test config.
 | K7 | Keypoints packed into the detection row (`packed_keypoints`) | | `post.keypoint.bottom_up` | | | |
 | K8 | Keypoint score: its source, and its activation. The spec says that a packed keypoint `score` is already activated. The spec has no field for a keypoint-score activation: if the host must activate the scores, the verdict is `gap`. | | `post.keypoint.decode.<method>` (`simcc`, `coordinate`), `post.keypoint.bottom_up` | | | |
 | K10 | Overlay (optional) | | `post.keypoint.overlay` | | | |
-| K11 | Landmark schema (`keypoint.landmark_schema`, required): a name of the registry in `skellytracker/core/model_zoo/landmark_schemas/` of skellytracker, or `new` and the source of the convention. For `new`, write `landmark_schemas/<name>.yaml` in the bundle, with its canonical mapping; a face schema has none (skellytracker ADR-23F5). | | `post.keypoint.schema` (`keypoint.landmark_schema`), `post.keypoint.landmark_schema`, `post.keypoint.canonical_mapping` | | | |
+| K11 | Landmark schema (`keypoint.landmark_schema`, required): a name of the registry in `skellytracker/core/model_zoo/landmark_schemas/` of skellytracker, or `new` and the source of the convention. For `new`, write `landmark_schemas/<name>.yaml` in your payload, with its canonical mapping; a face schema has none (skellytracker ADR-23F5). | | `post.keypoint.schema` (`keypoint.landmark_schema`), `post.keypoint.landmark_schema`, `post.keypoint.canonical_mapping` | | | |
 | K12 | Score map of a `simcc` model (`sizes.<size>.score_map`, required in each size): the pair `a`, `b` of each size, the group pairs and `fit`, from the fit procedure `score-map-fit-v1` on a labelled validation set of the landmark schema that the weights did not train on. Give the check-split ECE of each size and the fp16 check (skellytracker ADR-F067). | | `post.keypoint.score_map` | | | |
 
 ### License
@@ -495,7 +495,7 @@ Do the batch-conversion check in step 1b of phase 1. Follow "Batch-conversion ch
 `model-sidecars/model-addition-workflow/batch-conversion-check.md`. Choose the published batch
 form as "Publishing" in `model-sidecars/model-addition-workflow/validation-and-publishing.md`
 says. "Manifest" in `model-sidecars/model-addition-workflow/hand-over.md` gives the meaning of
-each field. Put the output folder in the bundle as `batch/`.
+each field. Put the output folder in your payload as `batch/`.
 
 | Item | Value |
 |---|---|
@@ -524,7 +524,7 @@ each field. Put the output folder in the bundle as `batch/`.
 **Proposals.** Write one row for each proposal. Write each proposal with the change proposal template
 (`model-sidecars/templates/change-proposal.md`).
 
-| Intake rows | Proposal bundle ID (`proposal-<slug>@<contributor>`) | Proposed section ID (the `id` in the section file's front matter) | New or changed section | Depends on (bundle IDs, or `none`) |
+| Intake rows | Issue, and its spec PR (or `none yet`) | Proposed section ID (the `id` in the section file's front matter) | New or changed section | Depends on (issues or PRs, or `none`) |
 |---|---|---|---|---|
 | | | | | |
 
@@ -537,7 +537,7 @@ departure of the host code from the section text, or `none`, as step 1 of "The s
 From the 2.0.0 pre-release, the pinned skellytracker release is the host. Skip this step, and write
 `none (pre-release host)` below (skellytracker ADR-6J8E).
 
-| Section ID (the `id` in the section file's front matter) | Host code (file, function and commit) | Reference file in the bundle (`reference/<section_module>.py`) | Vector result | Parity result unchanged (`yes`, `no` or `to run`) | Departures of the host code from the text (or `none`) |
+| Section ID (the `id` in the section file's front matter) | Host code (file, function and commit) | Reference file in your payload (`reference/<section_module>.py`) | Vector result | Parity result unchanged (`yes`, `no` or `to run`) | Departures of the host code from the text (or `none`) |
 |---|---|---|---|---|---|
 | | | | | | |
 
@@ -555,10 +555,6 @@ tells which row is blocking.
 | Missing evidence and runs: each `unverified` row and the evidence that it needs, and each result that is `to run` (or `none`) | |
 | `out of scope` rows to tell the user | |
 | Spec defects that you found and did not propose (or `none`) | |
-| Findings of earlier responses, and the part of this version that answers each one (or `none`) | |
-| Notes and questions to the skellytracker session (or `none`) | |
+| Notes and questions to the maintainer (or `none`) | |
 
-Then pack the bundle and stop. If the verdict is `describes`, a skellytracker session can add the
-sidecar as a spec example (under `model-sidecars/examples/`, with its provenance in
-`model-sidecars/inventory.yaml`). The procedure is "Reference examples" in
-`model-sidecars/model-addition-workflow/reference-examples.md`.
+Then run `pack --dry-run`. If the verdict is `describes`, submit the model.

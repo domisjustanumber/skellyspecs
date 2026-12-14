@@ -39,6 +39,7 @@ These entries are `accepted`.
 | [3P3G](entries/3P3G-formats-with-no-spec-yet.md) | Four formats outside skellyspecs get a `formats.toml` entry at `1.0.0-alpha.1` with `planned = true`; their specs come later | accepted |
 | [T2EZ](entries/T2EZ-kit-1-0-0-skills-in-agents-skills-and-the-skipped-units.md) | Kit 1.0.0-alpha.0: skills in `.agents/skills/`, 19 skipped units, `release.py` stays; changes items 1 and 2 of P8EE | accepted |
 | [7MDK](entries/7MDK-exporters-read-and-install-from-github.md) | An exporter reads the specs and installs skellytracker from GitHub at a commit, with no local checkout; supersedes 7JSR | accepted |
+| [S0TT](entries/S0TT-spec-changes-and-models-come-as-issues-and-prs.md) | Spec changes come as issues and PRs, models as PRs to skellytracker; no hand-over folder, no section owner; supersedes 2QFX and K9X5 | accepted |
 
 ### Proposed
 

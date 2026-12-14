@@ -2,10 +2,11 @@
 
 Write one proposal for each new or changed contract unit
 ([Proposal forms](hand-over.md#proposal-forms)). Fill
-[`model-sidecars/templates/change-proposal.md`](../templates/change-proposal.md). Each proposal is
-a `proposal` bundle, with the files that [Hand-over bundles](hand-over.md#payload) gives. Choose its
-form first ([Proposal forms](hand-over.md#proposal-forms)). The skill `propose-sidecar-change` gives
-the order of the steps. The intake names each proposal bundle. Then stop.
+[`model-sidecars/templates/change-proposal.md`](../templates/change-proposal.md). Open its
+issue first ([Open an issue](submit-your-work.md#open-an-issue)). The proposal is your local draft: a
+`proposal` bundle with the files that [Payload](hand-over.md#payload) gives. The skill
+`propose-sidecar-change` gives the order of the steps. The intake names each issue. When the issue has
+the label `direction-ok`, [submit the spec change](submit-your-work.md#submit-a-spec-change).
 
 ## Before you write a proposal
 
@@ -18,17 +19,12 @@ Do these checks before you write a proposal
 - Read the table "Considered and deliberately not added" of the spec
   ([`model-sidecars/changelog.md`](../changelog.md)). If your gap is in it, cite the
   row in part 1. Give the evidence that a model needs the feature now.
-- Find the `proposed` entries of the skellytracker decision log that cover your rows. Read the index
-  in [`model-sidecars/decisions/README.md`](../decisions/README.md). Also read each `proposed` entry
-  that the guidance of your sections cites. If an entry covers your rows, do not write a competing
-  proposal:
-  - Cite the entry in the header and in part 1.
-  - Add your evidence, your vectors and your parity plan in a contribution
-    ([Proposal forms](hand-over.md#proposal-forms)).
-  - If your rows need a different change, write a follow-up. Say where your proposal differs. Give
-    the reason in part 8.
+- Search the open issues and the open PRs of `skellyspecs` for your sections. If one asks for the same
+  change, do not write a competing proposal. Add your evidence, your vectors and your parity numbers there
+  as a comment. If your rows need a different change, open your own issue. Say where it differs, and give the
+  reason in part 8.
 - If a proposal needs another proposal (for example, a decode that uses the unprojection of a new
-  crop), write its bundle ID in the header and in `depends_on` of the manifest. One parity script can serve several
+  crop), write its issue in the header. One parity script can serve several
   proposals. Cite it in part 5 of each.
 
 ## The parts of a proposal
@@ -65,10 +61,10 @@ A proposal has eight parts:
 3. **Reference implementation.** Write the smallest functions that implement exactly the proposed
    text. Follow [Imports of other sections](reference-implementations.md#imports-of-other-sections).
    Write one function for each algorithm. Each docstring cites the proposed section ID. Write the
-   code to `reference/<section_module>.py` in the proposal bundle. Make `<section_module>` from the
+   code to `reference/<section_module>.py` of your payload. Make `<section_module>` from the
    proposed section ID. If the proposal changes a section, follow
    [Full section](reference-implementations.md#full-section)
-   (skellytracker ADR-8DSW). Name the file in the proposal. On acceptance, skellytracker adds it as
+   (skellytracker ADR-8DSW). Name the file in the proposal. The spec PR adds it as
    `model-sidecars/reference/<section_module>.py`. It is informative spec code, not package code. It is
    the single executable meaning of the new text. Your host decoder needs this behaviour, so the
    reference implementation is the clean, minimal form of your host code. If no host code exists
@@ -85,20 +81,20 @@ A proposal has eight parts:
    case checks. If a parameter can be a scalar
    or one value for each channel (for example `pad_value`), include a case with a scalar value on a
    3-channel input. Pixel-exact resize output is out of scope. If you need a pixel case, state its
-   tolerance in `compare`. Write the author keys of the vectors to `vectors/<section ID>.yaml` in the
-   proposal bundle, in the case form that part 4 of the template gives. Then run `fill` of
-   `tools/make_vectors.py` before `pack`. It writes `expect` from the reference implementation
+   tolerance in `compare`. Write the author keys of the vectors to `vectors/<section ID>.yaml` of your
+   payload, in the case form that part 4 of the template gives. Then run `fill` of
+   `tools/make_vectors.py` before `pack --dry-run`. It writes `expect` from the reference implementation
    (skellytracker ADR-8DSW, item 6).
    Give `fill` only the `reference/` folder of your own payload
    (skellytracker ADR-AD33). Name
-   the file in part 4. On acceptance, `make_vectors.py land` merges your cases into
+   the file in part 4. In your clone, `make_vectors.py land` merges your cases into
    `model-sidecars/vectors/<section ID>.yaml`. It runs the landed reference implementation
    and compares each `expect` within the tolerance
    (skellytracker ADR-8DSW, item 5).
 5. **Parity evidence.** Run the real model, with the reference implementation in place of the missing
    spec feature. Follow [Parity](parity.md#parity). Give the numbers, the script and the commit. If you cannot run the
-   check yet, write `to run` and describe the script. A skellytracker session can record a proposal
-   with `to run` as `proposed`. Before the user accepts the proposal, part 5 must give the numbers,
+   check yet, write `to run` and describe the script. You can open the PR with
+   `to run`. Before the user accepts the change, part 5 must give the numbers,
    the script and the commit.
 6. **skellytracker implementation proposal.** skellytracker does not build it now. It builds it when
    it implements the spec. Write:
@@ -115,7 +111,7 @@ A proposal has eight parts:
    Read the whole file that it names, also its helpers. Part 6 of the template names the other code
    (skellytracker ADR-ESP4).
    This part is advisory: the implementer checks it. If you cannot find
-   a call site, write `for the implementer` and say what is not known. On acceptance, this text
+   a call site, write `for the implementer` and say what is not known. Give this part in the PR text. After the merge, it
    becomes the implementer guidance of the section and an item of the implementation plan
    (skellytracker ADR-5WKW).
 7. **Exporter impact.** List each affected sidecar group: its owner repo, its inventory key or
@@ -127,7 +123,7 @@ A proposal has eight parts:
 
    A candidate example is optional. Write it only after your host code implements the proposed text.
    Your sidecar writer code writes it, with the proposed fields. Do not write it by hand. Put it in
-   `example/detectors/...` of the proposal bundle, in the storage layout, with each fragment that it
+   `example/detectors/...` of your payload, in the storage layout, with each fragment that it
    names. Write `example/provenance.yaml` with an `examples` entry and a `fragments` entry for each
    fragment, with the keys of `model-sidecars/inventory.yaml`. Run
    [`sidecar_refs.py --check`](validation-and-publishing.md#source-and-hashes) on it. The candidate

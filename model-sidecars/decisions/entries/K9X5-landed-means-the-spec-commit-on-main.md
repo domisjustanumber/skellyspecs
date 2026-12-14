@@ -1,6 +1,6 @@
 # K9X5 — `landed` means the spec commit on `main` of skellyspecs
 
-**Status:** accepted, 2026-12-02 (user).
+**Status:** superseded by [S0TT](../../../decisions/entries/S0TT-spec-changes-and-models-come-as-issues-and-prs.md), 2026-12-14 (commit to `main`; was accepted, 2026-12-02 (user)).
 
 ## Decision
 

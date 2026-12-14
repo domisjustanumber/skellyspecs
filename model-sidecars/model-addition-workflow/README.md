@@ -29,12 +29,13 @@ spec is correct. This workflow is not a section of the spec. It has no front mat
 - [Phase 3: what skellytracker does next](phase-3-skellytracker.md)
 - [Reference implementations](reference-implementations.md)
 - [Reference examples](reference-examples.md): the procedure that adds a spec example or replaces one
-- [Hand-over bundles](hand-over.md): how a contributor gives its files to skellytracker
+- [Submit your work](submit-your-work.md): the clones, the issue, the local checks and the PRs
+- [Hand-over bundles](hand-over.md): the content of the local draft, its check, and the review of a PR
 
 ## Phases
 
-Do phase 1 and phase 2. Then stop. A skellytracker session does phase 3. The user accepts or rejects
-each proposal.
+Do phase 1 and phase 2, and [submit your work](submit-your-work.md). The maintainer does phase 3, and
+accepts or refuses each change.
 
 Two skills give the steps of phase 1 and phase 2. They use the rules of this workflow:
 
@@ -47,10 +48,11 @@ Read each skill file in `skellyspecs`. Do its steps in order.
 ## Paths and words
 
 - [Path bases](reading-the-spec.md#path-bases) gives the repository of each path in a code span.
-- `<skellyspecs>` and `<skellytracker>` in a command line are local folders of the two repositories.
-  Only the hand-over commands `list`, `fill`, `pack` and `batch` need them, until an intake with
-  GitHub issues and PRs replaces them ([open work](../../decisions/open-work.md)). Ask the user for
-  the two folders.
+- `<skellyspecs>` and `<skellytracker>` in a command line are the paths of your clones of the two
+  repositories. Only the local checks and the PRs need them
+  ([Make the two clones](submit-your-work.md#make-the-two-clones)).
+- "The maintainer" is the user of `skellyspecs` and skellytracker, or an agent that works for that user.
+  Some pages say "a skellytracker session" for this agent.
 - "Your repo" is the git repo that holds your sidecar writer code, your host implementation and your
   parity scripts. In an exporter, it is the exporter repo.
 - The templates and the skills say "the exporter" and "the exporter repo". If you are not an
@@ -69,16 +71,16 @@ the exporters in the same cycle.
 
 ## Hand-over
 
-Give your files to skellytracker in a bundle in `intakes/` of skellytracker
-(skellytracker ADR-ZXD7).
-[Hand-over bundles](hand-over.md) gives the layout, the manifest, the versions, the states and the
-responses. Write one `model` bundle for each family, and one `proposal` bundle for each contract unit.
-skellytracker does not read the `plans/` folder of your repo.
+A spec change starts as a GitHub issue and lands with a PR to `skellyspecs`. A model lands with a PR to
+skellytracker. [Submit your work](submit-your-work.md) gives the steps
+([ADR-S0TT](../../decisions/entries/S0TT-spec-changes-and-models-come-as-issues-and-prs.md)).
+A [bundle](hand-over.md) is only the local draft that the checks read. Write one `model` bundle for each
+family, and one `proposal` bundle for each contract unit. No one reads the `plans/` folder of your repo.
 
 ## Files that you commit
 
 Commit these files in your repo: the sidecar writer code, the host implementation of each section,
-and the parity scripts. The intake and the proposals cite their commits. The manifest of each bundle
+and the parity scripts. The intake and the proposals cite their commits. The fields file of each bundle
 gives the commit of your repo in `source_commit`.
 
 ## Inputs
@@ -109,7 +111,7 @@ user which inputs are missing.
 
 If your code has no git repo yet, no commit exists. Follow these rules:
 
-- Write `none (no git repo)` in each commit cell, and in `source_commit` of the bundle manifest.
+- Write `none (no git repo)` in each commit cell, and in `source_commit` of the fields file.
 - Write `to run` as each parity result. A script without a commit is not evidence.
 - In a vector file, write `unverified: <reason>` in place of `verified_against`.
 - The intake and the proposals are allowed, but they are not complete. Complete them when the
@@ -125,8 +127,8 @@ These rules apply only to an agent or a person in an exporter repo:
 - Before each sidecar task, do the steps of
   [Where to read the spec](../../exporter-guide/sidecars/where-to-read.md). They give the two
   commits.
-- Do not change a file of skellytracker. The only exception: write the new version
-  folders of your own bundles in `intakes/` ([Hand-over bundles](hand-over.md)).
+- Change a file of `skellyspecs` or of skellytracker only on a branch of a fork of the user, as
+  [Submit your work](submit-your-work.md) says. Each push needs the word of the user.
 
 ## Decisions
 

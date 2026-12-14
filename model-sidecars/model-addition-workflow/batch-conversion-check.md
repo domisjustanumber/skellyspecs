@@ -9,8 +9,8 @@ value of `batch_conversion` in the manifest ([Manifest](hand-over.md#manifest)).
 
 ## Run the tool
 
-Run `batch` from your repo root, in the environment of the folder `<skellytracker>` that the user
-gives ([Paths and words](README.md#paths-and-words)):
+Run `batch` from your repo root, in the environment of your `skellytracker` clone
+([Make the two clones](submit-your-work.md#make-the-two-clones)):
 
 ```sh
 uv run --project <skellytracker> --no-sync python -B <skellytracker>/skellytracker/tests/repo_tools/intake_gate.py batch --fields <fields file> --out <payload folder>/batch
@@ -21,8 +21,8 @@ uv run --project <skellytracker> --no-sync python -B <skellytracker>/skellytrack
   (skellytracker ADR-4KW6). A later test on a new 1.27
   environment did not repeat this (skellytracker ADR-N6E8).
 
-- The user syncs the folder one time: `uv sync --all-extras` in `<skellytracker>`.
-  If the import of skellytracker fails, stop. Ask the user to sync the folder.
+- Sync the clone one time: `uv sync --all-extras` in `<skellytracker>`. If the import of skellytracker
+  fails, sync it again.
 - The command writes no file in the folder. `--no-sync` stops uv from writing `uv.lock` and
   `.venv`. `-B` stops the `__pycache__` files.
 - A relative path in the arguments starts at the current folder. An `external` path starts at the
@@ -74,9 +74,9 @@ fix the export.
 | Verdict | When | Row G6b | Next |
 |---|---|---|---|
 | `converts` | V3 and V5 pass for each size, precision and `N` | `exact` | Apply [Publishing](validation-and-publishing.md#publishing) (skellytracker ADR-ESP4). With b3, the writer code writes the fragment of `conversion.yaml`. |
-| `does not convert` | V3 or V5 fails on a complete set of inputs | `gap` | Leave `batching.batch_conversion` out. Apply [Publishing](validation-and-publishing.md#publishing). Write a `proposal` bundle for a new profile. `differences.json` and `residual-diff.json` are its part 5 evidence. |
+| `does not convert` | V3 or V5 fails on a complete set of inputs | `gap` | Leave `batching.batch_conversion` out. Apply [Publishing](validation-and-publishing.md#publishing). Open an issue for a new profile. `differences.json` and `residual-diff.json` are its part 5 evidence. |
 | `not applicable` | V0 gives `not applicable`, or you skip the check. Both need `batch_forced` or `no_static_reason`. | `out of scope` | Apply [Publishing](validation-and-publishing.md#publishing). |
-| `to run` | A reason: `missing-verification-batch`, `host-runtime-cannot-load` or `no-signal` (each run of a pair is empty) | `unverified` | Write the reason in `batch_conversion_reason`. The skellytracker session runs the check again ([The session run](hand-over.md#the-session-run)). Apply [Publishing](validation-and-publishing.md#publishing). |
+| `to run` | A reason: `missing-verification-batch`, `host-runtime-cannot-load` or `no-signal` (each run of a pair is empty) | `unverified` | Write the reason in `batch_conversion_reason`. The reviewer runs the check again ([The session run](hand-over.md#the-session-run)). Apply [Publishing](validation-and-publishing.md#publishing). |
 
 ## Output
 

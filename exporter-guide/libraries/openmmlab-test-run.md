@@ -107,16 +107,16 @@ When the trial passes, do the phase 2 pages for both families, with these additi
    [OpenMMLab](openmmlab.md#known-graph-findings-for-the-review). The user decides each one.
 4. **Parity images.** Use the standard parity image set, as step 2 of
    [Parity](../../model-sidecars/model-addition-workflow/parity.md#parity) says. Mark each image
-   `stop_gap: true`. Never put a photo in git or in a bundle.
+   `stop_gap: true`. Never put a photo in git or in a payload.
 5. **Score map.** Fit the score map of each size of `rtmw-wholebody133`
    ([fit procedure](../../model-sidecars/post/keypoint/score-map.md#fit-procedure)).
-6. **Existing bundles.** A bundle of your family and your contributor name can exist in
-   `intakes/`. **Stop** at step 2 of
-   [Phase 2: sidecar and hand-over](../phases/phase-2-sidecar-and-hand-over.md) and ask the user
-   if you pack a new version of it.
+6. **Open work.** An open PR of your family can exist in skellytracker. **Stop** at step 2 of
+   [Phase 2: sidecar and hand-over](../phases/phase-2-sidecar-and-hand-over.md) and ask the user what to
+   do with it.
 7. **Effect of the re-export.** A new export gives new ONNX bytes. Tell the user: the package
    sidecars, the reference examples and the pinned `sidecar_sha256` of the built-in pipeline
-   `yolox-rtmw-wholebody` then change. A skellytracker session does that work.
+   `yolox-rtmw-wholebody` then change. The model PR holds the package sidecars and
+   the pins. The maintainer updates the reference examples.
 8. **End.** The work ends at the [end gate](../phases/phase-2-sidecar-and-hand-over.md#end-gate).
    Report each gap of this guide that you found.
 

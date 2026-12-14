@@ -201,8 +201,8 @@ A spec change has no class (skellytracker ADR-C0YD item 1).
 2. Write the models, the exporters, the skellytracker functions, the tests and the vectors of the
    report in the PR body.
 3. Compare the report with the part 7 table of the proposal. An example that the change makes
-   invalid and that part 7 does not list is a landing stop: the response is `needs-contributor`, and
-   the contributor sends a follow-up bundle with the missing row
+   invalid and that part 7 does not list is a landing stop: the contributor adds the missing row and the
+   edit to the PR
    ([When a spec change makes an example invalid](../../../model-sidecars/model-addition-workflow/reference-examples.md#when-a-spec-change-makes-an-example-invalid);
    skellytracker ADR-C0YD item 4).
    Name each exporter that must regenerate its sidecars. Do not add an item under

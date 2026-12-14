@@ -17,11 +17,11 @@ relative links break in another repo. It must stay under 2,000 characters.
   skellytracker brings ONNX Runtime.
 - skellytracker is the ONNX host. Until its 2.0.0 pre-release, take it from GitHub at a
   full commit SHA. Then pin the pre-release. Do not write host code for a spec section.
-- Read `skellyspecs` and skellytracker on GitHub, not in a local copy. Never change their files,
-  except in the hand-over of the guide. A change of the package code is a patch in a proposal bundle.
+- Read `skellyspecs` and skellytracker on GitHub. Change them only with a PR, as
+  `model-sidecars/model-addition-workflow/submit-your-work.md` of `skellyspecs` says.
 - Import only the public calls of skellytracker. Run its tools as commands.
 - The sidecar writer code writes each sidecar. Never write a sidecar by hand.
 - The user decides each graph change of the graph review.
-- Never put an image or an ONNX file in git or in a bundle.
+- Never put an image or an ONNX file in git or in a PR.
 - Do not read the code of another branch of this repo or of another exporter. Work on `<branch>`.
 ```

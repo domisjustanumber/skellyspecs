@@ -59,10 +59,10 @@ skellytracker ADR-2XW6 item 8 makes this heading the home of these rules.
 - If the decision is about the spec, list it under "Plan decisions" in part 1 of the proposal. The
   user confirms or refuses it before acceptance. The decision entry of the proposal records it in
   words.
-- If the decision is about the workflow or these rules, give it to the skellytracker session as a
+- If the decision is about the workflow or these rules, give it to the maintainer as a
   workflow finding, with the answer to "general rule or this intake only?"
-  ([Questions before a pack](hand-over.md#questions-before-a-pack)). The user decides each workflow
-  finding in the skellytracker session. A bundle does not change the workflow
+  ([Questions before a pack](hand-over.md#questions-before-a-pack)). The user of `skellyspecs` decides each
+  workflow finding. A spec PR or a model PR does not change the workflow
   ([Workflow changes](hand-over.md#workflow-changes),
   skellytracker ADR-ZXD7).
 
@@ -78,8 +78,8 @@ skellytracker ADR-2XW6 item 8 makes this heading the home of these forms.
   repo. A permalink to an older commit of the default branch stays valid. In a new version, change
   only the permalinks whose cited lines changed (skellytracker ADR-37CD). The next bullets give the other forms.
 - Cite an untracked plan or note of your repo as `the untracked <topic> plan of <repo> (secondary)`.
-  Do not write its path or an item number. `verify` gives a finding for each line of a bundle file
-  that contains `plans/` ([Session steps](hand-over.md#session-steps)).
+  Do not write its path or an item number. `pack --dry-run` gives a finding for each line of a
+  bundle file that contains `plans/` ([Pack a version](hand-over.md#pack-a-version)).
 - If the upstream source gives only a tag, find its SHA with `git rev-list -n 1 <tag>`. Make sure
   that the SHA is on the default branch with
   `git merge-base --is-ancestor <sha> origin/<default-branch>`. Write the SHA, then the tag.
@@ -90,9 +90,8 @@ skellytracker ADR-2XW6 item 8 makes this heading the home of these forms.
   `<wheel file name>`, `mediapipe/python/solutions/hands.py:79-83`.
 - A file that git does not track is not evidence ([Parity](parity.md)). Cite the committed script
   that makes the file and the commit of the script. Give the full SHA-256 of the file.
-- Cite a recorded proposal by its path `model-sidecars/proposals/<slug>/proposal.md` and its
-  entry `ADR-<ID>`. Cite a proposal that is not recorded by its exporter and its slug, then write
-  `(not recorded, secondary)`.
-- Do not cite a bundle. Cite the tracked copy of its file ([Location](hand-over.md#location)).
+- Cite a landed change by its entry `ADR-<ID>`. Cite an open change by the address of its issue or its PR,
+  then write `(not accepted, secondary)`.
+- Do not cite a bundle: it is only in your repo or on your disk.
 - A GitHub permalink to a repo of a freemocap exporter is allowed. This is also true when the repo is
   private ([Private data](../../AGENTS.md#8-private-data)).

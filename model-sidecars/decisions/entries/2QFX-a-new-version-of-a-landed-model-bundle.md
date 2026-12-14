@@ -1,6 +1,6 @@
 # 2QFX — A new version of a landed `model` bundle is `submitted` again
 
-**Status:** accepted, 2026-12-08 (user: rulings of the first test run of the exporter guide).
+**Status:** superseded by [S0TT](../../../decisions/entries/S0TT-spec-changes-and-models-come-as-issues-and-prs.md), 2026-12-14 (commit to `main`; was accepted, 2026-12-08 (user: rulings of the first test run of the exporter guide)).
 
 ## Decision
 

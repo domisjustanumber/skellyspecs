@@ -1,7 +1,7 @@
 # Where to read the spec
 
-These steps apply in an exporter repo. Do them before each sidecar task. You need no local copy of
-`skellyspecs` or skellytracker ([ADR-7MDK](../../decisions/entries/7MDK-exporters-read-and-install-from-github.md)).
+These steps apply in an exporter repo. Do them before each sidecar task. To read and to
+build, you need no local copy of `skellyspecs` or skellytracker ([ADR-7MDK](../../decisions/entries/7MDK-exporters-read-and-install-from-github.md)).
 
 | Repository | Branch | Use |
 |---|---|---|
@@ -25,7 +25,8 @@ These steps apply in an exporter repo. Do them before each sidecar task. You nee
    ([The commit of the spec text](../../model-sidecars/model-addition-workflow/reading-the-spec.md#the-commit-of-the-spec-text)).
 
 **Stop** and ask the user when an address or a commit does not exist. Do not use a local copy in its
-place. Never push to `skellyspecs` or to skellytracker.
+place. A change of one of the two repositories is a PR
+([Submit your work](../../model-sidecars/model-addition-workflow/submit-your-work.md)).
 
 ## Files, path bases and links
 

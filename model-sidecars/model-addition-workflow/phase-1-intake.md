@@ -56,7 +56,7 @@ file `intake.md` of a `model` bundle ([Hand-over bundles](hand-over.md#payload))
    - Your sidecar writer code writes the sidecar (see [Sidecar YAML](sidecar-files.md#sidecar-yaml) and
      [Path](sidecar-files.md#path)). Do not write the sidecar by hand.
    - If you cannot change the writer code yet, write the exact YAML in the section "The sidecar" of
-     the intake. It is a draft. A skellytracker session does not use a draft as a spec example.
+     the intake. It is a draft. A draft is never a spec example.
    - If a row is `unverified`, use the value that you expect for that row. Do not change the writer
      code for that row. Mark each result that depends on the row as provisional.
    - Choose the published batch artifacts as
@@ -136,5 +136,4 @@ Write one final verdict for the model
 If parity fails, you missed or misjudged a property. Go back to step 1 and find it. Until you find
 it, the verdict is `pending`. Do not make the tolerance larger to pass.
 
-The Final verdict table of the intake also gives the findings of earlier responses, with the part of
-this version that answers each one, and the notes and questions to the skellytracker session.
+The Final verdict table of the intake also gives the notes and questions to the maintainer.

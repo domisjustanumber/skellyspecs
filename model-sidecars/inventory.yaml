@@ -21,9 +21,9 @@
 #                         decision entry; see reference-examples.md, "When a spec change makes an
 #                         example invalid")
 #   notes                 known differences from the exporter's copy
-#   bundle                the hand-over bundle of the copy, as <bundle id>@v<k>; provenance text, not a
-#                         path (model-sidecars/model-addition-workflow/hand-over.md). Each
-#                         entry must have it
+#   bundle                the model PR of the copy, as skellytracker#<number>, or the old hand-over
+#                         bundle, as <bundle id>@v<k>; provenance text, not a path. Each entry must
+#                         have it (decisions/entries/S0TT-*.md)
 # fragments: the provenance of each fragment under model-sidecars/examples/, keyed by its path
 # there. A fragment is a YAML file that is not a sidecar, in shared/ or next to a sidecar. A package
 # copy is not a source. The copy is unchanged, so an entry has no kind and no edits. An entry has

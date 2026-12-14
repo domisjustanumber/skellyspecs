@@ -22,36 +22,34 @@ GitHub, at the two commits of the header.
 ## How to use this template
 
 1. Write one proposal for each new or changed contract unit. Do not put two units in one proposal.
-2. Copy this file to `proposal.md` of a `proposal` bundle. Its bundle ID is
-   `proposal-<slug>@<contributor>`. `<slug>` is a short lowercase name of the change, with hyphens,
-   for example `letterbox-floor-rounding`. The hand-over rules give the other files, the manifest and
-   the `pack` command (`model-sidecars/model-addition-workflow/hand-over.md`).
+2. Open the issue of the change first ("Open an issue" in
+   `model-sidecars/model-addition-workflow/submit-your-work.md`). Then copy this file to `proposal.md` of a
+   local draft, a `proposal` bundle. `<slug>` is a short lowercase name of the change, with hyphens,
+   for example `letterbox-floor-rounding`. "Payload" in
+   `model-sidecars/model-addition-workflow/hand-over.md` gives the other files.
 3. Change the title to `# Change proposal: <slug>`.
-4. Name the proposal bundle in the intake of the model ("Proposals and reference files").
+4. Name the issue in the intake of the model ("Proposals and reference files").
 5. Fill in all eight parts. Do not delete a part. If a part has no content, write `none` and the
    reason. If you do not know a value, write `unknown (<reason>)`.
 6. Write the proposed spec text in ASD-STE100 Simplified Technical English. Use short sentences and
    active voice. Use "must" for a requirement. Keep technical names, field names, enum values,
    formulas, code and YAML unchanged.
 7. Before you write, do each step of "Before you write a proposal" in
-   `model-sidecars/model-addition-workflow/phase-2-proposal.md`. Choose the form of the
-   proposal as "Proposal forms" in `model-sidecars/model-addition-workflow/hand-over.md` says.
-8. After you write the proposal, pack the bundle and stop. Do not change a file in skellytracker. The
-   only exception: `pack` writes the new version folder of your bundle in `intakes/`. The proposed spec text
-   can contain YAML excerpts. Do not write a sidecar file of the model with the proposed fields.
+   `model-sidecars/model-addition-workflow/phase-2-proposal.md`. "Proposal forms" in
+   `model-sidecars/model-addition-workflow/hand-over.md` tells what one proposal holds.
+8. After you write the proposal, run `pack --dry-run`. Then submit it as "Submit a spec change" in
+   `model-sidecars/model-addition-workflow/submit-your-work.md` says. The PR holds parts 2 to 4 in the files
+   of the spec. This file is not a part of the PR. The proposed spec text can contain YAML excerpts. Do not write a sidecar file of the model with the proposed fields.
 
 **Section IDs.** For a changed section, use its section ID. For a new section, propose an ID.
 "Section IDs" in `model-sidecars/model-addition-workflow/reading-the-spec.md` and "Module names"
 in `model-sidecars/model-addition-workflow/reference-implementations.md` give the scheme. The
-skellytracker session that lands the change sets the final section ID and the final rule IDs.
+review of the PR sets the final section ID and the final rule IDs.
 
 ## What happens next
 
-You do not do these steps. A skellytracker session does them, and the user decides. Item 2 and
-item 3 of `model-sidecars/model-addition-workflow/phase-3-skellytracker.md` give the steps. The
-status of the `proposed` entry of the proposal gives its state. A response file in the bundle is a
-notice ("Responses" in `model-sidecars/model-addition-workflow/hand-over.md`; skellytracker
-ADR-ZXD7).
+The maintainer reviews the PR and accepts or refuses it. Item 1 and item 2 of
+`model-sidecars/model-addition-workflow/phase-3-skellytracker.md` give the steps after the merge.
 
 ## Header
 
@@ -62,17 +60,17 @@ ADR-ZXD7).
 | Date | |
 | Exporter repo | |
 | Exporter commit (`git rev-parse HEAD` in the exporter repo, or `none (no git repo)`) | |
-| Model, and its `model` bundle ID | |
+| Issue | |
+| Model | |
 | Intake rows with the verdict `near-miss` or `gap` | |
-| Kind (`new section`, `changed section`, `contribution` or `follow-up`) | |
-| Base bundle of a follow-up (`base`, or `none`) | |
+| Kind (`new section` or `changed section`) | |
 | Proposed section ID (the `id` in the section file's front matter) | |
 | Section file (the file of the changed section, or the proposed path of the new section file under `model-sidecars/`) | |
-| Depends on (`depends_on`: bundle IDs that must land first, or `none`) | |
-| skellytracker decision entries with the status `proposed` that cover the same property (or `none`) | |
+| Depends on (the issues or PRs that must land first, or `none`) | |
+| Open issues and PRs that cover the same property (or `none`) | |
 | skellyspecs commit of the spec text that you read (full SHA) | |
 | skellytracker commit of the package that you ran (full SHA, or `none` when you ran no skellytracker tool) | |
-| Target spec version: the newest version heading under "Revisions" in `model-sidecars/changelog.md`, today the open target `2.0.0`. `pack` writes it to the manifest as `spec_version`. | |
+| Target spec version: the newest version heading under "Revisions" in `model-sidecars/changelog.md`, today the open target `2.0.0`. | |
 
 ## 1. Gap
 
@@ -158,9 +156,8 @@ The `key=value` pairs of a resolved sidecar that make the sidecar use this secti
 ### 2.6 Changelog row
 
 The row for the summary of changes (`model-sidecars/changelog.md` heading "Summary of
-changes"). The change targets the open target (header). Do not write a `Row` line under
-"Revisions" and do not change `schema_version`: the skellytracker session that lands the change
-adds the `Row` line under the open target (skellytracker ADR-6GE2).
+changes"). The change targets the open target (header). The PR also adds the `Row`
+line under the open target (skellytracker ADR-6GE2). Do not change `schema_version`.
 
 ## 3. Reference implementation
 
@@ -169,17 +166,17 @@ Write the reference implementation as part 3 of
 `model-sidecars/model-addition-workflow/reference-implementations.md`: "Full section", "Module
 names", "Imports of other sections", "A proposal that changes more than one section", "When the other
 section has no module", "Code for the cases" and "Run a module that imports another module". Write
-the code to `reference/<section_module>.py` in the proposal bundle. Name that file here.
+the code to `reference/<section_module>.py` of your payload. Name that file here.
 
 From the 2.0.0 pre-release, write no reference implementation. Write the change of the package
-code as `skellytracker.patch` in the proposal bundle, as "Patches" in
-`model-sidecars/model-addition-workflow/hand-over.md` says (skellytracker ADR-6J8E). Name the
-patch and its `patch_release` here.
+code as a PR to skellytracker, as "Patches" in
+`model-sidecars/model-addition-workflow/hand-over.md` says (skellytracker ADR-6J8E). Name that PR
+here.
 
 | Item | Value |
 |---|---|
-| Reference file in the proposal bundle (`reference/<section_module>.py`) | |
-| Target file in skellytracker (`model-sidecars/reference/<section_module>.py`) | |
+| Reference file in your payload (`reference/<section_module>.py`) | |
+| Target file in `skellyspecs` (`model-sidecars/reference/<section_module>.py`) | |
 | Functions (one for each algorithm) | |
 
 ## 4. Vectors
@@ -260,35 +257,35 @@ expected output.
   (skellytracker ADR-8DSW).
 - Write NaN as `.nan` and infinity as `.inf`. A NaN expected value is equal to NaN.
 - Write the author keys: each key of the example below except `expect`. Then run `fill` of
-  `tools/make_vectors.py` in the environment of the folder `<skellyspecs>` that the user gives. It writes `expect` of
+  `tools/make_vectors.py` in the environment of your `skellyspecs` clone. It writes `expect` of
   each case with your reference implementation, with 6 decimals and with the emitter of
-  skellytracker. It changes no other value. Run it before `pack`. A run after `pack` changes the
-  file hashes of the manifest (skellytracker ADR-8DSW, item 6).
+  skellytracker. It changes no other value. Run it before `pack --dry-run`
+  (skellytracker ADR-8DSW, item 6).
 
   ```sh
   uv run --project <skellyspecs> --group specs --no-sync python -B <skellyspecs>/tools/make_vectors.py fill <payload folder>/vectors/<section ID>.yaml --reference <payload folder>/reference --root <skellytracker>/intakes
   ```
 
 - `fill` runs the code of `--reference`. Give only the `reference/` folder of your own payload.
-  Never give the code of another bundle or of a record, also as a copy. `fill` refuses a folder of
-  the skellytracker checkout and a folder that is not `<payload folder>/reference` (skellytracker
+  Never give the code of another contributor or of a record, also as a copy. `fill` refuses a folder of
+  your `skellyspecs` clone and a folder that is not `<payload folder>/reference` (skellytracker
   ADR-AD33).
 - If `fill` prints a problem, correct the author keys or the reference implementation. Then run
   `fill` again. Do not edit `expect` by hand. The only exception is a `function: none` case.
 - A `verified_against` entry of the exporter has the form `<Exporter repo>: <file>::<function>`.
   Write the exporter commit in the note at the top of the reference file.
-- When skellytracker lands the proposal, `make_vectors.py land` merges your file into the current
+- When you put the change in the spec, `make_vectors.py land` merges your file into the current
   vector file. It keeps the current cases. A case of yours with the `id` of a current case replaces
   that case. List each such `id` here, with the reason. `land` gets this list as `--replaces`.
   Each other case of yours goes at the end. Then `land` runs your reference implementation and
-  compares each `expect` within the tolerance. If a check fails, the landing stops
+  compares each `expect` within the tolerance. If a check fails, it writes nothing
   (skellytracker ADR-8DSW, item 5).
 - A vector file must be 256 KiB or smaller. The limit applies to the file that
   `tools/make_vectors.py` writes, with the cases of the other proposals for the section.
 - Do not repeat a large value in each case when a smaller value tests the same branch.
-- Write the vectors to `vectors/<section ID>.yaml` in the proposal bundle. Name that file here. Do
+- Write the vectors to `vectors/<section ID>.yaml` of your payload. Name that file here. Do
   not copy the cases into this part.
-- The target file in skellytracker is `model-sidecars/vectors/<section ID>.yaml`.
+- The target file in `skellyspecs` is `model-sidecars/vectors/<section ID>.yaml`.
 
 ```yaml
 # tools/make_vectors.py writes `expect`. Edit the other keys, then run it.
@@ -340,8 +337,7 @@ Follow the parity rules of the model addition workflow
   exporter has no git repo), write `to run` in the result. Describe the script and its gates. Fill in
   each cell that does not need a number. Write `to run` in each cell that needs a number.
 - If you do not know the path or the commit of the script, write `unknown (<reason>)` in its cell.
-- A skellytracker session can record a proposal with `to run` as a `proposed` decision entry. Before
-  the user accepts the proposal, fill in the numbers, the script and the commit.
+- You can open the PR with `to run`. Before the user accepts the change, fill in the numbers, the script and the commit.
 
 | Item | Value |
 |---|---|
@@ -386,10 +382,9 @@ file that the Steps column names, also its helpers. The Steps column does not gi
 ## 7. Exporter impact
 
 List each affected sidecar group: its owner repo, the inventory key or the model, the change and the
-host decoder change. Find the groups from the section rows of `model-sidecars/TRACEABILITY.md`,
-and from the `model` bundles that `intake_bundle.py list` shows with an affected section in
-`sections`. Describe the change to the host decoder of the proposing exporter. At landing,
-skellytracker compares this list with the result of `sidecar_trace.py impact`. A `needs-export` row
+host decoder change. Find the groups from the section rows of `model-sidecars/TRACEABILITY.md`.
+Describe the change to the host decoder of the proposing exporter. The review
+compares this list with the result of `sidecar_trace.py impact`. A `needs-export` row
 of an accepted proposal is the request for a new export of the example (heading "Re-export requests"
 in `model-sidecars/model-addition-workflow/hand-over.md`; skellytracker ADR-C0YD,
 `decisions/entries/C0YD-the-part-7-row-is-the-re-export-request.md`).
@@ -426,16 +421,15 @@ reason. The heading "When a spec change makes an example invalid" in
 | | | | |
 
 **Candidate example.** Optional. Write it only after the host code implements the proposed text. The
-sidecar writer code writes it, with the proposed fields. Put it in `example/detectors/...` of the
-proposal bundle, in the storage layout, with each fragment that it names. Write
+sidecar writer code writes it, with the proposed fields. Put it in `example/detectors/...` of your
+payload, in the storage layout, with each fragment that it names. Write
 `example/provenance.yaml` with the `examples` entry and the `fragments` entries, in the form of
-`model-sidecars/inventory.yaml`. Do not write `source` in it: the session takes `source` from
-the example sidecar (skellytracker ADR-ZXD7). The candidate is not a spec example. After acceptance,
-skellytracker copies the real export.
+`model-sidecars/inventory.yaml`. Do not write `source` in it. The candidate is not a spec
+example, and it is not a part of the PR.
 
 | Item | Value |
 |---|---|
-| Candidate example in the proposal bundle (`example/detectors/...`, or `none`) | |
+| Candidate example in your payload (`example/detectors/...`, or `none`) | |
 | Writer code (file, function and commit) | |
 | `sidecar_refs.py --check` result | |
 
@@ -454,18 +448,18 @@ Tick each box when its condition is true. If the condition of a box does not app
 write `n/a` after it.
 
 - [ ] All eight parts are filled in, or say `none` with a reason.
-- [ ] The intake names the bundle ID of this proposal.
+- [ ] The issue is open, and the intake names it.
 - [ ] The header gives the dependencies, or `none`.
-- [ ] The header names each `proposed` skellytracker decision entry that covers the same property, or
-      `none`. This proposal builds on such an entry. It does not compete with it.
+- [ ] The header names each open issue and PR that covers the same property, or `none`. This proposal does
+      not compete with one of them.
 - [ ] Part 1 cites primary evidence, or names the primary evidence that is missing.
 - [ ] Part 1 gives each plan decision about the spec in words, with no item number, or `none`.
 - [ ] Part 2.1 lists each place that the change edits.
 - [ ] Part 2 gives the behaviour of each new step on NaN, on inf, on a tie and on an empty input, or
       `out of scope`, as part 2 of "The parts of a proposal" in
       `model-sidecars/model-addition-workflow/phase-2-proposal.md` says.
-- [ ] Part 3 names the reference file, and the file exists in the proposal bundle.
-- [ ] Part 4 names the vector file, and the file exists in the proposal bundle. `fill` wrote its `expect`.
+- [ ] Part 3 names the reference file, and the file exists in your payload.
+- [ ] Part 4 names the vector file, and the file exists in your payload. `fill` wrote its `expect`.
 - [ ] Part 4 gives `verified_against`, or `unverified: <reason>`.
 - [ ] Each pixel case in part 4 has its tolerance in `compare`.
 - [ ] Each case with a partial input in part 4 names in its `note` the rules that it checks, as part 4
@@ -479,9 +473,7 @@ write `n/a` after it.
       line number of a copy.
 - [ ] Each citation of upstream code or of the code of another repo is a permalink with a full
       40-character SHA, as "Sources" in `model-sidecars/model-addition-workflow/rules.md` says.
-- [ ] No file in skellytracker changed, except the version folder that `pack` wrote in `intakes/`.
+- [ ] `pack --dry-run` gives no finding.
 
-A proposal with `to run` in part 5 is ready for a skellytracker session to record. It is not ready for
-the user to accept. It stays incomplete until part 5 has the numbers, the script and the commit.
-
-Then stop.
+A proposal with `to run` in part 5 can become a PR. It is not ready for the user to accept until part 5
+has the numbers, the script and the commit.

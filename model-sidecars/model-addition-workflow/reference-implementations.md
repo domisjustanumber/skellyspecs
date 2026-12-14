@@ -44,10 +44,10 @@ reference-implementation step of the section.
 - Write one file for each changed section. Do not put two sections in one file.
 - If `model-sidecars/reference/<section_module>.py` exists, part 3 gives that file with your
   change. Do not write a new file.
-- A follow-up copies the file of its base and adds its change
+- A change on top of an open PR starts from the file of that PR
   ([Proposal forms](hand-over.md#proposal-forms)).
 - If the text does not define a branch exactly, that is a spec defect, not a finding against the
-  file ([Session steps](hand-over.md#session-steps) step 7).
+  file ([Session steps](hand-over.md#session-steps)).
 
 ## Module names
 
@@ -104,11 +104,11 @@ proposed section ID.
     `CV2_FILE_PREFIX` in `tools/intake_bundle.py`, for example `os`, `sys`, `environ`, `testing`
     and `dnn`.
 - Import a section module only when its section is in the spec or in the manifest `sections` of your
-  bundle, its owner, its `base` or a `depends_on` bundle. A file in a `reference/` folder must be
+  bundle. A file in a `reference/` folder must be
   `reference/<section_module>.py` of a section of the manifest
   (skellytracker ADR-AD33).
-- `verify` reads your module as text, with `ast`. It never runs your module. It gives a finding for
-  many breaks of these rules, but it cannot find all of them. The review of a skellytracker session
+- `pack --dry-run` reads your module as text, with `ast`. It never runs your module. It gives a finding for
+  many breaks of these rules, but it cannot find all of them. The review of the maintainer
   is the gate (skellytracker ADR-AD33).
 - One exception: part 3 of a proposal for a new profile of `common.batch_conversion` is a standalone
   module that uses onnx and NumPy. It has the signature of `model_batch_convert` in
@@ -126,8 +126,8 @@ proposed section ID.
   module.
 - Do not write loader code in a reference module. Do not change `sys.path` in a reference module.
 - Do not copy a function or a value of another section.
-- The module that you import must be in one of these places: `model-sidecars/reference/`, the
-  same bundle, or the `reference/` folder of the `base` bundle or of a `depends_on` bundle.
+- The module that you import must be in one of these places: `model-sidecars/reference/` or the
+  same bundle.
 - Write the section ID of each module that you import in the note at the top of the file.
 
 ## A proposal that changes more than one section
@@ -182,7 +182,7 @@ The skill `author-sidecar` includes this step.
 
 1. Implement the current section text. Start from your host code. Where your host code departs
    from the text, follow the text. List each departure in the row of the section in the reference
-   table of the intake, or write a proposal in the same pack. Follow
+   table of the intake, or write a proposal. Follow
    [Imports of other sections](#imports-of-other-sections). Write one function for each
    algorithm. In each docstring, cite the section ID and the commit of your repo that the code comes
    from. One section has one module across all of your bundles. If more than one of your bundles
@@ -201,12 +201,11 @@ The skill `author-sidecar` includes this step.
    or the parity result in the note. They go in `vector-runs.yaml` and in the reference table of the
    intake. The reference implementation of a proposal is in its proposal bundle instead (phase 2,
    part 3). Its results go in parts 4 and 5 of the proposal.
-5. Write the final verdict ([Final verdict](phase-1-intake.md#final-verdict)). Then pack the bundle
-   and stop (skellytracker ADR-ESP4). A skellytracker session lands the file. It adds `model-sidecars/reference/<section_module>.py`,
-   adds the implementation to `verified_against` in the vector file of the section, and adds the
+5. Write the final verdict ([Final verdict](phase-1-intake.md#final-verdict)). Then
+   open a PR to `skellyspecs` ([Submit your work](submit-your-work.md)). It adds
+   `model-sidecars/reference/<section_module>.py`, adds the implementation to `verified_against` in the vector file of the section, and adds the
    exporter function to `external_impl` of the section.
 
 If your host code and an existing reference implementation do not agree, you found a spec defect or a
 bug. Write a proposal (phase 2). Do not write a second reference implementation. Two exporters can
-write a file for the same section before skellytracker lands one. When skellytracker lands one of
-them, this rule applies to the other exporter.
+write a file for the same section before one is merged. When one of them is merged, this rule applies to the other exporter.

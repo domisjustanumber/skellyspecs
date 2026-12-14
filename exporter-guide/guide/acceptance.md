@@ -28,8 +28,8 @@ into your progress file, and mark each row with the commit or the decision entry
 | Item | Page |
 |---|---|
 | The end gate and the final report | [Phase 2: sidecar and hand-over](../phases/phase-2-sidecar-and-hand-over.md#done-when) |
-| The ONNX host, the reference files, no image and no ONNX file in a bundle | [Sidecars, bundles and reference files](../features/sidecars.md#done-when) |
-| The report has its parts and each bundle state | [Final report](final-report.md#done-when) |
+| The ONNX host, the reference files, no image and no ONNX file in a payload | [Sidecars, bundles and reference files](../features/sidecars.md#done-when) |
+| The report has its parts and the state of each issue and PR | [Final report](final-report.md#done-when) |
 
 The workflow and the skills have their own checks, for example the validation checklist and the
 "Before you stop" list of a proposal. Do them as the skills say. This page does not list them.

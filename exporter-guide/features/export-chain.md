@@ -79,7 +79,7 @@ for example a JSON file beside the sidecar:
 - The fields file of a bundle takes its `external` list from this record
   ([Manifest](../../model-sidecars/model-addition-workflow/hand-over.md#manifest)). Its paths start
   at the skellytracker root, for example `../../<Exporter>/exports/<file>.onnx`.
-- The commit of the exporter that made the files goes in `source_commit` of the manifest.
+- The commit of the exporter that made the files goes in `source_commit` of the fields file.
 - The lineage record is not evidence by itself. The committed code that made the file is the
   evidence.
 
@@ -89,4 +89,4 @@ for example a JSON file beside the sidecar:
   `no_static_reason` applies.
 - Two exports of each file gave the same SHA-256.
 - Each ONNX file has its lineage record, and the record names each graph change by its entry.
-- No ONNX file is in git or in a bundle.
+- No ONNX file is in git or in a payload.

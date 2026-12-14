@@ -44,7 +44,7 @@ each commit as a full SHA. Do not use a text that is not on GitHub.
 ## Path bases
 
 A path that starts with `model-sidecars/`, `tracker-pipelines/`, `exporter-guide/` or `tools/` names
-a file in the `skellyspecs` repo. A path that starts with `skellytracker/` or `intakes/` names a file in
+a file in the `skellyspecs` repo. A path that starts with `skellytracker/` names a file in
 the skellytracker repo. A path
 that starts with `plans/` names a file in your repo. skellytracker keeps its log in `decisions/`.
 `skellyspecs` keeps the log of the sidecar spec in `model-sidecars/decisions/`. An exporter repo has `notes/decisions/`. Thus always write the

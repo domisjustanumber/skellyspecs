@@ -1,0 +1,62 @@
+name: Spec change
+description: A model property or a node that the spec does not describe exactly
+title: "<section ID>: <the change in one line>"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One issue is one change that can be accepted alone. Search the open issues and PRs for the section ID first.
+        If one asks for the same change, add your evidence there as a comment.
+        The steps are in [Submit your work](https://github.com/domisjustanumber/skellyspecs/blob/main/model-sidecars/model-addition-workflow/submit-your-work.md).
+  - type: dropdown
+    id: spec
+    attributes:
+      label: Spec
+      options:
+        - model-sidecars
+        - tracker-pipelines
+        - recording-files
+        - certify-reports
+    validations:
+      required: true
+  - type: input
+    id: sections
+    attributes:
+      label: Sections
+      description: Each section ID that the change touches, or the name of the new section. Give the commit that you read.
+      placeholder: post.keypoint.score_map at <skellyspecs commit>
+    validations:
+      required: true
+  - type: textarea
+    id: gap
+    attributes:
+      label: The gap
+      description: What the model or the program does, what the spec says today, and why the two do not agree.
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model or program
+      description: The model family and its sizes, or the program that needs the change.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Upstream evidence
+      description: Permalinks to the upstream code or config, with the file and the line. Mark a source that is not primary "(secondary)".
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: The fields of the current spec that you tried, and why each one is not exact.
+  - type: checkboxes
+    id: private-data
+    attributes:
+      label: Private data
+      options:
+        - label: This text has no credential, no user name, no host name and no path of a user folder.
+          required: true

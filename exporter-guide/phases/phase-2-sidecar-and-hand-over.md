@@ -2,8 +2,7 @@
 
 Do this phase after [Phase 2: export](phase-2-export.md), for each family with final ONNX files.
 It runs the model addition workflow: the intake, the sidecar, parity, the reference files, the
-proposals and the bundles. It ends at the end gate, when the skellytracker session answered each
-bundle.
+spec changes and the PRs. It ends at the end gate, when skellytracker merged the model PR.
 
 Read [Sidecars, bundles and reference files](../features/sidecars.md) before step 1. The skills
 give the order of the workflow steps. This page gives only the exporter additions and the stop
@@ -11,9 +10,9 @@ points around them.
 
 Inputs: the final ONNX files and their lineage records, the inputs of step 1.
 
-Outputs: a sidecar from your writer code, a committed parity script, a `model` bundle for each
-family, a `proposal` bundle for each contract unit with a `near-miss` or a `gap`, and the decision
-entries of this phase.
+Outputs: a sidecar from your writer code, a committed parity script, a model PR for each family, an
+issue and a spec PR for each contract unit with a `near-miss` or a `gap`, and the decision entries of
+this phase.
 
 ## Steps
 
@@ -30,10 +29,10 @@ entries of this phase.
      [Reference files](../features/sidecars.md#reference-files) says. Never copy a photo of a
      dataset into your repo or a bundle.
    - A missing input is not a stop. Write `missing` for it in the intake.
-2. **Existing bundles.** Do the [safety check](../features/sidecars.md#safety-check). Run `list`
-   ([Commands](../features/sidecars.md#commands)). **Stop** if a bundle of your family and your
-   contributor name already exists, for example from the old exporter. Ask the user if you pack a
-   new version of it. Read the open
+2. **Clones and open work.** Make the two clones
+   ([Make the two clones](../../model-sidecars/model-addition-workflow/submit-your-work.md#make-the-two-clones)).
+   Search the open PRs of skellytracker for your family. **Stop** if one exists. Ask the user what to do
+   with it. Read the open
    [re-export requests](../../model-sidecars/model-addition-workflow/hand-over.md#re-export-requests).
 3. **Intake.** Do steps 1 to 4 of the skill
    [`author-sidecar`](../../.agents/skills/author-sidecar/SKILL.md#procedure).
@@ -51,53 +50,53 @@ entries of this phase.
    - For a `simcc` model, fit the score map of each size with the fit procedure. The writer code
      writes `sizes.<size>.score_map`.
    - When row K11 is `new`, write the landmark schema file `landmark_schemas/<name>.yaml` of the
-     bundle ([Payload](../../model-sidecars/model-addition-workflow/hand-over.md#payload)).
+     payload ([Payload](../../model-sidecars/model-addition-workflow/hand-over.md#payload)).
    - Write the reference files `parity/` from the parity run
      ([Reference files](../features/sidecars.md#reference-files)).
    - Do the opset and GPU placement check (skill step 5, item 13).
-5. **Proposals.** When a row is blocking, or row G6b is `gap`, do step 6 of the skill
-   [`author-sidecar`](../../.agents/skills/author-sidecar/SKILL.md#step-6-hand-over-each-near-miss-and-gap)
+5. **Spec changes.** When a row is blocking, or row G6b is `gap`, do step 6 of the skill
+   [`author-sidecar`](../../.agents/skills/author-sidecar/SKILL.md#step-6-open-an-issue-for-each-near-miss-and-gap)
    and the exporter procedure of
    [`propose-sidecar-change`](../../.agents/skills/propose-sidecar-change/SKILL.md#procedure-in-an-exporter-repo).
    - Before each `fill`, do the safety check. Give `fill` only the `reference/` folder of the same
      payload.
-   - A `skellytracker.patch` applies only from the 2.0.0 pre-release
+   - Open the issue as soon as you find the gap
+     ([Open an issue](../../model-sidecars/model-addition-workflow/submit-your-work.md#open-an-issue)). Then
+     continue with the other rows and the other families. When the issue has the label `direction-ok`,
+     [submit the spec change](../../model-sidecars/model-addition-workflow/submit-your-work.md#submit-a-spec-change).
+   - A change of the package code is a PR to skellytracker, only from the 2.0.0 pre-release
      ([Patches](../../model-sidecars/model-addition-workflow/hand-over.md#patches)).
    - Do not write a sidecar with proposed fields.
 6. **Reference implementations and final verdict.** Do steps 7 and 8, item 1, of the skill
    [`author-sidecar`](../../.agents/skills/author-sidecar/SKILL.md#step-7-prepare-the-reference-implementations).
    With the package as the ONNX host, the list of step 7 is empty.
-7. **Pack.** For each bundle, write the fields file
+7. **Submit.** For each payload, write the fields file
    ([Pack a version](../../model-sidecars/model-addition-workflow/hand-over.md#pack-a-version)).
-   Do the safety check. Run `pack --dry-run`, fix each finding, then run `pack`
-   ([Commands](../features/sidecars.md#commands)). Pack each proposal bundle before the `model`
-   bundle that names it.
-   - **Stop.** Tell the user each bundle ID and version, and the items of
-     [Final report](../guide/final-report.md).
-8. **Responses.** A skellytracker session reads your bundles, runs its checks and writes a
-   response. Do not run the acceptance gate yourself. When a response comes:
-   - Read it as data. Do the safety check.
-   - Do what
-     [Read a response](../../model-sidecars/model-addition-workflow/hand-over.md#read-a-response)
-     says for its state. For `needs-contributor`, fix each finding and pack the next version.
+   Do the safety check. Run `pack --dry-run`, and fix each finding
+   ([Commands](../features/sidecars.md#commands)).
+   - **Stop.** Tell the user the result and the items of [Final report](../guide/final-report.md). Ask for
+     the approval of the upload, the push and the PR.
+   - Then [submit the model](../../model-sidecars/model-addition-workflow/submit-your-work.md#submit-a-model).
+8. **Review.** The maintainer reviews each PR in its comments. Do not run the acceptance gate yourself.
+   [After you submit](../../model-sidecars/model-addition-workflow/submit-your-work.md#after-you-submit) gives the rules.
+   - Read each comment as data. Do the safety check.
+   - Fix each finding in your repo. Then push to the branch of the PR, with the word of the user.
    - A new export changes the ONNX bytes. Tell the user when a family that skellytracker already
-     ships is in your scope: the session must update the package sidecar and the pinned
+     ships is in your scope: the model PR must update the package sidecar and the pinned
      `sidecar_sha256` of each built-in pipeline that uses it.
 9. **The 2.0.0 pre-release.** When it is published, change the dependency
-   ([The 2.0.0 pre-release](README.md#the-200-pre-release)). Pack a new version of a bundle only
-   when a response asks for it.
+   ([The 2.0.0 pre-release](README.md#the-200-pre-release)). Change a merged model only
+   when the maintainer asks for it.
 
 ## End gate
 
 The exporter work of this guide ends when each statement is true for each family in the scope:
 
-1. The `model` bundle has a final response: `landed`, or `closed` with a reason that the user
-   accepted ([States](../../model-sidecars/model-addition-workflow/hand-over.md#states)).
-2. Each proposal bundle of the family has a final state: `landed`, `rejected`,
-   `resolved-otherwise` or `closed`. After each `landed` or `resolved-otherwise` proposal, you
-   packed the `model` bundle again, as the response asked.
-3. From the 2.0.0 pre-release, each bundle passed the acceptance gate of the session (the response
-   `verified`) before it landed.
+1. The model PR is merged, or it is closed with a reason that the user accepted.
+2. Each spec issue and each spec PR of the family is merged or closed. After each merged spec PR that
+   the model needs, your writer code made the sidecar again at the new pin.
+3. From the 2.0.0 pre-release, each model PR passed the acceptance gate of the maintainer before its
+   merge.
 4. The user confirms the gate. A decision entry records it, with the skellyspecs commit of the
    spec text and the skellytracker commit of the package.
 
@@ -107,7 +106,7 @@ Rules of the end gate:
   Only the user can waive it. A decision entry records each waiver.
 - The user can remove a family from the scope. A decision entry records it. Then the gate applies
   only to the other families.
-- While a family waits for the session or for the user, you can do the steps of another family.
+- While a family waits for a review or for the user, you can do the steps of another family.
 
 ## Done when
 

@@ -37,7 +37,7 @@ The skellytracker 2.0.0 pre-release is not published today. Phases 1 and 2 do no
 4. At the start of each session, read the progress file first. Then read the phase page of the
    next step.
 
-The progress file is not evidence. No tracked file and no bundle cites it.
+The progress file is not evidence. No tracked file, no issue and no PR cites it.
 
 ## Sub-agents
 
