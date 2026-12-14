@@ -38,9 +38,9 @@ From the 2.0.0 pre-release, these rules replace the rules above
 
 - Write `batching.batch` as the integer `3` or `1`, or as the string `dynamic`
   (`V-common.sizes_and_artifacts-12`). Do not quote `3` or `1`.
-- Set `schema_version` to the quoted string `"2.0.0"`, the open target. Write the quotes: YAML reads
-  an unquoted `2.0` as a number, and a number is not a valid `schema_version`
-  (`V-format.versioning-1`; skellytracker ADR-6GE2).
+- Set `schema_version` to the quoted string `"2.0.0-alpha.1"`, the current pre-release of the open
+  target in `formats.toml`. Write the quotes: YAML reads an unquoted `2.0` as a number, and a number
+  is not a valid `schema_version` (`V-format.versioning-1`; [ADR-YA05](../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
   Write a pre-release value only in a test sidecar (see
   [Publishing](validation-and-publishing.md#publishing)).
 - A size entry contains only `input.shape`, `input.resize.target_size`, `onnx` and `score_map`. All other fields

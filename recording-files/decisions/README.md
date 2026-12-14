@@ -20,6 +20,7 @@ These entries are `accepted`.
 | [6PNN](entries/6PNN-format-field-skellyspecs.md) | The format field is `skellyspecs`; no old name; adapter variables; golden folders made again | accepted |
 | [91PB](entries/91PB-choices-for-the-v1-camera-file-rules.md) | Choices for SFF-896 to SFF-903 and SFT-774 to SFT-778: place, draft form, scope beyond Q741 and Q765, refusals, roundings, tests | accepted |
 | [3XYN](entries/3XYN-v1-camera-file-rules-move-to-recording-files.md) | The v1 camera-file rules (time map, refused eras, frame table) move here from the skellycam player spec | accepted |
+| [P3HY](entries/P3HY-one-semver-format-version-and-no-inner-versions.md) | One SemVer `format_version` for the take folder from `formats.toml`; `alpha.N` from the draft counter; no inner versions | accepted |
 
 ### Proposed
 

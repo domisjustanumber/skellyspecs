@@ -3,9 +3,10 @@
 Status: **draft v2, for review at gate 1**. This part is normative. Section 16 of
 [SPEC.md](../SPEC.md) cites it. It gives the descriptor that the Arrow schema metadata key
 `freemocap.recording` holds, and the row rules of the tracking Parquet. The source is freemocap
-`development-streaming` at c27fc299 and the freemocap `sfn26` branches, with the changes of descriptor
-`schema_version` 2 ([ADR-P76Y](../decisions/entries/P76Y-tracking-parquet.md)). A change marked
-**v2** is new in schema version 2. The details that the decision entries do not fix are proposed in
+`development-streaming` at c27fc299 and the freemocap `sfn26` branches, with the changes of
+[ADR-P76Y](../decisions/entries/P76Y-tracking-parquet.md). A change marked **v2** is new in format
+version 2.0.0. The descriptor has no `schema_version` of its own: `format_version` gives its
+version ([ADR-P3HY](../decisions/entries/P3HY-one-semver-format-version-and-no-inner-versions.md)). The details that the decision entries do not fix are proposed in
 [ADR-VPD9](../decisions/entries/VPD9-spec-draft-v2-details.md). The changes to
 `selected_run_id` and to `CalibrationUpdateRequest` are from
 [ADR-72QQ](../decisions/entries/72QQ-spec-v2-details-part-8.md) and
@@ -35,9 +36,7 @@ is from [ADR-N6KY](../decisions/entries/N6KY-spec-v2-details-part-14.md) item 40
 
 | Member | Type | Rule |
 |---|---|---|
-| `schema_version` | integer | 2 (**v2**; 1 in freemocap at c27fc299) |
-| `format_version` | text | **v2.** SPEC.md section 3 |
-| `format_prerelease` | integer | **v2.** SPEC.md section 3 |
+| `format_version` | text | **v2.** SPEC.md section 3. freemocap at c27fc299 writes `schema_version` 1 in its place. |
 | `writer` | text | **v2.** The writer string |
 | `take_uuid` | text | **v2.** SPEC.md SFF-703 |
 | `recording_id` | text | `<rec>`, 1 or more characters |

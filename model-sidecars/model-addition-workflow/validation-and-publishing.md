@@ -13,7 +13,7 @@ These rules apply to each contributor that writes a sidecar.
   that the spec does not define is invalid (`V-format.composition-5`;
   skellytracker ADR-0QKK).
 - Record `V-format.versioning-1` (the valid `schema_version` values) as `pass` or `fail`. Until
-  `2.0.0` ships, only `"2.0.0"` and its recorded pre-releases pass. Record `V-format.versioning-2`
+  `2.0.0` is released, only the recorded pre-releases of `2.0.0` pass. Record `V-format.versioning-2`
   (a host rejects a version that it does not implement) as
   `n/a until a final release loads the target`. For the open target `2.0.0`, that release is
   skellytracker `2.0.0`. Both rules are in
@@ -34,7 +34,7 @@ These rules apply to each contributor that writes a sidecar.
   section give the package checks. Walk each other rule by hand, or with the checks of your repo
   ([ADR-T52S](../decisions/entries/T52S-package-check-with-the-model-spec-loader.md)).
 - Do not use the old loader `skellytracker/core/sidecar/` to check a sidecar. It rejects
-  `schema_version: "2.0.0"` (see "Publishing").
+  each `schema_version` of spec 2.0.0 (see "Publishing").
 
 ## Opset and GPU placement
 
@@ -60,25 +60,25 @@ These rules are in skellytracker ADR-NPX6.
   examples. One exception: in the implementation stage, skellytracker can use a private Hugging
   Face test repo ([Authoring guidance](../format/versioning.md#authoring-guidance) of
   `format.versioning`; skellytracker ADR-6GE2).
-- skellytracker `2.0.0` ships the SemVer loader, so its release ends the ban for `"2.0.0"`. The
-  old package loader `skellytracker/core/sidecar/` requires a CalVer string and rejects `"2.0.0"`.
-- A sidecar with a pre-release `schema_version`, for example `"2.0.0-rc.1"`, is a test sidecar. Put
-  it only in the private test repo. Only that skellytracker pre-release loads it. After the final
-  release, export the sidecar again.
-- Each spec change and each proposal targets the open target. Until the user bumps skellytracker,
-  the open target is `2.0.0`. A content commit adds its rows to the summary of changes and appends
+- skellytracker `2.0.0` ships the SemVer loader. The release of the spec version `2.0.0` ends the
+  ban for `"2.0.0"`. The old package loader `skellytracker/core/sidecar/` requires a CalVer string
+  and rejects SemVer.
+- A sidecar with a pre-release `schema_version`, for example `"2.0.0-alpha.1"`, is a test sidecar.
+  Put it only in the private test repo and in the spec examples. Only a host that lists that
+  pre-release loads it. After the release of its version, export the sidecar again ([ADR-YA05](../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
+- Each spec change and each proposal targets the open target. Until its release, the open target
+  is `2.0.0`. A content commit adds its rows to the summary of changes and appends
   one ``- Row N: `<fingerprint>`.`` line under the open target in
   [Revisions](../changelog.md#revisions). No commit bumps the version.
 - The release has no step that replaces a version in the spec
-  (skellytracker ADR-ZXD7). The session of the
-  skellytracker release of the open target sets `- Released: yes.` under its version heading, in
-  the release PR. A released version does not change. After a release, the next spec change adds
-  the heading of the version that the user bumps skellytracker to on `development`. When the release
-  ships the open target under another number, the release PR renames the unreleased heading and
-  changes the examples. The pre-release values of the old number then become invalid
-  (skellytracker ADR-6GE2).
-- The session of a skellytracker pre-release appends one ``- Pre-release X.Y.Z-<tag>: row N.`` line
-  under the open target.
+  (skellytracker ADR-ZXD7). When the first final program release writes the open target, a
+  skellyspecs commit sets `- Released: yes.` under its version heading and runs
+  `tools/format_versions.py bump model-sidecars release`. A released version does not change. After
+  a release, the next spec change runs `bump model-sidecars major`, `minor` or `patch` and adds the
+  heading of the new version. The version does not follow the release number of skellytracker
+  ([ADR-YA05](../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
+- When `tools/format_versions.py bump model-sidecars alpha` gives a new pre-release, the same commit
+  appends one ``- Pre-release X.Y.Z-alpha.N: row N.`` line under the open target.
 - The `2.0.0` release stops when a section is `draft`. The user then graduates the section or
   removes its fields from the release. The release also stops when an example or a package sidecar
   has `batching.batch_conversion` and the `validate` or `load` status of `common.batch_conversion`

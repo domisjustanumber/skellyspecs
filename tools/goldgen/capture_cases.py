@@ -393,7 +393,6 @@ def folder_files(
         {
             "skellyspecs": "capture_info",
             "format_version": common.FORMAT_VERSION,
-            "format_prerelease": common.FORMAT_PRERELEASE,
             "writer": common.WRITER,
             "take_uuid": take["take_uuid"],
             "camera_configs": {
@@ -452,7 +451,6 @@ def folder_files(
     manifest = {
         "skellyspecs": "recording_manifest",
         "format_version": common.FORMAT_VERSION,
-        "format_prerelease": common.FORMAT_PRERELEASE,
         "writer": common.WRITER,
         "take_uuid": take["take_uuid"],
         "recording_name": rec,

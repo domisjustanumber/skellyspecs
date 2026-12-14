@@ -193,11 +193,9 @@ def processing_info(descriptor: dict, parquet: bytes, selected_run_id: int) -> b
         {
             "skellyspecs": "processing_info",
             "format_version": common.FORMAT_VERSION,
-            "format_prerelease": common.FORMAT_PRERELEASE,
             "writer": common.WRITER,
             "take_uuid": descriptor["take_uuid"],
             "processed": {
-                "schema_version": 1,
                 "parquet_sha256": common.sha256_hex(parquet),
                 "recording_id": rec,
                 "parquet": f"{rec}_data.parquet",

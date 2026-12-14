@@ -24,7 +24,7 @@ PYTHON_VERSION = "3.13.18"  # The Python of the doc checks in CI (.python-versio
 RULES_ENTRY_LINK = "[ADR-0001](decisions/entries/0001-decision-log-agents-md-and-private-data.md)"  # The entry of the rules of the log, of plans/ and of private data.
 
 [check_decision_log]
-module_logs = ["recording-files/decisions", "model-sidecars/decisions", "tracker-pipelines/decisions", "exporter-guide/decisions", "research/decisions"]
+module_logs = ["recording-files/decisions", "model-sidecars/decisions", "tracker-pipelines/decisions", "exporter-guide/decisions", "research/decisions", "certify-reports/decisions"]
 target_branch = "main"
 # The entries 0008 to 0012 of model-sidecars/ are older than the entry limit of skellytracker (ADR-4W0X).
 last_unlimited_entry = 25
@@ -34,8 +34,8 @@ entry_limit = 6_500  # A move to a module log makes the relative links of an ent
 allowed_emails = ["info@freemocap.org"]  # The public contact address of the project.
 
 [check_links]
-# Each tracked Markdown doc: the root README.md and the four spec folders (ADR-YYP7).
-doc_paths = ["README.md", "recording-files/", "tracker-pipelines/", "model-sidecars/", "exporter-guide/"]
+# Each tracked Markdown doc: the root README.md and the spec folders (ADR-YYP7, ADR-6V2R).
+doc_paths = ["README.md", "recording-files/", "tracker-pipelines/", "model-sidecars/", "exporter-guide/", "certify-reports/"]
 # A proposal record is a frozen byte copy of a bundle. Its links name the spec as it was then.
 skipped_folders = ["model-sidecars/proposals/", "tracker-pipelines/proposals/"]
 

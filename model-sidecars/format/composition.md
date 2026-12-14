@@ -56,7 +56,7 @@ The resolver loads the referenced file. It replaces the whole directive node wit
 
 # detectors/keypoint_detectors/rtmw/wholebody/rtmw-wholebody.yaml  (an illustrative excerpt; the fragments are the package copies)
 ---
-schema_version: "2.0.0"
+schema_version: "2.0.0-alpha.1"
 source:
   name: openmmlab-exporter
   version: 0.1.0

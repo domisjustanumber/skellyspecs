@@ -18,8 +18,7 @@ import zlib
 from fractions import Fraction
 from pathlib import Path
 
-FORMAT_VERSION = "2.0"
-FORMAT_PRERELEASE = 1  # SFF-710
+FORMAT_VERSION = "2.0.0-alpha.1"  # SFF-710
 WRITER = "skellyspecs-goldgen 1.0.0"
 FITTER = "goldgen-truth"
 FITTER_VERSION = "1.0.0"
@@ -113,7 +112,6 @@ def take_header(kind: str, take: dict, group_size: int, audio_count: int) -> dic
     return {
         "skellyspecs": kind,
         "format_version": FORMAT_VERSION,
-        "format_prerelease": FORMAT_PRERELEASE,
         "writer": WRITER,
         "take_uuid": take["take_uuid"],
         "take_start_host_ns": take["take_start_host_ns"],
@@ -375,7 +373,6 @@ def write_take(folder: Path, take: dict, cameras: list[dict], audio: dict) -> di
         {
             "skellyspecs": "capture_info",
             "format_version": FORMAT_VERSION,
-            "format_prerelease": FORMAT_PRERELEASE,
             "writer": WRITER,
             "take_uuid": take["take_uuid"],
             "camera_configs": {
@@ -413,7 +410,6 @@ def write_take(folder: Path, take: dict, cameras: list[dict], audio: dict) -> di
     manifest = {
         "skellyspecs": "recording_manifest",
         "format_version": FORMAT_VERSION,
-        "format_prerelease": FORMAT_PRERELEASE,
         "writer": WRITER,
         "take_uuid": take["take_uuid"],
         "recording_name": rec,
@@ -468,7 +464,6 @@ def expected_result(facts: dict, scope: str) -> dict:
         "calibration": "not_checked",
     }
     return {
-        "result_version": 2,
         "folder_state": "ok",
         "folder_warnings": [],
         "takes": [

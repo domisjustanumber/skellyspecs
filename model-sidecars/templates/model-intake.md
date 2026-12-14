@@ -310,7 +310,7 @@ chooses" in [Verdicts](#verdicts).
 | # | Property | Evidence (exporter code that writes the value) | Section ID (the `id` in the section file's front matter) | Sidecar value | Verdict | What differs or what is missing |
 |---|---|---|---|---|---|---|
 | Y1 | `batching.batch` is the int `3`, the int `1` or the string `dynamic`, once for the sidecar (`V-common.sizes_and_artifacts-12`). Each size has `onnx.precision_artifacts` and `onnx.output_shapes`. | | `common.batching` (`batching.batch`), `common.sizes_and_artifacts` (`sizes.<size>.onnx`) | | | |
-| Y2 | `schema_version` is the open target as a quoted string, for example `"2.0.0"` (`V-format.versioning-1`). Without the quotes, YAML can read the value as a number. | | `format.versioning` | | | |
+| Y2 | `schema_version` is the open target as a quoted string, for example `"2.0.0-alpha.1"` (`V-format.versioning-1`). Without the quotes, YAML can read the value as a number. | | `format.versioning` | | | |
 | Y3 | Each size contains only `input.shape`, `input.resize.target_size`, `onnx` and `score_map` | | `common.sizes_and_artifacts` | | | |
 | Y4 | No `null` values. A sidecar omits an optional field that has no value (heading "Behaviour" of `format.composition`). | | `format.composition` | | | |
 | Y5 | Each `$ref` path resolves and stays inside `{sidecar_root}`. The sidecar has no `base`. | | `format.composition` | | | |
@@ -400,7 +400,7 @@ You can check the sidecar with `load_sidecar` of `skellytracker/core/model_spec/
 `check_sidecar` of `skellytracker/core/model_spec/rules.py`, at the skellytracker commit of the
 package in the header. These functions do not check each rule: `implemented_by` and `status` in
 the front matter of each section give the package checks. Do not use the old loader
-`skellytracker/core/sidecar/`: it rejects `schema_version: "2.0.0"`.
+`skellytracker/core/sidecar/`: it rejects each `schema_version` of spec 2.0.0.
 
 So walk the checklist by hand where the package and the checks of the exporter do not cover a rule.
 

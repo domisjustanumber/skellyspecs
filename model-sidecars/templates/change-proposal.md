@@ -395,8 +395,8 @@ of an accepted proposal is the request for a new export of the example (heading 
 in `model-sidecars/model-addition-workflow/hand-over.md`; skellytracker ADR-C0YD,
 `decisions/entries/C0YD-the-part-7-row-is-the-re-export-request.md`).
 
-Each change targets the open target: the next skellytracker release that includes a spec change
-(skellytracker ADR-6GE2, `decisions/entries/6GE2-spec-version-follows-skellytracker.md`). Write
+Each change targets the open target: the next spec version in `formats.toml`
+(skellytracker ADR-6GE2; skellyspecs ADR-YA05, which replaces ADR-6GE2 for the version). Write
 only the text of the open target. Do not write a second text for an older or a later version. Each
 sidecar has one reading: the current spec text (skellytracker ADR-0QKK,
 `decisions/entries/0QKK-no-legacy-layer.md`).

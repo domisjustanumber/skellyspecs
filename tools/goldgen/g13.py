@@ -151,9 +151,8 @@ def overlay_run(files: list[dict], cameras: list[dict], tracker: str, definition
 
 def descriptor(take: dict, run: dict) -> dict:
     return {
-        "schema_version": 2, "format_version": common.FORMAT_VERSION, "format_prerelease": common.FORMAT_PRERELEASE,
-        "writer": common.WRITER, "take_uuid": take["take_uuid"], "recording_id": take["rec"], "recording_info": {},
-        "runs": {"0": run},
+        "format_version": common.FORMAT_VERSION, "writer": common.WRITER, "take_uuid": take["take_uuid"],
+        "recording_id": take["rec"], "recording_info": {}, "runs": {"0": run},
     }  # fmt: skip
 
 
@@ -188,8 +187,8 @@ def f32(value: float | None) -> bytes:
 def journal(channels: list[dict], group_ns: list[int], format_version: str, unknown_record: bool) -> dict:
     """The bytes of the journal and the facts of its scan (SFF-843) and of its check (SFF-845)."""
     header = {
-        "skellyspecs": "realtime_journal", "format_version": format_version,
-        "format_prerelease": common.FORMAT_PRERELEASE, "writer": common.WRITER, "take_uuid": TAKE["take_uuid"],
+        "skellyspecs": "realtime_journal", "format_version": format_version, "writer": common.WRITER,
+        "take_uuid": TAKE["take_uuid"],
         "origin": "realtime", "channels": [{"channel_index": i} | ch for i, ch in enumerate(channels)],
     }  # fmt: skip
     data, good, rejected, latencies, folded = b"", [], [], {}, {}

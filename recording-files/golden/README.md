@@ -114,7 +114,6 @@ result from its input and from the rules of SPEC.md section 23. Each member has 
 
 | Member | Value in G1 | Requirement |
 |---|---|---|
-| `result_version` | 2 | SFF-885 |
 | `folder_state` | `ok`: the folder has one take | SFF-888 |
 | `folder_warnings` | `[]`: one take, no `.tmp` file, no file alone | SFF-866, SFF-790, SFF-865 |
 | `takes` | one item | SFF-866, SFF-890 |
@@ -136,7 +135,7 @@ result from its input and from the rules of SPEC.md section 23. Each member has 
 | `files[].records` (audio) | `[block, first_sample, n_samples, host_ns, fitted_ns]` | SFF-885 |
 | `fitted_ns` | the fitted time of `first_sample`, from the fit lines | SFF-779, SFF-784 |
 | `folder_files` | one item: the capture info JSON, with the `role` of the manifest, `present`, `reason` null | SFF-885, SFF-889 |
-| `folder_files[].warnings` | `["prerelease"]`: the capture info JSON has `format_prerelease` 1. The manifest is not an item, so the result shows nothing for it | SFF-891 |
+| `folder_files[].warnings` | `["prerelease"]`: the `format_version` of the capture info JSON has a pre-release tag. The manifest is not an item, so the result shows nothing for it | SFF-891 |
 | `links` (the order, `detail` null) | the eight checks | SFF-885, SFF-890, SFF-872 |
 | `links`: `take_uuid` | `ok`: the manifest, 3 sidecars and the capture info JSON | SFF-872 |
 | `links`: `camera_key` | `ok`: the manifest with the video sidecars and with the capture info JSON | SFF-872 |

@@ -90,7 +90,7 @@ def test_sft_762_refused_pairs_count(reader, variant, base, case):
         checks.set_header(_third_sidecar(folder, f"{rec}.{OTHER_LABEL}", with_media=True), "display_rotation", "45")
     else:
         audio = folder / checks.manifest(folder)["audio"]["timing"]
-        checks.set_header(audio, "format_version", "3.0")  # an unknown `major`
+        checks.set_header(audio, "format_version", "3.0.0-alpha.1")  # an unknown `major`
     take = checks.the_take(checks.read(reader, folder, records=True))
     if case == "third_camera_pair_refused":
         item = checks.named(take["files"], f"{MEDIA}/{rec}.{OTHER_LABEL}.mkv")

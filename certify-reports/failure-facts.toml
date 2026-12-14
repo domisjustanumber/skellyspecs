@@ -1,0 +1,89 @@
+# The word list of the failure facts of a certify report (report-format.md 5.9, ADR-P5TB).
+#
+# Each fact has a fixed type and holds no free text. A check that does not pass writes its facts in
+# the object `facts` of the check (report-format.md 3.4). Each key of `facts` must be a fact of this
+# list. A new fact needs a change of this file, a decision entry and a step of the format version.
+#
+# The types (report-format.md 5.9 gives the pattern of each type):
+#   word      a fixed word of the package: the pattern of a reason code
+#   symbol    a fixed name of an API call: letters, digits, `_`, `.` and `:`
+#   integer   an integer
+#   uint32    an integer from 0 to 4294967295
+#   index     an integer of 0 or more
+#   mib       an integer of 0 or more, in MiB
+#   pci-id    a PCI vendor id and device id, `vvvv:dddd`
+#   mode      a capture mode, `<width>x<height>@<fps>/<fourcc>`
+#   usb-link  one of the words of `usb_link_words`
+#   driver    a driver stack word, a space and a driver version of that stack (report-format.md 3.3)
+#   words     a list of at most 16 values of the type `word`
+#   names     a list of at most 32 base names of files, with no path
+
+usb_link_words = ["usb2", "usb3-5g", "usb3-10g", "usb3-20g", "usb4", "other"]
+
+[facts.error]
+type = "word"
+meaning = "The class name of the caught exception, with no module path (5.8 rule 3)."
+
+[facts.hresult]
+type = "uint32"
+meaning = "The HRESULT of the error on Windows, as the unsigned 32-bit value (5.8 rule 3)."
+
+[facts.errno]
+type = "integer"
+meaning = "The errno of the error on Linux or macOS (5.8 rule 3)."
+
+[facts.code]
+type = "integer"
+meaning = "The return code of the library call that failed (5.8 rule 3)."
+
+[facts.exit_code]
+type = "integer"
+meaning = "The exit code of the child process of the check or the section."
+
+[facts.stage]
+type = "word"
+meaning = "The fixed name of the stage of the check that failed. The package gives the words in its list of check names."
+
+[facts.call]
+type = "symbol"
+meaning = "The fixed name of the API call that failed, for example `InferenceSession` or `cuInit`."
+
+[facts.failed_index]
+type = "index"
+meaning = "The index of the first item of a series that failed, from 0 (5.8 rule 4)."
+
+[facts.requested_mode]
+type = "mode"
+meaning = "The capture mode that the check asked the camera for."
+
+[facts.granted_mode]
+type = "mode"
+meaning = "The capture mode that the camera or the OS gave. It is absent when the camera gave no mode."
+
+[facts.usb_link]
+type = "usb-link"
+meaning = "The speed of the USB link of the camera."
+
+[facts.controller]
+type = "pci-id"
+meaning = "The PCI id of the USB host controller of the camera."
+
+[facts.hub_depth]
+type = "index"
+meaning = "The count of USB hubs between the camera and the host controller. 0 is a root port."
+
+[facts.active_providers]
+type = "words"
+meaning = "The execution providers of the session, in the order of the session, as fixed words of the package."
+
+[facts.peak_vram_mib]
+type = "mib"
+meaning = "The highest dedicated GPU memory that the check used, in MiB."
+
+[facts.driver]
+type = "driver"
+meaning = "The driver stack and the driver version of the GPU of the check, for example `rocm 6.4.1`."
+
+[facts.loaded_libraries]
+type = "names"
+meaning = "The base names of the native libraries that the check loaded. The package gives the allowed names in its list of check names. A name of another library is not written."

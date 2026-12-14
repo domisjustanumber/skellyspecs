@@ -189,7 +189,7 @@ paths), `hashes` (the manifest with the TOML) and `calibration`. So each of them
     warning `stale_processing_info` is the only new warning (SFF-874). A wrong calibration hash and
     a wrong `calibration_uuid` give no warning: SFF-887 names none for them.
 22. Choice: the `invalid` Parquet of `recording_id` keeps the file warning `prerelease`, as the
-    `invalid` sidecars of G11 do. Its descriptor has `format_prerelease` 1 (SFF-891). See item 32.
+    `invalid` sidecars of G11 do. Its descriptor has the `format_version` `2.0.0-alpha.1` (SFF-891). See item 32.
 23. Choice: a vector in the TOML or the Parquet gives the `player` result of G3 (SFF-892;
     [ADR-DM9S](../decisions/entries/DM9S-spec-v2-details-part-7.md); SFT-767 "a test of the scope
     `full` only").
@@ -230,7 +230,7 @@ paths), `hashes` (the manifest with the TOML) and `calibration`. So each of them
     the image reference with the camera file, and nothing else.
 30. **SFF-800 and SFF-887: a member that SFF-800 forbids.** The reason `bad_schema` names a file
     "without the members ... of its section". It does not name a file with a member more. SFF-709
-    ignores an unknown member only for a higher `minor`. So the spec does not say if a 2.0 capture
+    ignores an unknown member only for a higher `minor`. So the spec does not say if a 2.0.0 capture
     info JSON with `rotation` is `invalid`. If it is `invalid`, SFF-872 does not evaluate the part,
     and the check `rotation` is `not_checked`, which contradicts SFT-763. Choice: the file is
     `present`, and the part fails. Decision
@@ -242,7 +242,8 @@ paths), `hashes` (the manifest with the TOML) and `calibration`. So each of them
 32. **SFF-891: `prerelease` on an `invalid` file.** SFF-891 does not say if an `invalid` file keeps
     the warning `prerelease`. G11 keeps it for an `invalid` sidecar. G9 does the same for the
     Parquet (item 22). Decision (ADR-FB8P item 3): an `invalid` file has `prerelease` when the
-    reader can read `format_prerelease` and the value is above 0.
+    reader can read its `format_version` and it has a pre-release tag
+    ([ADR-P3HY](../decisions/entries/P3HY-one-semver-format-version-and-no-inner-versions.md)).
 33. **SFF-883: an `invalid` manifest.** See item 6. The spec gives the rule only for a `missing`
     manifest.
 34. **Section 14: no reader rule for `recording_id` and `parquet` of the processing info JSON.**

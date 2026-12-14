@@ -196,10 +196,10 @@ Do this step when no row is blocking (step 5 of
 
 1. Let the sidecar writer code of the exporter write the sidecar. Do not write the sidecar by hand.
    Follow [Sidecar YAML](../../../model-sidecars/model-addition-workflow/sidecar-files.md#sidecar-yaml).
-   The writer writes `schema_version` as a quoted string: the newest version heading
-   under [Revisions](../../../model-sidecars/changelog.md#revisions), today the open target `"2.0.0"`
+   The writer writes `schema_version` as a quoted string: the current version of `model-sidecars`
+   in [`formats.toml`](../../../formats.toml), today `"2.0.0-alpha.1"`
    ([Schema versioning](../../../model-sidecars/format/versioning.md#behaviour);
-   skellytracker ADR-6GE2).
+   [ADR-YA05](../../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
 2. If you cannot change the writer code yet, write the exact YAML as a draft in
    [The sidecar](../../../model-sidecars/templates/model-intake.md#the-sidecar).
 3. If a row is `unverified`, do not change the writer code for that row. Write the draft with the
