@@ -1,6 +1,6 @@
 # Report format
 
-**Status:** draft. Format version 1.12.0. skellyspecs gives the version in
+**Status:** draft. Format version 1.13.0-alpha.1. skellyspecs gives the version in
 [`formats.toml`](../formats.toml) ([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
 
 This document is the contract between the freemocap packages, the freemocap app and skellycertify,
@@ -781,6 +781,7 @@ person ([4.2](#42-layout)). It is not the `summary` of a section ([3.5](#35-sect
 | `group` | `ep`, `gpu-jpeg`, `camera`, `benchmark` or `component`. |
 | `name` | A short fixed name from the vocabulary of the package, for example `TensorRT RTX`, `CUDA`, `DirectML` or `CPU`. For a camera, the camera name of rule 16 of [section 6](#6-privacy-rules), for example `Logitech C922` ([ADR-6C0M](decisions/entries/6C0M-sources-of-a-camera-name.md)). For `benchmark`, the tested part, as for `ep`. For `component`, the name of the component, for example `MediaPipe`. |
 | `device` | For `ep`, `gpu-jpeg` and `benchmark`: the `id` of the GPU in `host.gpus`. For a PCI device this is `vvvv:dddd`. For `camera`: the USB id `vvvv:pppp`, or `null` for a camera with no USB id (its name is `Camera (no USB id)`). For `component`: always `null`. Else `null`. |
+| `product` | Optional. Only for `camera`, from 1.13.0. The product text of the camera after the filter of rule 16 source 3 of [section 6](#6-privacy-rules), or `null`. It is `null` for a camera with no USB id, for a personal device (rule 16 source 2), and when the package cannot read the product text or a rule of section 6 refuses it. With `device`, it identifies the camera model ([ADR-ABF7](decisions/entries/ABF7-format-1-13-0-camera-model-by-usb-id-and-product-text.md)). At most 60 characters. A value that is not `null` needs a `device` that is not `null`. |
 | `result` | Not for `benchmark`. `pass`, `fail`, `record-only`, `partial` or `skipped`. |
 | `reason` | Not for `benchmark`. For `skipped`: `busy`, `reviewed` or `declined`, and for a `component` item also `not-installed`. For each other result: absent or `null`. |
 | `gate` | Optional. Only for `ep`, `gpu-jpeg`, `camera` and `component`. The `name` of one roll-up check ([3.4](#34-check)) of the same module report, for example `046d-085c:gate` for a camera. It matches the pattern of a check name. The relay refuses another form. The package names it. [7.2](#72-kinds-of-evidence) tells what it gives ([ADR-T191](decisions/entries/T191-gate-of-a-summary-item.md)). |
@@ -827,8 +828,11 @@ A `gate` does not change the result of its item. An item with the result `partia
 - A `gpu-jpeg` item has the same `name` and `device` as its `ep` item.
 - The `name` of an item is equal to the `module` of each check of the tested part
   ([3.4](#34-check)).
-- There is one `camera` item for each camera model on the system (USB vendor id and product id),
-  not for each unit. Two units of one model give one item. The count of units can be in `checks`. A
+- There is one `camera` item for each camera model on the system, not for each unit. The camera
+  model is the USB id (`device`) and the product text (`product`) together. Two cameras with the
+  same USB id and different product texts are two models: many cameras of different makes share a
+  generic USB id ([ADR-ABF7](decisions/entries/ABF7-format-1-13-0-camera-model-by-usb-id-and-product-text.md)). A report of 1.12.0 or earlier has no `product`, and its camera
+  model is the USB id alone. Two units of one model give one item. The count of units can be in `checks`. A
   system with no camera has no `camera` item.
 - A writer of the report file prints the items. It does not compute them from `checks`.
 - A reader must accept a module with no `summary`. That module then gives no row to the GPU table,
@@ -1444,7 +1448,9 @@ These rules apply to the writer. A test of the writer can check them. A reviewer
     report exists. It uses the first of these sources that applies
     ([ADR-PS04](decisions/entries/PS04-personal-device-class-text-before-product-string.md)):
     1. The name in the list of known cameras of the package. The key of the list is the USB vendor
-       id and the product id of the camera.
+       id and the product id of the camera, or the USB id and the product text (`product`,
+       [3.7](#37-summary)). An entry with a product text applies only to a camera with that text
+       ([ADR-ABF7](decisions/entries/ABF7-format-1-13-0-camera-model-by-usb-id-and-product-text.md)).
     2. For a personal device that a person uses as a camera: a fixed text for the class of the
        device: `iPhone used as camera`, `iPad used as camera` or `Mac built-in camera`. A camera
        is also a personal device when its product text (source 3) holds a personal-device word,
@@ -1590,8 +1596,9 @@ The definition must obey these constraints:
 
 ### 7.4 Camera evidence
 
-Camera evidence comes later, as its own record type. Its key is the camera model (USB VID:PID),
-the capture backend and the OS. Camera evidence is not part of an EP row.
+Camera evidence comes later, as its own record type. Its key is the camera model (the USB VID:PID
+and the product text, [3.7](#37-summary)), the capture backend and the OS
+([ADR-ABF7](decisions/entries/ABF7-format-1-13-0-camera-model-by-usb-id-and-product-text.md)). Camera evidence is not part of an EP row.
 
 ## 8. Versioning of the format
 
@@ -1619,6 +1626,16 @@ the capture backend and the OS. Camera evidence is not part of an EP row.
 
 Each heading below is one version of the format. The newest version is first. This section is the
 changelog of the format ([ADR-6V2R](../decisions/entries/6V2R-certify-report-format-in-skellyspecs.md)).
+
+#### 1.13.0
+
+The camera model is the USB id and the product text together. A `camera` item of
+[3.7](#37-summary) gets the optional field `product`: the product text after the filter of rule 16
+source 3, or `null`. Two cameras with one USB id and different product texts give two items. The
+list of known cameras of rule 16 can key an entry by the USB id and the product text. The key of
+camera evidence ([7.4](#74-camera-evidence)) adds the product text. This is a minor change: it adds
+an optional field. A report of 1.12.0 or earlier keys a camera model by the USB id alone
+([ADR-ABF7](decisions/entries/ABF7-format-1-13-0-camera-model-by-usb-id-and-product-text.md)).
 
 #### 1.12.0
 
