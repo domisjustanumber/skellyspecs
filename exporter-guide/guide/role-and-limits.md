@@ -38,8 +38,8 @@ disagreement.
 2. The [sidecar spec](../../model-sidecars/README.md): the meaning of a sidecar.
 3. The [model addition workflow](../../model-sidecars/model-addition-workflow/README.md) and the
    decision entries of skellytracker that it cites: the process, the hand-over and parity.
-4. The skills [`author-sidecar`](../../.claude/skills/author-sidecar/SKILL.md) and
-   [`propose-sidecar-change`](../../.claude/skills/propose-sidecar-change/SKILL.md): the order
+4. The skills [`author-sidecar`](../../.agents/skills/author-sidecar/SKILL.md) and
+   [`propose-sidecar-change`](../../.agents/skills/propose-sidecar-change/SKILL.md): the order
    of the workflow steps.
 5. This guide. A page that names a user ruling against a workflow line follows the ruling
    ([known open items](../sidecars/known-open-items.md#open-items-of-this-guide)).
@@ -94,7 +94,7 @@ recommendation.
 | An upstream library does not run on Python 3.13, and you find no other route. | Ask the user. A container with an older Python needs the approval of the user ([Environment](../features/environment.md#rules)). |
 | No upstream tool can give the reference output of the source model. | Ask the user. |
 | The graph review of each family. | Give the review to the user. The user decides each graph change. |
-| A row of the intake is `near-miss` or `gap`. | Do not write a sidecar that approximates the model. Write a proposal, then stop ([`propose-sidecar-change`](../../.claude/skills/propose-sidecar-change/SKILL.md)). |
+| A row of the intake is `near-miss` or `gap`. | Do not write a sidecar that approximates the model. Write a proposal, then stop ([`propose-sidecar-change`](../../.agents/skills/propose-sidecar-change/SKILL.md)). |
 | After each `pack`. | Tell the user the bundle ID and the version. |
 | A response is `needs-contributor`. | Fix the findings, then pack the next version. |
 | An action outside the machine: a push (unless the kit answer on pushes allows it), a force-push, a PR, a comment, a GitHub setting. | Ask for the approval. |

@@ -8,7 +8,7 @@
 [`AGENTS.md#8-private-data`](../../AGENTS.md#8-private-data),
 [`decisions/README.md#decision-log`](../README.md#decision-log),
 [`decisions/README.md#rules`](../README.md#rules),
-[`.claude/skills/change-decision-log/SKILL.md#rules`](../../.claude/skills/change-decision-log/SKILL.md#rules),
+[`.agents/skills/change-decision-log/SKILL.md#rules`](../../.agents/skills/change-decision-log/SKILL.md#rules),
 [`decisions/template.md#decision-log-entry-template`](../template.md#decision-log-entry-template),
 [`tools/check_decision_log.py`](../../tools/check_decision_log.py),
 [`tools/check_links.py`](../../tools/check_links.py),
@@ -64,3 +64,5 @@
 - Do not link to `plans/` from a tracked file. Link to a decision entry.
 - Do not add rules to `CLAUDE.md`. Add them to `AGENTS.md`.
 - Do not commit `.private-terms`. A tracked list publishes the terms.
+
+_Edited 2026-12-14 (this PR): link repair._

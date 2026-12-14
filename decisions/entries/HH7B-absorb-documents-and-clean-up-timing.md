@@ -1,7 +1,7 @@
 # HH7B — More absorb documents, the time of the clean-up, and the old skellycam audio in the legacy annex
 
 **Status:** absorbed into
-[`.claude/skills/change-decision-log/SKILL.md#rules`](../../.claude/skills/change-decision-log/SKILL.md#rules),
+[`.agents/skills/change-decision-log/SKILL.md#rules`](../../.agents/skills/change-decision-log/SKILL.md#rules),
 [`spec/legacy-annex.md#8-old-recordings-in-skellycam-and-freemocap`](../../recording-files/legacy-annex.md#8-old-recordings-in-skellycam-and-freemocap),
 2026-11-17 (commit to main; was accepted, 2026-11-17 (user; questions Q154 to Q157 of the
 clean-up of the decision log; commit to main)).
@@ -46,3 +46,4 @@ changed one of their rules.
 See [open-work.md](../open-work.md).
 
 _Edited 2026-11-23 (commit to main): link repair._
+_Edited 2026-12-14 (this PR): link repair._

@@ -56,7 +56,7 @@ See [open-work.md](../open-work.md).
 - The comparison of the two modules on 200 random candidate sets has no committed script.
 - The 3 cases are the first cases of `V-post.det.selection.nms-1`, so the Gate column of
   `TRACEABILITY.md` can change.
-- At landing, do the [safety review](../../../.claude/skills/change-sidecar-spec/SKILL.md#safety-review)
+- At landing, do the [safety review](../../../.agents/skills/change-sidecar-spec/SKILL.md#safety-review)
   of the record copy again before the copy.
 - Recording this entry makes OpenMMLab-Exporter the owner of `post.det.selection.nms` while the
   entry is `proposed`
@@ -64,3 +64,4 @@ See [open-work.md](../open-work.md).
 
 _Edited 2026-11-11 (this PR): link repair._
 _Edited 2026-12-02 (commit to main): link repair._
+_Edited 2026-12-14 (this PR): link repair._

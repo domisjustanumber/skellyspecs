@@ -30,9 +30,9 @@ Write these parts, in this order. Write `none` in a part with no content.
 12. **Checks.** Each check of your repo that you ran and its result.
 
 At the end of phase 2, also give the items of the skill `author-sidecar`, step 8, item 4
-([Step 8](../../.claude/skills/author-sidecar/SKILL.md#step-8-write-the-final-verdict-and-stop)),
+([Step 8](../../.agents/skills/author-sidecar/SKILL.md#step-8-write-the-final-verdict-and-stop)),
 and the items of the skill `propose-sidecar-change`, step 4, item 5
-([Step 4](../../.claude/skills/propose-sidecar-change/SKILL.md#step-4-link-and-stop)).
+([Step 4](../../.agents/skills/propose-sidecar-change/SKILL.md#step-4-link-and-stop)).
 
 ## Done when
 

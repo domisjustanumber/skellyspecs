@@ -76,11 +76,13 @@ ALLOWED_TERM_URLS: tuple[str, ...] = tuple(KIT.get("allowed_term_urls", []))
 
 # A user folder that starts with <, {, % or $, or that is the word "user", is a placeholder.
 PLACEHOLDER = r"(?![<{%$]|user(?![\w.-]))"
+# /Users/Shared is the shared folder of macOS, not the folder of a user.
+SHARED = r"(?!Shared(?![\w.-]))"
 PATTERNS = {
     "user path": re.compile(
         rf"[A-Za-z]:[\\/]+Users[\\/]+{PLACEHOLDER}[\w.-]+"
         rf"|/home/{PLACEHOLDER}[A-Za-z_][\w.-]*"
-        rf"|/Users/{PLACEHOLDER}[A-Z][\w.-]*"
+        rf"|/Users/{PLACEHOLDER}{SHARED}[A-Za-z_][\w.-]*"
     ),
     "email address": re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),
     "private IP address": re.compile(

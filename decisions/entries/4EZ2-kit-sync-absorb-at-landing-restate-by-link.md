@@ -1,7 +1,7 @@
 # 4EZ2 — Kit sync: absorb at landing, restate by link, and changes before the first push
 
 **Status:** absorbed into
-[`.claude/skills/change-decision-log/SKILL.md#rules`](../../.claude/skills/change-decision-log/SKILL.md#rules),
+[`.agents/skills/change-decision-log/SKILL.md#rules`](../../.agents/skills/change-decision-log/SKILL.md#rules),
 [`decisions/template.md#decision-log-entry-template`](../template.md#decision-log-entry-template),
 [`tools/check_links.py`](../../tools/check_links.py),
 2026-11-17 (commit to main; was accepted, 2026-11-17 (user; sync of the agents and ADR kit)).
@@ -49,3 +49,4 @@ rules.
 - The CI versions, `.gitleaks.toml`, `ALLOWED_EMAILS` and its test stay as this repository has them.
 
 _Edited 2026-11-23 (commit to main): link repair._
+_Edited 2026-12-14 (this PR): link repair._

@@ -45,9 +45,9 @@ scan = [
     "exporter-guide/features/*.md",
     "exporter-guide/guide/*.md",
     "exporter-guide/phases/*.md",
-    ".claude/skills/author-sidecar/*.md",
-    ".claude/skills/change-sidecar-spec/*.md",
-    ".claude/skills/propose-sidecar-change/*.md",
+    ".agents/skills/author-sidecar/*.md",
+    ".agents/skills/change-sidecar-spec/*.md",
+    ".agents/skills/propose-sidecar-change/*.md",
 ]
 scan_exclude = ["model-sidecars/changelog.md"]
 
@@ -65,7 +65,7 @@ scan = [
     "tracker-pipelines/*.md",
     "tracker-pipelines/nodes/*.md",
     "tracker-pipelines/templates/*.md",
-    ".claude/skills/change-pipeline-spec/*.md",
+    ".agents/skills/change-pipeline-spec/*.md",
 ]
 scan_exclude = ["tracker-pipelines/changelog.md"]
 

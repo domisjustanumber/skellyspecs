@@ -40,9 +40,9 @@ spec. If this guide and the spec do not agree, the spec is correct.
 - When the block changes here, the exporters copy it again. A change of the Sidecars section needs
   no copy, because the agents read the section here.
 - Two skills wrap the model addition workflow for exporter agents:
-  [`author-sidecar`](../../.claude/skills/author-sidecar/SKILL.md) for workflow phase 1 and the
+  [`author-sidecar`](../../.agents/skills/author-sidecar/SKILL.md) for workflow phase 1 and the
   reference-implementation step, and
-  [`propose-sidecar-change`](../../.claude/skills/propose-sidecar-change/SKILL.md) for workflow
+  [`propose-sidecar-change`](../../.agents/skills/propose-sidecar-change/SKILL.md) for workflow
   phase 2. The skills give the steps, the inputs, the outputs and the stop points. They link to the
   workflow and to this guide for the rules. The model addition workflow stays the full workflow.
 
@@ -159,8 +159,8 @@ Do not change this section here. Copy it again when the source changes.
   `../freemocap/skellyspecs/exporter-guide/sidecars/README.md`. Follow the workflow in
   `../freemocap/skellyspecs/model-sidecars/model-addition-workflow/README.md`.
 - For workflow phase 1, use the skill
-  `../freemocap/skellyspecs/.claude/skills/author-sidecar/SKILL.md`. For workflow phase 2, use
-  the skill `../freemocap/skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md`.
+  `../freemocap/skellyspecs/.agents/skills/author-sidecar/SKILL.md`. For workflow phase 2, use
+  the skill `../freemocap/skellyspecs/.agents/skills/propose-sidecar-change/SKILL.md`.
 - The spec is normative. Do not change its meaning in docs or code.
 - If a model property does not map exactly to the spec, do not use an approximate mapping. Write a
   change proposal and stop.

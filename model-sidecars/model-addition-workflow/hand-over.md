@@ -704,7 +704,7 @@ The user can accept a proposal on a condition: a later version of the bundle mus
   (skellytracker ADR-AD33). If version N does
   not meet the condition, ask the user.
 - Record version N in one non-spec commit before the content commit. Delete the closed items
-  ([Record a new version](../../.claude/skills/propose-sidecar-change/SKILL.md#record-a-new-version)).
+  ([Record a new version](../../.agents/skills/propose-sidecar-change/SKILL.md#record-a-new-version)).
   Then land it with Procedure B of the skill `change-sidecar-spec`.
 
 ## Changes at acceptance
@@ -752,7 +752,7 @@ A bundle never holds a change of this workflow:
 3. The user accepts or rejects each finding. For an accepted finding, the session writes the change
    in one non-spec commit with a decision entry that gives the reason. The session gives the result
    and the entry ID to the contributor.
-4. A copy fix of a landed spec entry needs no entry of its own ([Rules](../../.claude/skills/change-decision-log/SKILL.md#rules);
+4. A copy fix of a landed spec entry needs no entry of its own ([Rules](../../.agents/skills/change-decision-log/SKILL.md#rules);
    skellytracker ADR-3AM0).
 
 Each workflow rule has one home: a heading of a workflow file. A skill or another workflow file

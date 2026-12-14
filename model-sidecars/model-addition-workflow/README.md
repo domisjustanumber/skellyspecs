@@ -38,10 +38,10 @@ each proposal.
 
 Two skills give the steps of phase 1 and phase 2. They use the rules of this workflow:
 
-- `author-sidecar` (`../freemocap/skellyspecs/.claude/skills/author-sidecar/SKILL.md`):
+- `author-sidecar` (`../freemocap/skellyspecs/.agents/skills/author-sidecar/SKILL.md`):
   phase 1 and the reference-implementation step.
 - `propose-sidecar-change`
-  (`../freemocap/skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md`): phase 2.
+  (`../freemocap/skellyspecs/.agents/skills/propose-sidecar-change/SKILL.md`): phase 2.
 
 Read each skill file in the `skellyspecs` checkout. Do its steps in order.
 
