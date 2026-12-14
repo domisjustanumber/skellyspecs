@@ -202,7 +202,7 @@ def test_every_example_has_one_provenance_entry() -> None:
 def test_provenance_entry_is_complete(key: str) -> None:
     entry = inventory()["examples"][key]
     assert set(entry) == INVENTORY_KEYS
-    assert re.fullmatch(r"(model|proposal)-\S+@\S+@v\d+", entry["bundle"])
+    assert re.fullmatch(r"(model|proposal)-\S+@\S+@v\d+|skellytracker#\d+", entry["bundle"])
     assert entry["kind"] == "export"
     assert isinstance(entry["tracked"], bool)
     assert isinstance(entry["edits"], list)

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Pack, list and verify the hand-over bundles in `intakes/`.
+"""Check the local draft of a contribution, and read the old hand-over bundles in `intakes/`.
+
+A contributor runs only `pack --dry-run`. The other commands are for the bundles from before ADR-S0TT.
 
 The rules are in `model-sidecars/model-addition-workflow/hand-over.md` and
 `model-sidecars/model-addition-workflow/batch-conversion-check.md`.
@@ -179,9 +181,8 @@ STATES = (
     "closed",
 )
 FINISHED = {"landed", "rejected", "resolved-otherwise", "closed"}
-# A bundle with no entry: the latest response gives the state and the owner role.
-OWNING = {"recorded", "verified", "accepted", "landed"}
-NOT_OWNING = {"rejected", "resolved-otherwise", "closed"}
+# The states of a recorded proposal.
+RECORDED = {"recorded", "verified", "accepted", "landed"}
 UNREADABLE = {"_unreadable": True}
 # The status of the spec-log entry of a proposal record is the authority for its state (ADR-ZXD7, item 3).
 # Each status allows these response states; the first one is the state when the latest response disagrees.
@@ -192,9 +193,8 @@ ALLOWED_RESPONSES = {
     "absorbed into": ("landed",),
     "superseded by": ("landed",),
 }
-OWNING_ENTRY = {"proposed", "accepted", "absorbed into"}
 # The section IDs that ADR-88WQ and ADR-G3FA renamed. The frozen records and the decided entries keep the old
-# IDs, so the owner of an old ID owns the new ID.
+# IDs.
 RENAMED_SECTIONS = {
     "post.det.outputs": "post.object.outputs",
     "post.det.decode": "post.object.decode",
@@ -633,7 +633,7 @@ def bundles(root: Path, repo: Path = REPO_ROOT) -> dict[str, dict]:
             if current[0] > answers[-1].get("answers_version", 0):
                 state = "submitted"
         recorded = next(
-            (a.get("date", "") for a in answers if a.get("state") in OWNING), None
+            (a.get("date", "") for a in answers if a.get("state") in RECORDED), None
         )
         found[bundle_dir.name] = {
             "dir": bundle_dir,
@@ -667,40 +667,6 @@ def _named_by(info: dict) -> set[str]:
 
 def _names(name: str, bundle: str) -> bool:
     return bundle == name or (name.endswith("@") and bundle.startswith(name))
-
-
-def owners(found: dict[str, dict], repo: Path | None = None) -> dict[str, str]:
-    """Return the owner contributor of each section (ADR-ZXD7, item 3).
-
-    A proposal with an entry owns its sections while the entry status is proposed, accepted or
-    absorbed into. A proposal bundle with no entry owns them from its first `recorded` response
-    until it is rejected, resolved otherwise or closed. A tracked record in
-    `model-sidecars/proposals/` keeps the role after the user deletes the bundle. A
-    contribution never owns a section. When more than one proposal can own a section, the owner has
-    the earlier manifest `created`, then the slug that sorts first. An old section ID of
-    `RENAMED_SECTIONS` counts as its new ID.
-    """
-    candidates = []
-    if repo is not None:
-        statuses = entry_statuses(repo)
-        for folder in record_dirs(repo).values():
-            manifest = read_manifest(folder) or {}
-            names = all(isinstance(manifest.get(k), str) for k in ("kind", "name", "contributor"))
-            if names and statuses.get(bundle_id(manifest)) in OWNING_ENTRY:
-                candidates.append(manifest)
-    for info in found.values():
-        manifest = info["manifest"]
-        if manifest.get("kind") != "proposal" or manifest.get("contributes_to"):
-            continue
-        if info["entry"] in OWNING_ENTRY or (
-            info["entry"] is None and info["recorded"] is not None and info["state"] not in NOT_OWNING
-        ):
-            candidates.append(manifest)
-    result: dict[str, str] = {}
-    for manifest in sorted(candidates, key=lambda m: (str(m.get("created", "")), str(m.get("name", "")))):
-        for section in manifest.get("sections") or []:
-            result.setdefault(RENAMED_SECTIONS.get(section, section), str(manifest.get("contributor", "")))
-    return result
 
 
 # --------------------------------------------------------------------------------------------
@@ -959,10 +925,6 @@ def list_lines(root: Path, repo: Path = REPO_ROOT) -> list[str]:
         lines.extend(
             f"  {f}" for f in last.get("findings") or [] if str(f).startswith("deferred:")
         )
-    owned = owners(found, repo)
-    if owned:
-        lines.append("section owners:")
-        lines.extend(f"  {section}: {owner}" for section, owner in sorted(owned.items()))
     return lines
 
 
@@ -1811,7 +1773,7 @@ def verify(
     if manifest["kind"] == "model" and any(rel.startswith("parity/") for rel in listed):
         findings += [f"parity/{p}" for p in parity_problems(version_dir / "parity", yaml)]
 
-    # Links between bundles, ownership and contribution cases.
+    # Links between bundles and contribution cases.
     others = list(manifest["related"])
     if manifest["kind"] == "proposal":
         others += [manifest["base"], *manifest["depends_on"]]
@@ -1820,14 +1782,6 @@ def verify(
         findings += _pipeline_problems(version_dir, manifest, found, repo, yaml, package_sidecars)
     findings += [f"the bundle {o} does not exist" for o in others if o and o not in found]
     if manifest["kind"] == "proposal":
-        owned = owners(found, repo)
-        if not contribution and not manifest["base"] and info["recorded"] is None and info["entry"] is None:
-            for section in manifest["sections"]:
-                owner = owned.get(RENAMED_SECTIONS.get(section, section))
-                if owner and owner != manifest["contributor"]:
-                    findings.append(
-                        f"the section {section} has the owner {owner}: send a contribution or a follow-up"
-                    )
         if contribution:
             if not owner_dirs:
                 findings.append(f"no proposal bundle with the slug {manifest['contributes_to']}")
@@ -1928,7 +1882,7 @@ def main(argv: list[str]) -> int:
     pack_parser.add_argument(
         "--dry-run", action="store_true", help="pack in a temporary folder, run verify and write nothing"
     )
-    commands.add_parser("list", parents=[root], help="list the bundles, their states and the section owners")
+    commands.add_parser("list", parents=[root], help="list the bundles and their states")
     verify_parser = commands.add_parser("verify", parents=[root], help="check the current version of a bundle")
     verify_parser.add_argument("bundle")
     record_parser = commands.add_parser(

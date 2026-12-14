@@ -95,17 +95,6 @@ def root(tmp_path: Path) -> Path:
     return tmp_path / "intakes"
 
 
-@pytest.fixture(autouse=True)
-def no_tracked_owners(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The tracked records of this repo own real sections, which the test bundles also use.
-
-    So the owner checks of `list` and `verify` see no tracked record of this repo. A test that
-    gives a fake repo still gets the owners of its records.
-    """
-    real = ib.owners
-    monkeypatch.setattr(ib, "owners", lambda found, repo=None: real(found, None if repo == ib.REPO_ROOT else repo))
-
-
 def test_pack_writes_lf_text_hashes_and_a_yaml_readable_manifest(tmp_path: Path, root: Path) -> None:
     source = payload(tmp_path, {"proposal.md": "﻿line 1\r\nline 2\r\n", "data.npy": b"\x93NUMPY\0\r\n"})
     version_dir = ib.pack(source, proposal_fields(), root, cwd=tmp_path, today="2026-10-28")
@@ -186,7 +175,7 @@ def test_pack_and_verify_read_the_private_terms_of_the_checkout_of_the_hand_over
     assert any(f.startswith("private data: ") for f in findings), findings
 
 
-def test_list_gives_states_owners_reverse_links_and_can_delete(tmp_path: Path, root: Path) -> None:
+def test_list_gives_states_reverse_links_and_can_delete(tmp_path: Path, root: Path) -> None:
     source = payload(tmp_path, {"proposal.md": "text\n"})
     ib.pack(source, proposal_fields(), root, cwd=tmp_path)
     ib.pack(source, proposal_fields(contributor="roboflow-exporter", base="proposal-box-clamp@ultralytics-exporter"), root, cwd=tmp_path)
@@ -201,7 +190,6 @@ def test_list_gives_states_owners_reverse_links_and_can_delete(tmp_path: Path, r
     assert "proposal-old@roboflow-exporter v1 closed (can delete)" in lines
     assert "  deferred: wait for the release" in lines
     assert "proposal-draft@roboflow-exporter - in progress" in lines
-    assert lines[-1] == "  post.object.selection.nms: ultralytics-exporter"
 
 
 def test_a_good_bundle_verifies(tmp_path: Path, root: Path) -> None:
@@ -337,18 +325,11 @@ def test_verify_runs_the_bundle_reference_and_the_rules_of_part_2_4(tmp_path: Pa
     ]
 
 
-def test_verify_checks_the_owner_and_the_contribution_cases(tmp_path: Path, root: Path) -> None:
+def test_verify_checks_the_contribution_cases(tmp_path: Path, root: Path) -> None:
     owner_case = nms_vectors(nms_case(0, id="one"), nms_case(1, id="three"))
     owner = payload(tmp_path / "o", {"proposal.md": "text\n", "vectors/post.object.selection.nms.yaml": owner_case})
     ib.pack(owner, proposal_fields(), root, cwd=tmp_path)
     respond(root, "proposal-box-clamp@ultralytics-exporter", 1)
-    rival = payload(tmp_path / "r", {"proposal.md": "text\n"})
-    ib.pack(rival, proposal_fields(name="other-clamp", contributor="roboflow-exporter"), root, cwd=tmp_path)
-    findings = ib.verify("proposal-other-clamp@roboflow-exporter", root)
-    assert findings == [
-        "the section post.object.selection.nms has the owner ultralytics-exporter: "
-        "send a contribution or a follow-up"
-    ]
     beyond = nms_case(0, id="one")
     beyond["expect"] = {**beyond["expect"], "scores": [0.9, 0.7001]}
     other_params = nms_case(1, id="three")  # the same expect, other params
@@ -567,16 +548,6 @@ def test_list_keeps_a_resolved_otherwise_bundle_with_a_not_met_goal(tmp_path: Pa
     assert "  needed by: model-yolo26@ultralytics-exporter" in lines
 
 
-def test_a_section_owner_keeps_its_role_after_a_later_finding(tmp_path: Path, root: Path) -> None:
-    source = payload(tmp_path, {"proposal.md": "text\n"})
-    ib.pack(source, proposal_fields(), root, cwd=tmp_path)
-    respond(root, "proposal-box-clamp@ultralytics-exporter", 1)
-    respond(root, "proposal-box-clamp@ultralytics-exporter", 2, state="needs-contributor")
-    ib.pack(source, proposal_fields(name="other-clamp", contributor="roboflow-exporter"), root, cwd=tmp_path)
-    findings = ib.verify("proposal-other-clamp@roboflow-exporter", root)
-    assert any("has the owner ultralytics-exporter" in f for f in findings)
-
-
 def fake_repo(tmp_path: Path, changelog: str = "### 2.0.0\n") -> Path:
     """A synthetic checkout with only a changelog. `record` adds proposal records and their entries."""
     repo = tmp_path / "repo"
@@ -632,38 +603,16 @@ def test_verify_finds_a_spec_version_that_is_not_a_heading_or_is_old_and_a_missi
     ]
 
 
-def test_a_tracked_record_keeps_the_section_owner_after_the_bundle_is_deleted(tmp_path: Path, root: Path) -> None:
-    repo = fake_repo(tmp_path)
-    record(repo, "proposed")
-    found = ib.bundles(root, repo)
-    assert ib.owners(found, repo) == {"post.object.selection.nms": "ultralytics-exporter"}
-    entry = repo / "model-sidecars" / "decisions" / "entries" / "AB12-box-clamp.md"
-    for status, owned in (("accepted", True), ("absorbed into [x](x.md)", True), ("superseded by [CD34](x.md)", False),
-                          ("rejected", False)):
-        entry.write_text(f"**Status:** {status}, 2026-11-03.\n", encoding="utf-8")
-        assert bool(ib.owners(found, repo)) is owned, status
-    entry.unlink()
-    assert ib.owners(found, repo) == {}  # a record with no entry owns nothing; the record test finds it
+def test_each_contributor_can_change_a_section_that_another_one_changed(tmp_path: Path, root: Path) -> None:
+    """A section has no owner (ADR-S0TT). The tracked record `simcc-score-map` changed this section."""
+    section = "post.keypoint.score_map"
+    assert section in ib.read_manifest(ib.record_dirs()["simcc-score-map"])["sections"]
+    source = payload(tmp_path, {"proposal.md": "text\n"})
+    fields = proposal_fields(name="other", contributor="new-contributor", sections=[section])
+    assert ib.dry_pack(source, fields, root, cwd=tmp_path) == []
 
 
-def test_the_owner_has_the_earlier_created_then_the_slug_that_sorts_first(tmp_path: Path) -> None:
-    repo = fake_repo(tmp_path)
-    record(repo, "proposed", "2026-10-02", name="zeta", contributor="aa-exporter")
-    record(repo, "accepted", "2026-10-01", name="omega", contributor="bb-exporter", sections=["pre.resize.fit"])
-    record(repo, "proposed", "2026-10-01", name="beta", contributor="cc-exporter")
-    record(repo, "proposed", "2026-10-01", name="gamma", contributor="dd-exporter")
-    assert ib.owners({}, repo) == {"post.object.selection.nms": "cc-exporter", "pre.resize.fit": "bb-exporter"}
-
-
-def test_the_owner_of_an_old_section_id_owns_its_new_id(tmp_path: Path) -> None:
-    """The frozen records keep the section IDs from before ADR-88WQ."""
-    repo = fake_repo(tmp_path)
-    record(repo, "accepted", name="nms", contributor="aa-exporter", sections=["post.det.selection.nms"])
-    record(repo, "accepted", name="simcc", contributor="bb-exporter", sections=["post.pose.decode.simcc"])
-    assert ib.owners({}, repo) == {
-        "post.object.selection.nms": "aa-exporter",
-        "post.keypoint.decode.simcc": "bb-exporter",
-    }
+def test_the_new_name_of_each_renamed_section_is_a_section() -> None:
     assert {new.replace(".", "_") for new in ib.RENAMED_SECTIONS.values()} <= ib.section_modules()
 
 
@@ -1451,7 +1400,7 @@ def test_a_verified_response_agrees_with_a_proposed_entry_and_owns_its_sections(
                 "subject": None, "changes": []}
     assert not ib.response_problems(response)
     assert ib._state([response], "proposed") == "verified"
-    assert "verified" in ib.OWNING
+    assert "verified" in ib.RECORDED
 
 
 YOLOX_SIDECAR = REPO_ROOT / "model-sidecars/examples/detectors/object_detectors/yolox-person/yolox-person.yaml"
