@@ -166,13 +166,15 @@ closes an item records the result. The open work of the relay stays in skellycer
   `failure_facts` to the entries of its list of check names, and tests them. It writes
   `certify-templates.toml` ([failure-text.md](../failure-text.md)) with an entry for each of its
   reason codes, and its CI runs `tools/check_certify_templates.py` with the codes that its code can
-  write.
+  write. It changes each class-name reason code to a code of the package or to `raised`, with the
+  facts `error` and `errno` or `hresult` ([ADR-9BCA](entries/9BCA-fixed-reason-codes-the-common-code-raised-and-record-only-templates.md)).
 - **The relay: check the new fields of 1.13.0 ([ADR-E4S8](entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md), [ADR-P5TB](entries/P5TB-format-1-13-0-failure-facts.md)).**
   skellycertify checks the form of `os.key`, `driver_stack` with its pattern of `driver_version`,
   `recording_disk`, the new groups and their fields, `source` and `facts`. The `device` of a
   `usb-controller` item and the fact `controller` have the type `usb-controller-id`: a PCI id or
-  an Apple class name ([ADR-26W6](entries/26W6-format-1-13-0-apple-silicon-usb-controller-recording-disk-and-crash-exit-code.md)). It refuses a fact that is
-  not in the word list and `facts` on a check that did not fail. It keys the evidence of the new
+  an Apple class name ([ADR-26W6](entries/26W6-format-1-13-0-apple-silicon-usb-controller-recording-disk-and-crash-exit-code.md)). It checks the fact type
+  `class-name` of the fact `error`. It refuses a fact that is
+  not in the word list and `facts` on a check with no reason ([ADR-9BCA](entries/9BCA-fixed-reason-codes-the-common-code-raised-and-record-only-templates.md)). It keys the evidence of the new
   items as [7.5](../report-format.md#75-evidence-of-a-platform-a-codec-and-a-usb-controller) says,
   and it writes each failure description from the templates of the package version of the report.
 

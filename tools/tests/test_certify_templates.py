@@ -33,7 +33,7 @@ def entry(**extra: object) -> dict[str, object]:
 
 def template(**codes: object) -> dict[str, object]:
     return {
-        "format": "skellycertify.templates/1.0.0-alpha.1",
+        "format": "skellycertify.templates/1.0.0-alpha.2",
         "package": "skellytracker",
         "names": ["CUDA"],
         "checks": {"<label>:probe": "probe"},
@@ -71,6 +71,26 @@ def test_a_fail_code_needs_its_sentences() -> None:
 def test_a_not_run_code_needs_only_its_text() -> None:
     code = {"meaning": "The person did not select it.", "results": ["not-run"], "text": "Not selected."}
     assert errors(template(**{"not-selected": code})) == []
+
+
+def test_a_record_only_code_needs_no_sentences() -> None:
+    # ADR-9BCA: a code that a record-only check writes, for example `over-frame-period`, has an entry.
+    code = {"meaning": "A frame took longer than the frame period.", "results": ["record-only"],
+            "text": "The preview took longer than one frame."}
+    assert errors(template(**{"over-frame-period": code})) == []
+
+
+def test_a_fail_and_record_only_code_still_needs_its_sentences() -> None:
+    bad = entry(results=["fail", "record-only"])
+    del bad["summary"]
+    assert any("summary: required" in e for e in errors(template(**{"load-failed": bad})))
+
+
+def test_an_exception_class_name_is_not_a_reason_code() -> None:
+    # ADR-9BCA: the class name is the fact `error`; the code is `raised` or a code of the package.
+    for bad in ("PermissionError", "Timeout_Error", "-lead", "x" * 65):
+        assert any("is not a reason code" in e for e in errors(template(**{bad: entry()}))), bad
+    assert errors(template(**{"permission-denied": entry()})) == []
 
 
 def test_text_and_team_note_are_exclusive() -> None:
@@ -206,7 +226,7 @@ def test_the_common_texts_match_5_3() -> None:
 def test_the_failure_facts_have_known_types() -> None:
     with (MODULE / "failure-facts.toml").open("rb") as fh:
         data = tomllib.load(fh)
-    types = {"word", "symbol", "integer", "uint32", "index", "mib", "pci-id", "usb-controller-id", "mode",
+    types = {"word", "class-name", "symbol", "integer", "uint32", "index", "mib", "pci-id", "usb-controller-id", "mode",
              "usb-link", "driver", "words", "names"}
     assert set(data) == {"usb_link_words", "facts"}
     for name, fact in data["facts"].items():
@@ -218,6 +238,8 @@ def test_the_failure_facts_have_known_types() -> None:
         assert name in facts
     # ADR-26W6: an Apple silicon USB controller has no PCI id, so `controller` takes either form.
     assert facts["controller"] == "usb-controller-id"
+    # ADR-9BCA: the class name of an exception is not a lower-case reason code.
+    assert facts["error"] == "class-name"
 
 
 def test_the_banned_words_are_lower_case_and_unique() -> None:

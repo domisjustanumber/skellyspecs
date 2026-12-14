@@ -185,7 +185,7 @@ value_prefix = "skellycertify.templates/"
 files = ["certify-templates.toml of each package", "certify-reports/common-templates.toml"]
 writers = ["skellytracker", "skellycam", "freemocap", "skellyspecs"]
 readers = ["skellycertify", "tools/check_certify_templates.py"]
-current = "1.0.0-alpha.1"
+current = "1.0.0-alpha.2"
 scan = ["certify-reports/*.md", "certify-reports/common-templates.toml"]
 
 # The formats that skellyspecs has no spec for yet (ADR-3P3G). Each writes `1.0.0-alpha.1` when its

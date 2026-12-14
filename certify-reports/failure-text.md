@@ -1,6 +1,6 @@
 # Failure text
 
-**Status:** draft. Format version 1.0.0-alpha.1. skellyspecs gives the version in
+**Status:** draft. Format version 1.0.0-alpha.2. skellyspecs gives the version in
 [`formats.toml`](../formats.toml) ([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
 
 This document gives the template file of a package: the file that holds the text of each reason
@@ -35,7 +35,7 @@ file. Its top-level keys are:
 
 | Key | Required | Meaning |
 |---|---|---|
-| `format` | yes | `skellycertify.templates/1.0.0-alpha.1` ([section 8](#8-versions)). |
+| `format` | yes | `skellycertify.templates/1.0.0-alpha.2` ([section 8](#8-versions)). |
 | `package` | yes | The distribution name of the package in lower case, for example `skellytracker`. |
 | `names` | yes | A list of the fixed names of the summary items of the package, for example `CUDA`, `TensorRT RTX` or `Logitech C922`. Only a name of this list goes into `{item_name}`. Each name has at most 60 characters and uses only the characters of [section 5](#5-text-rules). |
 | `checks` | yes | A table. Each key is a check name of the list of check names of the package, in its template form ([report-format.md 5.7](report-format.md#57-the-list-of-check-names-of-a-package)). Each value is a short text of the check for a person, for example `"<label>:probe" = "probe"`. |
@@ -46,7 +46,7 @@ file. Its top-level keys are:
 | Key | Required | Meaning |
 |---|---|---|
 | `meaning` | yes | One sentence of meaning, for the team. |
-| `results` | yes | A list of the results that a check writes with this code: `fail`, `not-run`, or both. A notice code ([report-format.md 3.8](report-format.md#38-notices)) has `notice`. |
+| `results` | yes | A list of the results that a check writes with this code: one or more of `fail`, `not-run` and `record-only`. A notice code ([report-format.md 3.8](report-format.md#38-notices)) has `notice`. A code that no check writes with `fail` needs only `meaning` and one of `text` and `team_note` ([ADR-9BCA](decisions/entries/9BCA-fixed-reason-codes-the-common-code-raised-and-record-only-templates.md)). |
 | `text` | one of `text` and `team_note` | The text for the person of [report-format.md 5.4](report-format.md#54-codes-of-a-package): at most 200 characters. |
 | `team_note` | one of `text` and `team_note` | `true` when the code is a note for the team and has no text for the person. |
 | `summary` | when `results` has `fail` | One to three sentences: what fails, on what, and what it stops. |
@@ -152,3 +152,9 @@ entry. The description has three parts, in this order: `## Summary`, `## Who it 
 The first version: the template file of a package, its entries, the placeholders, the text rules
 and the checker
 ([ADR-8Q3X](decisions/entries/8Q3X-failure-text-templates-and-the-ste-check.md)).
+
+`1.0.0-alpha.2` changes two points of the pre-release ([ADR-9BCA](decisions/entries/9BCA-fixed-reason-codes-the-common-code-raised-and-record-only-templates.md)):
+
+- `results` can hold `record-only`, the result of a check that only records facts
+  ([report-format.md 5.1](report-format.md#51-results)). A code of `record-only` needs no sentences.
+- The common template file has an entry for the new common code `raised`.

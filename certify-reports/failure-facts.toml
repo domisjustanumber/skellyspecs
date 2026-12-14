@@ -5,7 +5,8 @@
 # list. A new fact needs a change of this file, a decision entry and a step of the format version.
 #
 # The types (report-format.md 5.9 gives the pattern of each type):
-#   word      a fixed word of the package: the pattern of a reason code
+#   word      a fixed word of the package: letters, digits, `_` and `-` (not only lower case)
+#   class-name  the class name of an exception, with no module path
 #   symbol    a fixed name of an API call: letters, digits, `_`, `.` and `:`
 #   integer   an integer
 #   uint32    an integer from 0 to 4294967295
@@ -22,8 +23,8 @@
 usb_link_words = ["usb2", "usb3-5g", "usb3-10g", "usb3-20g", "usb4", "other"]
 
 [facts.error]
-type = "word"
-meaning = "The class name of the caught exception, with no module path (5.8 rule 3)."
+type = "class-name"
+meaning = "The class name of the caught exception, with no module path. It is never the reason code (5.8 rule 3)."
 
 [facts.hresult]
 type = "uint32"

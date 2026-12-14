@@ -51,7 +51,7 @@ PLACEHOLDERS = frozenset(
 )
 
 TOP_KEYS = {"format", "package", "names", "checks", "codes"}
-RESULTS = {"fail", "not-run", "notice"}
+RESULTS = {"fail", "not-run", "notice", "record-only"}
 SENTENCE_KEYS = (
     ("summary",),
     ("affects", "all"),
@@ -69,6 +69,8 @@ MAX_SENTENCES = 3
 MAX_TEXT = 200
 MAX_NAME = 60
 
+# The form of a reason code from format 1.13.0 (report-format.md 5.2, ADR-9BCA). The class name of
+# an exception is the fact `error`, never a code, so it has no entry.
 CODE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 PACKAGE_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 PLACEHOLDER_RE = re.compile(r"\{([^{}]*)\}")

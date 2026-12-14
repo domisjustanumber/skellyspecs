@@ -4,14 +4,14 @@
 # section in the table of 5.3 has an entry. `uv run pytest tools/tests` refuses a code of that table
 # with no entry. The `text` of each entry is the text for the person of 5.3.
 
-format = "skellycertify.templates/1.0.0-alpha.1"
+format = "skellycertify.templates/1.0.0-alpha.2"
 package = "skellyspecs"
 names = []
 checks = {}
 
 [codes.timed-out]
 meaning = "The check ran longer than its time limit."
-results = ["fail"]
+results = ["fail", "record-only"]
 text = "The check took longer than its time limit."
 summary = "The {check_text} check of {package} takes longer than its time limit on {os_name}."
 affects.all = "This failure occurs with all drivers seen so far."
@@ -21,9 +21,19 @@ fix.none = "No workaround is known. Wait for a release with a fix."
 
 [codes.crashed]
 meaning = "The child process ended with no result, or ended with an error after its result."
-results = ["fail"]
+results = ["fail", "record-only"]
 text = "The check stopped with an error."
 summary = "The {check_text} check of {package} stops with an error on {os_name}."
+affects.all = "This failure occurs with all drivers seen so far."
+affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
+fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
+fix.none = "No workaround is known. Wait for a release with a fix."
+
+[codes.raised]
+meaning = "The check caught an error that has no code of the package. The facts error, errno and hresult tell which error."
+results = ["fail", "not-run", "record-only"]
+text = "The check stopped with an unexpected error."
+summary = "The {check_text} check of {package} stops with an unexpected error on {os_name}."
 affects.all = "This failure occurs with all drivers seen so far."
 affects.drivers = "This failure occurs with {failing_drivers}. It does not occur with {passing_drivers}."
 fix.driver = "Use {newest_passing_driver} until a release with a fix is available."
@@ -39,7 +49,7 @@ fix.none = "No workaround is known. Wait for a release with a fix."
 
 [codes.hung-at-exit]
 meaning = "The child process did not end after its result. The package stopped it."
-results = ["fail"]
+results = ["fail", "record-only"]
 text = "The check did not close after it finished."
 summary = "The {check_text} check of {package} does not close after it finishes on {os_name}."
 affects.all = "This failure occurs with all drivers seen so far."

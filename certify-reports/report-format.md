@@ -525,7 +525,7 @@ The fields have these forms. The relay refuses another form.
 | `reason` | yes | A reason code, or `null`. It must not be `null` for `fail` and `not-run`. |
 | `module` | no | The tested part, as a short label from the vocabulary of the package, for example `CUDA`. It is equal to the `name` of the summary item of the tested part ([3.7](#37-summary)): for a camera, the camera model name; for an EP, the EP name; for a component, the name of the component. At most 80 characters. |
 | `numbers` | no | A flat object of facts. Each value is a number, a boolean, `null`, a reason code, a list of reason codes, or a string from a fixed vocabulary of the package. It holds no free text. |
-| `facts` | no | From 1.13.0. Only when `result` is `fail`. A flat object of at most 16 failure facts of [5.9](#59-failure-facts). Each key is a fact of the word list of skellyspecs, and its value has the type of that fact. `numbers` keeps the measurements, and `facts` tells why the check failed ([ADR-P5TB](decisions/entries/P5TB-format-1-13-0-failure-facts.md)). |
+| `facts` | no | From 1.13.0. Only when `result` is `fail`, or when the check has a `reason` (from 1.13.0-alpha.3, [ADR-9BCA](decisions/entries/9BCA-fixed-reason-codes-the-common-code-raised-and-record-only-templates.md)). A flat object of at most 16 failure facts of [5.9](#59-failure-facts). Each key is a fact of the word list of skellyspecs, and its value has the type of that fact. `numbers` keeps the measurements, and `facts` tells why the check failed ([ADR-P5TB](decisions/entries/P5TB-format-1-13-0-failure-facts.md)). |
 
 **One test, one check.** A package gives one check for each test that it runs. A check has exactly
 one result of [5.1](#51-results). `partial` is never the result of a check. It exists only for a
@@ -615,8 +615,9 @@ reviewed. A pair that has a reviewed pass does not run. It gets an `ep` item `sk
   (`null` on the CPU EP and when there is no VRAM reading) and `seconds`. The name gives the count
   of cameras. A pair on a GPU also has `against_cpu`: its `median_ms` divided by the `median_ms` of
   `cpu:pipeline-<n>`. The count of timed calls is `details.full.timed_calls`.
-- A timing is `not-run` with the class name of an exception as the reason when the run raised, for
-  example when there is no VRAM at 6 cameras. It is `not-run` with `video-not-passed` when the
+- A timing is `not-run` with the reason `raised` and the fact `error` when the run raised, for
+  example when there is no VRAM at 6 cameras. Before 1.13.0, the reason was the class name of the
+  exception. It is `not-run` with `video-not-passed` when the
   check `<label>:video` did not pass, and with `models-missing` on the CPU EP when a model file is absent. It is
   `fail` with `crashed` or `timed-out` when the child process died.
 - `<x>:jpeg` is the outcome of the JPEG checks. It is `fail`, with the reason of the first failed
@@ -1288,9 +1289,13 @@ skellycam values are examples.
 ### 5.2 Reason codes
 
 - A reason code is a fixed code. It is never an error text, an exception message or a traceback.
-- A reason code matches `^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$`.
-- A reason code can be the class name of an exception, for example `TimeoutError`, when the
-  package registers that form. It must never hold the message of the exception.
+- From 1.13.0, a reason code matches `^[a-z0-9][a-z0-9-]{0,63}$`: lower case letters, digits and
+  `-`. It is never the class name of an exception. The class name is the fact `error`
+  ([5.8](#58-what-a-check-writes) rule 3, [ADR-9BCA](decisions/entries/9BCA-fixed-reason-codes-the-common-code-raised-and-record-only-templates.md)).
+- Before 1.13.0, a reason code matches `^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$`, and it can be the class
+  name of an exception, for example `TimeoutError`, when the package registers that form. A reader
+  accepts this form in a report of a schema before 1.13.0.
+- A reason code never holds the message of an exception.
 
 ### 5.3 Common reason codes
 
@@ -1300,6 +1305,7 @@ This format owns these codes. Each package must use them with this meaning.
 |---|---|---|
 | `timed-out` | check, section | The check ran longer than its time limit. |
 | `crashed` | check, section | The child process ended with no result, or ended with an error after its result. |
+| `raised` | check, section | From 1.13.0. The check caught an error that has no code of the package. The facts `error`, and `errno` or `hresult` when the error has a number, tell which error ([5.8](#58-what-a-check-writes) rule 3). |
 | `bad-output` | check, section | The child process gave output that is not a result. |
 | `hung-at-exit` | check `exit` | The child process did not end after its result. The package stopped it. |
 | `cancelled` | check, `evidence.reasons` | The caller set `cancel`. |
@@ -1326,6 +1332,7 @@ common codes of a check or a section. A code of `evidence.reasons` has no text
 |---|---|
 | `timed-out` | The check took longer than its time limit. |
 | `crashed` | The check stopped with an error. |
+| `raised` | The check stopped with an unexpected error. |
 | `bad-output` | The check gave a result that cannot be read. |
 | `hung-at-exit` | The check did not close after it finished. |
 | `cancelled` | The run was cancelled before this check ended. |
@@ -1495,15 +1502,20 @@ information ([2.7](#27-the-two-levels), "Aims";
 2. **One row for a test with one result.** A test whose result cannot differ between two labels of
    one run (for example two pairs of an EP and a GPU, [3.6](#36-example-skellytracker)) runs one
    time. It is in the report one time, not one time for each label.
-3. **An error.** A check that catches an error writes these two facts:
-   - The class name of the exception, with no module path. It is the reason code, or a value in
-     `numbers` or in `details`. It has the form of a reason code ([5.2](#52-reason-codes)).
-   - The error number of the OS or of the library, as a number in `numbers` or in `details`: for
-     example an HRESULT on Windows, `errno` on Linux and macOS, or the return code of the library.
-     An HRESULT is the unsigned 32-bit value, for example `2289696773` for `0x887A0005`.
+3. **An error.** From 1.13.0, a check that catches an error writes a fixed reason code and two facts
+   ([ADR-9BCA](decisions/entries/9BCA-fixed-reason-codes-the-common-code-raised-and-record-only-templates.md)):
+   - The reason code is a code of the package that names the cause, when the check knows the
+     cause, for example `permission-denied` or `disk-full`. Else it is the common code `raised`
+     ([5.3](#53-common-reason-codes)). The reason code is never the class name of the exception.
+   - The fact `error` is the class name of the exception, with no module path.
+   - The fact `errno` (Linux and macOS) or `hresult` (Windows) is the error number of the OS, when
+     the error has one. An HRESULT is the unsigned 32-bit value, for example `2289696773` for
+     `0x887A0005`. Another error number of a library goes in `numbers` or in `details`.
 
    When the error has no number, the check writes only the class name. The check never writes the
    message text of the error ([5.2](#52-reason-codes), rule 10 of [section 6](#6-privacy-rules)).
+   Before 1.13.0, the class name could be the reason code, and the facts were in `numbers` or in
+   `details`.
 4. **A failure in a series.** A check that fails on one item of a series, for example a frame, a
    repeat or a camera, writes the index of that item and the numbers of that item. It does not
    write the numbers of the first item of the series. The index starts at 0. When more than one item
@@ -1534,15 +1546,19 @@ information ([2.7](#27-the-two-levels), "Aims";
    ([5.7](#57-the-list-of-check-names-of-a-package)) gives its device classes. The check does not
    run on a device of another class, and the report has no row of it for that device (rule 1).
 9. **Failure facts.** From 1.13.0, a check with the result `fail` writes the facts of rules 3 and 4
-   in `facts`, with the names of [5.9](#59-failure-facts): for example `error`, `hresult`,
-   `errno`, `code` and `failed_index`. It does not write them in `numbers`. `numbers` keeps the
+   in `facts`. From 1.13.0-alpha.3, a check with the result `not-run` or `record-only` and a reason
+   also writes the facts of rule 3 in `facts`, for example a timing that raised
+   ([ADR-9BCA](decisions/entries/9BCA-fixed-reason-codes-the-common-code-raised-and-record-only-templates.md)).
+   The facts have the names of [5.9](#59-failure-facts): for example `error`, `hresult`, `errno`,
+   `code` and `failed_index`. A check does not write them in `numbers`. `numbers` keeps the
    measurements. A reader of an older report reads these facts from `numbers` or `details`
    ([ADR-P5TB](decisions/entries/P5TB-format-1-13-0-failure-facts.md)).
 
 ### 5.9 Failure facts
 
-From 1.13.0, a check or a section with the result `fail` can have `facts` ([3.4](#34-check)). The
-facts tell why the check failed, in a form that skellycertify can group and compare ([ADR-P5TB](decisions/entries/P5TB-format-1-13-0-failure-facts.md)).
+From 1.13.0, a check or a section with the result `fail` can have `facts` ([3.4](#34-check)). From
+1.13.0-alpha.3, a check with a reason can also have `facts`, whatever its result ([ADR-9BCA](decisions/entries/9BCA-fixed-reason-codes-the-common-code-raised-and-record-only-templates.md)). The
+facts tell why the check did not pass, in a form that skellycertify can group and compare ([ADR-P5TB](decisions/entries/P5TB-format-1-13-0-failure-facts.md)).
 
 - The word list of the facts is [`failure-facts.toml`](failure-facts.toml). skellyspecs owns it.
   Each key of `facts` is a fact of this list. A new fact needs a change of the list, a decision
@@ -1552,7 +1568,8 @@ facts tell why the check failed, in a form that skellycertify can group and comp
 
 | Type | Form |
 |---|---|
-| `word` | A string with the pattern of a reason code ([5.2](#52-reason-codes)). |
+| `word` | A fixed word of the package: `^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$`. This is the older pattern of a reason code. It does not change with the pattern of a reason code of 1.13.0 ([ADR-9BCA](decisions/entries/9BCA-fixed-reason-codes-the-common-code-raised-and-record-only-templates.md)). |
+| `class-name` | From 1.13.0-alpha.3. The class name of an exception, with no module path: `^[A-Za-z_][A-Za-z0-9_]{0,79}$`, for example `PermissionError` ([ADR-9BCA](decisions/entries/9BCA-fixed-reason-codes-the-common-code-raised-and-record-only-templates.md)). |
 | `symbol` | A fixed name of an API call: `^[A-Za-z_][A-Za-z0-9_.:]{0,79}$`. |
 | `integer` | An integer from -9223372036854775808 to 9223372036854775807. |
 | `uint32` | An integer from 0 to 4294967295. |
@@ -1570,7 +1587,8 @@ facts tell why the check failed, in a form that skellycertify can group and comp
 - The facts obey the privacy rules of [section 6](#6-privacy-rules). A name of the type `names` has
   no path.
 - The relay refuses a key that is not in the list, a value of another form and a `facts` on a check
-  whose result is not `fail`.
+  whose result is not `fail` and that has no reason. Before 1.13.0-alpha.3, it refuses a `facts` on
+  each check whose result is not `fail`.
 
 ### 5.10 Failure descriptions
 
@@ -1863,6 +1881,15 @@ The text of a failure issue comes from the template files of [5.10](#510-failure
 - skellycam writes `host.recording_disk`, not freemocap.
 - The exit code of a check that fails, also of a crash, is the fact `exit_code` in `facts`. It is
   not in `numbers`.
+
+`1.13.0-alpha.3` also makes each reason code a fixed code of lower case letters, digits and `-`
+([ADR-9BCA](decisions/entries/9BCA-fixed-reason-codes-the-common-code-raised-and-record-only-templates.md)):
+
+- A reason code is never the class name of an exception ([5.2](#52-reason-codes)).
+- A check that catches an error with no code of the package writes the new common code `raised`.
+  The class name is the fact `error`, of the new type `class-name`, and the error number is the
+  fact `errno` or `hresult` ([5.3](#53-common-reason-codes), [5.8](#58-what-a-check-writes) rule 3,
+  [5.9](#59-failure-facts)). The fact type `word` keeps the older pattern of a reason code.
 
 #### 1.12.0
 

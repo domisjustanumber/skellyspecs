@@ -18,6 +18,7 @@ These entries are `accepted`.
 |---|----------|--------|
 | [ABF7](entries/ABF7-format-1-13-0-camera-model-by-usb-id-and-product-text.md) | Format 1.13.0: the camera model is the USB id and the product text | accepted |
 | [26W6](entries/26W6-format-1-13-0-apple-silicon-usb-controller-recording-disk-and-crash-exit-code.md) | Format 1.13.0-alpha.3: an Apple silicon USB controller has its IOKit class name; skellycam writes the recording disk; the exit code is a fact | accepted |
+| [9BCA](entries/9BCA-fixed-reason-codes-the-common-code-raised-and-record-only-templates.md) | Reason codes are fixed lower-case codes; an uncaught cause is `raised` with the class as the fact `error`; templates cover record-only codes | accepted |
 
 ### Proposed
 
