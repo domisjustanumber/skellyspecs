@@ -94,8 +94,8 @@ This list is normative. The license of the text is Apache-2.0 ([LICENSE](../LICE
 - The "stage" of a test is its mark: a label that tells which program and which need the test
   serves. It is not a build stage. Each implementing repository plans its own build
   ([ADR-CPM2](decisions/entries/CPM2-stages-of-the-implementation.md), [ADR-YBT1](../decisions/entries/YBT1-spec-only-test-adapter-and-labels.md) item 4). Stage 1
-  is the recording. It has two parts: 1a is the recording and playback of skellycam and the
-  cases of the converter, and 1b is the skellysync folders. Stage 2 is the realtime capture: the calibration
+  is the recording. It has two parts: 1a is the recording and playback of skellycam, and the
+  cases of the converter of skellysync ([ADR-A8Y2](../decisions/entries/A8Y2-skellysync-is-the-only-converter-of-old-recordings.md)). 1b is the skellysync folders. Stage 2 is the realtime capture: the calibration
   TOML, the Parquet, the journal and each reader check that needs them. Stage 3 is the posthoc
   capture of freemocap. Stage 4 is the Blender addon. This list and SPEC.md stay whole documents.
   The user approves gate 2 for each stage ([AGENTS.md](AGENTS.md#3-project-rules)).
