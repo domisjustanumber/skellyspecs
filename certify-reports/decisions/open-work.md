@@ -156,9 +156,10 @@ closes an item records the result. The open work of the relay stays in skellycer
   Each package writes `host.os.key` with the rule of [3.10](../report-format.md#310-the-os-key),
   `os.distro` and `driver_stack` ([3.3](../report-format.md#33-host)). skellytracker writes the
   `codec` items that decode, beside `gpu-jpeg`. skellycam writes the `codec` items that encode,
-  `source` on each camera item and the `usb-controller` items. freemocap writes the `platform`
-  item, `recording_disk`, the line `- Recording disk:` and the new rows of the component table
-  ([4.2](../report-format.md#42-layout)). Each writes `skellycertify.report/1.13.0-alpha.2`.
+  `source` on each camera item, the `usb-controller` items and `recording_disk` ([ADR-26W6](entries/26W6-format-1-13-0-apple-silicon-usb-controller-recording-disk-and-crash-exit-code.md)).
+  freemocap writes the `platform` item, the line `- Recording disk:` and the new rows of the
+  component table ([4.2](../report-format.md#42-layout)). Each writes
+  `skellycertify.report/1.13.0-alpha.3`.
 - **Each package: failure facts and a template file ([ADR-P5TB](entries/P5TB-format-1-13-0-failure-facts.md), [ADR-8Q3X](entries/8Q3X-failure-text-templates-and-the-ste-check.md)).**
   Each package writes `facts` on a check that fails, with the names of
   [5.9](../report-format.md#59-failure-facts), and moves those facts out of `numbers`. It adds
@@ -168,7 +169,9 @@ closes an item records the result. The open work of the relay stays in skellycer
   write.
 - **The relay: check the new fields of 1.13.0 ([ADR-E4S8](entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md), [ADR-P5TB](entries/P5TB-format-1-13-0-failure-facts.md)).**
   skellycertify checks the form of `os.key`, `driver_stack` with its pattern of `driver_version`,
-  `recording_disk`, the new groups and their fields, `source` and `facts`. It refuses a fact that is
+  `recording_disk`, the new groups and their fields, `source` and `facts`. The `device` of a
+  `usb-controller` item and the fact `controller` have the type `usb-controller-id`: a PCI id or
+  an Apple class name ([ADR-26W6](entries/26W6-format-1-13-0-apple-silicon-usb-controller-recording-disk-and-crash-exit-code.md)). It refuses a fact that is
   not in the word list and `facts` on a check that did not fail. It keys the evidence of the new
   items as [7.5](../report-format.md#75-evidence-of-a-platform-a-codec-and-a-usb-controller) says,
   and it writes each failure description from the templates of the package version of the report.

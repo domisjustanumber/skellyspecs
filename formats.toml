@@ -107,7 +107,7 @@ value_prefix = "skellycertify.report/"
 files = ["the report file of a certify run (a Markdown file with a JSON block)"]
 writers = ["skellytracker", "skellycam", "freemocap"]
 readers = ["skellycertify (the relay)"]
-current = "1.13.0-alpha.2"
+current = "1.13.0-alpha.3"
 scan = ["certify-reports/*.md"]
 
 [[format.version]]

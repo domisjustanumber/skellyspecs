@@ -1,6 +1,6 @@
 # Report format
 
-**Status:** draft. Format version 1.13.0-alpha.2. skellyspecs gives the version in
+**Status:** draft. Format version 1.13.0-alpha.3. skellyspecs gives the version in
 [`formats.toml`](../formats.toml) ([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
 
 This document is the contract between the freemocap packages, the freemocap app and skellycertify,
@@ -196,8 +196,9 @@ a PyInstaller build.
 
 - The package must run each risky check in a child process. A risky check loads a GPU library,
   a camera driver or other native code that can end the process.
-- A child process that ends with no result gets `fail` with the reason `crashed` and its exit code
-  in `numbers.exit_code`.
+- A child process that ends with no result gets `fail` with the reason `crashed`. From 1.13.0, its
+  exit code is the failure fact `exit_code` in `facts` ([5.9](#59-failure-facts)). Before 1.13.0, its
+  exit code is in `numbers.exit_code` ([ADR-26W6](decisions/entries/26W6-format-1-13-0-apple-silicon-usb-controller-recording-disk-and-crash-exit-code.md)).
 - A child process that ends with output that is not a result gets `fail` with the reason
   `bad-output`.
 - A child process that gave its complete result and then crashed, ran too long or did not exit
@@ -470,7 +471,7 @@ writes `null`. This does not apply to `name` and `id` of a GPU.
 | `cpu.name` | The model name of the CPU. |
 | `memory_bytes` | The total memory in bytes. |
 | `gpus` | A list. Each item has `vendor`, `name`, `id` (the PCI vendor id and device id in lower-case hex, for example `10de:2484`), `driver_version`, `vram_bytes` (the dedicated memory of the GPU in bytes) and `shared_memory_bytes` (the shared system memory that the GPU can use, in bytes, for example `SharedSystemMemory` of DXGI on Windows; `null` when the OS gives no value). From 1.13.0, an item can also have `driver_stack` (see "Driver of a GPU" below). |
-| `recording_disk` | From 1.13.0. An object or `null`: the disk of the recording folder. `kind` is `nvme`, `ssd`, `hdd`, `usb`, `network` or `unknown`. `write_mib_s` is the measured write speed in MiB/s, rounded to a multiple of 10: an integer of 0 or more, or `null`. It holds no model, no serial number, no path and no free space. freemocap writes it ([ADR-E4S8](decisions/entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md)). |
+| `recording_disk` | From 1.13.0. An object or `null`: the disk of the recording folder. `kind` is `nvme`, `ssd`, `hdd`, `usb`, `network` or `unknown`. `write_mib_s` is the measured write speed in MiB/s, rounded to a multiple of 10: an integer of 0 or more, or `null`. It holds no model, no serial number, no path and no free space. skellycam writes it ([ADR-E4S8](decisions/entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md), [ADR-26W6](decisions/entries/26W6-format-1-13-0-apple-silicon-usb-controller-recording-disk-and-crash-exit-code.md)). |
 
 **Memory in whole MiB.** A writer writes `memory_bytes`, `vram_bytes` and `shared_memory_bytes` in
 bytes, rounded down to a whole MiB: a multiple of 1,048,576. For example, 68388003840 bytes
@@ -582,8 +583,9 @@ pair can never have is not in the report, for example a probe against the CPU fo
   result `record-only` and the reason `hung-at-exit` or `crashed`.
 - `module` of each check of a pair, of its JPEG rows and of its `<name>:exit` row is the EP name,
   for example `TensorRT RTX`. A `suite:*` check has no `module`.
-- A check can have `numbers`, for example `seconds`, `ep_ms`, `cpu_ms`, `max_abs_diff` and
-  `exit_code`. A value that is the same in each row of the run, for example the count of test
+- A check can have `numbers`, for example `seconds`, `ep_ms`, `cpu_ms` and `max_abs_diff`. From
+  1.13.0, the exit code of a check that fails is the fact `exit_code` in `facts`, not a value of
+  `numbers` ([ADR-26W6](decisions/entries/26W6-format-1-13-0-apple-silicon-usb-controller-recording-disk-and-crash-exit-code.md)). A value that is the same in each row of the run, for example the count of test
   frames or of timed calls, is in `details` one time, not in `numbers`. A value that a reader can
   compute from the other numbers of the row is not in `numbers`
   ([5.8](#58-what-a-check-writes) rule 6).
@@ -816,7 +818,7 @@ person ([4.2](#42-layout)). It is not the `summary` of a section ([3.5](#35-sect
 |---|---|
 | `group` | `ep`, `gpu-jpeg`, `codec`, `camera`, `usb-controller`, `platform`, `benchmark` or `component`. `codec`, `usb-controller` and `platform` are from 1.13.0. |
 | `name` | A short fixed name from the vocabulary of the package, for example `TensorRT RTX`, `CUDA`, `DirectML` or `CPU`. For a camera, the camera name of rule 16 of [section 6](#6-privacy-rules), for example `Logitech C922` ([ADR-6C0M](decisions/entries/6C0M-sources-of-a-camera-name.md)). For `benchmark`, the tested part, as for `ep`. For `component`, the name of the component, for example `MediaPipe`. For `codec`, a short fixed name of the package, for example `nvJPEG decode`. For `usb-controller`, `USB controller`. For `platform`, `FreeMoCap`. For a camera whose `source` is not `usb`, the class text of its source. |
-| `device` | For `ep`, `gpu-jpeg` and `benchmark`: the `id` of the GPU in `host.gpus`. For a PCI device this is `vvvv:dddd`. For `codec`: the `id` of the GPU in `host.gpus`, or `null` for a codec on the CPU. For `camera`: the USB id `vvvv:pppp`, or `null` for a camera with no USB id (its name is `Camera (no USB id)`) and for a camera whose `source` is not `usb`. For `usb-controller`: the PCI vendor id and device id of the USB host controller, `vvvv:dddd`, never its bus address (rule 3 of [section 6](#6-privacy-rules)). For `component` and `platform`: always `null`. Else `null`. |
+| `device` | For `ep`, `gpu-jpeg` and `benchmark`: the `id` of the GPU in `host.gpus`. For a PCI device this is `vvvv:dddd`. For `codec`: the `id` of the GPU in `host.gpus`, or `null` for a codec on the CPU. For `camera`: the USB id `vvvv:pppp`, or `null` for a camera with no USB id (its name is `Camera (no USB id)`) and for a camera whose `source` is not `usb`. For `usb-controller`: the controller id of the USB host controller, a value of the type `usb-controller-id` of [5.9](#59-failure-facts): the PCI vendor id and device id `vvvv:dddd`, or the IOKit class name of a controller that is not on PCI, for example `AppleT8103USBXHCI` on an Apple M1. Never its bus address (rule 3 of [section 6](#6-privacy-rules)). For `component` and `platform`: always `null`. Else `null`. |
 | `product` | Optional. Only for `camera`, from 1.13.0. The product text of the camera after the filter of rule 16 source 3 of [section 6](#6-privacy-rules), or `null`. It is `null` for a camera with no USB id, for a camera whose `source` is not `usb`, for a personal device (rule 16 source 2), and when the package cannot read the product text or a rule of section 6 refuses it. With `device`, it identifies the camera model ([ADR-ABF7](decisions/entries/ABF7-format-1-13-0-camera-model-by-usb-id-and-product-text.md)). At most 60 characters. A value that is not `null` needs a `device` that is not `null`. |
 | `source` | Optional. Only for `camera`, from 1.13.0. How the camera reaches the system: a word of the table "Camera source" below. No `source` means `usb`. |
 | `codec`, `direction`, `implementation` | Only for `codec`, from 1.13.0. See "Codec" below. |
@@ -877,6 +879,10 @@ controller held in the run ([ADR-E4S8](decisions/entries/E4S8-format-1-13-0-plat
   some loads held, and `fail` when no load held.
 - A camera check that fails names the controller of the camera in the fact `controller`
   ([5.9](#59-failure-facts)).
+- `device` is the controller id of the type `usb-controller-id` of [5.9](#59-failure-facts). A
+  controller on PCI has its PCI id. The USB controller of an Apple silicon chip is not on PCI. It has
+  the IOKit class name of the controller, for example `AppleT8103USBXHCI`. The class name names
+  the chip, so it is a model and not one system ([ADR-26W6](decisions/entries/26W6-format-1-13-0-apple-silicon-usb-controller-recording-disk-and-crash-exit-code.md)).
 
 **Platform.** From 1.13.0, a `platform` item gives the result of the checks of freemocap that depend
 on the OS and not on a device, for example the install and the start of the app. A run has at most
@@ -1106,7 +1112,8 @@ line between two parts:
    - From 1.13.0, a `platform`, `codec` or `usb-controller` item also gets a row in this table, and
      the table exists when a module has one of them. `Module` is the `name` of the item. For a
      `codec` item with a `device`, it is `<name> on <GPU>`, with the display name of the GPU of the
-     GPU table. For a `usb-controller` item, it is `USB controller vvvv:dddd`, with its `device`
+     GPU table. For a `usb-controller` item, it is `USB controller <device>`, for example
+     `USB controller 8086:a36d` or `USB controller AppleT8103USBXHCI`, with its `device`
      ([ADR-E4S8](decisions/entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md)).
 7. The cameras: a table `| Camera | Result |` with one row for each `camera` item. When no module
    has a `camera` item, this part is the line `Cameras: not checked on this system.`
@@ -1551,6 +1558,7 @@ facts tell why the check failed, in a form that skellycertify can group and comp
 | `uint32` | An integer from 0 to 4294967295. |
 | `index`, `mib` | An integer of 0 or more. |
 | `pci-id` | A PCI vendor id and device id in lower-case hex: `^[0-9a-f]{4}:[0-9a-f]{4}$`. |
+| `usb-controller-id` | From 1.13.0-alpha.3. A `pci-id`, or the IOKit class name of a USB host controller that is not on PCI: `^Apple[A-Za-z0-9]{1,40}$`, for example `AppleT8103USBXHCI` ([ADR-26W6](decisions/entries/26W6-format-1-13-0-apple-silicon-usb-controller-recording-disk-and-crash-exit-code.md)). |
 | `mode` | A capture mode: `^\d{1,5}x\d{1,5}@\d{1,3}(\.\d{1,3})?/[A-Za-z0-9 ]{4}$`, for example `1920x1080@60/MJPG`. |
 | `usb-link` | A word of `usb_link_words` of the list. |
 | `driver` | A word of `driver_stack`, a space and a driver version of the pattern of that stack ([3.3](#33-host)), for example `rocm 6.4.1`. |
@@ -1847,6 +1855,14 @@ It also adds `facts` on a check or a section that fails, with the word list of
 [5.9](#59-failure-facts), and `failure_facts` on an entry of the list of check names ([ADR-P5TB](decisions/entries/P5TB-format-1-13-0-failure-facts.md)).
 The text of a failure issue comes from the template files of [5.10](#510-failure-descriptions) and
 [failure-text.md](failure-text.md) ([ADR-8Q3X](decisions/entries/8Q3X-failure-text-templates-and-the-ste-check.md)).
+
+`1.13.0-alpha.3` changes three points of the pre-release ([ADR-26W6](decisions/entries/26W6-format-1-13-0-apple-silicon-usb-controller-recording-disk-and-crash-exit-code.md)):
+
+- The `device` of a `usb-controller` item and the fact `controller` have the type
+  `usb-controller-id`: a PCI id, or the IOKit class name of an Apple silicon USB controller.
+- skellycam writes `host.recording_disk`, not freemocap.
+- The exit code of a check that fails, also of a crash, is the fact `exit_code` in `facts`. It is
+  not in `numbers`.
 
 #### 1.12.0
 

@@ -1,6 +1,6 @@
 # Certify report format
 
-**Status:** draft. Format version 1.13.0-alpha.2. Template format version 1.0.0-alpha.1.
+**Status:** draft. Format version 1.13.0-alpha.3. Template format version 1.0.0-alpha.1.
 
 This module holds the format of a certify report: the file that the certify checks of the freemocap
 packages write, and that a person sends to skellycertify

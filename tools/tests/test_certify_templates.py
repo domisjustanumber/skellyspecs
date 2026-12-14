@@ -206,8 +206,8 @@ def test_the_common_texts_match_5_3() -> None:
 def test_the_failure_facts_have_known_types() -> None:
     with (MODULE / "failure-facts.toml").open("rb") as fh:
         data = tomllib.load(fh)
-    types = {"word", "symbol", "integer", "uint32", "index", "mib", "pci-id", "mode", "usb-link",
-             "driver", "words", "names"}
+    types = {"word", "symbol", "integer", "uint32", "index", "mib", "pci-id", "usb-controller-id", "mode",
+             "usb-link", "driver", "words", "names"}
     assert set(data) == {"usb_link_words", "facts"}
     for name, fact in data["facts"].items():
         assert re.fullmatch(r"[a-z][a-z0-9_]{0,31}", name), name
@@ -216,6 +216,8 @@ def test_the_failure_facts_have_known_types() -> None:
     facts = cct.load_failure_facts()
     for name in ("error", "hresult", "errno", "requested_mode", "usb_link", "driver"):
         assert name in facts
+    # ADR-26W6: an Apple silicon USB controller has no PCI id, so `controller` takes either form.
+    assert facts["controller"] == "usb-controller-id"
 
 
 def test_the_banned_words_are_lower_case_and_unique() -> None:

@@ -12,6 +12,7 @@
 #   index     an integer of 0 or more
 #   mib       an integer of 0 or more, in MiB
 #   pci-id    a PCI vendor id and device id, `vvvv:dddd`
+#   usb-controller-id  a pci-id, or the IOKit class name of an Apple silicon USB controller
 #   mode      a capture mode, `<width>x<height>@<fps>/<fourcc>`
 #   usb-link  one of the words of `usb_link_words`
 #   driver    a driver stack word, a space and a driver version of that stack (report-format.md 3.3)
@@ -65,8 +66,8 @@ type = "usb-link"
 meaning = "The speed of the USB link of the camera."
 
 [facts.controller]
-type = "pci-id"
-meaning = "The PCI id of the USB host controller of the camera."
+type = "usb-controller-id"
+meaning = "The controller id of the USB host controller of the camera: its PCI id, or the IOKit class name of an Apple silicon controller."
 
 [facts.hub_depth]
 type = "index"
