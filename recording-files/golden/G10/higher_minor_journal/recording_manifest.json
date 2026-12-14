@@ -1,7 +1,6 @@
 {
   "skellyspecs": "recording_manifest",
-  "format_version": "2.0",
-  "format_prerelease": 1,
+  "format_version": "2.0.0-alpha.1",
   "writer": "skellyspecs-goldgen 1.0.0",
   "take_uuid": "00000000000040008000000000000013",
   "recording_name": "g13_synthetic_take",
@@ -38,7 +37,7 @@
       "path": "g13_synthetic_take_info.json",
       "role": "capture_info",
       "owner": "skellycam",
-      "sha256": "132c960b92870ad115ae94ff59ac828cb6a5fa6b2617b4f982062fc14a87c699"
+      "sha256": "6dfe0438e8d41c2004912924f916373a03b5484a10897e69b009880fd02f1156"
     },
     {
       "path": "g13_synthetic_take_realtime_journal.bin",
@@ -50,7 +49,7 @@
       "path": "g13_synthetic_take_recording_info.json",
       "role": "processing_info",
       "owner": "freemocap",
-      "sha256": "ba96a35bf2779376cc5338495a5be0521ef7dc4c0407a9e7f0fcc5716e3cff8a"
+      "sha256": "e6811f667a3f36b90a236d3cbaf08ac9906f9f66e15dfb93de30094d01501834"
     }
   ],
   "warnings": [],

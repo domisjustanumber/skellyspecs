@@ -587,14 +587,15 @@ Checks: SFF-707, SFF-708, SFF-709, SFF-710, SFF-711, SFF-712, SFF-714, SFF-891
 Input: G1; G3; G10; the committed results of each golden case; the output of each writer, with an
 export and a BVH.
 Pass: in the output of each writer, in G1, in G3 and in the case `prerelease_0` of G10, each file
-that SFF-707 names has `format_version` 2.0, a `format_prerelease` and a `writer`:
+that SFF-707 names has a `format_version` of major 2, minor 0 and patch 0, and a `writer`:
 the manifest, each timing sidecar, both info JSONs, the calibration TOML, the Parquet descriptor and
 the journal header. The other cases of G10 hold a file with a higher `minor` or an unknown `major`
 ([ADR-783H](decisions/entries/783H-text-corrections-of-the-second-golden-review.md) item 1).
 The export inventory and the BVH metadata JSON also have them (external:
-freemocap, Blender addon). Before v2.0.0, `format_prerelease` is 1 in each file of a writer, of G1
-and of G3, and 0 in each file of `prerelease_0` (SFF-710). No camera file and no audio file
-holds one of these three fields. The version and the writer string of a device pair are those of its
+freemocap, Blender addon). Before a final program release writes 2.0.0, `format_version` is
+`2.0.0-alpha.1` in each file of a writer, of G1 and of G3, and `2.0.0` in each file of
+`prerelease_0` (SFF-710). No `format_prerelease` field is in a file. No camera file and no audio
+file holds `format_version` or `writer`. The version and the writer string of a device pair are those of its
 timing sidecar. A file with an
 unknown `major` is `unsupported_version`, not legacy. A folder file with an unknown `major` has the
 state `unsupported_version` in `folder_files`. An item with the state `unsupported_version` has
@@ -610,13 +611,13 @@ unknown key, column and member are ignored. In `higher_minor` of G10, the reader
 unknown key in `[metadata]` and in the camera table of the TOML, and the flag bit 7 (128) of the
 row of the video sidecar. In `higher_minor_journal` of G10, the good record of the unknown type 200
 counts in `records`, and the reader uses no value of it. The TOML and journal vectors are tests of
-the scope `full` only. SFF-714 has no case in version 2.0, because each field has minor 0. The
+the scope `full` only. SFF-714 has no case in version 2.0.0, because each field has minor 0. The
 first minor version that adds a field adds the vector. The Python reader and the JS reader, each
-through its test adapter, read a file with `format_prerelease` > 0 and give it the file warning `prerelease` (SFF-891). Each
-file of each golden case that holds `format_prerelease` has this warning. The only exception is the
-case `prerelease_0` of G10: no file of it has the warning. A file that does not hold
-`format_prerelease` does not have the warning (SPEC.md Appendix A,
-[ADR-783H](decisions/entries/783H-text-corrections-of-the-second-golden-review.md) item 1). No other file of SPEC.md section 18 holds one of the three fields
+through its test adapter, read a file whose `format_version` has a pre-release tag and give it the
+file warning `prerelease` (SFF-891). Each file of each golden case that holds `format_version` has
+this warning. The only exception is the case `prerelease_0` of G10: no file of it has the warning. A
+file that does not hold `format_version` does not have the warning (SPEC.md Appendix A,
+[ADR-783H](decisions/entries/783H-text-corrections-of-the-second-golden-review.md) item 1). No other file of SPEC.md section 18 holds `format_version` or `writer`
 (external: freemocap, Blender addon).
 
 **SFT-704** Reader: the writer string and container versions do not change the result
@@ -1110,7 +1111,7 @@ Input: an export of G3 with every format and data kind, for run 0 and run 1; the
 Pass: each file has the path and the format of section 18.3. The prefix of each file of run 0 is
 `<rec>`, and the prefix of each file of run 1 is `<rec>.run-1`. The export of run 1 changes no file of
 run 0. The change of `selected_run_id` renames and replaces no file. The inventory has
-`format_version`, `format_prerelease` and `writer`, `version` 5, and the `artifacts`, `snapshots`
+`format_version` and `writer`, no `version`, and the `artifacts`, `snapshots`
 and `csv` members of SFF-858, with `location` `exports` and a `format` of the list. A float32 value
 `0.1` is written as
 `0.1`. The arrays have the shape and the dtype of their channels, and load with pickles not allowed.
@@ -1140,7 +1141,7 @@ Checks: SFF-816, SFF-817, SFF-818, SFF-820, SFF-821, SFF-823, SFF-825, SFF-824
 Input: the Parquet of G3 and of G13.
 Pass: the Arrow schema is the table of section 16. The `freemocap.recording` descriptor validates
 against parts/parquet-descriptor.md (the structure and the writer rules of each model and of its
-nested types), with `schema_version` 2, `take_uuid`, the format version and the
+nested types), with no `schema_version`, and with `take_uuid`, the format version and the
 writer. `recording_id` is `<rec>`. The descriptor has no `selected_run_id`. The value columns use
 `BYTE_STREAM_SPLIT` and no dictionary, and
 the codec is ZSTD at level 3. Each row has its value in the column of its channel's `dtype`. No value

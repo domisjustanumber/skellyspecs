@@ -100,7 +100,8 @@ the desk tests DT-R1 and DT5.
 9. **`warnings` of an `invalid` item** (SFF-891, Appendix A). Choice: `["prerelease"]`, because
    Appendix A says that each file of each case has the warning. It has no `gap`: it has no usable
    row. Alternative: `[]`. Decision (ADR-FB8P item 3): the item has `prerelease` when the reader
-   can read `format_prerelease` and the value is above 0.
+   can read its `format_version` and it has a pre-release tag
+   ([ADR-P3HY](../decisions/entries/P3HY-one-semver-format-version-and-no-inner-versions.md)).
 10. **An `invalid` pair and the take** (SFF-869). SFF-865 takes only a sidecar with no media file out
     of the count of camera files. Choice: a pair with an `invalid` sidecar counts, so each take of
     G11 is `complete`, with no `incomplete_take`. Alternative: `incomplete`. Decision (ADR-FB8P

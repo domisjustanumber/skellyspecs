@@ -43,3 +43,25 @@ task. Delete an item when its work is done. The PR that closes an item records t
     ([ADR-F067](../model-sidecars/decisions/entries/F067-simcc-score-map.md)).
 - **The standard parity image set** ([ADR-Z6JT](entries/Z6JT-standard-parity-image-set.md)).
   - A set of frames that freemocap records replaces the COCO images.
+- **File format versions** ([ADR-YA05](entries/YA05-skellyspecs-owns-each-file-format-version.md)).
+  The code repositories change in their own tasks:
+  - skellytracker: the sidecar loader and the pipeline loader accept the versions of `formats.toml`
+    (not CalVer). The exporters export the reference examples again with `"2.0.0-alpha.1"`, and the
+    pipelines get the new `sidecar_sha256` values. The skellytracker log records that ADR-YA05
+    replaces skellytracker ADR-6GE2 for the spec versions.
+  - freemocap: the writers of the recording files write one SemVer `format_version` and no
+    `format_prerelease`. The inner integer versions go. freemocap adds `[tool.skellyspecs]` and the
+    release-set check.
+  - skellycam: the writer of the recording files, as freemocap. It writes no old MKV metadata
+    `"version": "2.0"`.
+  - The Blender addon: its reader of the recording files.
+  - skellycertify: `report-format.md` becomes a pointer to `certify-reports/`, its log cites the
+    moved entries as `skellyspecs ADR-<ID>`, it pins skellyspecs, and the relay accepts a pre-release
+    `X.Y.Z-alpha.N` of a known major
+    ([ADR-6V2R](entries/6V2R-certify-report-format-in-skellyspecs.md)).
+  - The Blender addon and skellyforge: the formats with no spec yet write `1.0.0-alpha.1` as
+    text in their version field ([ADR-3P3G](entries/3P3G-formats-with-no-spec-yet.md)).
+    skellyforge also reads the Parquet descriptor by `format_version`, not by `schema_version`.
+- **The specs of the planned formats** ([ADR-3P3G](entries/3P3G-formats-with-no-spec-yet.md)):
+  the skelly asset, the package catalog and the build identity of the addon, the tensor manifest
+  and the STL object definition. Each spec is a task of its own.

@@ -49,10 +49,11 @@ reads legacy folders stays in skellycam, skellysync and freemocap ([ADR-SY2H](de
 ## Compatibility promise (normative)
 
 - A conforming reader must read every released format version.
-- A released format version is one with `format_prerelease` = 0 in its files
-  ([Versioning](#versioning-normative)).
-- A file with `format_prerelease` > 0 has no compatibility promise. A later reader can refuse it.
-- A writer writes only the latest format version.
+- A released format version is one with no pre-release tag in its `format_version`, for example
+  `2.0.0` ([Versioning](#versioning-normative)).
+- A file whose `format_version` has a pre-release tag, for example `2.0.0-alpha.1`, has no
+  compatibility promise. A later reader can refuse it.
+- A writer writes the newest format version that it implements ([ADR-P3HY](decisions/entries/P3HY-one-semver-format-version-and-no-inner-versions.md)).
 - A rule of the programs, not of the format (as in
   [legacy-annex.md section 8](legacy-annex.md#8-old-recordings-in-skellycam-and-freemocap)):
   new skellycam, skellysync and freemocap write only this format. They write no legacy timestamp
@@ -62,30 +63,31 @@ reads legacy folders stays in skellycam, skellysync and freemocap ([ADR-SY2H](de
 
 ## Versioning (normative)
 
-- **Format version.** The format version is the `major.minor` of the freemocap release that last
-  changed any file of the take folder
-  ([ADR-9DV4](decisions/entries/9DV4-format-version-from-freemocap.md)).
-  - A change that an older reader cannot read needs a new freemocap major version.
-  - An added field needs a new freemocap minor version, or a new major version.
-  - A freemocap patch release does not change the format.
-  - freemocap 2.x and skellycam 2.x are released at the same time. Until then, the 2.0.0
-    prereleases of skellycam can write prerelease files
-    ([ADR-9DV4](decisions/entries/9DV4-format-version-from-freemocap.md) item 9).
-- **Version fields.** Each file that the spec names in SFF-707 records the format version under which
-  it was written: `format_version` (`major.minor`) and `format_prerelease`. `major`, `minor` and
-  `format_prerelease` are unsigned integers that fit in 16 bits. The spec gives the place of the
-  fields in each of these files. A camera file and an audio file are standard media files with no
-  added field: the timing sidecar holds the fields for its media file
+- **Format version.** skellyspecs gives the format version of the take folder, in SemVer. The
+  entry `recording-files` of [`formats.toml`](../formats.toml) holds the current version.
+  [changelog.md](changelog.md) gives the changes of each version ([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md),
+  [ADR-P3HY](decisions/entries/P3HY-one-semver-format-version-and-no-inner-versions.md)).
+  - A change that an older reader cannot read needs a new major version.
+  - An added field needs a new minor version, or a new major version.
+  - A change of the text with no change of the files needs a new patch version.
+  - A release of skellycam, skellysync or freemocap that does not change the format does not change
+    the format version. Each program keeps its own release number.
+- **Version field.** Each file that the spec names in SFF-707 records the format version under which
+  it was written: `format_version`, the text of a SemVer version. `major`, `minor`, `patch` and the
+  `N` of the pre-release tag `alpha.N` are integers from 0 to 65,535. The spec gives the place of the
+  field in each of these files. A camera file and an audio file are standard media files with no
+  added field: the timing sidecar holds the field for its media file
   ([ADR-E45D](decisions/entries/E45D-spec-draft-v2-corrections-after-review.md)).
-  - `format_prerelease` is 0 for a released format. For a draft, the spec gives its value (SFF-710).
-    The value is 1 until the draft goes to external review. From then on, each revised draft that
-    goes to the reviewers adds 1. A reader treats each value above 0 in the same way. The readers of
-    skellycam, skellysync, freemocap and the Blender addon give the warning `prerelease`
+  - A released format version has no pre-release tag. Before a final program release writes a
+    version, the files hold the pre-release `X.Y.Z-alpha.N`. The spec gives `N` (SFF-710). `N` is 1
+    until the draft goes to external review. From then on, each revised draft that goes to the
+    reviewers adds 1. A reader treats each pre-release in the same way. The readers of skellycam,
+    skellysync, freemocap and the Blender addon give the warning `prerelease`
     ([ADR-2MQE](decisions/entries/2MQE-tests-prerelease-serial-and-exports.md) item 8,
-    [ADR-YBT1](../decisions/entries/YBT1-spec-only-test-adapter-and-labels.md)).
+    [ADR-YBT1](../decisions/entries/YBT1-spec-only-test-adapter-and-labels.md), [ADR-P3HY](decisions/entries/P3HY-one-semver-format-version-and-no-inner-versions.md)).
   - A reader must refuse a file with a `major` that it does not know.
-  - A reader must read a file with a higher `minor` of a `major` that it knows, and skip the fields
-    that it does not know.
+  - A reader must read a file with a higher `minor` or `patch` of a `major` that it knows, and skip
+    the fields that it does not know.
 - **Container versions.** The version of a container (Matroska, MP4, Parquet) is not the format
   version.
 - **Writer string.** Each of these files also holds a writer string, for example `skellycam 2.1.0`. It is for

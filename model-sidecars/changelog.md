@@ -30,9 +30,9 @@ The rules of this list:
 - The spec adds only the features that a model in this list needs.
   [Considered and deliberately not added](#considered-and-deliberately-not-added) lists the other
   features. That table is not a ban. The content PR that adds a feature of the table removes its row.
-- In this spec, "this revision" and "the current revision" mean the open target: the next
-  skellytracker release that includes a spec change. The open target is `2.0.0`. Each spec change
-  and each proposal targets the open target
+- In this spec, "this revision" and "the current revision" mean the open target: the next version
+  of this spec. skellyspecs gives it in [`formats.toml`](../formats.toml) ([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)). The open target is
+  `2.0.0`. Each spec change and each proposal targets the open target
   (skellytracker ADR-6GE2).
 - In the spec-build stage, each accepted spec change goes into the spec. A proposal must give only
   the text of the current revision. A proposal must not give a second text for a later revision. A
@@ -40,7 +40,7 @@ The rules of this list:
   proposal for a later revision. A proposal that the user rejects becomes `rejected`
   ([Responses](model-addition-workflow/hand-over.md#responses)).
 - The spec has no RF-DETR reference example. The example returns when Roboflow-Exporter writes
-  sidecars with `schema_version: "2.0.0"`
+  sidecars of spec 2.0.0
   (skellytracker ADR-6GE2). The rules
   that RF-DETR motivated stay in the spec:
   - the `stretch` resize;
@@ -107,6 +107,7 @@ The rules of this list:
 | 53 | Resize | `pre.resize.interpolation` gets a resize limit: each implementation of the resize step can differ from the output of the OpenCV call of the method, before the normalization, by at most 1 step of `uint8` (`compute_dtype: uint8`, each value an integer from 0 to 255) or `0.05` on the 0-255 scale, compared in float64 (`compute_dtype: float32`). The limit covers the whole result, with the pad and the border. The geometry does not change. The decode of an encoded image to the host frame is not a part of the spec. | the skellytracker preprocess graph on the NVIDIA execution providers (user decisions 2026-11-17) ([ADR-J1HK](decisions/entries/J1HK-resize-pixel-tolerance.md)) | [Interpolation](pre/interpolation.md#resize-limit) |
 | 54 | All | The spec is now in the repository skellyspecs, in the folder `model-sidecars/`. Each path `specs/model-sidecar/` of the text is now `model-sidecars/`, and each path `specs/pipeline/` is now `tracker-pipelines/`. A link to an entry of the skellytracker root log is now plain text. No rule for a sidecar changes. | the move of the specs to skellyspecs ([ADR-4W0X](../decisions/entries/4W0X-import-of-the-two-skellytracker-specs.md)) | [Model Sidecar Specification](README.md#model-sidecar-specification) |
 | 55 | File layout, identity | Each sidecar root has a channel: `builtin`, `prod`, `experimental` or `user`. The place of the root gives it. New heading Selection: a hash selects the sidecar of the key with that SHA-256, in each version and each root; else a version pin selects that version in each channel; else the newest `source.version` of the channels `builtin` and `prod` wins. A key with no version and no sidecar in `builtin` or `prod` fails to load. The rule "the newest version wins" was only Implementer guidance of Identity. | user decision of 2026-12-08, skellytracker ADR-T0C1 items 5 to 8 ([ADR-5HS0](../decisions/entries/5HS0-channels-and-sidecar-selection.md)) | [Selection](format/file-layout.md#selection) |
+| 56 | Versioning, identity, workflow | skellyspecs gives the spec version in `formats.toml`. The version changes only with a spec change and does not follow the skellytracker release. `V-format.versioning-1`: until `2.0.0` is released, only the recorded pre-releases of `2.0.0` are valid. A sidecar writes `"2.0.0-alpha.1"`. The writer of a published sidecar waits for the release of `2.0.0`. | user decision of 2026-12-11 ([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)) | [Schema versioning](format/versioning.md#behaviour) |
 
 ### Considered and deliberately not added
 
@@ -135,20 +136,21 @@ A content change can add each of these later when a model needs it.
 ## `schema_version` history
 
 The valid `schema_version` values are in [Schema versioning](format/versioning.md)
-(`V-format.versioning-1`). The value is the skellytracker version, in SemVer, that first releases
-a spec change (skellytracker ADR-6GE2).
+(`V-format.versioning-1`). skellyspecs gives each value in [`formats.toml`](../formats.toml). The
+value changes only with a spec change. It does not follow the release number of skellytracker
+([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
 
-| `schema_version` | From version |
-|------------------|--------------|
-| `"2.0.0"` | `2.0.0` |
+| `schema_version` | Status |
+|------------------|--------|
+| `"2.0.0-alpha.1"` | A pre-release of `2.0.0`, from row 56. |
 
 ## Revisions
 
-A spec version is the skellytracker version, in SemVer, that first releases a spec change. A
-release with no spec change makes no spec version. Each heading below is one spec version. The
-open target is the next skellytracker release that includes a spec change. Each spec change and
-each proposal targets the open target until its release
-(skellytracker ADR-6GE2).
+skellyspecs gives each spec version, in SemVer, in [`formats.toml`](../formats.toml). The version
+changes only with a spec change. A release of skellytracker with no spec change makes no spec
+version. Each heading below is one spec version. The open target is the next spec version. Each spec
+change and each proposal targets the open target until its release
+(skellytracker ADR-6GE2; [ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
 
 Each version heading has these lines:
 
@@ -161,20 +163,20 @@ Each version heading has these lines:
   lines. A content commit that changes other normative text or `status.spec` must still add a
   summary row and a `Row` line. Review checks it. A rewording of normative text is also a content
   commit for this rule.
-- `- Pre-release X.Y.Z-<tag>: row N.`: the session of a skellytracker pre-release appends this
-  line under its target. `N` is the last row that the pre-release holds. A pre-release value names
-  the open target at that pre-release.
+- `- Pre-release X.Y.Z-alpha.N: row N.`: when `tools/format_versions.py bump model-sidecars alpha`
+  gives a new pre-release, the same commit appends this line under its target. `N` after `row` is
+  the last row that the pre-release holds. A pre-release value names the open target at that
+  pre-release.
 
 The rules of the versions
-(skellytracker ADR-6GE2):
+(skellytracker ADR-6GE2; [ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)):
 
 - Do not change an earlier line.
 - Only the last heading can have `- Released: no.`.
-- The release sets `- Released: yes.`. A released version does not change.
-- After a release, the next change adds the heading of the version that the user bumps
-  skellytracker to on `development`.
-- When a release ships under another number, the release PR renames the unreleased heading and
-  changes the examples. The pre-release values of the old number become invalid.
+- The release sets `- Released: yes.` and runs `tools/format_versions.py bump model-sidecars
+  release`. A released version does not change.
+- After a release, the next spec change runs `bump model-sidecars major`, `minor` or `patch` and
+  adds the heading of that version.
 - A change that deletes a `V-` rule leaves its number unused. No commit renumbers a rule.
 
 ### 2.0.0
@@ -206,6 +208,8 @@ The rules of the versions
 - Row 53: `af0a1e62fd02312743b22c6cd4353ff073a0704e28820e1e6f86f503e9b38690`.
 - Row 54: `6c151a28f15959f684c74e4ad495399de050c39002feecf40c64acb73e888abf`.
 - Row 55: `d3fffc3a46a6ac81b8f62558557450c3390ba76d6b49e1b47d3e1f47fd3e3c04`.
+- Row 56: `43475d5ff316e8fade792bdf3885fe02f54ae7b012eee38f106240e5b62ab440`.
+- Pre-release 2.0.0-alpha.1: row 56.
 
 Version `2.0.0` is the first version. It replaces the revision `1.0` and the `schema_version`
 history before it. No release shipped a sidecar of that history

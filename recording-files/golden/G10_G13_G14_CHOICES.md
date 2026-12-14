@@ -151,7 +151,7 @@ alternative. Section 4 lists the spec gaps that the agent found.
 
 ## 3. G10: the version vectors
 
-27. `higher_minor` is the take of G3 (`g01_synthetic_take`), made again with `2.1` in each version
+27. `higher_minor` is the take of G3 (`g01_synthetic_take`), made again with `2.1.0-alpha.1` in each version
     field: the 3 sidecars, the manifest, both info JSONs, the TOML and the Parquet descriptor.
 28. The value of each unknown field is free. Choice: `1`. The sidecars have `# x_future=1` after
     the last header key, and `x_future` before `crc32` in the column line, with the value `1` and a
@@ -166,26 +166,26 @@ alternative. Section 4 lists the spec gaps that the agent found.
     reader of a known `minor` refuses a closed model with an unknown member. So an unknown member of
     a closed model of a higher `minor` is a separate case (item 50).
 32. The expected results of `higher_minor` have the bytes of the results of G3. The reader ignores
-    each unknown field (SFF-709). Each file keeps `format_prerelease` 1 and the warning
-    `prerelease`.
-33. `unknown_major_sidecar` is the take `take` of G1 with `# format_version=3.0` in the sidecar of
+    each unknown field (SFF-709). Each file keeps the pre-release tag `alpha.1` and the
+    warning `prerelease`.
+33. `unknown_major_sidecar` is the take `take` of G1 with `# format_version=3.0.0-alpha.1` in the sidecar of
     camera 1, as G11 changes camera 1. Its `files` item is `unsupported_version`, with `reason`,
     `rows`, `torn_bytes`, `fit` and `records` null, and the header values of `camera_key` and
     `camera_label`. Its warnings are `["prerelease"]` (CAPTURE_VECTORS_CHOICES.md item 9). The pair
     counts as a camera file, so the take is `complete` (item 10 of that file). The parts of the link
     checks that need the refused sidecar are not evaluated (item 11 of that file). So `frames` is
     `not_checked` in the two scopes: one camera file is `finished`.
-34. `unknown_major_folder_file` is the take of G1 with `"format_version": "3.0"` in the capture info
+34. `unknown_major_folder_file` is the take of G1 with `"format_version": "3.0.0-alpha.1"` in the capture info
     JSON. The manifest has the new `sha256` of that file. Its `folder_files` item is
     `unsupported_version`, `reason` null, `["prerelease"]`, in the two scopes. `take_uuid`,
     `camera_key` and `rotation` stay `ok` from their other parts.
-35. `higher_minor_journal` is the take of G13. The journal header has `2.1`. The record of the type
+35. `higher_minor_journal` is the take of G13. The journal header has `2.1.0-alpha.1`. The record of the type
     200 is the third record, after the event record. Its payload is the 8 ASCII bytes `x_future`.
-    Each other file has `2.0`. The fold ignores the record, so the Parquet has the bytes of the
+    Each other file has `2.0.0-alpha.1`. The fold ignores the record, so the Parquet has the bytes of the
     Parquet of G13. The journal item has `records` 22. Each other member of the result is the member
     of G13.
-36. `prerelease_0` is the take of G1 with `format_prerelease` 0 in the manifest, the 3 sidecars and
-    the capture info JSON. The writer string does not change. The results are the results of G1
+36. `prerelease_0` is the take of G1 with the `format_version` `2.0.0`, with no pre-release tag, in
+    the manifest, the 3 sidecars and the capture info JSON. The writer string does not change. The results are the results of G1
     with no `prerelease`.
 
 ## 4. Spec gaps, contradictions and ambiguities
@@ -205,27 +205,28 @@ item 1.
 41. **The header of an unknown `major`** (SFF-708, SFF-885, SFF-889). The reader puts a file in the
     `files` of its take when it can read its `take_uuid`, and it gives `camera_key` and
     `camera_label` "when their form is correct". A reader that does not know the `major` cannot know
-    the form. G10 reads the header lines as in version 2.0. Alternative: the file is in
+    the form. G10 reads the header lines as in version 2.0.0. Alternative: the file is in
     `other_files`, and the take is `incomplete`. Decision (ADR-FB8P item 1): the refused pair
     counts for the take state, so the take stays `complete`. The result shows `camera_key` and
     `camera_label` when the reader can read the header line. Decision of 2026-11-17
     ([ADR-7JJJ](../decisions/entries/7JJJ-audio-repair-refused-header-values-and-the-rules-of-w5ak.md)
     item 11): only when the value also has the correct form. Decision of 2026-11-17
     ([ADR-64ER](../decisions/entries/64ER-unknown-major-form-audio-fit-rows-and-refused-pair-counts.md)
-    item 1): a reader of an unknown `major` checks the form of version 2.0. `records`
+    item 1): a reader of an unknown `major` checks the form of version 2.0.0. `records`
     null of item 33 is decided
     ([ADR-783H](../decisions/entries/783H-text-corrections-of-the-second-golden-review.md) item 8).
 42. **`reason` of `unsupported_version`** (SFF-886, SFF-887). No reason code applies. G10 gives
     null. `test_golden_files.py` asks for null for each state other than `invalid` and `damaged`.
     Decision (ADR-XR63): `reason` is null.
 43. **`prerelease` on a refused file** (SFF-891, Appendix A). A reader that does not know the
-    `major` cannot read `format_prerelease`. G10 follows Appendix A ("each file of each case")
+    `major` cannot read the pre-release tag. G10 follows Appendix A ("each file of each case")
     and gives the warning. Decision (ADR-XR63): the file still gets the warning `prerelease` when it
     has the field. [ADR-W5AK](../decisions/entries/W5AK-details-for-the-decisions-q83-to-q111.md)
     item 6 makes this exact: the file gets the
-    warning only when the reader can read `format_prerelease` and the value is above 0. G10 reads the
-    header as in version 2.0 (item 41), and each refused file of G10 has `format_prerelease` 1, so it
-    has the warning.
+    warning only when the reader can read `format_version` and it has a pre-release tag
+    ([ADR-P3HY](../decisions/entries/P3HY-one-semver-format-version-and-no-inner-versions.md)). G10
+    reads the header as in version 2.0.0 (item 41), and each refused file of G10 has the tag
+    `alpha.1`, so it has the warning.
 44. **The coverage of the stage `timing`** (SFF-834, SFF-841). A journal has no `TIMESTAMPS`
     channel, so the rule for the other stages gives `timing` 0 frames. Decision ([ADR-1P4N](../decisions/entries/1P4N-timing-coverage-of-a-realtime-run-and-latency-at-the-fold.md)): a frame is a `timing` hit when it has a good data record of any channel
     of its sensor group. The count is about the realtime pipeline. Each frame has a time.
@@ -245,8 +246,9 @@ item 1.
     records: a rejected record is not a result.
 48. **The checks of SFF-845 with two records of one frame.** G13 has no such pair. So the golden
     files do not test "only the last in file order counts". A test can make the pair at run time.
-49. **SFT-703 and G10.** SFT-703 has G10 as input and says that each file has `format_version` 2.0.
-    That sentence is for the output of a writer. G10 holds files with 2.1 and 3.0.
+49. **SFT-703 and G10.** SFT-703 has G10 as input and says that each file has a `format_version`
+    of major 2, minor 0 and patch 0. That sentence is for the output of a writer. G10 holds files
+    with `2.1.0-alpha.1` and `3.0.0-alpha.1`.
 50. **Unknown members in a closed model** (parts/parquet-descriptor.md, "Conventions"). A reader of
     a known `minor` refuses a closed model with an unknown member, and a reader of an older `minor`
     ignores it. No golden folder has this vector.

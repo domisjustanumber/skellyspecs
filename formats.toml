@@ -1,0 +1,244 @@
+# The file formats of skellyspecs and their versions (ADR-YA05).
+#
+# skellyspecs gives the version of each format. A code repository takes the version from this
+# file, at the skellyspecs commit that it pins. Change `current` and the released versions only
+# with `uv run python tools/format_versions.py bump`. `uv run pytest tools/tests` runs the check.
+#
+# Each [[format]] has:
+#   id        the ID of the format, and the first part of its tags `<id>/vX.Y.Z`
+#   title     the name of the format for a person
+#   spec      the spec folder
+#   changelog the file with one heading for each version
+#   field     the name of the version field in each file
+#   value_prefix  text in front of the version in the field, if any
+#   files     the files that hold the field (the spec gives the place)
+#   writers, readers  the repositories that write and read the files (for a person; each
+#             repository declares its own versions in `[tool.skellyspecs]` of its pyproject.toml)
+#   current   the version that a writer of this skellyspecs commit writes: `X.Y.Z-alpha.N` until
+#             a final program release writes `X.Y.Z`
+#   scan      the files where each value of the field must be `current` or a released version
+#   scan_exclude  files of `scan` that the check skips, for example a changelog with old values
+#   planned   true for a format whose spec is not written yet (ADR-3P3G). It has `owner`, the
+#             repository that holds its code, an empty `spec` and `changelog`, no `scan`, and only a
+#             pre-release. Its spec and changelog come before its first release.
+#   [[format.version]]  one table for each released version: version, date, first_written_by
+
+[[format]]
+id = "model-sidecars"
+title = "Model sidecar"
+spec = "model-sidecars"
+changelog = "model-sidecars/changelog.md"
+field = "schema_version"
+files = ["<model_id>.yaml (a sidecar)"]
+writers = ["the exporter repositories", "skellytracker"]
+readers = ["skellytracker"]
+current = "2.0.0-alpha.1"
+scan = [
+    "model-sidecars/*.md",
+    "model-sidecars/common/*.md",
+    "model-sidecars/format/*.md",
+    "model-sidecars/pre/*.md",
+    "model-sidecars/post/**/*.md",
+    "model-sidecars/model-addition-workflow/*.md",
+    "model-sidecars/templates/*.md",
+    "exporter-guide/*.md",
+    "exporter-guide/features/*.md",
+    "exporter-guide/guide/*.md",
+    "exporter-guide/phases/*.md",
+    ".claude/skills/author-sidecar/*.md",
+    ".claude/skills/change-sidecar-spec/*.md",
+    ".claude/skills/propose-sidecar-change/*.md",
+]
+scan_exclude = ["model-sidecars/changelog.md"]
+
+[[format]]
+id = "tracker-pipelines"
+title = "Tracker pipeline file"
+spec = "tracker-pipelines"
+changelog = "tracker-pipelines/changelog.md"
+field = "schema_version"
+files = ["<pipeline_id>.pipeline.yaml"]
+writers = ["skellytracker"]
+readers = ["skellytracker"]
+current = "2.0.0-alpha.1"
+scan = [
+    "tracker-pipelines/*.md",
+    "tracker-pipelines/nodes/*.md",
+    "tracker-pipelines/templates/*.md",
+    ".claude/skills/change-pipeline-spec/*.md",
+]
+scan_exclude = ["tracker-pipelines/changelog.md"]
+
+[[format]]
+id = "recording-files"
+title = "Take folder (recording files)"
+spec = "recording-files"
+changelog = "recording-files/changelog.md"
+field = "format_version"
+files = [
+    "recording_manifest.json",
+    "each timing sidecar <rec>.<label>.csv",
+    "<rec>_info.json",
+    "<rec>_recording_info.json",
+    "<rec>_camera_calibration.toml",
+    "the descriptor of <rec>_data.parquet",
+    "the header record of <rec>_realtime_journal.bin",
+    "the export inventory",
+    "the BVH metadata JSON",
+]
+writers = ["skellycam", "skellysync", "freemocap"]
+readers = ["skellycam", "skellysync", "freemocap", "freemocap_blender_addon"]
+current = "2.0.0-alpha.1"
+scan = [
+    "recording-files/README.md",
+    "recording-files/SPEC.md",
+    "recording-files/conformance.md",
+    "recording-files/changelog.md",
+    "recording-files/parts/*.md",
+]
+
+[[format]]
+id = "certify-reports"
+title = "Certify report"
+spec = "certify-reports"
+changelog = "certify-reports/report-format.md"
+field = "schema"
+value_prefix = "skellycertify.report/"
+files = ["the report file of a certify run (a Markdown file with a JSON block)"]
+writers = ["skellytracker", "skellycam", "freemocap"]
+readers = ["skellycertify (the relay)"]
+current = "1.13.0-alpha.2"
+scan = ["certify-reports/*.md"]
+
+[[format.version]]
+version = "1.0.0"
+date = "2026-11-19"
+first_written_by = "not recorded (before ADR-YA05)"
+
+[[format.version]]
+version = "1.1.0"
+date = "2026-11-19"
+first_written_by = "not recorded (before ADR-YA05)"
+
+[[format.version]]
+version = "1.2.0"
+date = "2026-11-20"
+first_written_by = "not recorded (before ADR-YA05)"
+
+[[format.version]]
+version = "1.3.0"
+date = "2026-11-20"
+first_written_by = "not recorded (before ADR-YA05)"
+
+[[format.version]]
+version = "1.4.0"
+date = "2026-11-20"
+first_written_by = "not recorded (before ADR-YA05)"
+
+[[format.version]]
+version = "1.5.0"
+date = "2026-11-21"
+first_written_by = "not recorded (before ADR-YA05)"
+
+[[format.version]]
+version = "1.6.0"
+date = "2026-11-21"
+first_written_by = "not recorded (before ADR-YA05)"
+
+[[format.version]]
+version = "1.7.0"
+date = "2026-11-21"
+first_written_by = "not recorded (before ADR-YA05)"
+
+[[format.version]]
+version = "1.8.0"
+date = "2026-11-23"
+first_written_by = "not recorded (before ADR-YA05)"
+
+[[format.version]]
+version = "1.9.0"
+date = "2026-11-23"
+first_written_by = "not recorded (before ADR-YA05)"
+
+[[format.version]]
+version = "1.10.0"
+date = "2026-11-23"
+first_written_by = "not recorded (before ADR-YA05)"
+
+[[format.version]]
+version = "1.11.0"
+date = "2026-12-09"
+first_written_by = "not recorded (before ADR-YA05)"
+
+[[format.version]]
+version = "1.12.0"
+date = "2026-12-10"
+first_written_by = "not recorded (before ADR-YA05)"
+
+[[format]]
+id = "certify-templates"
+title = "Certify failure text templates"
+spec = "certify-reports"
+changelog = "certify-reports/failure-text.md"
+field = "format"
+value_prefix = "skellycertify.templates/"
+files = ["certify-templates.toml of each package", "certify-reports/common-templates.toml"]
+writers = ["skellytracker", "skellycam", "freemocap", "skellyspecs"]
+readers = ["skellycertify", "tools/check_certify_templates.py"]
+current = "1.0.0-alpha.1"
+scan = ["certify-reports/*.md", "certify-reports/common-templates.toml"]
+
+# The formats that skellyspecs has no spec for yet (ADR-3P3G). Each writes `1.0.0-alpha.1` when its
+# code repository changes its version field to SemVer text.
+
+[[format]]
+id = "skelly-asset"
+title = "Skelly mesh asset"
+spec = ""
+changelog = ""
+field = "schema_version"
+files = ["skelly_mesh.json.gz"]
+writers = ["freemocap_blender_addon (tools/extract_skelly_asset.py)"]
+readers = ["freemocap_blender_addon", "freemocap (the UI)"]
+current = "1.0.0-alpha.1"
+planned = true
+owner = "freemocap_blender_addon"
+
+[[format]]
+id = "addon-packages"
+title = "Addon package catalog and build identity"
+spec = ""
+changelog = ""
+field = "schema_version"
+files = ["package-catalog.json", "build-info.json"]
+writers = ["freemocap_blender_addon"]
+readers = ["freemocap_blender_addon", "freemocap"]
+current = "1.0.0-alpha.1"
+planned = true
+owner = "freemocap_blender_addon"
+
+[[format]]
+id = "tensor-manifest"
+title = "skellyforge NumPy dataset manifest"
+spec = ""
+changelog = ""
+field = "version"
+files = ["dataset.json"]
+writers = ["skellyforge"]
+readers = ["skellyforge"]
+current = "1.0.0-alpha.1"
+planned = true
+owner = "skellyforge"
+
+[[format]]
+id = "stl-objects"
+title = "STL object definition"
+spec = ""
+changelog = ""
+field = "schema_version"
+files = ["the STL object definition JSON"]
+writers = ["skellyforge (tools/stl_training)"]
+readers = ["skellyforge"]
+current = "1.0.0-alpha.1"
+planned = true
+owner = "skellyforge"

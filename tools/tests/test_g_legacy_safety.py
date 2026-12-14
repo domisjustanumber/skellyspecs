@@ -198,7 +198,7 @@ def test_g15_result_follows_from_the_stub_files(case):
     other_files = [{"name": n, "state": "not_in_format", "reason": None} for n in sorted(listed, key=str.encode)]
     for result, expected_legacy in ((full, legacy), (player, player_legacy)):
         assert result == {
-            "result_version": 2, "folder_state": "legacy", "folder_warnings": [], "takes": [],
+            "folder_state": "legacy", "folder_warnings": [], "takes": [],
             "other_files": other_files, "legacy": expected_legacy,
         }  # fmt: skip
 

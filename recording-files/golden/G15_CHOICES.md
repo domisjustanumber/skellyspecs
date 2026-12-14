@@ -40,7 +40,6 @@ empty. The source of the layouts is the release inventory that
 
 | Member | Value | Requirement |
 |---|---|---|
-| `result_version` | 2 | SFF-885 |
 | `folder_state` | `legacy`: the folder has regular files and no file of this format | SFF-875, SFF-888 |
 | `folder_warnings` | `[]`: no `.tmp` file, and no file of this format that is alone | SFF-790, SFF-865 |
 | `takes` | `[]` | SFF-885 |

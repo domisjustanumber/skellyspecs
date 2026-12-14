@@ -30,6 +30,19 @@ MEDIA = "synchronized_videos"
 LOCK = ".processing.lock"
 MANIFEST = "recording_manifest.json"
 WRITER = "skellycam 2.0.0"
+# SFF-710: the format version of the current draft. A released writer of 2.0.0 writes `RELEASED`.
+FORMAT_VERSION, RELEASED = "2.0.0-alpha.1", "2.0.0"
+# SFF-707: major.minor.patch, with the optional pre-release tag `alpha.N`; each number is 0 to 65,535.
+VERSION_FORM = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-alpha\.([1-9][0-9]*))?")
+
+
+def version_parts(text: str) -> tuple[int, int, int, int | None]:
+    """The major, minor, patch and `N` of `alpha.N` (None for no pre-release tag) of a `format_version` (SFF-707)."""
+    match = VERSION_FORM.fullmatch(text)
+    assert match, f"`{text}` is not a format version of SFF-707"
+    parts = tuple(None if value is None else int(value) for value in match.groups())
+    assert all(value is None or value <= 65535 for value in parts), f"`{text}` has a number above 65,535 (SFF-707)"
+    return parts
 
 # ---------------------------------------------------------------- the reader result
 
@@ -77,14 +90,14 @@ TAKE_KEYS = [
     "take_uuid", "take_start_host_ns", "take_start_utc_ns", "utc_offset_min", "clock", "clock_hz", "group_size",
     "audio_count",
 ]  # fmt: skip
-COMMON_KEYS = ["skellyspecs", "format_version", "format_prerelease", "writer", *TAKE_KEYS]
+COMMON_KEYS = ["skellyspecs", "format_version", "writer", *TAKE_KEYS]
 VIDEO_KEYS = [*COMMON_KEYS, "group_position", "camera_key", "camera_label", "nominal_rate", "display_rotation"]
 AUDIO_KEYS = [*COMMON_KEYS, "sample_rate", "channels", "codec", "file_sample_offset", "audio_latency_ns"]
 VIDEO_COLUMNS = ["frame", "source_frame_number", "arrival_ns", "sample_ns", "flags", "byte_offset", "byte_size", "crc32"]
 AUDIO_COLUMNS = ["block", "first_sample", "n_samples", "host_ns", "adc_ns", "flags", "crc32"]
 INTEGER_KEYS = [
-    "format_prerelease", "take_start_host_ns", "take_start_utc_ns", "utc_offset_min", "group_size", "audio_count",
-    "group_position", "display_rotation", "sample_rate", "channels", "file_sample_offset",
+    "take_start_host_ns", "take_start_utc_ns", "utc_offset_min", "group_size", "audio_count", "group_position",
+    "display_rotation", "sample_rate", "channels", "file_sample_offset",
 ]  # fmt: skip
 INTEGER_OR_EMPTY_KEYS = ["clock_hz", "audio_latency_ns"]
 FOOTER_KEYS = {
@@ -762,8 +775,7 @@ def capture_info_of(folder: Path) -> dict:
 # ---------------------------------------------------------------- SFT-700: text files, integers, JSON, IDs, CRCs
 
 MANIFEST_MEMBERS = [
-    "skellyspecs", "format_version", "format_prerelease", "writer", "take_uuid", "recording_name", "purpose",
-    "state", "cameras", "audio", "calibration", "files", "warnings", "privacy", "summary",
+    "skellyspecs", "format_version", "writer", "take_uuid", "recording_name", "purpose", "state", "cameras", "audio", "calibration", "files", "warnings", "privacy", "summary",
 ]  # fmt: skip
 MANIFEST_CAMERA = ["camera_key", "camera_label", "group_position", "video", "timing", "calibration_camera"]
 MANIFEST_FILE = ["path", "role", "owner", "sha256"]
@@ -774,21 +786,20 @@ SUMMARY_CAMERA = [
     "exposure_us",
 ]  # fmt: skip
 SUMMARY_AUDIO = ["file", "sample_rate", "channels", "duration_s"]
-CAPTURE_INFO = ["skellyspecs", "format_version", "format_prerelease", "writer", "take_uuid", "camera_configs", "audio"]
+CAPTURE_INFO = ["skellyspecs", "format_version", "writer", "take_uuid", "camera_configs", "audio"]
 CAMERA_CONFIG = ["camera_label", "user_name", "key_origin", "device", "requested", "controls", "exposure_step"]
 DEVICE = ["model", "os_name", "vendor_id", "product_id", "serial", "port_path", "os_device_id", "backend", "os_index"]
 REQUESTED = ["width", "height", "framerate", "capture_format", "exposure_mode"]
 CAPTURE_AUDIO = ["device_name", "host_api", "device_channels"]
-PROCESSING_INFO = ["skellyspecs", "format_version", "format_prerelease", "writer", "take_uuid", "processed"]
+PROCESSING_INFO = ["skellyspecs", "format_version", "writer", "take_uuid", "processed"]
 PROCESSED = [
-    "schema_version", "parquet_sha256", "recording_id", "parquet", "selected_run_id", "runs", "conventions",
-    "export_inventories",
+    "parquet_sha256", "recording_id", "parquet", "selected_run_id", "runs", "conventions", "export_inventories",
 ]  # fmt: skip
 # The integer members of the manifest, the capture info JSON and the processing info JSON. A general
 # rule is not possible: a text member can hold only digits (a serial, or `visibility` in G3).
 INTEGER_MEMBERS = {
-    "format_prerelease", "group_position", "os_index", "width", "height", "device_channels", "sample_rate", "channels",
-    "display_rotation", "gaps", "filled", "schema_version", "selected_run_id", "sample_count",
+    "group_position", "os_index", "width", "height", "device_channels", "sample_rate", "channels", "display_rotation",
+    "gaps", "filled", "selected_run_id", "sample_count",
 }  # fmt: skip
 
 
@@ -1203,8 +1214,11 @@ def check_fit(path: Path) -> None:
 # ---------------------------------------------------------------- SFT-703: the version fields
 
 
-def check_version_fields(folder: Path, prerelease: int = 1) -> None:
-    """SFT-703: `format_version` 2.0, `format_prerelease` and `writer` in each file of SFF-707 that the folder holds.
+def check_version_fields(folder: Path, version: str = FORMAT_VERSION) -> None:
+    """SFT-703: `format_version` (major 2, minor 0, patch 0) and `writer` in each file of SFF-707 that the folder holds.
+
+    `version` is `FORMAT_VERSION` before a final program release writes 2.0.0, and `RELEASED` for `prerelease_0`
+    of G10 (SFF-710). No file holds `format_prerelease` (ADR-P3HY).
 
     The Parquet descriptor and the journal header are not in this check: checks_folder.py has their parsers.
     """
@@ -1221,12 +1235,13 @@ def check_version_fields(folder: Path, prerelease: int = 1) -> None:
             values.append((path.name, tomllib.loads(data.decode("utf-8"))["metadata"]))
         elif path.suffix in (".mkv", ".m4a"):
             sidecar = read_sidecar(path.with_suffix(".csv"))
-            for text in ("format_version", "format_prerelease", "skellyspecs", sidecar.header["writer"]):
+            for text in ("format_version", "skellyspecs", sidecar.header["writer"]):
                 assert text.encode() not in data, f"{path.name} holds no version field and no writer string (SFF-707)"
     assert values
     for name, value in values:
-        assert value.get("format_version") == "2.0", f"{name} has `format_version` 2.0"
-        assert int(value.get("format_prerelease", -1)) == prerelease, f"{name} has `format_prerelease` {prerelease} (SFF-710)"
+        assert version_parts(value.get("format_version", ""))[:3] == (2, 0, 0), f"{name} has `format_version` 2.0.0"
+        assert value["format_version"] == version, f"{name} has `format_version` {version} (SFF-710)"
+        assert "format_prerelease" not in value, f"{name} has no `format_prerelease` (ADR-P3HY)"
         assert value.get("writer"), f"{name} has a `writer`"
 
 
@@ -1256,7 +1271,7 @@ def build_unusual_take(folder: Path) -> tuple[str, list[bytes], list[int]]:
     media.mkdir(parents=True)
     (media / f"sft713.{label}.mkv").write_bytes(data)
     header = {
-        "skellyspecs": "video_timing", "format_version": "2.0", "format_prerelease": 1, "writer": "sft713 1.0.0",
+        "skellyspecs": "video_timing", "format_version": FORMAT_VERSION, "writer": "sft713 1.0.0",
         "take_uuid": UNUSUAL_TAKE_UUID, "take_start_host_ns": 1000000000000, "take_start_utc_ns": 946684800000000000,
         "utc_offset_min": 0, "clock": "windows_qpc", "clock_hz": 10000000, "group_size": 1, "audio_count": 0,
         "group_position": 0, "camera_key": UNUSUAL_KEY, "camera_label": label, "nominal_rate": "30/1", "display_rotation": 0,

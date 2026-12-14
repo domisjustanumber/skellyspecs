@@ -85,7 +85,7 @@ of item 13 stays a convention of the golden folders, as each other item.
     `take_uuid` and `<rec>` as `take`. Only camera 1 changes: its key, its label, its file names,
     and the manifest and capture info members that hold them. Alternative: a free 16-character
     value.
-20. SFF-891 gives the warning `prerelease` to a file. The manifest also has `format_prerelease` 1,
+20. SFF-891 gives the warning `prerelease` to a file. The manifest also has a `format_version` with a pre-release tag,
     but it is never an item of the result (SFF-867), and no take warning has this code (SFF-887).
     Choice: the result shows nothing for the manifest. The `folder_files` item of the capture
     info JSON has `["prerelease"]`. Alternative: a take warning. Confirmed: SFF-891 now states it

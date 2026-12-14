@@ -1,7 +1,6 @@
 {
   "skellyspecs": "recording_manifest",
-  "format_version": "2.0",
-  "format_prerelease": 1,
+  "format_version": "2.0.0-alpha.1",
   "writer": "skellyspecs-goldgen 1.0.0",
   "take_uuid": "00000000000040008000000000000001",
   "recording_name": "g01_synthetic_take",
@@ -35,7 +34,7 @@
       "path": "g01_synthetic_take_info.json",
       "role": "capture_info",
       "owner": "skellycam",
-      "sha256": "4afa0b21b0435f75269e0f3513405b55698d6badc4bc6adb498c6cb85b87a840"
+      "sha256": "81f31f736ed613db33abafb6afbce085f66daea5cb56ede5ae2737b054991652"
     }
   ],
   "warnings": [
