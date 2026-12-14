@@ -38,6 +38,7 @@ These entries are `accepted`.
 | [6V2R](entries/6V2R-certify-report-format-in-skellyspecs.md) | The certify report format moves to the module `certify-reports/` with its 29 entries; the version stays `1.12.0` | accepted |
 | [3P3G](entries/3P3G-formats-with-no-spec-yet.md) | Four formats outside skellyspecs get a `formats.toml` entry at `1.0.0-alpha.1` with `planned = true`; their specs come later | accepted |
 | [T2EZ](entries/T2EZ-kit-1-0-0-skills-in-agents-skills-and-the-skipped-units.md) | Kit 1.0.0-alpha.0: skills in `.agents/skills/`, 19 skipped units, `release.py` stays; changes items 1 and 2 of P8EE | accepted |
+| [7MDK](entries/7MDK-exporters-read-and-install-from-github.md) | An exporter reads the specs and installs skellytracker from GitHub at a commit, with no local checkout; supersedes 7JSR | accepted |
 
 ### Proposed
 

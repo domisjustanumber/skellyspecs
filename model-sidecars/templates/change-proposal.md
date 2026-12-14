@@ -16,8 +16,8 @@ It names each skellytracker file by its path in a code span, each spec section b
 each spec heading by its text and the section file that holds it. It names each workflow rule by its
 heading and the workflow file that holds it, for example "Before you write a proposal" in
 `model-sidecars/model-addition-workflow/phase-2-proposal.md`. Read the rule there
-(skellytracker ADR-ESP4). Read the skellytracker files in the skellytracker checkout (read-only)
-`../freemocap/skellytracker`.
+(skellytracker ADR-ESP4). Read the files of `skellyspecs` and of skellytracker on
+GitHub, at the two commits of the header.
 
 ## How to use this template
 
@@ -70,9 +70,8 @@ ADR-ZXD7).
 | Section file (the file of the changed section, or the proposed path of the new section file under `model-sidecars/`) | |
 | Depends on (`depends_on`: bundle IDs that must land first, or `none`) | |
 | skellytracker decision entries with the status `proposed` that cover the same property (or `none`) | |
-| skellyspecs folder that you read (normally `../freemocap/skellyspecs`) | |
-| skellyspecs commit of the spec text that you read (`git -C <folder> rev-parse HEAD`; add `+ uncommitted changes` if `git -C <folder> status --porcelain` lists a file that you read) | |
-| skellytracker commit of the package that you ran (`git -C ../freemocap/skellytracker rev-parse HEAD`, or `none` when you ran no skellytracker tool) | |
+| skellyspecs commit of the spec text that you read (full SHA) | |
+| skellytracker commit of the package that you ran (full SHA, or `none` when you ran no skellytracker tool) | |
 | Target spec version: the newest version heading under "Revisions" in `model-sidecars/changelog.md`, today the open target `2.0.0`. `pack` writes it to the manifest as `spec_version`. | |
 
 ## 1. Gap
@@ -261,13 +260,13 @@ expected output.
   (skellytracker ADR-8DSW).
 - Write NaN as `.nan` and infinity as `.inf`. A NaN expected value is equal to NaN.
 - Write the author keys: each key of the example below except `expect`. Then run `fill` of
-  `tools/make_vectors.py` in the environment of the skellytracker checkout. It writes `expect` of
+  `tools/make_vectors.py` in the environment of the folder `<skellyspecs>` that the user gives. It writes `expect` of
   each case with your reference implementation, with 6 decimals and with the emitter of
   skellytracker. It changes no other value. Run it before `pack`. A run after `pack` changes the
   file hashes of the manifest (skellytracker ADR-8DSW, item 6).
 
   ```sh
-  uv run --project ../freemocap/skellyspecs --group specs --no-sync python -B ../freemocap/skellyspecs/tools/make_vectors.py fill <payload folder>/vectors/<section ID>.yaml --reference <payload folder>/reference --root ../freemocap/skellytracker/intakes
+  uv run --project <skellyspecs> --group specs --no-sync python -B <skellyspecs>/tools/make_vectors.py fill <payload folder>/vectors/<section ID>.yaml --reference <payload folder>/reference --root <skellytracker>/intakes
   ```
 
 - `fill` runs the code of `--reference`. Give only the `reference/` folder of your own payload.
@@ -362,7 +361,7 @@ Follow the parity rules of the model addition workflow
 
 Write this part as part 6 of `model-sidecars/model-addition-workflow/phase-2-proposal.md` says.
 Do not change skellytracker code. Read the package code in
-`../freemocap/skellytracker/skellytracker/`.
+`skellytracker/` of skellytracker.
 
 The code for each contract part today: the Steps column of the table "Implementation status" in
 `model-sidecars/TRACEABILITY.md` names the function of each step of each section. Read the whole

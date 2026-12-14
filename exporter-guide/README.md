@@ -37,7 +37,7 @@ it is for, when to read it, its steps, its inputs, its outputs and its stop poin
   each other disagreement.
 - The skellytracker 2.0.0 pre-release is not published today
   (stage 1.11 (`specs/sidecar-implementation-plan.md` of skellytracker)). Until
-  it is published, your exporter uses the package of the checkout
+  it is published, your exporter uses the package at one commit of its GitHub repository
   ([Run the skellytracker tools](sidecars/README.md#run-the-skellytracker-tools)).
 - [Environment](features/environment.md#rules) gives the Python of each environment.
 
@@ -70,7 +70,7 @@ it is for, when to read it, its steps, its inputs, its outputs and its stop poin
 | [`scaffold/`](scaffold/kit-values.md) | Files to copy into the exporter: [kit values](scaffold/kit-values.md), [project rules](scaffold/agents-md-project-rules.md), [`.gitignore` lines](scaffold/gitignore-additions.txt), [`pyproject.toml`](scaffold/pyproject.phase1.toml), [graph review template](scaffold/graph-review-template.md) |
 | [`libraries/`](libraries/openmmlab.md) | Facts of one upstream library: [OpenMMLab](libraries/openmmlab.md), and its [test run](libraries/openmmlab-test-run.md) |
 | [`sidecars/README.md`](sidecars/README.md) | The sidecar part: how to use it, the block for the exporter `AGENTS.md`, the "Sidecars" section and the dependency on skellytracker |
-| [`sidecars/where-to-read.md`](sidecars/where-to-read.md) | The steps that check the two checkouts and the skellytracker branch |
+| [`sidecars/where-to-read.md`](sidecars/where-to-read.md) | The two GitHub repositories, the two commits of a pass and the address of each file |
 | [`sidecars/known-open-items.md`](sidecars/known-open-items.md) | The known open items: what an existing exporter owes, and the open items of this guide |
 
 ## Add a model or request a spec change
@@ -86,33 +86,28 @@ To add a pipeline file, or to change a node type of the pipeline spec, follow
 
 ## Paths
 
-- The skellytracker checkout must be in `../freemocap/skellytracker` from the root of your repo,
-  on the branch `dom/sidecars-pipelines-jpegs`
-  ([Where to read the spec](sidecars/where-to-read.md#where-to-read-the-spec)).
-- The `skellyspecs` checkout must be in `../freemocap/skellyspecs`, on the branch `main`. It holds
-  this guide, the sidecar spec, the pipeline spec and the skills.
-- Read this guide in that checkout:
-  `../freemocap/skellyspecs/exporter-guide/`. Read its files as normal files. Then
-  the relative links resolve.
-- Do not change a file of a checkout. The only exception: the new version folders of your own
-  bundles in `intakes/`
-  ([Hand-over bundles](../model-sidecars/model-addition-workflow/hand-over.md)).
+- An exporter needs no local copy of `skellyspecs`, skellytracker or the kit. Your repo can be in any
+  folder ([ADR-7MDK](../decisions/entries/7MDK-exporters-read-and-install-from-github.md)).
+- Read this guide, the sidecar spec, the pipeline spec and the skills on GitHub, in
+  [skellyspecs](https://github.com/domisjustanumber/skellyspecs). The relative links resolve there.
+- Install skellytracker from GitHub, at one commit of
+  [skellytracker](https://github.com/domisjustanumber/skellytracker).
+- [Where to read the spec](sidecars/where-to-read.md#where-to-read-the-spec) gives the commits and
+  the addresses.
+- The hand-over commands are the one exception today
+  ([known open items](sidecars/known-open-items.md#open-items-of-this-guide)).
 
 ### After the move
 
 The sidecar spec, the pipeline spec, the skills and this guide are in the repository `skellyspecs`
 ([ADR-NRH7](../decisions/entries/NRH7-import-of-the-exporter-guide.md)). The pages of this guide, of
-the model addition workflow and of the skills give each of their paths in the checkout
-`../freemocap/skellyspecs`.
+the model addition workflow and of the skills link their files in that repository.
 
 - The package, `intakes/` and `skellytracker/tests/repo_tools/intake_gate.py` are in skellytracker. A page gives their paths
-  in the checkout `../freemocap/skellytracker`.
+  from the root of that repository.
 - `tools/intake_bundle.py`, `tools/make_vectors.py` and `tools/sidecar_refs.py` are in
-  `skellyspecs`. skellytracker has no copy. The command lines of the pages run them in the
-  checkout `../freemocap/skellyspecs`, and give `intakes/` of skellytracker as `--root`.
-- The checkout steps of [Where to read the spec](sidecars/where-to-read.md#where-to-read-the-spec)
-  check the two checkouts. The commit of the spec text is the commit of the `skellyspecs` checkout.
-  A record of a run gives two commits: the skellyspecs commit of the spec text and the skellytracker
+  `skellyspecs`. skellytracker has no copy.
+- A record of a run gives two commits: the skellyspecs commit of the spec text and the skellytracker
   commit of the package
   ([ADR-TS5F](../decisions/entries/TS5F-two-commit-fields-skellyspecs-and-skellytracker.md)). If a
   step of this guide does not agree with these paths, stop and ask the user.

@@ -6,7 +6,7 @@ These rules apply to each contributor that writes a sidecar.
 
 - The validation rules are in the section files. Each section file has a "Validation rules" heading,
   and each rule there has a rule ID (`V-<section-id>-<n>`). The validation index is the heading
-  "Validation rules" in `../freemocap/skellyspecs/model-sidecars/README.md`. It links to the
+  "Validation rules" in [`model-sidecars/README.md`](../README.md). It links to the
   rules of each section.
 - Walk the "Validation rules" of every section that the sidecar uses.
 - Each rule applies to every sidecar. Each sidecar has one reading: the current spec text. A key
@@ -17,7 +17,7 @@ These rules apply to each contributor that writes a sidecar.
   (a host rejects a version that it does not implement) as
   `n/a until a final release loads the target`. For the open target `2.0.0`, that release is
   skellytracker `2.0.0`. Both rules are in
-  `../freemocap/skellyspecs/model-sidecars/format/versioning.md`
+  [`model-sidecars/format/versioning.md`](../format/versioning.md)
   (skellytracker ADR-ZXD7;
   skellytracker ADR-6GE2).
 - Record the rule ID (`V-<section-id>-<n>`) of each rule that you checked in the intake.
@@ -124,13 +124,13 @@ artifact (skellytracker ADR-0QKK). The spec text is in these
 section files:
 
 - `source`: section `common.identity`, in
-  `../freemocap/skellyspecs/model-sidecars/common/identity.md` (rules `V-common.identity-4`
+  [`model-sidecars/common/identity.md`](../common/identity.md) (rules `V-common.identity-4`
   to `V-common.identity-6`).
 - The hashes of `$ref`, and the rules for the bytes of a file: section
-  `format.composition`, in `../freemocap/skellyspecs/model-sidecars/format/composition.md`
+  `format.composition`, in [`model-sidecars/format/composition.md`](../format/composition.md)
   (the heading "Reference hashes").
 - The hash of an artifact and the reserved placeholder: section `common.sizes_and_artifacts`, in
-  `../freemocap/skellyspecs/model-sidecars/common/sizes-and-artifacts.md` (the heading
+  [`model-sidecars/common/sizes-and-artifacts.md`](../common/sizes-and-artifacts.md) (the heading
   `sizes.<size>.onnx`).
 
 Rules:
@@ -143,16 +143,16 @@ Rules:
 - Write each sidecar and each fragment as UTF-8 without a BOM, with LF line endings. A file with CRLF
   line endings fails the check. On Windows, `Path.write_text` writes CRLF when you do not give
   `newline="\n"`.
-- Fill in the hashes with the skellytracker tool. First put the ONNX files in the folder of the
+- Fill in the hashes with `tools/sidecar_refs.py` of `skellyspecs`. First put the ONNX files in the folder of the
   sidecar. Then run this command from the root of your repo:
-  `python ../freemocap/skellyspecs/tools/sidecar_refs.py --write <sidecar>`.
+  `uv run --with pyyaml==6.0.3 https://raw.githubusercontent.com/domisjustanumber/skellyspecs/<commit>/tools/sidecar_refs.py --write <sidecar>`.
+  `<commit>` is the `skellyspecs` commit of the spec text that you read.
   - The tool needs only the standard library and PyYAML. It does not import `skellytracker`. Thus the
     Python of your repo can run it.
   - The tool adds or updates only the `sha256` entries in the files of the sidecar tree. It keeps
     all other bytes. It does not change line endings: on a CRLF file or a file with a BOM, it stops
     with an error and changes no file.
-- Then check the hashes:
-  `python ../freemocap/skellyspecs/tools/sidecar_refs.py --check <sidecar>`. The check must
+- Then check the hashes. Run the same command with `--check` in place of `--write`. The check must
   pass. It fails on a hash that does not match, on a missing hash, on a CRLF file and on a BOM.
 - Never write the placeholder hash (64 zeros). It is valid only in the spec's own examples. Thus do
   not use the option `--placeholder`.

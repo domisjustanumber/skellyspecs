@@ -23,25 +23,21 @@ follow the workflow or the guide. The spec is normative.
 - Run this skill in an exporter repo, for example OpenMMLab-Exporter. A contributor that is not an
   exporter can follow the same steps in its own repo
   ([Paths and words](../../../model-sidecars/model-addition-workflow/README.md#paths-and-words)).
-- This skill file is in the `skellyspecs` repo. Read it, read-only, in the `skellyspecs` checkout
-  `../freemocap/skellyspecs`. From the root of an exporter repo, the path of this file is
-  `../freemocap/skellyspecs/.agents/skills/author-sidecar/SKILL.md`.
-- Read the files of that checkout as normal files. Do not edit them. Do not commit to `skellyspecs`
-  or to skellytracker. Do not change the branch of a checkout.
-- A relative link in this file starts at the folder of this file. In that checkout, the link
-  `../../../exporter-guide/sidecars/README.md` opens the file
-  `../freemocap/skellyspecs/exporter-guide/sidecars/README.md`.
+- This skill file is in the `skellyspecs` repo. Read it and each linked file on GitHub, at the commit
+  that [Where to read the spec](../../../exporter-guide/sidecars/where-to-read.md#where-to-read-the-spec)
+  gives. The relative links resolve there. You need no local copy.
+- Do not change a file of `skellyspecs` or of skellytracker.
 - If your agent does not support skills, read this file. Then do its steps in order.
 
 ## Files
 
-| File | Link | Path from the root of an exporter repo |
-|---|---|---|
-| Exporter guide, section "Sidecars" | [README.md](../../../exporter-guide/sidecars/README.md#sidecars) | `../freemocap/skellyspecs/exporter-guide/sidecars/README.md` |
-| Model intake template | [model-intake.md](../../../model-sidecars/templates/model-intake.md) | `../freemocap/skellyspecs/model-sidecars/templates/model-intake.md` |
-| Section map | [README.md](../../../model-sidecars/README.md#section-map) | `../freemocap/skellyspecs/model-sidecars/README.md` |
-| The model addition workflow | [README.md](../../../model-sidecars/model-addition-workflow/README.md#model-addition-workflow) | `../freemocap/skellyspecs/model-sidecars/model-addition-workflow/README.md` |
-| The skill for phase 2 | [propose-sidecar-change](../propose-sidecar-change/SKILL.md) | `../freemocap/skellyspecs/.agents/skills/propose-sidecar-change/SKILL.md` |
+| File | Link |
+|---|---|
+| Exporter guide, section "Sidecars" | [README.md](../../../exporter-guide/sidecars/README.md#sidecars) |
+| Model intake template | [model-intake.md](../../../model-sidecars/templates/model-intake.md) |
+| Section map | [README.md](../../../model-sidecars/README.md#section-map) |
+| The model addition workflow | [README.md](../../../model-sidecars/model-addition-workflow/README.md#model-addition-workflow) |
+| The skill for phase 2 | [propose-sidecar-change](../propose-sidecar-change/SKILL.md) |
 
 ## Inputs
 
@@ -104,10 +100,9 @@ does not implement is a gap: its proposal holds `skellytracker.patch` (step 6).
    ([How to use this guide](../../../exporter-guide/sidecars/README.md#how-to-use-this-guide)).
 2. Do the steps of
    [Where to read the spec](../../../exporter-guide/sidecars/where-to-read.md#where-to-read-the-spec). Get the
-   commit of the checkout
+   two commits
    ([The commit of the spec text](../../../model-sidecars/model-addition-workflow/reading-the-spec.md#the-commit-of-the-spec-text)).
-3. If a checkout does not exist, or it is not on its branch (`main` for `skellyspecs`, `dom/sidecars-pipelines-jpegs` for skellytracker), stop.
-   Ask the user what to do.
+3. If a commit or an address does not exist, stop. Ask the user what to do.
 4. Read the [model addition workflow](../../../model-sidecars/model-addition-workflow/README.md#model-addition-workflow) and
    [Read the spec](../../../model-sidecars/model-addition-workflow/reading-the-spec.md#read-the-spec) before your first intake.
 5. Read the [Rules](../../../model-sidecars/model-addition-workflow/rules.md#rules) of the workflow.
@@ -255,7 +250,7 @@ when it is `gap`. A near-miss is a gap.
    ([4. Vectors](../../../model-sidecars/templates/change-proposal.md#4-vectors);
    skellytracker ADR-8DSW, item 6).
    `fill` runs the code of `--reference`. Give only the reference folder of your own payload. Do
-   not give a folder of another bundle or of the skellytracker checkout. Never give the code of
+   not give a folder of another bundle or of skellytracker. Never give the code of
    another bundle or of a record, also as a copy
    (skellytracker ADR-AD33).
 4. Write each proposal file in
@@ -287,7 +282,7 @@ Do this step for every final verdict, also after step 6. Follow
    ([Pack a version](../../../model-sidecars/model-addition-workflow/hand-over.md#pack-a-version)).
    Pack each proposal bundle that it names first. Before each pack, you can do a dry run with
    `pack --dry-run`. It gives the `verify` findings and writes nothing.
-   `pack` writes the newest version heading of the checkout, today
+   `pack` writes the newest version heading of the changelog, today
    [the open target](../../../model-sidecars/changelog.md#revisions), to the manifest as
    `spec_version`
    (skellytracker ADR-ZXD7). Then stop. Do not change
@@ -317,7 +312,8 @@ Do this step for every final verdict, also after step 6. Follow
 
 | Condition | Action |
 |---|---|
-| A checkout does not exist, or it is not on its branch (`main` for `skellyspecs`, `dom/sidecars-pipelines-jpegs` for skellytracker). | Stop. Ask the user what to do. |
+| A commit or an address does not exist. | Stop. Ask the user what to do. |
+| You come to your first hand-over command: `list`, `fill`, `pack` or `batch`. | Stop. Ask the user for the two folders ([Paths and words](../../../model-sidecars/model-addition-workflow/README.md#paths-and-words)). |
 | A row is blocking, also when other rows are `unverified`. | Do not write the sidecar. Run `propose-sidecar-change` (step 6). Then do steps 7 and 8, and stop. |
 | No row is blocking, and you cannot get the evidence of an `unverified` row. | Do steps 5, 7 and 8 with provisional results. The final verdict is `pending`. |
 | Parity fails while every row is `exact` or `out of scope`. | Go back to step 3. Do not make the tolerance larger. |

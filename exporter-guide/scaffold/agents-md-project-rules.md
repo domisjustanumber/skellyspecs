@@ -8,17 +8,17 @@ relative links break in another repo. It must stay under 2,000 characters.
 
 ```markdown
 - This repo exports ONNX files and writes their sidecars for skellytracker. Follow the exporter
-  guide in `../freemocap/skellyspecs/exporter-guide/README.md`. Do its phases in
+  guide `exporter-guide/README.md` of https://github.com/domisjustanumber/skellyspecs. Do its phases in
   order. Do not start a phase before the gate of the earlier phase passes.
 - Record your progress in `plans/progress.md`. Read it at the start of each session.
 - The exporter environment runs Python 3.13.18. An export environment with an older Python is
   only a container that the decision log records. Pin each dependency with `==`.
 - Do not add `onnxruntime`, `onnxruntime-windowsml`, `onnxruntime-gpu` or `onnxruntime-directml`.
   skellytracker brings ONNX Runtime.
-- skellytracker is the ONNX host. Until its 2.0.0 pre-release, take it from the local checkout
-  as a path source. Then pin the pre-release. Do not write host code for a spec section.
-- Never change a file of `../freemocap/skellytracker`, except the new version folders of your own
-  bundles in `intakes/`. A change of the package code is a patch in a proposal bundle.
+- skellytracker is the ONNX host. Until its 2.0.0 pre-release, take it from GitHub at a
+  full commit SHA. Then pin the pre-release. Do not write host code for a spec section.
+- Read `skellyspecs` and skellytracker on GitHub, not in a local copy. Never change their files,
+  except in the hand-over of the guide. A change of the package code is a patch in a proposal bundle.
 - Import only the public calls of skellytracker. Run its tools as commands.
 - The sidecar writer code writes each sidecar. Never write a sidecar by hand.
 - The user decides each graph change of the graph review.

@@ -3,10 +3,10 @@
 # Rules: exporter-guide/sidecars/README.md, heading "Run the skellytracker tools".
 #
 # - Python 3.13.18 only.
-# - skellytracker comes from the local checkout until the 2.0.0 pre-release is published.
-#   Then replace the path source with the exact pin "skellytracker==<pre-release>".
+# - skellytracker comes from GitHub, at one full commit SHA, until the 2.0.0 pre-release is
+#   published. Then replace the git source with the exact pin "skellytracker==<pre-release>".
 # - Each dependency has an exact pin (==). A package that skellytracker also uses takes its
-#   version in ../freemocap/skellytracker/uv.lock (for example numpy, onnx, opencv-contrib-python
+#   version in the uv.lock of that commit (for example numpy, onnx, opencv-contrib-python
 #   and pyyaml). Do not add a second OpenCV distribution.
 # - Do not add onnxruntime, onnxruntime-windowsml, onnxruntime-gpu or onnxruntime-directml.
 #   skellytracker brings ONNX Runtime. A GPU EP comes as a plugin EP pack
@@ -20,10 +20,10 @@ version = "<version>"
 requires-python = "==3.13.18"
 dependencies = [
     "skellytracker",
-    "numpy==<version in the uv.lock of the checkout>",
-    "onnx==<version in the uv.lock of the checkout>",
-    "pyyaml==<version in the uv.lock of the checkout>",
+    "numpy==<version in the uv.lock of skellytracker>",
+    "onnx==<version in the uv.lock of skellytracker>",
+    "pyyaml==<version in the uv.lock of skellytracker>",
 ]
 
 [tool.uv.sources]
-skellytracker = { path = "../freemocap/skellytracker", editable = false }
+skellytracker = { git = "https://github.com/domisjustanumber/skellytracker", rev = "<skellytracker commit>" }

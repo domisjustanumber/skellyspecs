@@ -38,21 +38,19 @@ each proposal.
 
 Two skills give the steps of phase 1 and phase 2. They use the rules of this workflow:
 
-- `author-sidecar` (`../freemocap/skellyspecs/.agents/skills/author-sidecar/SKILL.md`):
+- [`author-sidecar`](../../.agents/skills/author-sidecar/SKILL.md):
   phase 1 and the reference-implementation step.
-- `propose-sidecar-change`
-  (`../freemocap/skellyspecs/.agents/skills/propose-sidecar-change/SKILL.md`): phase 2.
+- [`propose-sidecar-change`](../../.agents/skills/propose-sidecar-change/SKILL.md): phase 2.
 
-Read each skill file in the `skellyspecs` checkout. Do its steps in order.
+Read each skill file in `skellyspecs`. Do its steps in order.
 
 ## Paths and words
 
-- A path in a code span that starts with `../freemocap/skellyspecs/` or
-  `../freemocap/skellytracker/` starts at the root of an exporter repo, for example `../freemocap/skellyspecs/model-sidecars/README.md`. The
-  exporter repos and the `freemocap` folder are in the same parent folder.
-  [Path bases](reading-the-spec.md#path-bases) gives the bases of the other paths.
-- If a checkout is in a different folder, replace its prefix with the path of your checkout. In
-  the repo of the file, remove the prefix.
+- [Path bases](reading-the-spec.md#path-bases) gives the repository of each path in a code span.
+- `<skellyspecs>` and `<skellytracker>` in a command line are local folders of the two repositories.
+  Only the hand-over commands `list`, `fill`, `pack` and `batch` need them, until an intake with
+  GitHub issues and PRs replaces them ([open work](../../decisions/open-work.md)). Ask the user for
+  the two folders.
 - "Your repo" is the git repo that holds your sidecar writer code, your host implementation and your
   parity scripts. In an exporter, it is the exporter repo.
 - The templates and the skills say "the exporter" and "the exporter repo". If you are not an
@@ -71,7 +69,7 @@ the exporters in the same cycle.
 
 ## Hand-over
 
-Give your files to skellytracker in a bundle in `../freemocap/skellytracker/intakes/`
+Give your files to skellytracker in a bundle in `intakes/` of skellytracker
 (skellytracker ADR-ZXD7).
 [Hand-over bundles](hand-over.md) gives the layout, the manifest, the versions, the states and the
 responses. Write one `model` bundle for each family, and one `proposal` bundle for each contract unit.
@@ -122,12 +120,12 @@ If your code has no git repo yet, no commit exists. Follow these rules:
 These rules apply only to an agent or a person in an exporter repo:
 
 - Read the sidecar part of the draft exporter guide first. Its entry point is
-  `../freemocap/skellyspecs/exporter-guide/sidecars/README.md`. Follow its heading "How to
-  use this guide".
-- Before each sidecar task, do the checkout steps of the draft exporter guide:
-  `../freemocap/skellyspecs/exporter-guide/sidecars/where-to-read.md`. They check the
-  skellytracker checkout and its branch.
-- Do not change a file in the skellytracker checkout. The only exception: write the new version
+  [`exporter-guide/sidecars/README.md`](../../exporter-guide/sidecars/README.md). Follow its heading
+  "How to use this guide".
+- Before each sidecar task, do the steps of
+  [Where to read the spec](../../exporter-guide/sidecars/where-to-read.md). They give the two
+  commits.
+- Do not change a file of skellytracker. The only exception: write the new version
   folders of your own bundles in `intakes/` ([Hand-over bundles](hand-over.md)).
 
 ## Decisions

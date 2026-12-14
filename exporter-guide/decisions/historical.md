@@ -9,3 +9,4 @@ the reason for a decision. The [index](README.md) has the Active and Proposed en
 
 | # | Decision | Status |
 |---|----------|--------|
+| [7JSR](entries/7JSR-one-pin-of-each-checkout-for-a-pass.md) | One skellytracker commit and one `skellyspecs` commit (the package pin) for a pass; clean checkouts before each run | superseded by 7MDK |

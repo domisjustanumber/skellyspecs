@@ -12,8 +12,9 @@ other rule, follow the link. Do not copy a rule from a linked file into your rep
 The ONNX host is the code that runs the sidecar path: the preprocessing, the ONNX session and the
 decode, exactly as the sidecar declares. The parity run uses it.
 
-- Until the 2.0.0 pre-release is published, the exporter uses the skellytracker package of the
-  local checkout `../freemocap/skellytracker` (a user ruling of 2026-11-23).
+- Until the 2.0.0 pre-release is published, the exporter uses the skellytracker package at one
+  commit of its GitHub repository
+  ([ADR-7MDK](../../decisions/entries/7MDK-exporters-read-and-install-from-github.md)).
   [Run the skellytracker tools](../sidecars/README.md#run-the-skellytracker-tools) gives the form of
   the dependency.
 - From the 2.0.0 pre-release, the exporter pins that release as its ONNX host
@@ -25,7 +26,7 @@ decode, exactly as the sidecar declares. The parity run uses it.
 - Use only the new spec code of the package: the factory `create_detector` of
   `skellytracker.core.detectors`, the generic detectors of `skellytracker/core/detectors/generic/`
   and the spec loader of `skellytracker/core/model_spec/`. The rows of these paths in
-  `../freemocap/skellytracker/skellytracker/AGENTS.md` name their calls. Do not use the old loader
+  `skellytracker/AGENTS.md` of skellytracker name their calls. Do not use the old loader
   `skellytracker/core/sidecar/`: its `load_sidecar` and its `SidecarModel` reject
   each `schema_version` of spec 2.0.0. To check a sidecar, you can run `load_sidecar` with `check_sidecar` of
   the spec loader at the skellytracker commit of the pass
@@ -56,26 +57,33 @@ the check of the skellytracker session. The session runs it again on your bundle
 
 ## Commands
 
-Run each command from the root of your repo. Each command writes no file in the checkout, except
-the new version folder that `pack` writes. The linked heading is the home of each command. If a line
+Run each command from the root of your repo. `sidecar_refs.py` runs from its GitHub address. `<commit>`
+is the `skellyspecs` commit of your pass.
+
+Each other command is a hand-over command. Today it needs a local folder of each repository:
+`<skellyspecs>` and `<skellytracker>`. **Stop** before your first hand-over command, and ask the user
+for the two folders ([known open items](../sidecars/known-open-items.md#open-items-of-this-guide)). A
+hand-over command writes no file in these folders, except the new version folder that `pack` writes.
+
+The linked heading is the home of each command. If a line
 here and the linked heading do not agree, the heading is correct.
 
 | Command | Home |
 |---|---|
-| `python -B ../freemocap/skellyspecs/tools/intake_bundle.py list --root ../freemocap/skellytracker/intakes` | [Proposal forms](../../model-sidecars/model-addition-workflow/hand-over.md#proposal-forms) |
-| `uv run --project ../freemocap/skellytracker --no-sync python -B ../freemocap/skellytracker/skellytracker/tests/repo_tools/intake_gate.py batch --fields <fields file> --out <payload folder>/batch` | [Run the tool](../../model-sidecars/model-addition-workflow/batch-conversion-check.md#run-the-tool) |
-| `uv run --project ../freemocap/skellyspecs --group specs --no-sync python -B ../freemocap/skellyspecs/tools/make_vectors.py fill <payload folder>/vectors/<section ID>.yaml --reference <payload folder>/reference --root ../freemocap/skellytracker/intakes` | [4. Vectors](../../model-sidecars/templates/change-proposal.md#4-vectors) |
-| `uv run --project ../freemocap/skellyspecs --group specs --no-sync python -B ../freemocap/skellyspecs/tools/intake_bundle.py pack --dry-run --from <payload folder> --fields <fields file> --root ../freemocap/skellytracker/intakes` | [Pack a version](../../model-sidecars/model-addition-workflow/hand-over.md#pack-a-version) |
-| `uv run --project ../freemocap/skellyspecs --group specs --no-sync python -B ../freemocap/skellyspecs/tools/intake_bundle.py pack --from <payload folder> --fields <fields file> --root ../freemocap/skellytracker/intakes` | [Pack a version](../../model-sidecars/model-addition-workflow/hand-over.md#pack-a-version) |
-| `python ../freemocap/skellyspecs/tools/sidecar_refs.py --write <sidecar>`, then `--check <sidecar>` | [`source` and hashes](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#source-and-hashes) |
+| `python -B <skellyspecs>/tools/intake_bundle.py list --root <skellytracker>/intakes` | [Proposal forms](../../model-sidecars/model-addition-workflow/hand-over.md#proposal-forms) |
+| `uv run --project <skellytracker> --no-sync python -B <skellytracker>/skellytracker/tests/repo_tools/intake_gate.py batch --fields <fields file> --out <payload folder>/batch` | [Run the tool](../../model-sidecars/model-addition-workflow/batch-conversion-check.md#run-the-tool) |
+| `uv run --project <skellyspecs> --group specs --no-sync python -B <skellyspecs>/tools/make_vectors.py fill <payload folder>/vectors/<section ID>.yaml --reference <payload folder>/reference --root <skellytracker>/intakes` | [4. Vectors](../../model-sidecars/templates/change-proposal.md#4-vectors) |
+| `uv run --project <skellyspecs> --group specs --no-sync python -B <skellyspecs>/tools/intake_bundle.py pack --dry-run --from <payload folder> --fields <fields file> --root <skellytracker>/intakes` | [Pack a version](../../model-sidecars/model-addition-workflow/hand-over.md#pack-a-version) |
+| `uv run --project <skellyspecs> --group specs --no-sync python -B <skellyspecs>/tools/intake_bundle.py pack --from <payload folder> --fields <fields file> --root <skellytracker>/intakes` | [Pack a version](../../model-sidecars/model-addition-workflow/hand-over.md#pack-a-version) |
+| `uv run --with pyyaml==6.0.3 https://raw.githubusercontent.com/domisjustanumber/skellyspecs/<commit>/tools/sidecar_refs.py --write <sidecar>`, then `--check <sidecar>` | [`source` and hashes](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#source-and-hashes) |
 
 - Each command of `tools/intake_bundle.py` and `fill` require `--root`: the hand-over folder
-  `intakes/` of the checkout
+  `intakes/` of skellytracker
   (skellytracker ADR-0GHT item 3).
 - `python` is the Python of your exporter environment
   ([Environment](environment.md#rules)).
-- The user syncs the checkout one time with `uv sync --all-extras`. If a `uv run --project` command
-  cannot import skellytracker, stop. Ask the user to sync the checkout.
+- The user syncs `<skellytracker>` one time with `uv sync --all-extras`. If a `uv run --project` command
+  cannot import skellytracker, stop. Ask the user to sync the folder.
 - Run `fill` before `pack`. A run after `pack` changes the file hashes of the manifest.
 
 ## Reference files

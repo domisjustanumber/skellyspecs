@@ -1,6 +1,6 @@
 # 7JSR — One pin of each checkout for a pass
 
-**Status:** accepted, 2026-12-08 (user: rulings of the first test run, confirmed in the `skellyspecs` session on 2026-12-08).
+**Status:** superseded by [7MDK](../../../decisions/entries/7MDK-exporters-read-and-install-from-github.md), 2026-12-14 (commit to `main`; was accepted, 2026-12-08 (user: rulings of the first test run, confirmed in the `skellyspecs` session on 2026-12-08)).
 
 ## Decision
 

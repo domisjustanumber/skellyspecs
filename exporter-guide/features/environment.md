@@ -22,9 +22,8 @@ the source of each family.
   (skellytracker ADR-N6E8 item 1).
 - The dependency on skellytracker and the ONNX Runtime rules are in
   [Run the skellytracker tools](../sidecars/README.md#run-the-skellytracker-tools).
-- `batch` of `skellytracker/tests/repo_tools/intake_gate.py` runs in the environment of the skellytracker checkout.
-  `pack --dry-run` and `fill` run in the environment of the `skellyspecs` checkout, with its
-  group `specs`. They do not run in your environment ([Commands](sidecars.md#commands)).
+- `batch` of `skellytracker/tests/repo_tools/intake_gate.py` runs in the environment of the folder `<skellytracker>`.
+  `pack` and `fill` run in the environment of the folder `<skellyspecs>`, with its group `specs`. They do not run in your environment ([Commands](sidecars.md#commands)).
 
 ## Environments
 
@@ -33,7 +32,7 @@ the source of each family.
 | Exporter environment | Python 3.13.18, skellytracker (with its ONNX Runtime 1.30.0), the kit tools, the sidecar writer, the tests. | 1 |
 | Export environment | Python 3.13.18, or the container of [Rules](#rules); the upstream library and its framework (for example torch), the export code of the adapters, the upstream inference of the parity run. | 2 |
 | EP packs | The plugin EP packs `cuda` and `trt-rtx` of skellytracker, installed with `skellytracker-eps install cuda` and `skellytracker-eps install trt-rtx`. Only on a system with an NVIDIA GPU. | 2, for the fp16 GPU placement check |
-| The checkout environment | The `.venv` of `../freemocap/skellytracker`. The user syncs it. You never change it. | 2, for `batch` and `pack --dry-run` |
+| The hand-over environments | The `.venv` of the two folders that the user gives for the hand-over commands ([Commands](sidecars.md#commands)). The user syncs them. You never change them. | 2, for `batch`, `fill` and `pack` |
 
 - The export environment can be the exporter environment, when the versions agree. When the upstream
   library needs other versions of a shared package (for example `onnx` or `numpy`), use a second

@@ -15,12 +15,12 @@ what you make, which source wins, which limits you must not cross and where you 
 
 ## Where you read and write
 
-- Read the guide, the spec, the workflow, the templates and the skills in the `skellyspecs` checkout
-  `../freemocap/skellyspecs`, read-only
+- Read the guide, the spec, the workflow, the templates and the skills on GitHub, at one commit of
+  `skellyspecs`
   ([Where to read the spec](../sidecars/where-to-read.md#where-to-read-the-spec)).
-- Write only in your exporter repository. In the skellytracker checkout
-  `../freemocap/skellytracker`, write only the new version folders of your own bundles in
-  `intakes/`, with `pack`.
+- Write only in your exporter repository. The one exception is the hand-over: `pack` writes the new
+  version folders of your own bundles in `intakes/` of skellytracker
+  ([known open items](../sidecars/known-open-items.md#open-items-of-this-guide)).
 - Keep your working notes and your progress in the `plans/` folder of your repo. Git ignores it.
   No tracked file cites it.
 - In a rebuild, do not read the code of the old branches of your repository. The new log starts
@@ -43,7 +43,7 @@ disagreement.
    of the workflow steps.
 5. This guide. A page that names a user ruling against a workflow line follows the ruling
    ([known open items](../sidecars/known-open-items.md#open-items-of-this-guide)).
-6. The package code of skellytracker (the checkout until the 2.0.0 pre-release, then the pinned
+6. The package code of skellytracker (the pinned commit until the 2.0.0 pre-release, then the pinned
    release): the ONNX host ([The ONNX host](../features/sidecars.md#the-onnx-host)).
 7. The upstream library at its pinned version: the evidence for each property and the parity
    reference.
@@ -58,8 +58,8 @@ These rules are in other files. Obey each one.
 
 - No private data in a tracked file, a commit message, a bundle or a PR text: no user name, no
   absolute user path, no host name, no credential
-  ([Private data](../../AGENTS.md#8-private-data)). Paths are relative, for example
-  `../freemocap/skellytracker/`.
+  ([Private data](../../AGENTS.md#8-private-data)). Paths are relative to the
+  repository, for example `decisions/`.
 - No camera recording and no camera frame in git. No image in a bundle.
 - No push without the approval of the user, unless the user answered yes to the kit question on
   pushes ([Kit values](../scaffold/kit-values.md#questions-of-the-kit)). No force-push and no other
@@ -89,7 +89,8 @@ recommendation.
 
 | Stop point | What to do |
 |---|---|
-| A checkout does not exist, or it is not on its branch (`main` for `skellyspecs`, `dom/sidecars-pipelines-jpegs` for skellytracker). | Ask the user. Do not change the branch. |
+| A commit or an address of [Where to read the spec](../sidecars/where-to-read.md#where-to-read-the-spec) does not exist. | Ask the user. Do not use a local copy. |
+| Before your first hand-over command: `list`, `fill`, `pack` or `batch`. | Ask the user ([known open items](../sidecars/known-open-items.md#open-items-of-this-guide)). |
 | Phase 1, step 4: the scope and the questions of the bootstrap kit. | Ask the user to approve the scope and to answer each kit question. |
 | An upstream library does not run on Python 3.13, and you find no other route. | Ask the user. A container with an older Python needs the approval of the user ([Environment](../features/environment.md#rules)). |
 | No upstream tool can give the reference output of the source model. | Ask the user. |

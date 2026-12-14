@@ -70,7 +70,7 @@ gives it. Ask the user for each placeholder that this table does not give.
 | The Python version of the doc checks | `3.13.18` |
 | The default branch | The answer of the user |
 | The normative documents | The answer of the user |
-| A sibling path example | `../freemocap/skellytracker/` |
+| A sibling path example (`SIBLING_PATH`) | The kit default. An exporter reads no sibling folder. |
 | The values of the self-test, the certify contract and the UI | None, when the user skips their units ([Skipped units](#skipped-units)). Else **ask the user.** |
 | The allowed email addresses | **Ask the user.** Only a public contact address of the project. |
 | The golden paths | none, unless the user names a folder of golden reference files |

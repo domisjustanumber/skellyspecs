@@ -13,8 +13,8 @@ It names each skellytracker file by its path in a code span, each spec section b
 each spec heading by its text and the section file that holds it. It names each workflow rule by its
 heading and the workflow file that holds it, for example "Blocking rows" in
 `model-sidecars/model-addition-workflow/phase-1-intake.md`. Read the rule there
-(skellytracker ADR-ESP4). Read the skellytracker files in the skellytracker checkout (read-only)
-`../freemocap/skellytracker`.
+(skellytracker ADR-ESP4). Read the files of `skellyspecs` and of skellytracker on
+GitHub, at the two commits of the header.
 
 ## How to use this template
 
@@ -81,9 +81,8 @@ missing.
 | Exporter commit (`git rev-parse HEAD` in the exporter repo, or `none (no git repo)`) | |
 | Upstream library and version | |
 | Upstream config (file path, and upstream commit or release) | |
-| skellyspecs folder that you read (normally `../freemocap/skellyspecs`) | |
-| skellyspecs commit of the spec text that you read (`git -C <folder> rev-parse HEAD`; add `+ uncommitted changes` if `git -C <folder> status --porcelain` lists a file that you read) | |
-| skellytracker commit of the package that you ran (`git -C ../freemocap/skellytracker rev-parse HEAD`, or `none` when you ran no skellytracker tool) | |
+| skellyspecs commit of the spec text that you read (full SHA) | |
+| skellytracker commit of the package that you ran (full SHA, or `none` when you ran no skellytracker tool) | |
 | Spec version that you read: the newest version heading under "Revisions" in `model-sidecars/changelog.md`, today the open target `2.0.0`. `pack` writes it to the manifest as `spec_version`. | |
 | Date | |
 
@@ -275,7 +274,7 @@ Source: the upstream postprocessing code and the upstream test config.
 | K7 | Keypoints packed into the detection row (`packed_keypoints`) | | `post.keypoint.bottom_up` | | | |
 | K8 | Keypoint score: its source, and its activation. The spec says that a packed keypoint `score` is already activated. The spec has no field for a keypoint-score activation: if the host must activate the scores, the verdict is `gap`. | | `post.keypoint.decode.<method>` (`simcc`, `coordinate`), `post.keypoint.bottom_up` | | | |
 | K10 | Overlay (optional) | | `post.keypoint.overlay` | | | |
-| K11 | Landmark schema (`keypoint.landmark_schema`, required): a name of the registry in `../freemocap/skellytracker/skellytracker/core/model_zoo/landmark_schemas/`, or `new` and the source of the convention. For `new`, write `landmark_schemas/<name>.yaml` in the bundle, with its canonical mapping; a face schema has none (skellytracker ADR-23F5). | | `post.keypoint.schema` (`keypoint.landmark_schema`), `post.keypoint.landmark_schema`, `post.keypoint.canonical_mapping` | | | |
+| K11 | Landmark schema (`keypoint.landmark_schema`, required): a name of the registry in `skellytracker/core/model_zoo/landmark_schemas/` of skellytracker, or `new` and the source of the convention. For `new`, write `landmark_schemas/<name>.yaml` in the bundle, with its canonical mapping; a face schema has none (skellytracker ADR-23F5). | | `post.keypoint.schema` (`keypoint.landmark_schema`), `post.keypoint.landmark_schema`, `post.keypoint.canonical_mapping` | | | |
 | K12 | Score map of a `simcc` model (`sizes.<size>.score_map`, required in each size): the pair `a`, `b` of each size, the group pairs and `fit`, from the fit procedure `score-map-fit-v1` on a labelled validation set of the landmark schema that the weights did not train on. Give the check-split ECE of each size and the fp16 check (skellytracker ADR-F067). | | `post.keypoint.score_map` | | | |
 
 ### License

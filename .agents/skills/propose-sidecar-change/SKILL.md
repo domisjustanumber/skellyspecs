@@ -23,34 +23,29 @@ contributor.
 
 | Place | What you do | Where you stop |
 |---|---|---|
-| An exporter repo | Write each proposal and pack it as a `proposal` bundle in `intakes/` of the checkout. | After `pack`. You change no other file in skellytracker. |
+| An exporter repo | Write each proposal and pack it as a `proposal` bundle in `intakes/` of skellytracker. | After `pack`. You change no other file in skellytracker. |
 | skellytracker | Copy a proposal bundle version to `model-sidecars/proposals/<slug>/`. Record it as a short decision entry with the status `proposed`. Record it again when the contributor packs a new version. | After the entry. The user accepts or rejects the proposal. |
 
 **In an exporter repo:**
 
-- This skill file is in the `skellyspecs` repo. Read it, read-only, in the `skellyspecs` checkout
-  `../freemocap/skellyspecs`. From the root of an exporter repo, the path of this file is
-  `../freemocap/skellyspecs/.agents/skills/propose-sidecar-change/SKILL.md`.
-- Read the files of that checkout as normal files. Do not edit them. In the skellytracker checkout
-  `../freemocap/skellytracker`, `pack` writes the new version folders of your own bundles in
-  `intakes/`. Change no other file there. Do not commit to `skellyspecs` or to skellytracker. Do
-  not change the branch of a checkout.
-- A relative link in this file starts at the folder of this file. In that checkout, the link
-  `../../../model-sidecars/templates/change-proposal.md` opens the file
-  `../freemocap/skellyspecs/model-sidecars/templates/change-proposal.md`.
+- This skill file is in the `skellyspecs` repo. Read it and each linked file on GitHub, at the commit
+  that [Where to read the spec](../../../exporter-guide/sidecars/where-to-read.md#where-to-read-the-spec)
+  gives. The relative links resolve there. You need no local copy.
+- `pack` writes the new version folders of your own bundles in `intakes/` of skellytracker. Change no
+  other file of skellytracker, and no file of `skellyspecs`.
 - If your agent does not support skills, read this file. Then do its steps in order.
 
 ## Files
 
-| File | Link | Path from the root of an exporter repo |
-|---|---|---|
-| Model addition workflow, "Phase 2" | [phase-2-proposal.md](../../../model-sidecars/model-addition-workflow/phase-2-proposal.md#phase-2-propose-a-spec-change-and-its-implementation) | `../freemocap/skellyspecs/model-sidecars/model-addition-workflow/phase-2-proposal.md` |
-| Hand-over bundles | [hand-over.md](../../../model-sidecars/model-addition-workflow/hand-over.md) | `../freemocap/skellyspecs/model-sidecars/model-addition-workflow/hand-over.md` |
-| Change proposal template | [change-proposal.md](../../../model-sidecars/templates/change-proposal.md) | `../freemocap/skellyspecs/model-sidecars/templates/change-proposal.md` |
-| Changelog, "Considered and deliberately not added" | [changelog.md](../../../model-sidecars/changelog.md#considered-and-deliberately-not-added) | `../freemocap/skellyspecs/model-sidecars/changelog.md` |
-| Section map and validation index | [README.md](../../../model-sidecars/README.md#section-map) | `../freemocap/skellyspecs/model-sidecars/README.md` |
-| skellytracker package code (for part 6) | skellytracker/ (`skellytracker` of skellytracker) | `../freemocap/skellytracker/skellytracker/` |
-| Decision log (for a skellytracker session) | [README.md](../../../model-sidecars/decisions/README.md) | `../freemocap/skellyspecs/model-sidecars/decisions/README.md` |
+| File | Link |
+|---|---|
+| Model addition workflow, "Phase 2" | [phase-2-proposal.md](../../../model-sidecars/model-addition-workflow/phase-2-proposal.md#phase-2-propose-a-spec-change-and-its-implementation) |
+| Hand-over bundles | [hand-over.md](../../../model-sidecars/model-addition-workflow/hand-over.md) |
+| Change proposal template | [change-proposal.md](../../../model-sidecars/templates/change-proposal.md) |
+| Changelog, "Considered and deliberately not added" | [changelog.md](../../../model-sidecars/changelog.md#considered-and-deliberately-not-added) |
+| Section map and validation index | [README.md](../../../model-sidecars/README.md#section-map) |
+| skellytracker package code (for part 6) | skellytracker/ (`skellytracker` of skellytracker) |
+| Decision log (for a skellytracker session) | [README.md](../../../model-sidecars/decisions/README.md) |
 
 ## Inputs
 
@@ -95,10 +90,9 @@ A contributor writes its proposal bundle.
 
 1. Do the steps of
    [Where to read the spec](../../../exporter-guide/sidecars/where-to-read.md#where-to-read-the-spec). Get the
-   commit of the checkout
+   two commits
    ([The commit of the spec text](../../../model-sidecars/model-addition-workflow/reading-the-spec.md#the-commit-of-the-spec-text)).
-2. If a checkout does not exist, or it is not on its branch (`main` for `skellyspecs`, `dom/sidecars-pipelines-jpegs` for skellytracker), stop.
-   Ask the user what to do.
+2. If a commit or an address does not exist, stop. Ask the user what to do.
 3. Find your model in
    [Scope of this revision](../../../model-sidecars/changelog.md#scope-of-this-revision). If it
    is not in the list, say so in part 1. Do not write a scope entry. The model joins the list on
@@ -110,7 +104,7 @@ A contributor writes its proposal bundle.
    [decision log](../../../model-sidecars/decisions/README.md#proposed). Read each entry whose Section cell
    is one of your sections or `none`. Also read each `proposed` entry that the "Authoring
    guidance" or the "Implementer guidance" of your sections cites.
-6. Run `python -B ../freemocap/skellyspecs/tools/intake_bundle.py list --root ../freemocap/skellytracker/intakes`. Choose the form of each
+6. Run `python -B <skellyspecs>/tools/intake_bundle.py list --root <skellytracker>/intakes`. Choose the form of each
    proposal: a new proposal, a contribution or a follow-up
    ([Proposal forms](../../../model-sidecars/model-addition-workflow/hand-over.md#proposal-forms)). If a `proposed` entry covers your
    rows, do not write a competing proposal. Cite the entry in the header and in part 1.
@@ -147,7 +141,7 @@ A contributor writes its proposal bundle.
    | 3 | [3. Reference implementation](../../../model-sidecars/templates/change-proposal.md#3-reference-implementation) | Follow [Imports of other sections](../../../model-sidecars/model-addition-workflow/reference-implementations.md#imports-of-other-sections). Write `reference/<section_module>.py` in the proposal bundle. If no host code exists yet, write the functions from the text of part 2, and write `source commit: none (no host code)` in the note at the top of the file. |
    | 4 | [4. Vectors](../../../model-sidecars/templates/change-proposal.md#4-vectors) | Make the vectors with part 3. Verify the numeric cases against the host implementation. [4. Vectors](../../../model-sidecars/templates/change-proposal.md#4-vectors) gives the cases that the host runs (skellytracker ADR-ESP4). If you cannot, write `unverified: <reason>`. Give each pixel case a tolerance in `compare`. Write the author keys of the cases to `vectors/<section ID>.yaml` in the proposal bundle, in the case form of the template. Then run `fill` of `tools/make_vectors.py` as part 4 of the template gives. It writes `expect` (skellytracker ADR-8DSW). |
    | 5 | [5. Parity evidence](../../../model-sidecars/templates/change-proposal.md#5-parity-evidence) | Follow [Parity](../../../model-sidecars/model-addition-workflow/parity.md#parity). Commit the script. If you cannot run the script or commit it, write `to run` and describe the script. If you do not know the path or the commit of the script, write `unknown (<reason>)`. |
-   | 6 | [6. skellytracker implementation proposal](../../../model-sidecars/templates/change-proposal.md#6-skellytracker-implementation-proposal) | Read the package code in the checkout. If a call site is not known, write `for the implementer`. |
+   | 6 | [6. skellytracker implementation proposal](../../../model-sidecars/templates/change-proposal.md#6-skellytracker-implementation-proposal) | Read the package code at the skellytracker commit. If a call site is not known, write `for the implementer`. |
    | 7 | [7. Exporter impact](../../../model-sidecars/templates/change-proposal.md#7-exporter-impact) | List each affected sidecar group: owner repo, inventory key or model, and change. |
    | 8 | [8. Alternatives considered](../../../model-sidecars/templates/change-proposal.md#8-alternatives-considered) | Include the near-miss and the reason to reject it. |
 
@@ -343,7 +337,8 @@ until the record is current.
 
 | Condition | Action |
 |---|---|
-| A checkout does not exist, or it is not on its branch (`main` for `skellyspecs`, `dom/sidecars-pipelines-jpegs` for skellytracker) (exporter repo). | Stop. Ask the user what to do. |
+| A commit or an address does not exist (exporter repo). | Stop. Ask the user what to do. |
+| You come to your first hand-over command: `list`, `fill`, `pack` or `batch` (exporter repo). | Stop. Ask the user for the two folders ([Paths and words](../../../model-sidecars/model-addition-workflow/README.md#paths-and-words)). |
 | You packed the proposal bundles (exporter repo). | Stop. Report to the user. |
 | A proposal bundle has a missing part or a `verify` finding (skellytracker). | Write the response `needs-contributor`. Do not write the part yourself. |
 | You wrote the `proposed` entry (skellytracker). | Stop. The user accepts or rejects the proposal. A met [conditional acceptance](../../../model-sidecars/model-addition-workflow/hand-over.md#conditional-acceptance) is the acceptance of the user. |

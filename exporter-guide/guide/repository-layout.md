@@ -40,10 +40,10 @@ in your decision log.
 - **The upstream library stays in the export environment.** Only the adapter and the parity script
   import it.
 - **skellytracker.** Import only the public calls of the package that the folder rows of
-  `../freemocap/skellytracker/skellytracker/AGENTS.md` name. Do not import a private module (a name
-  that starts with `_`). Do not import a file of `tools/` or `specs/` of the checkout: run the
+  `skellytracker/AGENTS.md` of skellytracker name. Do not import a private module (a name
+  that starts with `_`). Do not import a file of `tools/` or `specs/` of skellytracker: run the
   tools as commands ([Commands](../features/sidecars.md#commands)).
-- **A change of skellytracker.** You never change the checkout. From the 2.0.0 pre-release, a
+- **A change of skellytracker.** You never change its repository. From the 2.0.0 pre-release, a
   needed change of the package code is `skellytracker.patch` in a proposal bundle
   ([Patches](../../model-sidecars/model-addition-workflow/hand-over.md#patches)). Before the
   pre-release, stop and ask the user.

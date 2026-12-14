@@ -17,9 +17,7 @@ task. Delete an item when its work is done. The PR that closes an item records t
     - a second YAML file under `model-sidecars/examples/` that is not a sidecar.
   - The exporter guide ([ADR-NRH7](entries/NRH7-import-of-the-exporter-guide.md)): the pages of the
     guide, of the model addition workflow and of the skills give the paths of the spec folders, the
-    guide and the skills in the checkout `../freemocap/skellyspecs`. The checkout steps and the
-    tool command lines name the two checkouts
-    ([ADR-71ZK](entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md)). The two
+    guide and the skills on GitHub ([ADR-7MDK](entries/7MDK-exporters-read-and-install-from-github.md)). The two
     templates have the two commit fields of [ADR-TS5F](entries/TS5F-two-commit-fields-skellyspecs-and-skellytracker.md).
     The final report, the end gate and the graph review template of the guide have them too. The
     block for the exporter `AGENTS.md` has only the `skellyspecs` commit
@@ -41,6 +39,14 @@ task. Delete an item when its work is done. The PR that closes an item records t
     proposal that is not landed, and it records `no vectors`. Example: version 6 of
     `model-rtmw-wholebody133` for `post.keypoint.score_map`
     ([ADR-F067](../model-sidecars/decisions/entries/F067-simcc-score-map.md)).
+- **The intake with GitHub issues and PRs** ([ADR-7MDK](entries/7MDK-exporters-read-and-install-from-github.md) item 6).
+  A spec change starts as an issue and lands with a PR. A new model comes with a PR. It replaces
+  `intakes/`, the bundles and the commands `list`, `fill`, `pack` and `batch` of an exporter. It needs a
+  decision entry here and one in skellytracker.
+- **skellytracker after [ADR-7MDK](entries/7MDK-exporters-read-and-install-from-github.md)**. Its
+  `AGENTS.md` still gives the command lines and the rule for the checkout `../freemocap/skellytracker`.
+  Its entry ADR-G682 item 3 gives the path source. skellytracker changes them in its own task, and it
+  moves its pin of this repository.
 - **The standard parity image set** ([ADR-Z6JT](entries/Z6JT-standard-parity-image-set.md)).
   - A set of frames that freemocap records replaces the COCO images.
 - **File format versions** ([ADR-YA05](entries/YA05-skellyspecs-owns-each-file-format-version.md)).

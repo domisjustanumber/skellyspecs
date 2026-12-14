@@ -9,8 +9,8 @@ templates name it (skellytracker ADR-ESP4).
 
 ## Location
 
-- The folder is `intakes/` at the root of the skellytracker checkout. From an exporter root, it is
-  `../freemocap/skellytracker/intakes/`.
+- The folder is `intakes/` at the root of the skellytracker checkout. In a command line, it is
+  `<skellytracker>/intakes/` ([Paths and words](README.md#paths-and-words)).
 - Git ignores `intakes/`. Do not commit it. Do not link it from a tracked file.
 - A tracked file can give a bundle ID as provenance text, for example in the `bundle` key of
   `model-sidecars/inventory.yaml`. It never gives a path or a link into `intakes/`. Only the
@@ -151,7 +151,7 @@ name: <slug or model_id>
 contributor: <repo name, lower case>
 version: 2                # equals the v<k> folder
 source_commit: <40 hex> | "none (no git repo)"
-spec_commit: <40 hex>     # the checkout HEAD that the contributor read
+spec_commit: <40 hex>     # the skellyspecs commit that the contributor read
 spec_version: <X.Y.Z>     # the target version that the contributor read; pack writes it
 created: YYYY-MM-DD       # the date of version 1; pack keeps it in each later version
 sections: [<section ID>]  # model: each section that the model uses; proposal: each changed section
@@ -286,11 +286,11 @@ A `pipeline` bundle gives one pipeline file of the [pipeline spec](../../tracker
    `files`, `version`, `created` and `spec_version`. Its `external` items have no `sha256`. Put
    no `@` in its file name: the private-data scan of `pack` reads a name such as
    `<bundle ID>.fields.json` in a text file as an email address.
-3. Run `pack` from your repo root, in the environment of the `skellyspecs` checkout
+3. Run `pack` from your repo root, in the environment of the folder `<skellyspecs>`
    ([ADR-7QDA](../decisions/entries/7QDA-pack-runs-in-the-checkout-environment.md)):
 
    ```sh
-   uv run --project ../freemocap/skellyspecs --group specs --no-sync python -B ../freemocap/skellyspecs/tools/intake_bundle.py pack --from <payload folder> --fields <fields file> --root ../freemocap/skellytracker/intakes
+   uv run --project <skellyspecs> --group specs --no-sync python -B <skellyspecs>/tools/intake_bundle.py pack --from <payload folder> --fields <fields file> --root <skellytracker>/intakes
    ```
 
    `pack` checks the keys and the values, scans each text file for private data (it reads
@@ -305,7 +305,7 @@ A `pipeline` bundle gives one pipeline file of the [pipeline spec](../../tracker
    files from the real paths, runs `verify` on the result and writes nothing:
 
    ```sh
-   uv run --project ../freemocap/skellyspecs --group specs --no-sync python -B ../freemocap/skellyspecs/tools/intake_bundle.py pack --dry-run --from <payload folder> --fields <fields file> --root ../freemocap/skellytracker/intakes
+   uv run --project <skellyspecs> --group specs --no-sync python -B <skellyspecs>/tools/intake_bundle.py pack --dry-run --from <payload folder> --fields <fields file> --root <skellytracker>/intakes
    ```
 
 4. Stop. Tell the user the bundle ID and the version.
@@ -336,7 +336,7 @@ version folder. `pack --dry-run` writes no file in the checkout.
 Before you write a proposal, run `list`:
 
 ```sh
-python -B ../freemocap/skellyspecs/tools/intake_bundle.py list --root ../freemocap/skellytracker/intakes
+python -B <skellyspecs>/tools/intake_bundle.py list --root <skellytracker>/intakes
 ```
 
 It gives each bundle, its current version, its `spec_version`, its state, the bundles that name it,

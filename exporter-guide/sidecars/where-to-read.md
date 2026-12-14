@@ -1,26 +1,31 @@
 # Where to read the spec
 
-These steps apply in an exporter repo. They check the `skellyspecs` checkout and the skellytracker
-checkout before each sidecar task.
+These steps apply in an exporter repo. Do them before each sidecar task. You need no local copy of
+`skellyspecs` or skellytracker ([ADR-7MDK](../../decisions/entries/7MDK-exporters-read-and-install-from-github.md)).
 
-- Read the sidecar spec, the templates and the skills in the `skellyspecs` checkout
-  `../freemocap/skellyspecs`. Read it only.
-- The `skellyspecs` checkout must be on the branch `main`.
-  Examine the branch: `git -C ../freemocap/skellyspecs branch --show-current`.
-- The skellytracker checkout `../freemocap/skellytracker` must be on the branch
-  `dom/sidecars-pipelines-jpegs` ("The branch" in
-  `../freemocap/skellyspecs/model-sidecars/model-addition-workflow/reading-the-spec.md`). Examine
-  the branch: `git -C ../freemocap/skellytracker branch --show-current`.
-- If a command gives a different branch, stop. Do not change the branch. Tell the user the name of
-  the branch, and ask what to do.
-- Read the files as normal files. Then the relative links in the spec and in the skills resolve.
-- If the folder `../freemocap/skellyspecs` or `../freemocap/skellytracker` does not exist, stop. Ask
-  the user which folder to read. Then read only that folder, and write its path in the header of the
-  intake or the proposal.
-- Get the commit of the spec text that you read ("The commit of the spec text" in
-  `../freemocap/skellyspecs/model-sidecars/model-addition-workflow/reading-the-spec.md`).
-- Never edit a file in `skellyspecs` or in skellytracker.
-- Never commit to `skellyspecs` or to skellytracker. Never change the branch of a checkout.
+| Repository | Branch | Use |
+|---|---|---|
+| [`skellyspecs`](https://github.com/domisjustanumber/skellyspecs) | `main` | Read the spec, this guide, the workflow, the templates and the skills. |
+| [skellytracker](https://github.com/domisjustanumber/skellytracker) | `dom/sidecars-pipelines-jpegs` ([The branch](../../model-sidecars/model-addition-workflow/reading-the-spec.md#the-branch)) | Install the package. Read the package code. |
+
+1. **The skellytracker commit.** Use the commit of your pass
+   ([Run the skellytracker tools](README.md#run-the-skellytracker-tools)). Before your first pass,
+   take the newest commit of the branch:
+   `git ls-remote https://github.com/domisjustanumber/skellytracker refs/heads/dom/sidecars-pipelines-jpegs`.
+2. **The `skellyspecs` commit.** skellytracker pins it. It is the `commit` of `[skellyspecs_pin]` in
+   `https://raw.githubusercontent.com/domisjustanumber/skellytracker/<skellytracker commit>/kit.toml`.
+   Before you read another commit, do the comparison of "One pin for a pass" in
+   [Run the skellytracker tools](README.md#run-the-skellytracker-tools).
+3. **Read at the commit.** Do not read the spec at a branch. A branch moves during your work. The
+   page of a file is `https://github.com/domisjustanumber/skellyspecs/blob/<commit>/<path>`.
+   The relative links resolve there. The plain text of a file is
+   `https://raw.githubusercontent.com/domisjustanumber/skellyspecs/<commit>/<path>`. The addresses of
+   skellytracker have the same form.
+4. Write the two commits in the header of the intake or the proposal
+   ([The commit of the spec text](../../model-sidecars/model-addition-workflow/reading-the-spec.md#the-commit-of-the-spec-text)).
+
+**Stop** and ask the user when an address or a commit does not exist. Do not use a local copy in its
+place. Never push to `skellyspecs` or to skellytracker.
 
 ## Files, path bases and links
 

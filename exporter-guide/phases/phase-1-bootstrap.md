@@ -4,7 +4,7 @@ Do this phase first. It makes the repository, the agent files, the decision log,
 checks and the toolchain that phase 2 needs. It installs no upstream library, no execution-provider
 pack, no dataset and no scorer.
 
-Inputs: the skellytracker checkout `../freemocap/skellytracker`, the bootstrap kit on GitHub
+Inputs: `skellyspecs`, skellytracker and the bootstrap kit on GitHub
 (folder `repo-kit/`, kit version 1.0.0-alpha.0 or later), and the answers of the user.
 
 Outputs: a repository on its branch with the kit files, a decision log with its first entries, a
@@ -15,11 +15,9 @@ Outputs: a repository on its branch with the kit files, a decision log with its 
 1. **Read.** Read the [README](../README.md) of the guide,
    [Role, sources and limits](../guide/role-and-limits.md), [The phases](README.md) and this page.
    Make the progress file ([Record your progress](README.md#record-your-progress)).
-2. **Check the checkout.** Do the steps of
-   [Where to read the spec](../sidecars/where-to-read.md#where-to-read-the-spec). Get the commit of
-   the checkout
-   ([The commit of the spec text](../../model-sidecars/model-addition-workflow/reading-the-spec.md#the-commit-of-the-spec-text)).
-   **Stop** if a checkout does not exist or is not on its branch.
+2. **The two commits.** Do the steps of
+   [Where to read the spec](../sidecars/where-to-read.md#where-to-read-the-spec). They give
+   the skellytracker commit and the `skellyspecs` commit. **Stop** if one of them does not exist.
 3. **Repository and branch.** The user names the repository and the branch.
    - For a new repository, the user makes it. Do not make a remote repository yourself.
    - For a rebuild, make a new branch with no history: `git switch --orphan <branch>`. Do not read
@@ -94,12 +92,13 @@ Outputs: a repository on its branch with the kit files, a decision log with its 
    procedure into it. Replace `<version>`: `0.1.0` for a new exporter, or for a rebuild a version
    above the last release ([A rebuild](#a-rebuild)). Then:
    1. Resolve each version with an exact pin (`==`). Take each package that skellytracker also
-      uses at its version in `../freemocap/skellytracker/uv.lock`.
-   2. Run `uv sync`. Track `uv.lock`. The CI runner has no skellytracker checkout, so the kit CI
-      syncs with `--frozen` from the lock
+      uses at its version in
+      `https://raw.githubusercontent.com/domisjustanumber/skellytracker/<skellytracker commit>/uv.lock`.
+   2. Run `uv sync`. Track `uv.lock`. The kit CI syncs with `--frozen` from the
+      lock
       ([ADR-FY1A](../decisions/entries/FY1A-track-uv-lock-and-check-ci-after-each-push.md)).
-   3. Run `git -C ../freemocap/skellytracker status --porcelain`. **Stop** if it lists a file that
-      the sync wrote.
+   3. Find `skellytracker` in `uv.lock`. **Stop** if its `source` does not give the skellytracker
+      commit of step 2.
    4. Run `uv run python -c "import skellytracker"`. **Stop** if the import fails.
    5. Run each check of the kit procedure. Each check must pass. Leave out a check of a unit that
       the user skipped, for example `check_other_systems.py`.
@@ -123,7 +122,7 @@ A rebuild builds an exporter again on a new branch with no history
   into the new log, and do not change an ID.
 - **Sizes.** Compare the scope with the sizes of each package sidecar of the family and with each
   size that a built-in pipeline pins (the pipeline files in
-  `../freemocap/skellytracker/skellytracker/core/model_zoo/pipelines/`). A landing removes each size
+  `skellytracker/core/model_zoo/pipelines/` of skellytracker). A landing removes each size
   that the new bundle does not have. A pinned size leaves only by a ruling of the user.
 - **Version.** The user gives the last released version of the exporter. The new `version` is above
   it. For a reference with no version, a host takes the newest `source.version` of the key in the
@@ -142,9 +141,9 @@ Phase 2 starts only when each statement is true:
 - The user approved the scope and the skipped units, and answered each kit question.
 - The placeholder search of the kit procedure finds nothing.
 - Each check of the kit procedure passes, without the checks of the skipped units.
-- `pyproject.toml` has `requires-python = "==3.13.18"`, skellytracker from the local checkout, an
-  exact pin for each dependency, and no `onnxruntime*` dependency.
-- `import skellytracker` works in the exporter environment, and the checkout has no new file.
+- `pyproject.toml` has `requires-python = "==3.13.18"`, skellytracker from GitHub at a full
+  commit SHA, an exact pin for each dependency, and no `onnxruntime*` dependency.
+- `import skellytracker` works in the exporter environment.
 - The decision log has the entries of phase 1, and the log check passes.
 
 ## Done when

@@ -10,15 +10,14 @@ and their rules. This page gives only the exporter additions. For each other rul
    section of `AGENTS.md`.
 3. After that section, copy the fenced block of
    [The block for the exporter `AGENTS.md`](../sidecars/README.md#the-block-for-the-exporter-agentsmd)
-   without change. Replace only `<commit>` in its source line with the commit of the `skellyspecs`
-   checkout.
+   without change. Replace only `<commit>` in its source line with the `skellyspecs`
+   commit that you read.
 4. Do not copy the "Sidecars" section of the sidecar part, and do not add links to the block. The
    block names each file by its path from the root of the exporter.
-5. At the start of each session, compare the block in your `AGENTS.md` with the block in the
-   `skellyspecs` checkout. If the block in that checkout changed, copy it again, with the new
-   commit. Commit the change by itself.
+5. At the start of each session, compare the block in your `AGENTS.md` with the block at the
+   `skellyspecs` commit of your pass. If the block changed, copy it again, with the new commit. Commit the change by itself.
 6. Do not copy a skill of skellytracker into the exporter. The block names the skills
-   `author-sidecar` and `propose-sidecar-change` by their paths in the `skellyspecs` checkout.
+   `author-sidecar` and `propose-sidecar-change` by their paths in `skellyspecs`.
 7. Keep `AGENTS.md` short. A procedure goes in this guide or in a kit skill, not in `AGENTS.md`.
    The skills of the kit are in `.agents/skills/`.
 
@@ -41,7 +40,7 @@ The kit gives the log in `decisions/`, its rules, its first entry and the check
 |---|---|
 | 1, step 4 | The scope: the families, sizes, precisions, the upstream library and the target EP keys. |
 | 1, step 5 | The kit version and the kit commit, the skipped units, and the answers of the user to the kit questions. |
-| 1, step 7 | The dependency on skellytracker (the path source and the checkout commit), and the folder names of the repository. |
+| 1, step 7 | The dependency on skellytracker (the GitHub source and its commit), and the folder names of the repository. |
 | 2, step 1 | The source of each family ([Source of a family](environment.md#source-of-a-family)), and the environments with their versions. |
 | 2, step 4 | Each graph change that the user decided ([Graph review](graph-review.md#procedure)). |
 | 2, step 5 | The fp16 conversion, and each cause of an export that is not deterministic. |
@@ -51,6 +50,6 @@ The kit gives the log in `decisions/`, its rules, its first entry and the check
 
 ## Done when
 
-- `AGENTS.md` has the project rules and the block, with the commit of the `skellyspecs` checkout.
+- `AGENTS.md` has the project rules and the block, with its `skellyspecs` commit.
 - Each entry of the table above that applies exists, and `uv run python tools/check_decision_log.py`
   passes.

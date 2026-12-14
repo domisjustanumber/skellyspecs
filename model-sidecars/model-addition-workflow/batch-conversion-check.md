@@ -9,10 +9,11 @@ value of `batch_conversion` in the manifest ([Manifest](hand-over.md#manifest)).
 
 ## Run the tool
 
-Run `batch` from your repo root, in the skellytracker environment of the checkout:
+Run `batch` from your repo root, in the environment of the folder `<skellytracker>` that the user
+gives ([Paths and words](README.md#paths-and-words)):
 
 ```sh
-uv run --project ../freemocap/skellytracker --no-sync python -B ../freemocap/skellytracker/skellytracker/tests/repo_tools/intake_gate.py batch --fields <fields file> --out <payload folder>/batch
+uv run --project <skellytracker> --no-sync python -B <skellytracker>/skellytracker/tests/repo_tools/intake_gate.py batch --fields <fields file> --out <payload folder>/batch
 ```
 
 - skellytracker pins `onnxruntime` 1.30 as a base dependency. On onnxruntime 1.27 for CPU, two runs of one fp16
@@ -20,18 +21,18 @@ uv run --project ../freemocap/skellytracker --no-sync python -B ../freemocap/ske
   (skellytracker ADR-4KW6). A later test on a new 1.27
   environment did not repeat this (skellytracker ADR-N6E8).
 
-- The user syncs the checkout one time: `uv sync --all-extras` in `../freemocap/skellytracker`.
-  If the import of skellytracker fails, stop. Ask the user to sync the checkout.
-- The command writes no file in the checkout. `--no-sync` stops uv from writing `uv.lock` and
+- The user syncs the folder one time: `uv sync --all-extras` in `<skellytracker>`.
+  If the import of skellytracker fails, stop. Ask the user to sync the folder.
+- The command writes no file in the folder. `--no-sync` stops uv from writing `uv.lock` and
   `.venv`. `-B` stops the `__pycache__` files.
 - A relative path in the arguments starts at the current folder. An `external` path starts at the
   skellytracker root, as in the manifest.
-- `batch` refuses to run in an environment that is not the `.venv` of the checkout. The reason: uv
+- `batch` refuses to run in an environment that is not the `.venv` of the folder. The reason: uv
   runs a command with a wrong `--project` path in another environment, with only a warning.
 - Do not set `UV_PROJECT_ENVIRONMENT`. Do not add `--active`.
-- Until the 2.0.0 pre-release is published, take skellytracker only as a path source to the local
-  checkout. Then pin that release
-  (skellytracker ADR-G682 item 3).
+- Until the 2.0.0 pre-release is published, install skellytracker in your own environment only
+  from GitHub, at one full commit SHA. Then pin that release
+  ([ADR-7MDK](../../decisions/entries/7MDK-exporters-read-and-install-from-github.md)).
 
 ## Inputs
 

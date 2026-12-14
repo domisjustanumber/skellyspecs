@@ -8,7 +8,7 @@ a rule: it links the page that states it.
 
 | Phase | Page | Needs | Gate |
 |---|---|---|---|
-| 1. Bootstrap | [Phase 1: bootstrap](phase-1-bootstrap.md) | The skellytracker checkout, the bootstrap kit, the user | [Gate 1](phase-1-bootstrap.md#gate-1) |
+| 1. Bootstrap | [Phase 1: bootstrap](phase-1-bootstrap.md) | `skellyspecs`, skellytracker and the bootstrap kit on GitHub, the user | [Gate 1](phase-1-bootstrap.md#gate-1) |
 | 2a. Export | [Phase 2: export](phase-2-export.md) | Gate 1, the upstream library on Python 3.13 | The user decided the graph review of each family |
 | 2b. Sidecar and hand-over | [Phase 2: sidecar and hand-over](phase-2-sidecar-and-hand-over.md) | The final ONNX files of phase 2a | [End gate](phase-2-sidecar-and-hand-over.md#end-gate) |
 | 3. Accuracy and benchmarks | not written | — | — |
@@ -22,7 +22,7 @@ a rule: it links the page that states it.
 
 The skellytracker 2.0.0 pre-release is not published today. Phases 1 and 2 do not wait for it:
 
-- Until it is published, the exporter takes skellytracker from the local checkout
+- Until it is published, the exporter takes skellytracker from GitHub, at one commit
   ([Run the skellytracker tools](../sidecars/README.md#run-the-skellytracker-tools)).
 - When it is published, change the dependency to the exact pin of the release, sync again and run
   the checks of phase 1 again. Then each workflow rule with the marker "From the 2.0.0 pre-release"
