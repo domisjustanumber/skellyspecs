@@ -30,7 +30,7 @@ contributor.
 
 - This skill file is in the `skellyspecs` repo. Read it, read-only, in the `skellyspecs` checkout
   `../freemocap/skellyspecs`. From the root of an exporter repo, the path of this file is
-  `../freemocap/skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md`.
+  `../freemocap/skellyspecs/.agents/skills/propose-sidecar-change/SKILL.md`.
 - Read the files of that checkout as normal files. Do not edit them. In the skellytracker checkout
   `../freemocap/skellytracker`, `pack` writes the new version folders of your own bundles in
   `intakes/`. Change no other file there. Do not commit to `skellyspecs` or to skellytracker. Do

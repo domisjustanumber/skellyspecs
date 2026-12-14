@@ -31,6 +31,7 @@ def test_repository_has_no_private_data() -> None:
         "/ho" + "me/" + USER + "/repo",
         "/ho" + "me/" + "user" + "name/repo",
         "/Us" + "ers/" + USER.title() + "/repo",
+        "/Us" + "ers/" + USER.lower() + "/repo",
     ],
 )
 def test_user_paths_are_reported(text: str) -> None:
@@ -44,6 +45,7 @@ def test_user_paths_are_reported(text: str) -> None:
         "/ho" + "me/$USER/repo",
         '"path": "/ho' + 'me/user/recordings"',
         "C:" + "\\Users\\%USERNAME%",
+        "/Us" + "ers/Shared/recordings",
         "../other-repo/notes",
     ],
 )

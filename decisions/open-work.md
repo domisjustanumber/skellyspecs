@@ -65,3 +65,10 @@ task. Delete an item when its work is done. The PR that closes an item records t
 - **The specs of the planned formats** ([ADR-3P3G](entries/3P3G-formats-with-no-spec-yet.md)):
   the skelly asset, the package catalog and the build identity of the addon, the tensor manifest
   and the STL object definition. Each spec is a task of its own.
+- **Kit 1.0.0** ([ADR-T2EZ](entries/T2EZ-kit-1-0-0-skills-in-agents-skills-and-the-skipped-units.md)).
+  - The block `tests` of `AGENTS.md` says that a test harness blocks each network request. The tests
+    of this repository have no such harness.
+  - The texts name skills of skellytracker in `.claude/skills/`. Change each path to
+    `.agents/skills/` when skellytracker moves its skills on its pushed branch.
+  - skellytracker links to the skills of this repository in `../skellyspecs/.claude/skills/`. It
+    changes these links to `.agents/skills/` in the commit that moves its pin past ADR-T2EZ.

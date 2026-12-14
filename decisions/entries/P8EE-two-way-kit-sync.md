@@ -24,10 +24,10 @@
    - the content of a plan includes its sections, its item numbers and its local PR labels
      ([section 6](../../AGENTS.md#6-git-rules));
    - the fifth edit `rename`
-     ([Rules](../../.claude/skills/change-decision-log/SKILL.md#rules) of the skill, ADR-YYP7 item 5).
+     ([Rules](../../.agents/skills/change-decision-log/SKILL.md#rules) of the skill, ADR-YYP7 item 5).
 5. **Where the rules are.** The [Rules](../README.md#rules) of the index keep the rules for
    reading a log. The rules for a change to a log are in the skill
-   [`change-decision-log`](../../.claude/skills/change-decision-log/SKILL.md#rules). The list of
+   [`change-decision-log`](../../.agents/skills/change-decision-log/SKILL.md#rules). The list of
    the absorb documents of [ADR-HH7B](HH7B-absorb-documents-and-clean-up-timing.md) is the value
    `NORMATIVE_DOCS`. A status link to the old place of a rule gets a link repair.
 6. **Evidence table.** Each log has an `evidence.md` with the Evidence table. The Active table
@@ -61,3 +61,5 @@
 ## Open work
 
 See [open-work.md](../open-work.md).
+
+_Edited 2026-12-14 (this PR): link repair._

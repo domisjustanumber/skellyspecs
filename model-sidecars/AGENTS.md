@@ -22,7 +22,7 @@ root log (skellytracker ADR-GN3D).
 - Make a spec change in the section file that owns the rule. The `id` in the front matter is the
   section ID. The rule IDs of the section are `V-<id>-<n>`. When you move or reword a section, keep
   its section ID and its rule IDs
-  ([Rule IDs and section IDs](../.claude/skills/change-sidecar-spec/spec-edit-rules.md#rule-ids-and-section-ids);
+  ([Rule IDs and section IDs](../.agents/skills/change-sidecar-spec/spec-edit-rules.md#rule-ids-and-section-ids);
   skellytracker ADR-8DSW).
 - The sidecar spec and the pipeline spec must use one name for each concept. Do not add an alias
   for an old name (skellytracker ADR-88WQ).
@@ -31,7 +31,7 @@ root log (skellytracker ADR-GN3D).
   ``- Row N: `<fingerprint>`.`` line under the open target in [Revisions](changelog.md#revisions).
 - Stop on a gap. If a model property does not map exactly to a spec section, do not approximate it.
   A near-miss is a gap. Then follow
-  [`propose-sidecar-change`](../.claude/skills/propose-sidecar-change/SKILL.md).
+  [`propose-sidecar-change`](../.agents/skills/propose-sidecar-change/SKILL.md).
 - Put one kind of change in each PR.
   The kinds are: content (a change of normative meaning), move, rewording, and non-spec (decision
   log, agent files, tools, test vectors, guidance, CI, test fixes).

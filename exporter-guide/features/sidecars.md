@@ -20,7 +20,7 @@ decode, exactly as the sidecar declares. The parity run uses it.
   (skellytracker ADR-6J8E item 1).
   The pre-release is not published today.
 - The exporter writes no host code for a spec section. Thus the list of step 7 of the skill
-  [`author-sidecar`](../../.claude/skills/author-sidecar/SKILL.md#procedure) is empty. Write
+  [`author-sidecar`](../../.agents/skills/author-sidecar/SKILL.md#procedure) is empty. Write
   that in the intake.
 - Use only the new spec code of the package: the factory `create_detector` of
   `skellytracker.core.detectors`, the generic detectors of `skellytracker/core/detectors/generic/`

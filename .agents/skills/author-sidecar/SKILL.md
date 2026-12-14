@@ -25,7 +25,7 @@ follow the workflow or the guide. The spec is normative.
   ([Paths and words](../../../model-sidecars/model-addition-workflow/README.md#paths-and-words)).
 - This skill file is in the `skellyspecs` repo. Read it, read-only, in the `skellyspecs` checkout
   `../freemocap/skellyspecs`. From the root of an exporter repo, the path of this file is
-  `../freemocap/skellyspecs/.claude/skills/author-sidecar/SKILL.md`.
+  `../freemocap/skellyspecs/.agents/skills/author-sidecar/SKILL.md`.
 - Read the files of that checkout as normal files. Do not edit them. Do not commit to `skellyspecs`
   or to skellytracker. Do not change the branch of a checkout.
 - A relative link in this file starts at the folder of this file. In that checkout, the link
@@ -41,7 +41,7 @@ follow the workflow or the guide. The spec is normative.
 | Model intake template | [model-intake.md](../../../model-sidecars/templates/model-intake.md) | `../freemocap/skellyspecs/model-sidecars/templates/model-intake.md` |
 | Section map | [README.md](../../../model-sidecars/README.md#section-map) | `../freemocap/skellyspecs/model-sidecars/README.md` |
 | The model addition workflow | [README.md](../../../model-sidecars/model-addition-workflow/README.md#model-addition-workflow) | `../freemocap/skellyspecs/model-sidecars/model-addition-workflow/README.md` |
-| The skill for phase 2 | [propose-sidecar-change](../propose-sidecar-change/SKILL.md) | `../freemocap/skellyspecs/.claude/skills/propose-sidecar-change/SKILL.md` |
+| The skill for phase 2 | [propose-sidecar-change](../propose-sidecar-change/SKILL.md) | `../freemocap/skellyspecs/.agents/skills/propose-sidecar-change/SKILL.md` |
 
 ## Inputs
 

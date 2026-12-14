@@ -10,6 +10,6 @@ The files are informative. A proposal is not normative until a content commit la
 section files. Each record has one decision entry `<id>-<slug>.md` in the
 [spec log](../decisions/README.md). The status of that entry is the state of the proposal
 ([States](../model-addition-workflow/hand-over.md#states)). The skill
-[`propose-sidecar-change`](../../.claude/skills/propose-sidecar-change/SKILL.md) records a
-proposal. The skill [`change-sidecar-spec`](../../.claude/skills/change-sidecar-spec/SKILL.md)
+[`propose-sidecar-change`](../../.agents/skills/propose-sidecar-change/SKILL.md) records a
+proposal. The skill [`change-sidecar-spec`](../../.agents/skills/change-sidecar-spec/SKILL.md)
 lands it.
