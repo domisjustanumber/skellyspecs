@@ -11,6 +11,7 @@ the reason for a decision. The [index](README.md) has the Active and Proposed en
 
 | # | Decision | Status |
 |---|----------|--------|
+| [35EN](entries/35EN-skellyspecs-has-no-version-of-its-own.md) | skellyspecs has no version of its own; a code repository pins a full commit SHA, not a tag; replaces item 14 of YA05 | absorbed into [README.md](../README.md#file-format-versions-normative) |
 | [CD4G](entries/CD4G-spec-first-and-repository-rules.md) | Spec first with two review gates; normative documents; IDs; golden files; licenses; commits to main until v2.0.0 | superseded by 5PP8 |
 | [5PP8](entries/5PP8-whole-recording-scope.md) | The format describes a whole synchronised recording; headers authoritative; a derived recording manifest; spec first; repository rules | superseded by 25VV |
 | [25VV](entries/25VV-whole-recording-scope-names.md) | The format describes a whole synchronised recording; headers authoritative; derived manifest; spec fixes only its own names; repo rules | superseded by 41VF |

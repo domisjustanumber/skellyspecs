@@ -50,7 +50,10 @@ from skellyspecs. It does not set a format version
   in `formats.toml`.
 - **Changelog.** Each spec has a changelog with one heading for each version. `changelog` of
   `formats.toml` names it. Each field and each rule of a spec gives the version that added it.
-- **Code repositories.** A code repository pins an exact tag of skellyspecs, with no range. It
+- **No version of skellyspecs.** skellyspecs has no version of its own, and it makes no release of
+  itself. A tag `<format>/vX.Y.Z` marks the release of one format version
+  ([ADR-35EN](decisions/entries/35EN-skellyspecs-has-no-version-of-its-own.md)).
+- **Code repositories.** A code repository pins a full commit SHA of skellyspecs, not a tag. It
   declares, in `[tool.skellyspecs]` of its `pyproject.toml`, the version that it writes and the
   majors that it reads, for each format. Its tests check the declaration against `formats.toml` of
   the pinned commit. The release CI of freemocap makes the table of what each program of the release
