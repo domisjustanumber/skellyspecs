@@ -16,9 +16,6 @@ These entries are `accepted`.
 
 | # | Decision | Status |
 |---|----------|--------|
-| [E4S8](entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md) | Format 1.13.0: the platform, codec and USB controller items, the OS key, the GPU driver stack and the recording disk | accepted |
-| [P5TB](entries/P5TB-format-1-13-0-failure-facts.md) | Format 1.13.0: failure facts from one word list | accepted |
-| [8Q3X](entries/8Q3X-failure-text-templates-and-the-ste-check.md) | Failure descriptions from templates of each package, with a plain STE check | accepted |
 
 ### Proposed
 

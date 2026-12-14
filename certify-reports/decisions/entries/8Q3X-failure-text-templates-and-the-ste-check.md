@@ -1,6 +1,6 @@
 # 8Q3X — Failure descriptions from templates of each package, with a plain STE check
 
-**Status:** accepted, 2026-12-14 (user; "Yes, require it" on the certification design, and answers
+**Status:** absorbed into [`report-format.md` 5.10](../../report-format.md#510-failure-descriptions), [`failure-text.md` 1](../../failure-text.md#1-who-owns-what), [2](../../failure-text.md#2-the-template-file), [4](../../failure-text.md#4-placeholders), [5](../../failure-text.md#5-text-rules), [6](../../failure-text.md#6-the-checker), 2026-12-14 (#2). Accepted 2026-12-14 (user; "Yes, require it" on the certification design, and answers
 Q2, Q11 and Q12 of the task "Add the certification report format changes to skellyspecs").
 
 ## Decision
