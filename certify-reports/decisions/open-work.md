@@ -152,6 +152,26 @@ closes an item records the result. The open work of the relay stays in skellycer
   After the app or a package process ends early, write the report from the stages that finished,
   with `interrupted` ([2.5](../report-format.md#25-runtime-rules)).
 - **The passive record: wait for the owner (ADR-M8E0).** The design waits for the answers of the owner to round 2 (Q15 to Q24). Nothing of it is in [`report-format.md`](../report-format.md) yet. Read [ADR-M8E0](entries/M8E0-passive-record-design.md).
+- **Each package: write the new fields of format 1.13.0 ([ADR-E4S8](entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md)).**
+  Each package writes `host.os.key` with the rule of [3.10](../report-format.md#310-the-os-key),
+  `os.distro` and `driver_stack` ([3.3](../report-format.md#33-host)). skellytracker writes the
+  `codec` items that decode, beside `gpu-jpeg`. skellycam writes the `codec` items that encode,
+  `source` on each camera item and the `usb-controller` items. freemocap writes the `platform`
+  item, `recording_disk`, the line `- Recording disk:` and the new rows of the component table
+  ([4.2](../report-format.md#42-layout)). Each writes `skellycertify.report/1.13.0-alpha.2`.
+- **Each package: failure facts and a template file ([ADR-P5TB](entries/P5TB-format-1-13-0-failure-facts.md), [ADR-8Q3X](entries/8Q3X-failure-text-templates-and-the-ste-check.md)).**
+  Each package writes `facts` on a check that fails, with the names of
+  [5.9](../report-format.md#59-failure-facts), and moves those facts out of `numbers`. It adds
+  `failure_facts` to the entries of its list of check names, and tests them. It writes
+  `certify-templates.toml` ([failure-text.md](../failure-text.md)) with an entry for each of its
+  reason codes, and its CI runs `tools/check_certify_templates.py` with the codes that its code can
+  write.
+- **The relay: check the new fields of 1.13.0 ([ADR-E4S8](entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md), [ADR-P5TB](entries/P5TB-format-1-13-0-failure-facts.md)).**
+  skellycertify checks the form of `os.key`, `driver_stack` with its pattern of `driver_version`,
+  `recording_disk`, the new groups and their fields, `source` and `facts`. It refuses a fact that is
+  not in the word list and `facts` on a check that did not fail. It keys the evidence of the new
+  items as [7.5](../report-format.md#75-evidence-of-a-platform-a-codec-and-a-usb-controller) says,
+  and it writes each failure description from the templates of the package version of the report.
 
 ## Requests from packages
 
