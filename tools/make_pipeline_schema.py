@@ -18,7 +18,9 @@ The tool writes these files:
 - For each class of `NODE_TYPES`, two tables in `tracker-pipelines/nodes/<type>.md`. The params table
   replaces the text between `<!-- node-table:params -->` and `<!-- /node-table:params -->`. Its
   columns are Param, Type, Range, Default, Set during run, Description and Source. A required param shows
-  `required` as its default. The ports table replaces the text between `<!-- node-table:ports -->`
+  `required` as its default. A param whose type is a model, or a union of models, is a group: its
+  params follow it as `<group>.<param>`. A param that two or more models of the union have, for
+  example the discriminator, has one row with each type. The ports table replaces the text between `<!-- node-table:ports -->`
   and `<!-- /node-table:ports -->`. Its columns are Port, Direction and Type. The inputs come
   first, then the outputs. The Type cell lists each port type of the port, separated by commas.
 
@@ -39,9 +41,10 @@ import json
 import re
 import sys
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, UnionType
 from typing import Any
 
+from pydantic import BaseModel
 from pydantic_core import to_jsonable_python
 
 import make_vectors
@@ -82,6 +85,20 @@ def _type_text(annotation: Any, module: str) -> str:
     return str(annotation).replace("typing.", "").replace(f"{module}.", "")
 
 
+def _rows(fields: dict[str, Any], prefix: str = "") -> list[tuple[str, Any, list[Any]]]:
+    """Return the name, the field and the types of each param. The params of a group follow the group."""
+    rows = []
+    for name, field in fields.items():
+        rows.append((prefix + name, field, [field.annotation]))
+        nested: dict[str, tuple[str, Any, list[Any]]] = {}
+        for kind in field.annotation.__args__ if isinstance(field.annotation, UnionType) else (field.annotation,):
+            if isinstance(kind, type) and issubclass(kind, BaseModel):
+                for row in _rows(kind.model_fields, f"{prefix}{name}."):
+                    nested.setdefault(row[0], (row[0], row[1], []))[2].extend(row[2])
+        rows += nested.values()
+    return rows
+
+
 def params_table(node: type) -> str:
     """Return the params table of a node class."""
     fields = node.Params.model_fields
@@ -91,7 +108,7 @@ def params_table(node: type) -> str:
         "| Param | Type | Range | Default | Set during run | Description | Source |",
         "|---|---|---|---|---|---|---|",
     ]
-    for name, field in fields.items():
+    for name, field, types in _rows(fields):
         extra = field.json_schema_extra if isinstance(field.json_schema_extra, dict) else {}
         bounds = [
             f"{text} {getattr(item, attr)}"
@@ -107,7 +124,7 @@ def params_table(node: type) -> str:
         set_during_run = {True: "yes", False: "no"}.get(extra.get("set_during_run"), "")
         cells = [
             f"`{name}`",
-            f"`{_type_text(field.annotation, node.__module__)}`",
+            f"`{' | '.join(_type_text(kind, node.__module__) for kind in types)}`",
             ", ".join(bounds),
             default,
             set_during_run,

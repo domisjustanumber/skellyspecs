@@ -16,7 +16,8 @@ is the flag `redetect`: true when a new detection is necessary, else false. An `
 with `run_if: <trigger>.redetect` runs only when the flag is true
 (skellytracker ADR-7NY2 item 6; skellytracker ADR-9HTX items 6
 and 7). The node
-asks for a detection at a fixed interval, and when a fitness check on the previous frame fails. A
+asks for a detection when a fitness check on the previous frame fails, and at the latest after a
+maximum number of frames. A
 `redetect_trigger` node upstream of an `onnx_model` node makes a pipeline stateful
 (skellytracker ADR-ZYS9 item 5).
 
@@ -25,7 +26,7 @@ asks for a detection at a fixed interval, and when a fitness check on the previo
 <!-- node-table:params -->
 | Param | Type | Range | Default | Set during run | Description | Source |
 |---|---|---|---|---|---|---|
-| `redetect_interval` | `int` | >= 1 | `1` | yes | Ask for a new detection at least each this many frames. | BBoxPolicyConfig.redetect_interval |
+| `max_frames_without_redetect` | `int` | >= 1 | required | yes | The maximum number of frames from one detection request to the next. A fitness check can ask earlier. 1: ask on each frame. | BBoxPolicyConfig.redetect_interval; ADR-HB6X |
 | `fitness_checks` | `list[FitnessCheck]` |  | `[]` | no | Checks on the previous frame that ask for a new detection. | BBoxPolicyConfig.fitness_checks |
 <!-- /node-table:params -->
 
@@ -37,6 +38,9 @@ asks for a detection at a fixed interval, and when a fitness check on the previo
 | `redetect` | output | `flag` |
 <!-- /node-table:ports -->
 
+- `max_frames_without_redetect` is required, so each file states its maximum. It is a maximum and not
+  a fixed interval: a fitness check can ask earlier, and the count then starts again
+  ([ADR-HB6X](../decisions/entries/HB6X-param-forms-of-the-glue-nodes.md)).
 - `previous_keypoints` and `previous_boxes` are usually `@prev` values: the keypoints and the crop
   boxes of the previous frame. Each `@prev` value is empty on the first frame
   (skellytracker ADR-7NY2 item 4).
@@ -51,7 +55,6 @@ asks for a detection at a fixed interval, and when a fitness check on the previo
   |---|---|
   | `min_keypoint_score` | `threshold: 0.3` |
   | `keypoints_within_bbox_ratio` | `threshold: 0.5` |
-  | `max_frames_without_redetect` | `n_frames: 30` |
   | `bbox_area_collapse` | `min_area_ratio: 0.25`, `expand_ratio: 1.10`, `min_score: 0.0` |
   | `box_missing` | no field |
 
@@ -72,10 +75,10 @@ asks for a detection at a fixed interval, and when a fitness check on the previo
 3. **State.** The state of one camera is `last`, the `frame_index` of the last frame on which the
    node gave true ([Running](../running.md#behaviour) item 5). It is empty at the start. Let
    `n` be the `frame_index` of this frame. In `live`, `frame_index` can skip, and a skip counts.
-   `redetect_interval` stays in frames.
+   `max_frames_without_redetect` is in frames.
 4. **Decision.** The node gives true when one of these is true:
    1. `last` is empty;
-   2. `n - last >= redetect_interval`;
+   2. `n - last >= max_frames_without_redetect`;
    3. a check of `fitness_checks` fails for an instance row (step 5).
 
    Then `last = n`. Else the output is false.
@@ -86,7 +89,6 @@ asks for a detection at a fixed interval, and when a fitness check on the previo
    When both inputs are empty, the checks run once, with no row. A point is valid when its x and its
    y are not NaN.
 6. **Checks.** Each check fails only in the case that it gives:
-   - `max_frames_without_redetect`: `n - last >= n_frames`.
    - `min_keypoint_score`: the keypoint row is there and has a valid point, and the mean score of
      its valid points is less than `threshold`.
    - `keypoints_within_bbox_ratio`: the keypoint row and the box are there, the keypoint row has a
@@ -117,17 +119,17 @@ asks for a detection at a fixed interval, and when a fitness check on the previo
 
 ## Validation rules
 
-- [ ] `V-node.redetect_trigger-1` Each item of `fitness_checks` must write only `check` and the fields of its `check`: `threshold` for `min_keypoint_score` and `keypoints_within_bbox_ratio`, `n_frames` for `max_frames_without_redetect`, and `min_area_ratio`, `expand_ratio` and `min_score` for `bbox_area_collapse`. The check `box_missing` has no field.
+- [ ] `V-node.redetect_trigger-1` Each item of `fitness_checks` must write only `check` and the fields of its `check`: `threshold` for `min_keypoint_score` and `keypoints_within_bbox_ratio`, and `min_area_ratio`, `expand_ratio` and `min_score` for `bbox_area_collapse`. The check `box_missing` has no field.
 - [ ] `V-node.redetect_trigger-2` The check `box_missing` needs a connected `previous_boxes` input (skellytracker ADR-RA0E item 4).
 
 ## Implementer guidance
 
 - The Behaviour follows skellytracker/core/temporal_processing/bbox_policy.py
   (`BBoxPolicy.should_redetect`, `MinKeypointVisibilityCheck.fails`,
-  `KeypointsWithinBBoxRatioCheck.fails`, `MaxFramesWithoutRedetectCheck.fails`,
-  `BBoxAreaCollapseCheck.fails` and `predict_bbox_from_keypoints`). With `rotation = 0` and one
+  `KeypointsWithinBBoxRatioCheck.fails`, `BBoxAreaCollapseCheck.fails` and `predict_bbox_from_keypoints`). With `rotation = 0` and one
   present keypoint row, the reference gives the same results as that code. The notes of the vector
-  file give the comparison.
+  file give the comparison. `max_frames_without_redetect` is `redetect_interval` of that code. The
+  node has no second frame count, as `MaxFramesWithoutRedetectCheck` of that code is.
 - Today skellytracker/core/tracker/detection_stage.py (`DetectionStage.run`) calls
   `should_redetect` with the smoothed box and the keypoints of the previous frame, and sets
   `last_detection_frame` when the detector runs. In this section, `last` is the last frame on
@@ -138,7 +140,7 @@ asks for a detection at a fixed interval, and when a fitness check on the previo
 - A keypoint row with no valid point passes `min_keypoint_score` and `keypoints_within_bbox_ratio`,
   but fails `bbox_area_collapse` when its box is there. Today's code does the same: the track is
   lost. A missing row of a connected `previous_keypoints` also fails `bbox_area_collapse` when its
-  box is there, so the detector runs on the next frame and not only after `redetect_interval`
+  box is there, so the detector runs on the next frame and not only after `max_frames_without_redetect` frames
   (skellytracker ADR-97X9 item 4).
   Today's code has no present flag. When `previous_keypoints` is not connected,
   `bbox_area_collapse` does not fail.
@@ -151,11 +153,10 @@ asks for a detection at a fixed interval, and when a fitness check on the previo
 - Connect `previous_keypoints` to the keypoints of the previous frame (`<node>.keypoints@prev`) and
   `previous_boxes` to the crop boxes of the previous frame, for example `<smooth_boxes node>.boxes@prev`.
 - Connect `redetect` to the `run_if` input of the detector ([Node: ONNX model](onnx_model.md#fields)).
-- The default `redetect_interval: 1` asks for a detection on each frame. Without fitness checks and
-  with a larger interval, the node gives true each `redetect_interval` frames.
-- `max_frames_without_redetect` and `redetect_interval` have the same effect. Use one of them.
+- `max_frames_without_redetect: 1` asks for a detection on each frame. With a larger value and no
+  fitness check, the node gives true each `max_frames_without_redetect` frames.
 - `bbox_area_collapse` finds a person who leaves the image or a track that moves to a smaller
-  object. Use it when `redetect_interval` is large.
+  object. Use it when `max_frames_without_redetect` is large.
 - To ask for a detection on the frame after a detector found no instance, gate the carried box
   with `mode: is_false` on the flag `redetect`, and add the check `box_missing`. The crop box of that
   frame is then empty, so the check fails on the next frame. The example
@@ -174,7 +175,7 @@ The vector file [`node.redetect_trigger.yaml`](../vectors/node.redetect_trigger.
   type: redetect_trigger
   inputs: {previous_keypoints: smooth.keypoints@prev, previous_boxes: crop.boxes@prev}
   params:
-    redetect_interval: 30
+    max_frames_without_redetect: 30
     fitness_checks:
       - {check: min_keypoint_score, threshold: 0.3}
       - {check: bbox_area_collapse}

@@ -1,4 +1,4 @@
-schema_version: "2.0.0"
+schema_version: "2.0.0-alpha.1"
 pipeline_id: rtmpose-hand-detector
 source: {name: skellytracker, version: "2.0.0"}
 description: |-

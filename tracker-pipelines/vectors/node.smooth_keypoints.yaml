@@ -26,8 +26,7 @@ notes:
     1400 random `video` sequences. The results agreed within 1e-9. The time-unit
     reference was not compared again."
 tolerance: 0.000000001
-verified_against:
-  - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
+unverified: "The skellytracker node does not have the params of ADR-HB6X yet."
 cases:
   - id: one-euro-defaults
     note: "the first frame passes through; then alpha = 1 / (1 + 1 / (2 pi)) for each axis"
@@ -58,7 +57,7 @@ cases:
       keypoints: [[[[0, 0]]], [[[1.731707, 0]]], [[[4.895241, 0.865854]]], [[[9.24265, 1.581767]]]]
   - id: one-euro-speed-coefficient
     note: "beta adds 0.1 x |dx| to the cutoff, so a fast point gets less smoothing"
-    params: {min_cutoff: 0.5, beta: 0.1, d_cutoff: 2}
+    params: {filter: {method: one_euro, min_cutoff: 0.5, beta: 0.1, d_cutoff: 2}}
     input:
       running_mode: video
       fps: 1
@@ -73,7 +72,7 @@ cases:
     note: "constant velocity at 30 fps with the defaults: predict, then update with gain =
       cov[:, 0] / (cov00 + measurement_noise) on each axis; the noise is diag(30, 2700) x
       dt"
-    params: {filter: kalman}
+    params: {filter: {method: kalman}}
     input:
       running_mode: video
       fps: 30
@@ -109,8 +108,7 @@ cases:
   - id: held-row-keeps-the-values-of-the-last-present-row
     note: "input row 0 is not present at 2000 ms and the input is empty at 3000 ms; the held
       point keeps the output row present, with the values of 1000 ms; at 4000 ms the hold
-      ends, so the row has the padding values. The track ids are not -1 only to show the
-      rule: this version has no `associate` node"
+      ends, so the row has the padding values. The track ids are from an `associate` node"
     params: {max_gap_ms: 2000}
     input:
       running_mode: video
@@ -147,10 +145,7 @@ cases:
     note: "in a gap the output is the prediction est + v dt; a small measurement_noise follows
       the measurements more closely"
     params:
-      filter: kalman
-      process_noise_pos: 4
-      process_noise_vel: 0.5
-      measurement_noise: 2
+      filter: {method: kalman, process_noise_pos: 4, process_noise_vel: 0.5, measurement_noise: 2}
       max_gap_ms: 2000
     input:
       running_mode: video
@@ -226,12 +221,13 @@ cases:
     params: {}
     input: {running_mode: image, frames: [[[[0, 0]]], [[[10, 0]]]]}
     expect: {keypoints: [[[[0, 0]]], [[[10, 0]]]]}
-  - id: refused-param-of-the-other-filter
-    note: "beta is a one_euro param, and the filter is kalman"
+  - id: refused-param-of-the-other-method
+    note: "no rule: V-pipeline.graph-7 refuses beta, a param of the method one_euro, in the
+      method kalman"
     checks: [refused]
-    params: {filter: kalman, beta: 0.1}
+    params: {filter: {method: kalman, beta: 0.1}}
     input: {running_mode: video, frames: [[[[0, 0]]]]}
-    expect: {error: V-node.smooth_keypoints-1}
+    expect: {error: no-rule}
   - id: refused-timestamp-not-increasing-live
     checks: [refused]
     params: {}

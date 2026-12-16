@@ -7,9 +7,10 @@ node table by hand.
 The module imports only the standard library and pydantic. It loads by its path, so it is not
 in a package. It holds:
 
-- one params model for each node type. Each field has a description, and ``json_schema_extra``
-  with ``set_during_run`` (``PipelineRun.set_params`` can change the value during a run) and
-  ``source`` (where the default comes from);
+- one params model for each node type. A param group, for example ``filter``, is a nested model, or
+  a union of nested models with the discriminator ``method``. Each field has a description, and
+  ``json_schema_extra`` with ``set_during_run`` (``PipelineRun.set_params`` can change the value
+  during a run) and ``source`` (where the default comes from);
 - one node class for each node type in ``NODE_TYPES``, with ``type``, ``section``, ``Params``,
   ``inputs`` and ``outputs`` (port name to port type) and ``timing_spans``;
 - ``PipelineConfig``, the model of one pipeline file, with the structural load checks of the
@@ -301,11 +302,20 @@ class GateParams(Strict):
         None, description="The score threshold of the mode `score_above`.", set_during_run=True, source="ADR-7NY2 item 6; ADR-88WQ item 6",
         ge=0.0,
     )
+    points: list[str] | None = param(
+        None,
+        description="score_above on a keypoints `condition`: the points whose scores count. Empty: each point of the row.",
+        set_during_run=False,
+        source="ADR-HB6X",
+        min_length=1,
+    )
 
     @model_validator(mode="after")
-    def _threshold(self) -> GateParams:
+    def _score_params(self) -> GateParams:
         if (self.mode == "score_above") != (self.threshold is not None):
             raise ValueError("V-node.gate-1: the mode score_above needs a threshold, and the other modes have none")
+        if self.points is not None and self.mode != "score_above":
+            raise ValueError("V-node.gate-5: points is only for the mode score_above")
         return self
 
 
@@ -318,11 +328,20 @@ class FlagWhenParams(Strict):
     threshold: float | None = param(
         None, description="The score threshold of the mode `score_above`.", set_during_run=True, source="ADR-9HTX item 8", ge=0.0,
     )
+    points: list[str] | None = param(
+        None,
+        description="score_above on a keypoints `value`: the points whose scores count. Empty: each point of the row.",
+        set_during_run=False,
+        source="ADR-HB6X",
+        min_length=1,
+    )
 
     @model_validator(mode="after")
-    def _threshold(self) -> FlagWhenParams:
+    def _score_params(self) -> FlagWhenParams:
         if (self.mode == "score_above") != (self.threshold is not None):
             raise ValueError("V-node.flag_when-1: the mode score_above needs a threshold, and the other modes have none")
+        if self.points is not None and self.mode != "score_above":
+            raise ValueError("V-node.flag_when-2: points is only for the mode score_above")
         return self
 
 
@@ -433,13 +452,15 @@ class MergeParams(Strict):
         return self
 
 
-class SmoothKeypointsParams(Strict):
-    filter: Literal["one_euro", "kalman"] = param(
-        "one_euro", description="The filter.", set_during_run=False, source="KeypointSmoothingConfig.kind"
-    )
+class OneEuroKeypointFilter(Strict):
+    method: Literal["one_euro"] = param(description="The filter method.", set_during_run=False, source="KeypointSmoothingConfig.kind; ADR-HB6X")
     min_cutoff: float = param(1.0, description="one_euro: the minimum cutoff frequency, in Hz.", set_during_run=True, source="KeypointSmoothingConfig", gt=0.0)
     beta: float = param(0.0, description="one_euro: the speed coefficient, in Hz per px/s.", set_during_run=True, source="KeypointSmoothingConfig", ge=0.0)
     d_cutoff: float = param(1.0, description="one_euro: the cutoff frequency of the derivative, in Hz.", set_during_run=True, source="KeypointSmoothingConfig", gt=0.0)
+
+
+class KalmanKeypointFilter(Strict):
+    method: Literal["kalman"] = param(description="The filter method.", set_during_run=False, source="KeypointSmoothingConfig.kind; ADR-HB6X")
     process_noise_pos: float = param(
         30.0, description="kalman: the process noise of the position, in px² per second.", set_during_run=True,
         source="KalmanKeypointSmoothingConfig (1 px² per frame at 30 fps)", gt=0.0,
@@ -449,6 +470,13 @@ class SmoothKeypointsParams(Strict):
         source="KalmanKeypointSmoothingConfig (0.1 (px/frame)² per frame at 30 fps)", gt=0.0,
     )
     measurement_noise: float = param(10.0, description="kalman: the measurement noise, in px².", set_during_run=True, source="KalmanKeypointSmoothingConfig", gt=0.0)
+
+
+class SmoothKeypointsParams(Strict):
+    filter: OneEuroKeypointFilter | KalmanKeypointFilter = param(
+        default_factory=lambda: OneEuroKeypointFilter(method="one_euro"),
+        description="The filter: its `method` and the params of that method.", set_during_run=True, source="ADR-HB6X", discriminator="method",
+    )
     max_gap_ms: float | None = param(
         None, description="Hold the last value of a missing point for this many milliseconds after its last detection. Empty: no hold.",
         set_during_run=False, source="KeypointSmoothingConfig.max_gap_frames", gt=0.0,
@@ -462,26 +490,9 @@ class SmoothKeypointsParams(Strict):
         set_during_run=False, source="KeypointResetPolicyConfig", gt=0.0,
     )
 
-    ONE_EURO: ClassVar[frozenset[str]] = frozenset({"min_cutoff", "beta", "d_cutoff"})
-    KALMAN: ClassVar[frozenset[str]] = frozenset({"process_noise_pos", "process_noise_vel", "measurement_noise"})
 
-    @model_validator(mode="after")
-    def _filter_params(self) -> SmoothKeypointsParams:
-        other = self.KALMAN if self.filter == "one_euro" else self.ONE_EURO
-        written = sorted(other & self.model_fields_set)
-        if written:
-            raise ValueError(f"V-node.smooth_keypoints-1: the filter {self.filter} does not take {', '.join(written)}")
-        return self
-
-
-class SmoothBoxesParams(Strict):
-    filter: Literal["ema", "one_euro"] = param(
-        "ema", description="The filter.", set_during_run=False, source="ADR-RA0E item 5"
-    )
-    previous_weight: float = param(
-        0.5, description="ema: the weight of the previous box: new = previous_weight × previous + (1 − previous_weight) × input.", set_during_run=True,
-        source="BBoxSmoothingConfig.alpha; ADR-88WQ item 4", ge=0.0, le=1.0,
-    )
+class OneEuroBoxFilter(Strict):
+    method: Literal["one_euro"] = param(description="The filter method.", set_during_run=False, source="ADR-RA0E item 5; ADR-HB6X")
     min_cutoff: float = param(
         3.0, description="one_euro: the minimum cutoff frequency, in Hz.", set_during_run=True,
         source="BBoxSmoothingConfig.min_cutoff of the branch sfn26; ADR-RA0E item 5", gt=0.0,
@@ -494,34 +505,27 @@ class SmoothBoxesParams(Strict):
         1.0, description="one_euro: the cutoff frequency of the derivative, in Hz.", set_during_run=True,
         source="BBoxSmoothingConfig.d_cutoff of the branch sfn26; ADR-RA0E item 5", gt=0.0,
     )
+
+
+class SmoothBoxesParams(Strict):
+    filter: OneEuroBoxFilter = param(
+        default_factory=lambda: OneEuroBoxFilter(method="one_euro"),
+        description="The filter: its `method` and the params of that method.", set_during_run=True, source="ADR-HB6X",
+    )
     reset_after_ms: float = param(
         500.0,
-        description="one_euro: start the filter again when the time since the last box of the row is more than this many milliseconds.",
+        description="Start the filter again when the time since the last box of the row is more than this many milliseconds.",
         set_during_run=False, source="BBoxSmoothingConfig.reset_after_seconds of the branch sfn26; ADR-RA0E item 5", gt=0.0,
     )
 
-    EMA: ClassVar[frozenset[str]] = frozenset({"previous_weight"})
-    ONE_EURO: ClassVar[frozenset[str]] = frozenset({"min_cutoff", "beta", "d_cutoff", "reset_after_ms"})
-
-    @model_validator(mode="after")
-    def _filter_params(self) -> SmoothBoxesParams:
-        other = self.ONE_EURO if self.filter == "ema" else self.EMA
-        written = sorted(other & self.model_fields_set)
-        if written:
-            raise ValueError(f"V-node.smooth_boxes-1: the filter {self.filter} does not take {', '.join(written)}")
-        return self
-
 
 class FitnessCheck(Strict):
-    check: Literal[
-        "min_keypoint_score", "keypoints_within_bbox_ratio", "max_frames_without_redetect", "bbox_area_collapse", "box_missing"
-    ] = Field(
+    check: Literal["min_keypoint_score", "keypoints_within_bbox_ratio", "bbox_area_collapse", "box_missing"] = Field(
         description="The check. A check that fails asks for a new detection."
     )
     threshold: float | None = Field(
         None, description="min_keypoint_score (0.3) or keypoints_within_bbox_ratio (0.5).", ge=0.0
     )
-    n_frames: int | None = Field(None, description="max_frames_without_redetect (30).", ge=1)
     min_area_ratio: float | None = Field(None, description="bbox_area_collapse (0.25).", ge=0.0)
     expand_ratio: float | None = Field(None, description="bbox_area_collapse (1.10).", gt=0.0)
     min_score: float | None = Field(None, description="bbox_area_collapse (0.0).", ge=0.0)
@@ -529,7 +533,6 @@ class FitnessCheck(Strict):
     FIELDS: ClassVar[dict[str, frozenset[str]]] = {
         "min_keypoint_score": frozenset({"threshold"}),
         "keypoints_within_bbox_ratio": frozenset({"threshold"}),
-        "max_frames_without_redetect": frozenset({"n_frames"}),
         "bbox_area_collapse": frozenset({"min_area_ratio", "expand_ratio", "min_score"}),
         "box_missing": frozenset(),
     }
@@ -543,9 +546,9 @@ class FitnessCheck(Strict):
 
 
 class RedetectTriggerParams(Strict):
-    redetect_interval: int = param(
-        1, description="Ask for a new detection at least each this many frames.", set_during_run=True,
-        source="BBoxPolicyConfig.redetect_interval", ge=1,
+    max_frames_without_redetect: int = param(
+        description="The maximum number of frames from one detection request to the next. A fitness check can ask earlier. 1: ask on each frame.",
+        set_during_run=True, source="BBoxPolicyConfig.redetect_interval; ADR-HB6X", ge=1,
     )
     fitness_checks: list[FitnessCheck] = param(
         default_factory=list, description="Checks on the previous frame that ask for a new detection.", set_during_run=False,
@@ -789,7 +792,7 @@ class SmoothBoxesNode(NodeBase):
 
 class RedetectTriggerNode(NodeBase):
     type: Literal["redetect_trigger"]
-    params: RedetectTriggerParams = Field(default_factory=RedetectTriggerParams)
+    params: RedetectTriggerParams
 
 
 NodeConfig = Annotated[
@@ -1015,6 +1018,8 @@ def _check_point_names(config: PipelineConfig) -> None:
             names = [*node.params.slots.values(), node.params.source_anchor, *node.params.map]
         elif node.type == "merge":
             names = list(node.params.map)
+        elif node.type in ("gate", "flag_when"):
+            names = node.params.points or []
         else:
             continue
         for name in names:

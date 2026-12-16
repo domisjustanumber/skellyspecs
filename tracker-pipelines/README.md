@@ -93,7 +93,7 @@ Do not edit these files by hand. `tools/make_pipeline_schema.py` makes them from
 | node | One step of the graph, with an `id`, a `type`, named `inputs` and `params`. |
 | port | A named input or output of a node, with a port type. A reference to an output port is `<node>.<port>`. |
 | inference node | A node of the type `onnx_model` or `mediapipe_tasks` (skellytracker ADR-9PDQ item 1). |
-| glue node | A node of a type that the pipeline spec defines and that runs no model: `boxes_from_points`, `hold_boxes`, `gate`, `first_of`, `assign_keypoints`, `merge`, `flag_when`, `smooth_keypoints`, `smooth_boxes` and `redetect_trigger`. |
+| glue node | A node of a type that the pipeline spec defines and that runs no model: `boxes_from_points`, `hold_boxes`, `gate`, `first_of`, `assign_keypoints`, `associate`, `merge`, `flag_when`, `smooth_keypoints`, `smooth_boxes` and `redetect_trigger`. |
 | box | A region of the source image: `(cx, cy, w, h, rotation)` in source-image pixels, with `rotation` in radians, clockwise, in `[-π, π)`. A detector box has rotation 0. The sidecar crop takes a box as its ROI ([Graph](graph.md#behaviour) item 3). |
 | instance row | One row of a `boxes` or `keypoints` value: one instance, present or padding ([Graph](graph.md#behaviour) item 8). |
 | instance source | The node that makes the instance rows of a value: an object detector, a one-stage model or a `mediapipe_tasks` node ([Graph](graph.md#behaviour) item 8). |
@@ -129,13 +129,13 @@ A pipeline file and its run are valid when all of the following rules hold.
 - [MediaPipe Tasks node](nodes/mediapipe_tasks.md#validation-rules): `V-node.mediapipe_tasks-1` to `V-node.mediapipe_tasks-3`
 - [Boxes from points node](nodes/boxes_from_points.md#validation-rules): `V-node.boxes_from_points-1` to `V-node.boxes_from_points-7`
 - [Hold boxes node](nodes/hold_boxes.md#validation-rules): `V-node.hold_boxes-1` to `V-node.hold_boxes-3`
-- [Gate node](nodes/gate.md#validation-rules): `V-node.gate-1` to `V-node.gate-4`
+- [Gate node](nodes/gate.md#validation-rules): `V-node.gate-1` to `V-node.gate-5`
 - [First-of node](nodes/first_of.md#validation-rules): `V-node.first_of-1`, `V-node.first_of-2`
 - [Assign keypoints node](nodes/assign_keypoints.md#validation-rules): `V-node.assign_keypoints-1` to `V-node.assign_keypoints-5`. They are the rules `V-node.merge-1` to `V-node.merge-5` of the first form, with no change.
 - [Associate node](nodes/associate.md#validation-rules): `V-node.associate-1` to `V-node.associate-3`
 - [Merge node](nodes/merge.md#validation-rules): `V-node.merge-6` to `V-node.merge-9`. The IDs `V-node.merge-1` to `V-node.merge-5` are not used again.
-- [Flag-when node](nodes/flag_when.md#validation-rules): `V-node.flag_when-1`
+- [Flag-when node](nodes/flag_when.md#validation-rules): `V-node.flag_when-1`, `V-node.flag_when-2`
 - The node type `concat` and its rules `V-node.concat-1` to `V-node.concat-3` are removed. The IDs are not used again.
-- [Smooth keypoints node](nodes/smooth_keypoints.md#validation-rules): `V-node.smooth_keypoints-1`, `V-node.smooth_keypoints-3`. The rule `V-node.smooth_keypoints-2` is removed, and its ID is not used again.
-- [Smooth boxes node](nodes/smooth_boxes.md#validation-rules): `V-node.smooth_boxes-1`
+- [Smooth keypoints node](nodes/smooth_keypoints.md#validation-rules): `V-node.smooth_keypoints-3`. The rules `V-node.smooth_keypoints-1` and `V-node.smooth_keypoints-2` are removed, and their IDs are not used again.
+- [Smooth boxes node](nodes/smooth_boxes.md#validation-rules): no rule. The rule `V-node.smooth_boxes-1` is removed, and its ID is not used again.
 - [Redetect trigger node](nodes/redetect_trigger.md#validation-rules): `V-node.redetect_trigger-1`, `V-node.redetect_trigger-2`

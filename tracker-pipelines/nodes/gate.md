@@ -22,6 +22,7 @@ a gate passes the box from the points of the previous frame only when the flag o
 |---|---|---|---|---|---|---|
 | `mode` | `Literal['is_empty', 'is_present', 'score_above', 'is_true', 'is_false']` |  | required | no | Pass `value` when `condition` is empty, is present, or has a score greater than `threshold` (a boxes or keypoints condition), or when the flag `condition` is true or false. | ADR-7NY2 item 6; ADR-9HTX item 9 |
 | `threshold` | `float \| None` | >= 0.0 | `null` | yes | The score threshold of the mode `score_above`. | ADR-7NY2 item 6; ADR-88WQ item 6 |
+| `points` | `list[str] \| None` | length >= 1 | `null` | no | score_above on a keypoints `condition`: the points whose scores count. Empty: each point of the row. | ADR-HB6X |
 <!-- /node-table:params -->
 
 <!-- node-table:ports -->
@@ -46,6 +47,9 @@ a gate passes the box from the points of the previous frame only when the flag o
   - `keypoints`: the mean `score` of the points of the row whose x and y are not NaN. If each point
     of the row is NaN, the score is 0. A score has no upper bound
     (skellytracker ADR-88WQ item 6).
+  - `keypoints` with `points`: the same mean, of only the points that `points` names. If each of
+    these points is NaN, the score is 0. A name that `points` gives two times counts one time
+    ([ADR-HB6X](../decisions/entries/HB6X-param-forms-of-the-glue-nodes.md)).
 - **Flag condition.** A `condition` of the port type `flag` takes only the modes `is_true` and
   `is_false` (`V-node.gate-4`). The modes `is_empty`, `is_present` and `score_above` need a
   `condition` that is not a flag (`V-node.gate-2`; skellytracker ADR-9HTX item 9).
@@ -79,6 +83,7 @@ a gate passes the box from the points of the previous frame only when the flag o
 - [ ] `V-node.gate-2` The modes `is_empty`, `is_present` and `score_above` need a `condition` of the port type `boxes` or `keypoints`. The host checks this at load, from the port type of the connected output.
 - [ ] `V-node.gate-3` When `value` and `condition` are both instance ports, they must have the same number of rows (`max_instances`). The host checks this at load.
 - [ ] `V-node.gate-4` The modes `is_true` and `is_false` need a `condition` of the port type `flag`. The host checks this at load, from the port type of the connected output.
+- [ ] `V-node.gate-5` `points` needs the mode `score_above` and a `condition` of the port type `keypoints`. Each name must be a point name of `condition`. The host checks the port type and the names at load ([ADR-HB6X](../decisions/entries/HB6X-param-forms-of-the-glue-nodes.md)).
 
 ## Implementer guidance
 
@@ -99,9 +104,12 @@ a gate passes the box from the points of the previous frame only when the flag o
 - To use the box from the points of the previous frame only on a frame with no new detection, gate
   it with `mode: is_false` on the flag `redetect` of a `redetect_trigger` node. Join the two box
   paths with `first_of`. The built-in `yolox-rtmw-wholebody` does this.
-- The keypoint score is a mean over all points of the row. A row with many low-score points
-  can fail `score_above` when its important points are visible. Gate on a smaller keypoint set when
-  this matters.
+- Without `points`, the keypoint score is a mean over all points of the row. A row with many
+  low-score points can fail `score_above` when its important points are visible. Give these points in
+  `points` when this matters. For example, the MediaPipe Holistic chain runs a hand only when the
+  score of its wrist is above 0.1: `points: [body/right_wrist]`. The example
+  [`mediapipe-holistic-decomposed`](../examples/mediapipe-holistic-decomposed.pipeline.yaml) does
+  this.
 - The mode `score_above` on a `boxes` condition tests the instance score of each box: for a
   detector box, the detection score.
 
@@ -114,4 +122,9 @@ The vector file [`node.gate.yaml`](../vectors/node.gate.yaml) holds the worked c
   type: gate
   inputs: {value: points_box.boxes, condition: trigger.redetect}
   params: {mode: is_false}
+
+- id: right_hand_gate
+  type: gate
+  inputs: {value: right_hand_box.boxes, condition: body.keypoints}
+  params: {mode: score_above, threshold: 0.1, points: [body/right_wrist]}
 ```

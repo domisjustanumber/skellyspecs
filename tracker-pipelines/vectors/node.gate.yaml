@@ -7,10 +7,10 @@ notes:
     instance port (`boxes`, `keypoints`) is null (empty) or one row or null (an empty
     row) for each instance. A `flag` condition is true or false. A `keypoints` row of
     `condition` holds `xy` and `score`; a `boxes` row of `condition` holds
-    `instance_score`."
+    `instance_score`. A case with `points` also has `point_names`: the point names of
+    `condition`, in column order."
 tolerance: 0.000001
-verified_against:
-  - skellytracker/core/pipelines/_runtime/node_gate.py::run
+unverified: "The skellytracker node does not have the params of ADR-HB6X yet."
 cases:
   - id: is-empty-passes-on-an-empty-condition
     note: "the previous keypoints are empty on the first frame, so the box passes"
@@ -174,3 +174,64 @@ cases:
       value: [[100, 100, 50, 50, 0]]
       condition: false
     expect: {error: V-node.gate-2}
+  - id: points-count-only-the-named-point
+    note: "the mean of the three points is 0.617, but the score of the right wrist is 0.05, not
+      greater than 0.1"
+    params: {mode: score_above, threshold: 0.1, points: [body/right_wrist]}
+    input:
+      value_type: boxes
+      condition_type: keypoints
+      point_names: [body/nose, body/left_wrist, body/right_wrist]
+      value: [[100, 100, 50, 50, 0]]
+      condition: [{xy: [[10, 10], [20, 20], [30, 30]], score: [0.9, 0.9, 0.05]}]
+    expect: {value: [null]}
+  - id: points-use-the-mean-of-the-named-points
+    note: "(0.9 + 0.05) / 2 = 0.475 is greater than 0.4"
+    params: {mode: score_above, threshold: 0.4, points: [body/right_wrist, body/nose]}
+    input:
+      value_type: boxes
+      condition_type: keypoints
+      point_names: [body/nose, body/left_wrist, body/right_wrist]
+      value: [[100, 100, 50, 50, 0]]
+      condition: [{xy: [[10, 10], [20, 20], [30, 30]], score: [0.9, 0.9, 0.05]}]
+    expect: {value: [[100, 100, 50, 50, 0]]}
+  - id: points-with-only-nan-points-give-0
+    note: "the named point is NaN, so the score of the row is 0, although the other points are
+      present"
+    params: {mode: score_above, threshold: 0, points: [body/right_wrist]}
+    input:
+      value_type: boxes
+      condition_type: keypoints
+      point_names: [body/nose, body/left_wrist, body/right_wrist]
+      value: [[100, 100, 50, 50, 0]]
+      condition: [{xy: [[10, 10], [20, 20], [.nan, .nan]], score: [0.9, 0.9, 0]}]
+    expect: {value: [null]}
+  - id: points-with-another-mode-is-refused
+    checks: [refused]
+    params: {mode: is_present, points: [body/nose]}
+    input:
+      value_type: boxes
+      condition_type: keypoints
+      point_names: [body/nose, body/left_wrist, body/right_wrist]
+      value: [[100, 100, 50, 50, 0]]
+      condition: null
+    expect: {error: V-node.gate-5}
+  - id: points-on-a-boxes-condition-is-refused
+    checks: [refused]
+    params: {mode: score_above, threshold: 0.5, points: [body/nose]}
+    input:
+      value_type: boxes
+      condition_type: boxes
+      value: [[100, 100, 50, 50, 0]]
+      condition: null
+    expect: {error: V-node.gate-5}
+  - id: points-with-an-unknown-name-is-refused
+    checks: [refused]
+    params: {mode: score_above, threshold: 0.5, points: [body/tail]}
+    input:
+      value_type: boxes
+      condition_type: keypoints
+      point_names: [body/nose, body/left_wrist, body/right_wrist]
+      value: [[100, 100, 50, 50, 0]]
+      condition: null
+    expect: {error: V-node.gate-5}

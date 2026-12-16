@@ -23,13 +23,14 @@ stateful (skellytracker ADR-ZYS9 item 5).
 <!-- node-table:params -->
 | Param | Type | Range | Default | Set during run | Description | Source |
 |---|---|---|---|---|---|---|
-| `filter` | `Literal['one_euro', 'kalman']` |  | `"one_euro"` | no | The filter. | KeypointSmoothingConfig.kind |
-| `min_cutoff` | `float` | > 0.0 | `1.0` | yes | one_euro: the minimum cutoff frequency, in Hz. | KeypointSmoothingConfig |
-| `beta` | `float` | >= 0.0 | `0.0` | yes | one_euro: the speed coefficient, in Hz per px/s. | KeypointSmoothingConfig |
-| `d_cutoff` | `float` | > 0.0 | `1.0` | yes | one_euro: the cutoff frequency of the derivative, in Hz. | KeypointSmoothingConfig |
-| `process_noise_pos` | `float` | > 0.0 | `30.0` | yes | kalman: the process noise of the position, in px² per second. | KalmanKeypointSmoothingConfig (1 px² per frame at 30 fps) |
-| `process_noise_vel` | `float` | > 0.0 | `2700.0` | yes | kalman: the process noise of the velocity, in (px/s)² per second. | KalmanKeypointSmoothingConfig (0.1 (px/frame)² per frame at 30 fps) |
-| `measurement_noise` | `float` | > 0.0 | `10.0` | yes | kalman: the measurement noise, in px². | KalmanKeypointSmoothingConfig |
+| `filter` | `OneEuroKeypointFilter \| KalmanKeypointFilter` |  | `{"method": "one_euro", "min_cutoff": 1.0, "beta": 0.0, "d_cutoff": 1.0}` | yes | The filter: its `method` and the params of that method. | ADR-HB6X |
+| `filter.method` | `Literal['one_euro'] \| Literal['kalman']` |  | required | no | The filter method. | KeypointSmoothingConfig.kind; ADR-HB6X |
+| `filter.min_cutoff` | `float` | > 0.0 | `1.0` | yes | one_euro: the minimum cutoff frequency, in Hz. | KeypointSmoothingConfig |
+| `filter.beta` | `float` | >= 0.0 | `0.0` | yes | one_euro: the speed coefficient, in Hz per px/s. | KeypointSmoothingConfig |
+| `filter.d_cutoff` | `float` | > 0.0 | `1.0` | yes | one_euro: the cutoff frequency of the derivative, in Hz. | KeypointSmoothingConfig |
+| `filter.process_noise_pos` | `float` | > 0.0 | `30.0` | yes | kalman: the process noise of the position, in px² per second. | KalmanKeypointSmoothingConfig (1 px² per frame at 30 fps) |
+| `filter.process_noise_vel` | `float` | > 0.0 | `2700.0` | yes | kalman: the process noise of the velocity, in (px/s)² per second. | KalmanKeypointSmoothingConfig (0.1 (px/frame)² per frame at 30 fps) |
+| `filter.measurement_noise` | `float` | > 0.0 | `10.0` | yes | kalman: the measurement noise, in px². | KalmanKeypointSmoothingConfig |
 | `max_gap_ms` | `float \| None` | > 0.0 | `null` | no | Hold the last value of a missing point for this many milliseconds after its last detection. Empty: no hold. | KeypointSmoothingConfig.max_gap_frames |
 | `max_velocity` | `float \| None` | > 0.0 | `null` | yes | Refuse a point that moves faster than this many pixels per second since its last detection. Empty: accept each point. | KeypointSmoothingConfig |
 | `reset_after_ms` | `float \| None` | > 0.0 | `null` | no | Clear the filter state of a row after this many milliseconds with no valid point. Empty: no reset. | KeypointResetPolicyConfig |
@@ -42,13 +43,18 @@ stateful (skellytracker ADR-ZYS9 item 5).
 | `keypoints` | output | `keypoints` |
 <!-- /node-table:ports -->
 
-- The filter `one_euro` uses `min_cutoff`, `beta` and `d_cutoff`. The filter `kalman` uses
-  `process_noise_pos`, `process_noise_vel` and `measurement_noise`. A file must not write a param
-  of the other filter (`V-node.smooth_keypoints-1`).
+- `filter` is a param group: it holds the `method` and the params of that method only
+  ([ADR-HB6X](../decisions/entries/HB6X-param-forms-of-the-glue-nodes.md)). The method `one_euro` has
+  `min_cutoff`, `beta` and `d_cutoff`. The method `kalman` has `process_noise_pos`,
+  `process_noise_vel` and `measurement_noise`. A load refuses a param of the other method
+  ([`V-pipeline.graph-7`](../graph.md#validation-rules)). A file that writes `filter` must write its
+  `method`. Without `filter`, the method is `one_euro` with its defaults.
+- `max_gap_ms`, `max_velocity` and `reset_after_ms` are params of the node. They apply to each
+  method.
 - The units: `min_cutoff` and `d_cutoff` are in Hz. `max_velocity` is in pixels per second.
   `process_noise_pos` is in px² per second, `process_noise_vel` in (px/s)² per second and
   `measurement_noise` in px². `max_gap_ms` and `reset_after_ms` are in milliseconds.
-- The defaults of the filter `kalman` are the frame-unit defaults of today at 30 fps: 1 px² and
+- The defaults of the method `kalman` are the frame-unit defaults of today at 30 fps: 1 px² and
   0.1 (px/frame)² per frame give 30 px²/s and 2700 (px/s)²/s.
 - The output `keypoints` has the names, the rows and the shapes of the input. The node changes only
   x and y. The score and the `raw_score` of each point pass through unchanged (skellytracker ADR-PX6Z). For a `3d` input, z also passes through unchanged. An output row is present when it
@@ -102,7 +108,7 @@ stateful (skellytracker ADR-ZYS9 item 5).
    4. `hold` is true when the point is not `detected`, `has_est` is true, `max_gap_ms` is set and
       `t - t_detected <= max_gap_ms`.
    5. The filter of step 7 or step 8 gives the output point and the new state.
-7. **Filter `one_euro`.** Each axis has its own values. `z` is the measurement of the axis (x or y),
+7. **Method `one_euro`.** Each axis has its own values. `z` is the measurement of the axis (x or y),
    `est` its estimate and `d` its derivative, in pixels per second.
 
    ```text
@@ -122,7 +128,7 @@ stateful (skellytracker ADR-ZYS9 item 5).
    - `detected` and not `has_est`: `est = z`. The output is `z`. `d` does not change.
    - `hold`: the output is `est`. The state does not change.
    - Else: the output is NaN, and `est = NaN`. `d` does not change.
-8. **Filter `kalman`.** Each axis has its own state `[position, velocity]` = `[est, v]`, with `v` in
+8. **Method `kalman`.** Each axis has its own state `[position, velocity]` = `[est, v]`, with `v` in
    pixels per second, and its own covariance `cov` (2 × 2). The process noise grows with `dt`:
 
    ```text
@@ -172,7 +178,6 @@ stateful (skellytracker ADR-ZYS9 item 5).
 
 ## Validation rules
 
-- [ ] `V-node.smooth_keypoints-1` A file must not write a param of the filter that `filter` does not select. With `one_euro`, it must not write `process_noise_pos`, `process_noise_vel` or `measurement_noise`. With `kalman`, it must not write `min_cutoff`, `beta` or `d_cutoff`.
 - [ ] `V-node.smooth_keypoints-3` In the running modes `video` and `live`, the `timestamp_ms` of each frame must be greater than the `timestamp_ms` of the frame before. The rule compares the frames of one camera. [Running](../running.md#behaviour) item 2 gives the refusal of a call that breaks it (skellytracker ADR-97X9 item 9).
 
 ## Implementer guidance
@@ -210,7 +215,7 @@ stateful (skellytracker ADR-ZYS9 item 5).
   60 fps, and in `live` with dropped frames.
 - Use `max_velocity` together with `max_gap_ms`. Then a refused point holds its last estimate and
   does not become NaN.
-- With the filter `kalman`, a held point moves on with its velocity. With `one_euro`, it stays at
+- With the method `kalman`, a held point moves on with its velocity. With `one_euro`, it stays at
   its last estimate.
 - Use `reset_after_ms` to stop a long hold, and to clear the old derivative or covariance of a row
   after the person leaves the image.
@@ -229,5 +234,8 @@ The frame-unit params `min_cutoff: 0.5`, `beta: 0.05`, `max_gap_frames: 3` and
 - id: smooth
   type: smooth_keypoints
   inputs: {keypoints: body.keypoints}
-  params: {min_cutoff: 15.0, beta: 0.05, max_gap_ms: 100, max_velocity: 2400.0}
+  params:
+    filter: {method: one_euro, min_cutoff: 15.0, beta: 0.05}
+    max_gap_ms: 100
+    max_velocity: 2400.0
 ```

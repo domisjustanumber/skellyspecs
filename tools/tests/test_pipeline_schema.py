@@ -198,6 +198,7 @@ def _config(nodes: list[dict], outputs: dict | None = None, taps: list[dict] | N
     }
 
 
+TRIGGER = {"id": "need", "type": "redetect_trigger", "params": {"max_frames_without_redetect": 30}}
 BOX = {"id": "box", "type": "boxes_from_points", "inputs": {"keypoints": "body.keypoints"}}
 TURNED = {**BOX, "params": {"size_rule": "alignment", "alignment_start": "body/a", "alignment_end": "body/b", "target_rotation_deg": 90}}
 
@@ -220,24 +221,24 @@ TURNED = {**BOX, "params": {"size_rule": "alignment", "alignment_start": "body/a
         (_config([{"id": "pass", "type": "gate", "inputs": {"value": "frame.image", "condition": "person.boxes"}, "params": {"mode": "is_present"}}]),
          "V-pipeline.graph-3: pass.value takes boxes or keypoints, but 'frame.image' gives image"),
         (_config([{"id": "pick", "type": "first_of", "inputs": ["person.boxes", "frame.image"]}]), "V-pipeline.graph-3: pick.\\*"),
-        (_config([{"id": "need", "type": "redetect_trigger"},
+        (_config([TRIGGER,
                   {"id": "pass", "type": "gate", "inputs": {"value": "person.boxes", "condition": "need.redetect@prev"},
                    "params": {"mode": "is_true"}}]), "V-pipeline.graph-12: pass.condition"),
         (_config([{"id": "other", "type": "onnx_model", "inputs": {"image": "frame.image", "run_if": "person.boxes"},
                    "params": {"key": "p@x", "size": "m"}}]), "V-node.onnx_model-6"),
-        (_config([{"id": "need", "type": "redetect_trigger"},
+        (_config([TRIGGER,
                   {"id": "whole", "type": "mediapipe_tasks", "inputs": {"image": "frame.image", "run_if": "need.redetect"},
                    "params": {"variant": "holistic"}}]), "V-node.mediapipe_tasks-3"),
         (_config([{"id": "hands", "type": "mediapipe_tasks", "inputs": {"image": "frame.image", "run_if": "body.keypoints"},
                    "params": {"variant": "hand"}}]), "V-node.mediapipe_tasks-3"),
-        (_config([{"id": "need", "type": "redetect_trigger", "inputs": {"image": "frame.image"}}]), "V-pipeline.graph-5"),
+        (_config([{**TRIGGER, "inputs": {"image": "frame.image"}}]), "V-pipeline.graph-5"),
         (_config([{"id": "other", "type": "onnx_model", "inputs": {"image": "person.boxes"}, "params": {"key": "p@x", "size": "m"}}]),
          "V-pipeline.graph-3: other.image takes image, but 'person.boxes' gives boxes"),
         (_config([], outputs={"wholebody": "body.keypoints@prev"}), "V-pipeline.outputs-1"),
         (_config([], outputs={"wholebody": "frame.image"}), "V-pipeline.outputs-1"),
         (_config([], outputs={"node_ran": "body.keypoints"}), "V-pipeline.outputs-1: the output key 'node_ran'"),
         (_config([], outputs={"boxes": "body.keypoints"}), "V-pipeline.outputs-4: the output boxes must name a boxes port"),
-        (_config([{"id": "need", "type": "redetect_trigger"}], outputs={"holistic": "need.redetect"}), "V-pipeline.outputs-4"),
+        (_config([TRIGGER], outputs={"holistic": "need.redetect"}), "V-pipeline.outputs-4"),
         (_config([TURNED], outputs={"boxes": "box.boxes"}), "V-pipeline.outputs-5: .* box"),
         (_config([TURNED, {"id": "pass", "type": "gate", "inputs": {"value": "box.boxes", "condition": "person.boxes"},
                            "params": {"mode": "is_present"}}], outputs={"boxes": "pass.value"}), "V-pipeline.outputs-5: .* box"),
@@ -259,13 +260,25 @@ TURNED = {**BOX, "params": {"size_rule": "alignment", "alignment_start": "body/a
         (_config([{**BOX, "inputs": {"keypoints": "body.keypoints", "previous_boxes": "person.boxes"},
                    "params": {"min_reference_ratio": 0.5}}]), "V-node.boxes_from_points-6"),
         (_config([{"id": "need", "type": "redetect_trigger",
-                   "params": {"fitness_checks": [{"check": "box_missing", "threshold": 0.5}]}}]), "V-node.redetect_trigger-1"),
+                   "params": {"max_frames_without_redetect": 30, "fitness_checks": [{"check": "box_missing", "threshold": 0.5}]}}]), "V-node.redetect_trigger-1"),
         (_config([{"id": "need", "type": "redetect_trigger",
-                   "params": {"fitness_checks": [{"check": "box_missing"}]}}]), "V-node.redetect_trigger-2"),
+                   "params": {"max_frames_without_redetect": 30, "fitness_checks": [{"check": "box_missing"}]}}]), "V-node.redetect_trigger-2"),
         (_config([{"id": "crop", "type": "smooth_boxes", "inputs": {"boxes": "person.boxes"},
-                   "params": {"filter": "one_euro", "previous_weight": 0.4}}]), "V-node.smooth_boxes-1"),
+                   "params": {"filter": {"method": "ema"}}}]), "one_euro"),
         (_config([{"id": "crop", "type": "smooth_boxes", "inputs": {"boxes": "person.boxes"},
-                   "params": {"min_cutoff": 3.0}}]), "V-node.smooth_boxes-1"),
+                   "params": {"min_cutoff": 3.0}}]), "Extra inputs"),
+        (_config([{"id": "soft", "type": "smooth_keypoints", "inputs": {"keypoints": "body.keypoints"},
+                   "params": {"filter": {"method": "kalman", "beta": 0.1}}}]), "filter.kalman.beta"),
+        (_config([{"id": "soft", "type": "smooth_keypoints", "inputs": {"keypoints": "body.keypoints"},
+                   "params": {"filter": {"beta": 0.1}}}]), "discriminator 'method'"),
+        (_config([{"id": "need", "type": "redetect_trigger"}]), "params"),
+        (_config([{"id": "need", "type": "redetect_trigger", "params": {}}]), "max_frames_without_redetect"),
+        (_config([{"id": "pass", "type": "gate", "inputs": {"value": "person.boxes", "condition": "body.keypoints"},
+                   "params": {"mode": "score_above", "threshold": 0.1, "points": ["right_wrist"]}}]), "V-pipeline.graph-8"),
+        (_config([{"id": "pass", "type": "gate", "inputs": {"value": "person.boxes", "condition": "body.keypoints"},
+                   "params": {"mode": "is_present", "points": ["body/right_wrist"]}}]), "V-node.gate-5"),
+        (_config([{"id": "seen", "type": "flag_when", "inputs": {"value": "body.keypoints"},
+                   "params": {"mode": "is_present", "points": ["body/right_wrist"]}}]), "V-node.flag_when-2"),
         (_config([{"id": "tracked", "type": "associate", "inputs": {"keypoints": "body.keypoints"},
                    "params": {"iou_weight": 0.0, "keypoint_weight": 0.0}}]), "V-node.associate-1"),
         (_config([], outputs={"hands": "person.boxes"}), "V-pipeline.outputs-4: the output hands must name a keypoints port"),
@@ -277,7 +290,8 @@ TURNED = {**BOX, "params": {"size_rule": "alignment", "alignment_start": "body/a
          "output-rotated-through-gate", "tap-frame", "assign-map-column", "assign-no-max-distance",
          "merge-map-part", "merge-no-body", "merge-no-format", "no-concat",
          "mediapipe-size-not-body", "floor-no-previous-boxes", "floor-no-reference-boxes",
-         "box-missing-field", "box-missing-no-previous-boxes", "one-euro-with-ema-param", "ema-with-one-euro-param",
+         "box-missing-field", "box-missing-no-previous-boxes", "unknown-box-method", "flat-filter-param", "param-of-the-other-method", "filter-no-method",
+         "trigger-no-params", "trigger-no-maximum", "gate-point-no-prefix", "gate-points-mode", "flag-when-points-mode",
          "associate-no-weight", "hands-wrong-type"],
 )
 def test_the_reference_model_refuses_the_new_structural_cases(config: dict, rule: str) -> None:
@@ -294,20 +308,33 @@ def test_the_schema_of_outputs_has_the_four_keys_and_no_other_key() -> None:
 
 @needs_model
 def test_the_reference_model_accepts_the_new_optional_forms() -> None:
-    """`points` can be empty, a floor has its input, `box_missing` has `previous_boxes`, and one_euro has its params."""
+    """`points` can be empty, a floor has its input, `box_missing` has `previous_boxes`, and a filter group has its params."""
     nodes = [
         {"id": "need", "type": "redetect_trigger",
          "inputs": {"previous_boxes": "crop.boxes@prev"},
-         "params": {"fitness_checks": [{"check": "box_missing"}]}},
+         "params": {"max_frames_without_redetect": 30, "fitness_checks": [{"check": "box_missing"}]}},
         {"id": "again", "type": "onnx_model", "inputs": {"image": "frame.image", "run_if": "need.redetect"}, "params": {"key": "p@x", "size": "m"}},
         {"id": "box", "type": "boxes_from_points",
          "inputs": {"keypoints": "body.keypoints@prev", "previous_boxes": "crop.boxes@prev", "reference_boxes": "person.boxes"},
          "params": {"min_previous_ratio": 0.995, "min_reference_ratio": 0.5, "min_size_px": 80}},
         {"id": "plain", "type": "boxes_from_points", "inputs": {"keypoints": "body.keypoints"}},
         {"id": "crop", "type": "smooth_boxes", "inputs": {"boxes": "box.boxes"},
-         "params": {"filter": "one_euro", "min_cutoff": 3.0, "reset_after_ms": 500}},
+         "params": {"filter": {"method": "one_euro", "min_cutoff": 4.0}, "reset_after_ms": 400}},
+        {"id": "soft", "type": "smooth_keypoints", "inputs": {"keypoints": "body.keypoints"}},
     ]
     config = mps.load_model().PipelineConfig.model_validate(_config(nodes))
     by_id = {node.id: node for node in config.nodes}
     assert by_id["plain"].params.points is None
-    assert by_id["crop"].params.previous_weight == 0.5
+    assert by_id["crop"].params.filter.model_dump() == {"method": "one_euro", "min_cutoff": 4.0, "beta": 0.02, "d_cutoff": 1.0}
+    assert by_id["soft"].params.filter.method == "one_euro"
+
+
+@needs_model
+def test_the_params_table_names_the_params_of_a_group() -> None:
+    """A group param has one row for each param of each method, and the shared `method` has one row."""
+    model = mps.load_model()
+    lines = mps.params_table(model.SmoothKeypoints).splitlines()[2:]
+    names = [line.split("`")[1] for line in lines]
+    assert names == ["filter", "filter.method", "filter.min_cutoff", "filter.beta", "filter.d_cutoff", "filter.process_noise_pos",
+                     "filter.process_noise_vel", "filter.measurement_noise", "max_gap_ms", "max_velocity", "reset_after_ms"]
+    assert "one_euro" in lines[1] and "kalman" in lines[1]

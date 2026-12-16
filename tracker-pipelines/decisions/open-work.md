@@ -20,8 +20,6 @@ root [open-work.md](../../decisions/open-work.md).
 - **Default of `keypoint_distance_px`.** The default is in pixels, and it gives many tracks for a
   small hand ([Node: associate](../nodes/associate.md#authoring-guidance)). A default relative to
   the box size needs a new proposal.
-- **Note of a vector case.** The case `held-row-keeps-the-values-of-the-last-present-row` of
-  `node.smooth_keypoints.yaml` says that this version has no `associate` node. Correct the note.
 - **Video replay.** A replay refuses a tap with no image list hash, so only the COCO input form can
   be replayed ([Taps](../taps.md#behaviour) item 5). A video replay needs an image list hash for
   video.

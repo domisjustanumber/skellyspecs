@@ -3,7 +3,7 @@
 Note:
 
 - Section ID: node.redetect_trigger.
-- Source: skellytracker/core/temporal_processing/bbox_policy.py (BBoxPolicy.should_redetect, the four
+- Source: skellytracker/core/temporal_processing/bbox_policy.py (BBoxPolicy.should_redetect, its
   checks and predict_bbox_from_keypoints) and skellytracker/core/tracker/detection_stage.py
   (DetectionStage.run). Today the boxes have no rotation. The check box_missing is new in the section.
 - Imported section modules: none.
@@ -24,7 +24,6 @@ from typing import Any
 FIELDS = {
     "min_keypoint_score": {"threshold": 0.3},
     "keypoints_within_bbox_ratio": {"threshold": 0.5},
-    "max_frames_without_redetect": {"n_frames": 30},
     "bbox_area_collapse": {"min_area_ratio": 0.25, "expand_ratio": 1.10, "min_score": 0.0},
     "box_missing": {},
 }
@@ -71,15 +70,13 @@ def area_collapsed(row: list[list[float]], roi: list[float], check: dict[str, An
 
 
 def fails(
-    check: dict[str, Any], frames_since: int, row: list[list[float]] | None, roi: list[float] | None, connected: bool
+    check: dict[str, Any], row: list[list[float]] | None, roi: list[float] | None, connected: bool
 ) -> bool:
     """True when one fitness check fails for one instance row (node.redetect_trigger, Behaviour).
 
     connected is True when previous_keypoints is connected. A row of None is missing.
     """
     kind = check["check"]
-    if kind == "max_frames_without_redetect":
-        return frames_since >= check["n_frames"]
     if kind == "box_missing":
         return roi is None
     if row is None:
@@ -99,10 +96,12 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
 
     input holds running_mode and frames. The result holds triggered, one boolean for each frame.
     """
-    unknown = sorted(set(params) - {"redetect_interval", "fitness_checks"})
+    unknown = sorted(set(params) - {"max_frames_without_redetect", "fitness_checks"})
     if unknown:
         raise ValueError(f"unknown params {unknown}")
-    interval = params.get("redetect_interval", 1)
+    if "max_frames_without_redetect" not in params:
+        raise ValueError("the param max_frames_without_redetect is required")
+    maximum = params["max_frames_without_redetect"]
     checks = [resolve_check(check) for check in params.get("fitness_checks", [])]
     if input["running_mode"] not in RUNNING_MODES:
         raise ValueError(f"unknown running_mode {input['running_mode']!r}")
@@ -110,7 +109,7 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
     triggered = []
     for frame in input["frames"]:
         n = frame["frame_index"]
-        if input["running_mode"] == "image" or last is None or n - last >= interval:
+        if input["running_mode"] == "image" or last is None or n - last >= maximum:
             hit = True
         else:
             keypoints, boxes = frame.get("previous_keypoints"), frame["previous_boxes"]
@@ -118,7 +117,6 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
             hit = any(
                 fails(
                     check,
-                    n - last,
                     keypoints[i] if keypoints is not None and i < len(keypoints) else None,
                     boxes[i] if boxes is not None and i < len(boxes) else None,
                     "previous_keypoints" in frame,

@@ -14,13 +14,14 @@ notes:
   - "A throwaway script ran the reference and
     skellytracker/core/temporal_processing/bbox_policy.py (BBoxPolicy.should_redetect,
     with the four checks) on 2700 random `video` sequences with rotation 0, one row,
-    random intervals and the checks of these cases. The results were equal."
+    random intervals and the checks of these cases. The param
+    max_frames_without_redetect then had the name redetect_interval. The results were
+    equal."
 tolerance: 0.000000001
-verified_against:
-  - skellytracker/core/pipelines/_runtime/node_redetect_trigger.py::run
+unverified: "The skellytracker node does not have the params of ADR-HB6X yet."
 cases:
-  - id: defaults-each-frame
-    params: {}
+  - id: maximum-of-one-asks-on-each-frame
+    params: {max_frames_without_redetect: 1}
     input:
       running_mode: video
       frames:
@@ -28,9 +29,9 @@ cases:
         - {frame_index: 1, previous_keypoints: null, previous_boxes: null}
         - {frame_index: 2, previous_keypoints: null, previous_boxes: null}
     expect: {triggered: [true, true, true]}
-  - id: redetect-interval
+  - id: max-frames-without-redetect
     note: "a trigger on frame 0, then when frame_index - last trigger >= 3"
-    params: {redetect_interval: 3}
+    params: {max_frames_without_redetect: 3}
     input:
       running_mode: video
       frames:
@@ -41,8 +42,8 @@ cases:
         - {frame_index: 4, previous_keypoints: null, previous_boxes: null}
     expect: {triggered: [true, false, false, true, false]}
   - id: live-frame-number-skips
-    note: "the interval counts frame numbers, so a skip counts"
-    params: {redetect_interval: 3}
+    note: "the maximum counts frame numbers, so a skip counts"
+    params: {max_frames_without_redetect: 3}
     input:
       running_mode: live
       frames:
@@ -55,7 +56,7 @@ cases:
   - id: min-keypoint-score
     note: "mean score of the valid points: 0.5 passes, 0.2 fails, no valid point passes; on the
       last frame row 1 fails"
-    params: {redetect_interval: 100, fitness_checks: [{check: min_keypoint_score}]}
+    params: {max_frames_without_redetect: 100, fitness_checks: [{check: min_keypoint_score}]}
     input:
       running_mode: video
       frames:
@@ -76,7 +77,9 @@ cases:
   - id: keypoints-within-rotated-box
     note: "rotation pi/2 turns the 100 x 20 box upright: 2 of 2 points are inside, then 1 of 3,
       then no box"
-    params: {redetect_interval: 100, fitness_checks: [{check: keypoints_within_bbox_ratio}]}
+    params:
+      max_frames_without_redetect: 100
+      fitness_checks: [{check: keypoints_within_bbox_ratio}]
     input:
       running_mode: video
       frames:
@@ -91,23 +94,13 @@ cases:
           previous_keypoints: [[[140, 100, 1], [60, 100, 1]]]
           previous_boxes: [null]
     expect: {triggered: [true, false, true, false]}
-  - id: max-frames-without-redetect
-    params:
-      redetect_interval: 100
-      fitness_checks: [{check: max_frames_without_redetect, n_frames: 2}]
-    input:
-      running_mode: video
-      frames:
-        - {frame_index: 0, previous_keypoints: null, previous_boxes: null}
-        - {frame_index: 1, previous_keypoints: null, previous_boxes: null}
-        - {frame_index: 2, previous_keypoints: null, previous_boxes: null}
-        - {frame_index: 3, previous_keypoints: null, previous_boxes: null}
-    expect: {triggered: [true, false, true, false]}
   - id: bbox-area-collapse
     note: "the box area is 10000; 80 x 80 grows to 88 x 88 and passes; the two points with
       score 0.5 or more span 20 x 20, 22 x 22 < 0.25 x 10000 fails; one counted point
       fails; a row with no point fails; no box passes"
-    params: {redetect_interval: 100, fitness_checks: [{check: bbox_area_collapse, min_score: 0.5}]}
+    params:
+      max_frames_without_redetect: 100
+      fitness_checks: [{check: bbox_area_collapse, min_score: 0.5}]
     input:
       running_mode: video
       frames:
@@ -133,7 +126,7 @@ cases:
       fails; min_keypoint_score passes, because the row is missing; frame 2: the box row
       is not present, so each check passes"
     params:
-      redetect_interval: 100
+      max_frames_without_redetect: 100
       fitness_checks: [{check: bbox_area_collapse}, {check: min_keypoint_score}]
     input:
       running_mode: video
@@ -145,7 +138,7 @@ cases:
   - id: keypoints-not-connected-pass-bbox-area-collapse
     note: "previous_keypoints is not connected, so bbox_area_collapse passes although the box
       is there"
-    params: {redetect_interval: 100, fitness_checks: [{check: bbox_area_collapse}]}
+    params: {max_frames_without_redetect: 100, fitness_checks: [{check: bbox_area_collapse}]}
     input:
       running_mode: video
       frames:
@@ -153,7 +146,7 @@ cases:
         - {frame_index: 1, previous_boxes: [[100, 100, 100, 100, 0]]}
     expect: {triggered: [true, false]}
   - id: image-mode-each-frame
-    params: {redetect_interval: 5}
+    params: {max_frames_without_redetect: 5}
     input:
       running_mode: image
       frames:
@@ -161,9 +154,11 @@ cases:
         - {frame_index: 0, previous_keypoints: null, previous_boxes: null}
     expect: {triggered: [true, true]}
   - id: refused-field-of-another-check
-    note: "n_frames is a field of max_frames_without_redetect"
+    note: "expand_ratio is a field of bbox_area_collapse"
     checks: [refused]
-    params: {fitness_checks: [{check: min_keypoint_score, n_frames: 3}]}
+    params:
+      max_frames_without_redetect: 1
+      fitness_checks: [{check: min_keypoint_score, expand_ratio: 1.2}]
     input:
       running_mode: video
       frames: [{frame_index: 0, previous_keypoints: null, previous_boxes: null}]
@@ -172,7 +167,7 @@ cases:
     note: "frame 0: `last` is empty. frame 1: the box row is there. frame 2: previous_boxes is
       empty, so the check fails. frame 3: the row is not present, so the check fails.
       frame 4: the box row is there"
-    params: {redetect_interval: 100, fitness_checks: [{check: box_missing}]}
+    params: {max_frames_without_redetect: 100, fitness_checks: [{check: box_missing}]}
     input:
       running_mode: video
       frames:
@@ -193,7 +188,7 @@ cases:
       4: a score equal to 0.4 counts, so the check passes. frame 5: the detector found no
       box on the frame before"
     params:
-      redetect_interval: 100
+      max_frames_without_redetect: 100
       fitness_checks:
         - {check: box_missing}
         - {check: bbox_area_collapse, min_area_ratio: 0, min_score: 0.4}
@@ -218,8 +213,30 @@ cases:
   - id: refused-field-of-box-missing
     note: "box_missing has no field"
     checks: [refused]
-    params: {fitness_checks: [{check: box_missing, threshold: 0.5}]}
+    params: {max_frames_without_redetect: 1, fitness_checks: [{check: box_missing, threshold: 0.5}]}
     input:
       running_mode: video
       frames: [{frame_index: 0, previous_keypoints: null, previous_boxes: null}]
     expect: {error: V-node.redetect_trigger-1}
+  - id: a-failed-check-starts-the-count-again
+    note: "the maximum is 3. The check asks on frame 2, so the count starts again there: frame
+      3 is not a request, and frame 5 is the next one"
+    params: {max_frames_without_redetect: 3, fitness_checks: [{check: min_keypoint_score}]}
+    input:
+      running_mode: video
+      frames:
+        - {frame_index: 0, previous_keypoints: null, previous_boxes: null}
+        - {frame_index: 1, previous_keypoints: [[[10, 10, 0.9]]], previous_boxes: null}
+        - {frame_index: 2, previous_keypoints: [[[10, 10, 0.1]]], previous_boxes: null}
+        - {frame_index: 3, previous_keypoints: [[[10, 10, 0.9]]], previous_boxes: null}
+        - {frame_index: 4, previous_keypoints: [[[10, 10, 0.9]]], previous_boxes: null}
+        - {frame_index: 5, previous_keypoints: [[[10, 10, 0.9]]], previous_boxes: null}
+    expect: {triggered: [true, false, true, false, false, true]}
+  - id: refused-no-maximum
+    note: "no rule: V-pipeline.graph-7 refuses a node without its required param"
+    checks: [refused]
+    params: {}
+    input:
+      running_mode: video
+      frames: [{frame_index: 0, previous_keypoints: null, previous_boxes: null}]
+    expect: {error: no-rule}

@@ -19,6 +19,7 @@ A `flag_when` node makes a `flag` from a `boxes` or a `keypoints` value: true or
 |---|---|---|---|---|---|---|
 | `mode` | `Literal['is_present', 'is_empty', 'score_above']` |  | required | no | The test on all present rows of `value`, as step 2 of `gate`: `is_empty`, `is_present` or `score_above`. | ADR-9HTX item 8 |
 | `threshold` | `float \| None` | >= 0.0 | `null` | yes | The score threshold of the mode `score_above`. | ADR-9HTX item 8 |
+| `points` | `list[str] \| None` | length >= 1 | `null` | no | score_above on a keypoints `value`: the points whose scores count. Empty: each point of the row. | ADR-HB6X |
 <!-- /node-table:params -->
 
 <!-- node-table:ports -->
@@ -29,7 +30,7 @@ A `flag_when` node makes a `flag` from a `boxes` or a `keypoints` value: true or
 <!-- /node-table:ports -->
 
 - `value` is required, but an empty `value` does not stop the node (Behaviour step 1).
-- The **score of a row** is as the [`gate`](gate.md#fields) gives it: the `instance_score` of a `boxes` row, and the mean score of the present points of a `keypoints` row.
+- The **score of a row** is as the [`gate`](gate.md#fields) gives it: the `instance_score` of a `boxes` row, and the mean score of the present points of a `keypoints` row. With `points`, only the points that it names count ([ADR-HB6X](../decisions/entries/HB6X-param-forms-of-the-glue-nodes.md)).
 
 ## Behaviour
 
@@ -45,6 +46,7 @@ A `flag_when` node makes a `flag` from a `boxes` or a `keypoints` value: true or
 ## Validation rules
 
 - [ ] `V-node.flag_when-1` The mode `score_above` needs `threshold`, and the other modes have none. The reference model checks this rule.
+- [ ] `V-node.flag_when-2` `points` needs the mode `score_above` and a `value` of the port type `keypoints`. Each name must be a point name of `value`. The host checks the port type and the names at load ([ADR-HB6X](../decisions/entries/HB6X-param-forms-of-the-glue-nodes.md)).
 
 ## Implementer guidance
 

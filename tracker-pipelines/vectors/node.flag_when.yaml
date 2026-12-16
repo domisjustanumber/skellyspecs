@@ -6,10 +6,10 @@ notes:
   - "`value_type` is the port type of `value`, known at load. `value` is null (empty) or
     one row or null (an empty row) for each instance, in the form of node.gate: a
     `keypoints` row holds `xy` and `score`; a `boxes` row holds `instance_score`. The
-    output `flag` is true or false."
+    output `flag` is true or false. A case with `points` also has `point_names`: the
+    point names of `value`, in column order."
 tolerance: 0
-verified_against:
-  - skellytracker/core/pipelines/_runtime/node_flag_when.py::run
+unverified: "The skellytracker node does not have the params of ADR-HB6X yet."
 cases:
   - id: is-empty-is-true-for-an-empty-value
     note: "the previous keypoints are empty on frame 0, so the detector runs"
@@ -55,3 +55,16 @@ cases:
     params: {mode: is_empty, threshold: 0.5}
     input: {value_type: boxes, value: null}
     expect: {error: V-node.flag_when-1}
+  - id: points-count-only-the-named-point
+    note: "the score of the nose is 0.9, but the score of the wrist is 0.05"
+    params: {mode: score_above, threshold: 0.1, points: [body/wrist]}
+    input:
+      value_type: keypoints
+      point_names: [body/nose, body/wrist]
+      value: [{xy: [[1, 2], [3, 4]], score: [0.9, 0.05]}]
+    expect: {flag: false}
+  - id: points-with-another-mode-is-refused
+    checks: [refused]
+    params: {mode: is_empty, points: [body/wrist]}
+    input: {value_type: keypoints, point_names: [body/wrist], value: null}
+    expect: {error: V-node.flag_when-2}

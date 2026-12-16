@@ -1,4 +1,4 @@
-schema_version: "2.0.0"
+schema_version: "2.0.0-alpha.1"
 pipeline_id: mediapipe-holistic-decomposed
 source: {name: skellytracker, version: "2.0.0"}
 description: |-
@@ -7,23 +7,32 @@ description: |-
 
   Spec example, structure only. It sketches the MediaPipe pose and hand chain with onnx_model and
   glue nodes: redetect_trigger, a pose detector, a box from the points of the previous frame
-  (@prev), first_of, smooth_boxes, hold_boxes, gate, smooth_keypoints and merge. Both hands run from
+  (@prev), first_of, hold_boxes, gate, smooth_keypoints and merge. As in MediaPipe, the pose points
+  are smoothed first, and the next pose box comes from the smoothed points. A hand runs only when the
+  score of its wrist is above 0.1. Both hands run from
   frame 0: an empty optional input (`previous_keypoints` of hold_boxes on frame 0) does not stop a
   node. merge joins the body and the two hands, row for row, into the output wholebody. The model keys and sizes
   wait for the sidecar proposals of MediaPipe-Exporter.
 nodes:
   - id: trigger
-    description: Ask for a new pose detection when the previous frame has no good pose.
+    description: >-
+      Ask for a new pose detection when the previous frame has no box or no good pose, and at the
+      latest after 150 frames. MediaPipe has no such maximum.
     type: redetect_trigger
-    inputs: {previous_keypoints: body.keypoints@prev}
+    inputs: {previous_keypoints: body.keypoints@prev, previous_boxes: pose_box.value@prev}
+    params:
+      max_frames_without_redetect: 150
+      fitness_checks:
+        - {check: box_missing}
+        - {check: min_keypoint_score, threshold: 0.5}
   - id: pose_detector
     type: onnx_model
     inputs: {image: frame.image, run_if: trigger.redetect}
     params: {key: mediapipe-pose-detector@mediapipe-exporter, size: full}
   - id: pose_box_prev
-    description: The pose box from the points of the previous frame.
+    description: The pose box from the smoothed points of the previous frame.
     type: boxes_from_points
-    inputs: {keypoints: body.keypoints@prev}
+    inputs: {keypoints: body_smooth.keypoints@prev}
     params:
       points: [body/left_hip, body/right_hip, body/nose]
       derived_points:
@@ -37,12 +46,9 @@ nodes:
   - id: pose_box
     type: first_of
     inputs: [pose_detector.boxes, pose_box_prev.boxes]
-  - id: pose_box_smooth
-    type: smooth_boxes
-    inputs: {boxes: pose_box.value}
   - id: body
     type: onnx_model
-    inputs: {image: frame.image, boxes: pose_box_smooth.boxes}
+    inputs: {image: frame.image, boxes: pose_box.value}
     params: {key: mediapipe-pose-landmarker@mediapipe-exporter, size: full}
   - id: right_hand_box
     description: The right hand box from the pose points, kept stable with hold_boxes.
@@ -65,7 +71,7 @@ nodes:
   - id: right_hand_gate
     type: gate
     inputs: {value: right_hand_tracked.boxes, condition: body.keypoints}
-    params: {mode: score_above, threshold: 0.5}
+    params: {mode: score_above, threshold: 0.1, points: [body/right_wrist]}
   - id: right_hand
     type: onnx_model
     inputs: {image: frame.image, boxes: right_hand_gate.value}
@@ -92,14 +98,17 @@ nodes:
   - id: left_hand_gate
     type: gate
     inputs: {value: left_hand_tracked.boxes, condition: body.keypoints}
-    params: {mode: score_above, threshold: 0.5}
+    params: {mode: score_above, threshold: 0.1, points: [body/left_wrist]}
   - id: left_hand
     type: onnx_model
     inputs: {image: frame.image, boxes: left_hand_gate.value}
     params: {key: mediapipe-hand-landmarker@mediapipe-exporter, size: full}
   - id: body_smooth
+    description: Smooth the pose points, for the output and for the pose box of the next frame.
     type: smooth_keypoints
     inputs: {keypoints: body.keypoints}
+    params:
+      filter: {method: one_euro}
   - id: joined
     type: merge
     inputs:

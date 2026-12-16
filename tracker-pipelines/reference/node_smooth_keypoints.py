@@ -23,21 +23,12 @@ from __future__ import annotations
 import math
 from typing import Any
 
-DEFAULTS = {
-    "filter": "one_euro",
-    "min_cutoff": 1.0,
-    "beta": 0.0,
-    "d_cutoff": 1.0,
-    "process_noise_pos": 30.0,
-    "process_noise_vel": 2700.0,
-    "measurement_noise": 10.0,
-    "max_gap_ms": None,
-    "max_velocity": None,
-    "reset_after_ms": None,
-}
-FILTER_PARAMS = {
-    "one_euro": ("min_cutoff", "beta", "d_cutoff"),
-    "kalman": ("process_noise_pos", "process_noise_vel", "measurement_noise"),
+# The params of each method.
+DEFAULTS = {"max_gap_ms": None, "max_velocity": None, "reset_after_ms": None}
+# The filter methods, with the defaults of their params.
+METHODS = {
+    "one_euro": {"min_cutoff": 1.0, "beta": 0.0, "d_cutoff": 1.0},
+    "kalman": {"process_noise_pos": 30.0, "process_noise_vel": 2700.0, "measurement_noise": 10.0},
 }
 # The initial velocity variance of the Kalman filter, in (px/s)²: 10 (px/frame)² at 30 fps.
 INITIAL_VELOCITY_VARIANCE = 9000.0
@@ -49,18 +40,18 @@ ROW_PADDING = {"instance_score": 0.0, "track_ids": -1}
 
 
 def resolve(params: dict[str, Any]) -> dict[str, Any]:
-    """Return the params with their defaults, or refuse them (node.smooth_keypoints, Validation rules)."""
-    unknown = sorted(set(params) - set(DEFAULTS))
+    """Return the params of the node and of its filter in one mapping, with the defaults, or refuse them."""
+    unknown = sorted(set(params) - {"filter"} - set(DEFAULTS))
     if unknown:
         raise ValueError(f"unknown params {unknown}")
-    resolved = {**DEFAULTS, **params}
-    if resolved["filter"] not in FILTER_PARAMS:
-        raise ValueError(f"unknown filter {resolved['filter']!r}")
-    for name, names in FILTER_PARAMS.items():
-        written = [key for key in names if key in params]
-        if name != resolved["filter"] and written:
-            raise ValueError(f"V-node.smooth_keypoints-1: the filter {resolved['filter']} does not use {written}")
-    return resolved
+    group = params.get("filter", {"method": "one_euro"})
+    method = group.get("method")
+    if method not in METHODS:
+        raise ValueError(f"unknown filter method {method!r}")
+    foreign = sorted(set(group) - {"method"} - set(METHODS[method]))
+    if foreign:
+        raise ValueError(f"the filter method {method} does not take {', '.join(foreign)}")
+    return {**DEFAULTS, **params, **METHODS[method], **group}
 
 
 def alpha(cutoff: float, dt: float) -> float:
@@ -85,7 +76,7 @@ def new_point(xy: list[float], t: float, p: dict[str, Any]) -> dict[str, Any]:
         "pos": [xy[0], xy[1]] if ok else [math.nan, math.nan],
         "d": [0.0, 0.0],
         "v": [0.0, 0.0],
-        "cov": [initial_cov(p), initial_cov(p)],
+        "cov": [initial_cov(p), initial_cov(p)] if p["method"] == "kalman" else None,
         "t_detected": t if ok else None,
     }
 
@@ -130,7 +121,7 @@ def step_point(s: dict[str, Any], xy: list[float], t: float, dt: float, p: dict[
         s["t_detected"] = t
     gap = p["max_gap_ms"]
     hold = not detected and has_est and gap is not None and s["t_detected"] is not None and t - s["t_detected"] <= gap
-    if p["filter"] == "one_euro":
+    if p["method"] == "one_euro":
         if detected and has_est:
             out = []
             for axis, z in enumerate((x, y)):
