@@ -26,7 +26,8 @@ notes:
     1400 random `video` sequences. The results agreed within 1e-9. The time-unit
     reference was not compared again."
 tolerance: 0.000000001
-unverified: "The skellytracker node does not have the params of ADR-HB6X yet."
+verified_against:
+  - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
 cases:
   - id: one-euro-defaults
     note: "the first frame passes through; then alpha = 1 / (1 + 1 / (2 pi)) for each axis"

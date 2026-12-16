@@ -10,7 +10,8 @@ notes:
     `instance_score`. A case with `points` also has `point_names`: the point names of
     `condition`, in column order."
 tolerance: 0.000001
-unverified: "The skellytracker node does not have the params of ADR-HB6X yet."
+verified_against:
+  - skellytracker/core/pipelines/_runtime/node_gate.py::run
 cases:
   - id: is-empty-passes-on-an-empty-condition
     note: "the previous keypoints are empty on the first frame, so the box passes"

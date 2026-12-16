@@ -18,7 +18,8 @@ notes:
     max_frames_without_redetect then had the name redetect_interval. The results were
     equal."
 tolerance: 0.000000001
-unverified: "The skellytracker node does not have the params of ADR-HB6X yet."
+verified_against:
+  - skellytracker/core/pipelines/_runtime/node_redetect_trigger.py::run
 cases:
   - id: maximum-of-one-asks-on-each-frame
     params: {max_frames_without_redetect: 1}
