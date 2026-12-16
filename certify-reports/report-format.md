@@ -124,11 +124,17 @@ The app shows only the latest message. It can drop or skip a message with no los
 ### 2.4 Cancel
 
 - The package must read `cancel.is_set()` at least one time each second while a check runs.
-- When `cancel.is_set()` is true, the package must stop the running check. It must kill the child
-  process of that check with its process tree.
+- When `cancel.is_set()` is true, the package must stop the run.
+- The package can let the running check end, so that the check puts back its devices itself. The
+  package must document the longest time of this wait.
+- After that time, the package must kill the child process of the running check with its process
+  tree. Before the kill, it can give a child process that holds a device a grace time to put back
+  the device. The package must document this fixed time.
+- A package that kills the child process at once obeys these rules
+  ([ADR-H4PF](decisions/entries/H4PF-a-cancel-can-let-the-running-check-end.md)).
 - The package must not start a new check after a cancel.
-- The running check and each check that did not start get the result `not-run` with the reason
-  `cancelled`.
+- A check that ended keeps its result. Each check that did not end and each check that did not
+  start get the result `not-run` with the reason `cancelled`.
 - The package must then do its cleanup ([2.5](#25-runtime-rules)) and return the report.
   The report is not valid as evidence (reason `cancelled`).
 
@@ -189,7 +195,9 @@ a PyInstaller build.
 
 - Each check, or each child process that runs a group of checks, must have a time limit.
 - A check over its time limit gets `fail` with the reason `timed-out`. The package must kill the
-  child process with its process tree.
+  child process with its process tree. Before the kill, it can give a child process that holds a
+  device a grace time to put back the device. The package must document this fixed time
+  ([ADR-H4PF](decisions/entries/H4PF-a-cancel-can-let-the-running-check-end.md)).
 - A check records its time in `numbers.seconds` when the package measures it.
 
 **Crashes.**
@@ -1890,6 +1898,15 @@ The text of a failure issue comes from the template files of [5.10](#510-failure
   The class name is the fact `error`, of the new type `class-name`, and the error number is the
   fact `errno` or `hresult` ([5.3](#53-common-reason-codes), [5.8](#58-what-a-check-writes) rule 3,
   [5.9](#59-failure-facts)). The fact type `word` keeps the older pattern of a reason code.
+
+`1.13.0-alpha.3` also changes the rules of a cancel and a time-out
+([ADR-H4PF](decisions/entries/H4PF-a-cancel-can-let-the-running-check-end.md)):
+
+- A cancel can let the running check end. A check that ended keeps its result ([2.4](#24-cancel)).
+- Before a package kills a child process after a cancel or a time-out, it can give a child process
+  that holds a device a fixed grace time ([2.5](#25-runtime-rules)).
+- The package documents the wait and the grace time. No field changes. A package that kills at once
+  obeys the old and the new text.
 
 #### 1.12.0
 
