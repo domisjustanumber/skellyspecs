@@ -23,8 +23,8 @@ notes:
     (row, class); one row can be selected for several classes."
 tolerance: 0.00001
 checks: [float32-stable]
-unverified: "No independent implementation has run these vectors yet. They come from the section
-  text only. skellytracker has no code for this section."
+verified_against:
+  - skellytracker/core/detectors/processing/post/object_selection_top_k.py::decode_top_k
 cases:
   - id: several-classes-on-one-row
     note: "the top 3 pairs are (2, 1), (0, 0) and (0, 1): row 0 is selected twice, with two classes"
