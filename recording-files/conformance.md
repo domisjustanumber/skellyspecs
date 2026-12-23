@@ -1685,3 +1685,27 @@ k × 10^9 / r with the rounding of SFF-905, and each time has an estimate mark. 
 0, and r is 30. In (i), r_c follows SFF-905, not the rate of the first `stts` entry. For each folder,
 `legacy_frame_at` gives the frame with the largest T_k ≤ t, for t at each T_k and 1 ns before each
 T_k. In (b), it gives frame 5 for each t from T_5 to T_6 − 1, a span of about 2 s.
+
+### The kind of the sample time (section 8, continued)
+
+These tests wait for gate 1 ([ADR-8G5Y](decisions/entries/8G5Y-the-kind-of-the-sample-time-in-the-row-flags.md)). At gate 2, `TakeWriter.write_frame` of the test
+adapter gets one more argument for the kind of `sample_ns`: camera, driver or unknown.
+
+**Draft SFT-780** Writer: the kind of the sample time
+Checks: SFF-755, SFF-756, SFF-758, SFF-907
+Input: a skellycam run of 2 cameras with 8 multi-camera frames. The test gives camera 0 these times:
+row 0 a camera time; row 1 a driver time; row 2 a time of unknown kind; row 3 no `sample_ns`; row 4 a
+frame with a capture error and a camera time; row 5 a camera time that is before the take start; row 6
+a driver time equal to the take start. Camera 0 stops after row 6. Camera 1 has a driver time in each
+row. Also the same run, stopped before `close` and repaired.
+Pass: bits 5 and 6 of rows 0 to 7 of camera 0 are 32, 64, 0, 0, 32, 32, 64 and 0. Those of each row
+of camera 1 are 64. Row 5 has a negative `sample_ns` and row 6 has 0. The other bits, and the counts
+of the `# end` lines and of the manifest, are the same as in a run with only times of unknown kind. In
+the repaired take, each row that the repair keeps has the bits that the writer wrote.
+
+**Draft SFT-781** Reader: the kind of the sample time
+Checks: SFF-908
+Input: four copies of G1, changed at test time, with a correct CRC in each changed row. Each row of
+camera 0 with a `sample_ns` has bit 5; bit 6; both bits; bit 5 and bit 6 in turn.
+Pass: each file has the state and the warnings that it has in G1. The rule for a difference between two
+times is for the tests of each program that uses such a difference (external: skellycam, freemocap).

@@ -157,6 +157,11 @@ the result.
   ([ADR-X7QP](entries/X7QP-gate-1-approval-of-the-v1-camera-file-rules.md)). Gate 2 writes the
   runnable tests of SFT-775 to SFT-779, their stage rows and the shapes of `legacy_media`,
   `legacy_frame_at` and `bin/legacy-media.mjs`, and removes the draft form.
+- **Gate 1 and gate 2 of the kind of the sample time.** The user reviews SFF-907, SFF-908, SFT-780
+  and SFT-781 ([ADR-8G5Y](entries/8G5Y-the-kind-of-the-sample-time-in-the-row-flags.md)). Then gate 2
+  changes the term "sample time", SFF-755 and SFF-756, writes the runnable tests, their stage rows and
+  the new argument of `TakeWriter.write_frame`, changes the flag check of SFT-717, and removes the
+  draft form. skellycam sets the bits only after it pins that commit.
 - **Permalinks to the skellycam evidence.** The new entries cite skellycam `dom/research` files as
   plain paths. Many of them are not committed yet. Change them to full-SHA permalinks after that
   branch is committed and pushed.

@@ -120,8 +120,8 @@ rules = [
     "recording-files/parts/*.md",
 ]
 rules_version = "2.0.0-alpha.1"
-rules_sha256 = "0a02aa66bdd6666861a57480b03393ef6973b8c0cdc952fdf844c6d27f534f38"
-rules_note = ""
+rules_sha256 = "30bffad5aa8b7359add4af401b1a604074bd19abfa531bcf6bdfc3693ad305c0"
+rules_note = "SFF-710: an internal draft change does not change N. The new rules SFF-907 and SFF-908 have the draft form."
 scan = [
     "recording-files/README.md",
     "recording-files/SPEC.md",

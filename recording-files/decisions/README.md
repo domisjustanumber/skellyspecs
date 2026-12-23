@@ -29,6 +29,7 @@ These entries wait for a decision of the user. Section is the section or area of
 
 | # | Decision | Section | Status |
 |---|----------|---------|--------|
+| [8G5Y](entries/8G5Y-the-kind-of-the-sample-time-in-the-row-flags.md) | Two bits of the video row `flags` give the kind of `sample_ns`: camera time or driver time; no bit means unknown | none | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).

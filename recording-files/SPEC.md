@@ -3066,6 +3066,30 @@ recorded pace shows, at the play time t, the multi-camera frame k with the large
 T_k (a stalled capture) plays as a gap of the same length: the reader shows the frame before the gap
 until t reaches the next T_k. The reader does not close or shorten the gap.
 
+### Section 8, continued: the kind of the sample time
+
+Status: **waits for gate 1** ([ADR-8G5Y](decisions/entries/8G5Y-the-kind-of-the-sample-time-in-the-row-flags.md)). SFF-907 and SFF-908 belong to section 8 and have the draft
+form of section 2. SFF-755 and SFF-756 apply with no change until gate 2: a writer writes 0 to bits 5
+and 6. At gate 2, these texts change in the same commit:
+
+- The term "sample time" and SFF-755: the camera or the capture driver gives the time, not only the
+  capture driver.
+- SFF-756 names bit 5 and bit 6, with a link to SFF-907.
+
+**Draft SFF-907** (writer) Two bits of `flags` (SFF-756) of a video sidecar give the kind of `sample_ns`.
+Bit 5 (32): `camera_time`, `sample_ns` is the time of the frame on the clock of the camera, converted
+to the host clock. Bit 6 (64): `driver_time`, `sample_ns` is the time that the capture driver gives
+for the frame. A writer that knows the kind of a time writes its bit, also in a `missing` row that
+holds a `sample_ns`. A row with an empty `sample_ns` has neither bit. A `sample_ns` of 0 or less is a
+time. When the writer does not know the kind, it writes the time with neither bit. No row has both
+bits. The rows of one file can have different kinds. The `# end` line and the manifest do not count
+these bits (SFF-758). A repair does not change the bits of a row that it keeps.
+
+**Draft SFF-908** (reader) A `sample_ns` with neither bit of SFF-907, or with both bits, has an unknown
+kind. A reader does not refuse a file, and gives no warning, because of these bits. A reader uses the
+difference between two values of `sample_ns` as the time between two frames only when the two values
+have the same known kind.
+
 ## Appendix A. Golden folders
 
 Gate 2 makes these folders. Each is committed with its SHA-256 sums and the script that made it,
