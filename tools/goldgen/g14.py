@@ -67,8 +67,11 @@ def build(out: Path) -> None:
     folder = out / "calibration_take"
     facts = capture_cases.finished_take(folder, CALIBRATION, take_cameras, None)
     data = toml(facts["files"], take_cameras)
-    run, rows, _ = g13.overlay_run(facts["files"], take_cameras, TRACKER, g03.BOARD, CORNERS, corner, {}, "posthoc", True)
-    d = g13.descriptor(CALIBRATION, run)
+    run, rows, _ = fc.take_run(  # with no 3D: the run makes the calibration
+        facts["files"], take_cameras, {TRACKER: (g03.BOARD, CORNERS, corner)}, g13.RECORDED_AT,
+        attempt_id=g13.ATTEMPT_ID, origin="posthoc", models={}, calibrated=True,
+    )  # fmt: skip
+    d = fc.descriptor(CALIBRATION["take_uuid"], CALIBRATION["rec"], run)
     facts = fc.add_processing(folder, facts, data, toml_facts, d, lambda path: fc.write_parquet(path, d, rows))
     manifest_path = folder / capture_cases.MANIFEST
     manifest = json.loads(manifest_path.read_bytes())

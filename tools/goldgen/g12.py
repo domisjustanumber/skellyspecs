@@ -85,10 +85,6 @@ def build(out: Path) -> None:
     item = facts["files"][EQUAL_TIMES_CAMERA]
     times = [fc.seconds(ns) for ns in fc.strict_ns([record[4] for record in item["records"]])]
     group = fc.sensor_group_name([item["camera_key"]])
-    channel = {
-        "sensor_group": group, "source": f"camera:{item['camera_label']}", "reference_frame": None,
-        "kind": "TIMESTAMPS", "names": ["capture"], "components": {"timestamp_s": "s"}, "stage": "timing",
-        "dtype": "float64",
-    }  # fmt: skip
+    channel = fc.channel(group, f"camera:{item['camera_label']}", None, "TIMESTAMPS", ["capture"], fc.TIMESTAMP, "timing", "float64")
     descriptor = {"runs": {"0": {"sensor_groups": {group: {"sample_count": len(times)}}}}}  # only what the vector needs
     fc.write_parquet(out / EQUAL_TIMES_PARQUET, descriptor, [(0, channel, times, lambda frame, n, c: times[frame])])

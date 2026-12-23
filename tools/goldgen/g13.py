@@ -30,7 +30,6 @@ FRAMES = 12
 LATTICES = [(33_483_200, 33_333_400_000), (33_133_500, 33_333_250_000)]  # the lattices of G1
 TRACKER = "keypoint_model:synthetic_pair"
 NAMES = [f"{g03.TRACKER_STAGE}.{name}" for name in g03.PAIR["tracker_keypoint_names"]]
-PIXEL, TIMESTAMP = {"x": "px", "y": "px", "visibility": "1"}, {"timestamp_s": "s"}
 
 MAGIC, HEADER, DATA, EVENT = b"SKRJ", 1, 2, 3  # SPEC.md section 17
 UNKNOWN_TYPE = 200  # G10 `higher_minor_journal`
@@ -42,6 +41,7 @@ TORN, TORN_BYTES = (1, FRAMES - 1), 20  # the last record, cut after 20 bytes
 SLOW, SLOW_NS = (0, 10), 50_000_000  # a late record: the lowest latency of its frame comes from channel 1
 UNDETECTED = (0, 2, 1)  # (channel_index, frame, name index): x and y missing, visibility 0 (SFF-831)
 EVENT_VALUE = {"time_ns": 150_000_000, "stage": "observations", "parameter": "min_visibility", "value": 0.5}
+ATTEMPT_ID = "goldgen-synthetic-attempt"
 RECORDED_AT = {"timing": "2000-01-01T00:01:00Z", "observations": "2000-01-01T00:01:01Z"}
 
 
@@ -51,109 +51,6 @@ def cameras(frames: int = FRAMES) -> list[dict]:
         capture_cases.camera(index, [first + p for p in range(frames)], [(0, frames - 1, *LATTICES[index])], sample_ns=index == 0)
         for index, first in enumerate((1000, 500))
     ]
-
-
-# ---------------------------------------------------------------- a run of TIMESTAMPS and OVERLAY_2D (also G14)
-
-
-def overlay_run(files: list[dict], cameras: list[dict], tracker: str, definition: dict, names: list[str], value,
-                models: dict, origin: str, calibration_camera: bool) -> tuple[dict, list[tuple], list[int]]:  # fmt: skip
-    """Run 0 with the `TIMESTAMPS` channels (SFF-828) and one `OVERLAY_2D` channel for each camera.
-
-    `value(c)` gives the value function of `folder_common.write_parquet` for camera c. The run has no
-    3D: the take has no calibration (G13), or the run makes it (G14). The function returns the run,
-    the items for `write_parquet` and the group time of each frame in ns. The caller sets `coverage`.
-    """
-    labels = [item["camera_label"] for item in files]
-    group = fc.sensor_group_name([item["camera_key"] for item in files])
-    strict = [fc.strict_ns([record[4] for record in item["records"]]) for item in files]
-    group_ns = fc.group_ns(strict)
-    camera_times = [[fc.seconds(s) for s in times] for times in strict]
-    group_times = [fc.seconds(m) for m in group_ns]
-
-    def channel(source, reference_frame, kind, channel_names, components, stage, dtype="float32") -> dict:
-        return {
-            "sensor_group": group, "source": source, "reference_frame": reference_frame, "kind": kind,
-            "names": channel_names, "components": components, "stage": stage, "dtype": dtype,
-        }  # fmt: skip
-
-    items = [
-        (channel(f"camera:{label}", None, "TIMESTAMPS", ["capture"], TIMESTAMP, "timing", "float64"), times, None)
-        for label, times in zip(labels, camera_times)
-    ]
-    items.append(
-        (channel(f"timing:{group}", None, "TIMESTAMPS", ["synchronized"], TIMESTAMP, "timing", "float64"), group_times, None)
-    )
-    items += [
-        (channel(tracker, f"camera:{label}:image", "OVERLAY_2D", names, PIXEL, "observations"), camera_times[c], value(c))
-        for c, label in enumerate(labels)
-    ]
-    # A `TIMESTAMPS` value is the `timestamp_s` of its row (row rule 6).
-    rows = [(0, ch, times, v or (lambda frame, n, k, times=times: times[frame])) for ch, times, v in items]
-    channels = [ch for _, ch, _, _ in rows]
-    sources = {
-        f"camera:{label}": {
-            "kind": "camera",
-            "definition": {
-                "camera_key": item["camera_key"], "camera_label": label, "video_filename": Path(item["name"]).name,
-                "timing_filename": Path(item["name"]).with_suffix(".csv").name, "timing_method": "recorded",
-                "inferred_offset_s": 0.0,
-            },
-        }
-        for label, item in zip(labels, files)
-    }  # fmt: skip
-    sources[f"timing:{group}"] = {"kind": "timing", "definition": {"method": "mean_camera_times"}}
-    sources[tracker] = {"kind": "tracker", "definition": definition}
-    reference_frames = {
-        f"camera:{label}:image": {
-            "camera_key": item["camera_key"], "calibration_camera": label if calibration_camera else None,
-            "width": camera["width"], "height": camera["height"],
-        }
-        for label, item, camera in zip(labels, files, cameras)
-    }  # fmt: skip
-    stages = {
-        stage: {
-            "attempt_id": "goldgen-synthetic-attempt",
-            "recorded_at": recorded_at,
-            "effective_settings": {},
-            "default_settings": None,
-            "input_signatures": {"synthetic_input": "0" * 64},
-            "software": {"python": "3.13.13", "packages": {}, "core_sha256": "0" * 64},
-            "output_sources": list(dict.fromkeys(ch["source"] for ch in channels if ch["stage"] == stage)),
-            "limitations": [],
-            "base_run_id": None,
-            "base_descriptor_signature": None,
-            "origin": origin,
-            "coverage": None,  # SFF-834: null for a posthoc run; the caller sets it for a realtime run
-        }
-        for stage, recorded_at in RECORDED_AT.items()
-    }
-    run = {
-        "calibration_updates": {},
-        "scale_fits": [],
-        "camera_geometry": {},  # the run stores no geometry, so SFF-837 compares nothing
-        "sensor_groups": {
-            group: {
-                "clock_description": "recording-relative seconds; timing method declared per source",
-                "sample_count": len(group_times),
-            }
-        },
-        "sources": sources,
-        "reference_frames": reference_frames,
-        "models": models,
-        "processing": {group: {"stage_provenance": {"version": 1, "stages": stages}}},
-        "channels": channels,
-        "static_channels": [],
-        "checkpoints": [],  # SFF-834: a realtime run has no checkpoints
-    }
-    return run, rows, group_ns
-
-
-def descriptor(take: dict, run: dict) -> dict:
-    return {
-        "format_version": common.FORMAT_VERSION, "writer": common.WRITER, "take_uuid": take["take_uuid"],
-        "recording_id": take["rec"], "recording_info": {}, "runs": {"0": run},
-    }  # fmt: skip
 
 
 # ---------------------------------------------------------------- the journal (section 17)
@@ -209,7 +106,7 @@ def journal(channels: list[dict], group_ns: list[int], format_version: str, unkn
                 continue
             processed_ns = group_ns[frame] + 20_000_000 + 1_300_000 * frame + 250_000 * c + SLOW_NS * ((c, frame) == SLOW)
             items = values(c, frame)
-            chunk = record(DATA, struct.pack("<HiqII", c, frame, processed_ns, len(NAMES), len(PIXEL)) + b"".join(map(f32, items)))
+            chunk = record(DATA, struct.pack("<HiqII", c, frame, processed_ns, len(NAMES), len(fc.PIXEL)) + b"".join(map(f32, items)))
             assert len(chunk) == 12 + 1 + 22 + 4 * len(items)  # SFF-840
             if (c, frame) == REJECTED:
                 add(chunk[:-4] + struct.pack("<I", struct.unpack("<I", chunk[-4:])[0] ^ 1), is_good=False)
@@ -279,12 +176,16 @@ def write_case(folder: Path, journal_version: str | None = None, unknown_record:
     def value(c: int):
         def get(frame: int, n: int, k: int) -> float | None:
             items = folded.get((c, frame))
-            return None if items is None else items[n * len(PIXEL) + k]  # a skipped frame: all null (SFF-834)
+            return None if items is None else items[n * len(fc.PIXEL) + k]  # a skipped frame: all null (SFF-834)
 
         return get
 
     models = {"pair": g03.recorded_model(g03.PAIR, [])}
-    run, rows, group_ns = overlay_run(camera_files, take_cameras, TRACKER, {}, NAMES, value, models, "realtime", False)
+    # The run has no 3D: the take has no calibration.
+    run, rows, group_ns = fc.take_run(
+        camera_files, take_cameras, {TRACKER: ({}, NAMES, value)}, RECORDED_AT, attempt_id=ATTEMPT_ID,
+        origin="realtime", models=models, calibrated=False,
+    )  # fmt: skip
     overlay = [ch for ch in run["channels"] if ch["kind"] == "OVERLAY_2D"]
     scan = journal(overlay, group_ns, journal_version or common.FORMAT_VERSION, unknown_record)
     folded |= scan["folded"]
@@ -294,7 +195,7 @@ def write_case(folder: Path, journal_version: str | None = None, unknown_record:
 
     journal_path, parquet_path, info_path = f"{rec}_realtime_journal.bin", f"{rec}_data.parquet", f"{rec}_recording_info.json"
     (folder / journal_path).write_bytes(scan["bytes"])
-    d = descriptor(TAKE, run)
+    d = fc.descriptor(TAKE["take_uuid"], rec, run)
     fc.write_parquet(folder / parquet_path, d, rows)
     info = fc.processing_info(d, (folder / parquet_path).read_bytes(), 0)
     (folder / info_path).write_bytes(info)

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+from functools import partial
 from pathlib import Path
 
 from goldgen import capture_cases, common, g01
@@ -26,7 +27,11 @@ IDENTITY = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
 # t of each camera, in mm. R is the identity for each camera, so each value of the TOML is exact.
 TRANSLATIONS = [[0.0, 0.0, 0.0], [-500.0, 0.0, 0.0]]
 TRACKER_STAGE = "body"
-STAGES = ("timing", "observations", "triangulation", "filtering")  # the stages of G3, in the order of the part
+# The stages of G3, in the order of the part, and their `recorded_at`.
+STAGES = {
+    stage: f"2000-01-01T00:01:0{second}Z"
+    for second, stage in enumerate(("timing", "observations", "triangulation", "filtering"))
+}
 # The tracker did not detect this point of the model `stick` in camera 1 on these frames (SFF-831).
 UNDETECTED_NAME, UNDETECTED_CAMERA, UNDETECTED_FRAMES = 4, 1, range(10, 13)
 ROTATED_CAMERA = 1  # `display_rotation` 90; its 2D values stay in stored-JPEG pixels (SFF-829)
@@ -132,18 +137,7 @@ def toml_cameras(cameras: list[dict], files: list[dict]) -> list[dict]:
 
 def run_and_rows(cameras: list[dict], files: list[dict]) -> tuple[dict, list[tuple]]:
     """Run 0 of the descriptor, and the item of `folder_common.write_parquet` for each of its channels."""
-    labels = [item["camera_label"] for item in files]
-    group = fc.sensor_group_name([item["camera_key"] for item in files])
-    strict = [fc.strict_ns([record[4] for record in item["records"]]) for item in files]
-    camera_times = [[fc.seconds(s) for s in times] for times in strict]
-    group_times = [fc.seconds(m) for m in fc.group_ns(strict)]
-    trackers = {f"keypoint_model:synthetic_{name}": model["tracker_keypoint_names"] for name, model in models().items()}
-
-    def channel(source, reference_frame, kind, names, components, stage, dtype="float32") -> dict:
-        return {
-            "sensor_group": group, "source": source, "reference_frame": reference_frame, "kind": kind,
-            "names": names, "components": components, "stage": stage, "dtype": dtype,
-        }  # fmt: skip
+    names = {f"keypoint_model:synthetic_{name}": model["tracker_keypoint_names"] for name, model in models().items()}
 
     def undetected(t: int, frame: int, n: int) -> bool:
         return t == 0 and n == UNDETECTED_NAME and frame in UNDETECTED_FRAMES
@@ -167,101 +161,32 @@ def run_and_rows(cameras: list[dict], files: list[dict]) -> tuple[dict, list[tup
 
         return value
 
-    timestamp, pixel = {"timestamp_s": "s"}, {"x": "px", "y": "px", "visibility": "1"}
-    millimetre = {"x": "mm", "y": "mm", "z": "mm"}
-    rows = [
-        (channel(f"camera:{label}", None, "TIMESTAMPS", ["capture"], timestamp, "timing", "float64"), times, None)
-        for label, times in zip(labels, camera_times)
+    trackers = {
+        source: ({}, [f"{TRACKER_STAGE}.{name}" for name in keypoints], partial(overlay, t))
+        for t, (source, keypoints) in enumerate(names.items())
+    }
+    points_3d = [
+        (source, kind, keypoints, stage, points(t, filtered))
+        for kind, stage, filtered in (("RAW_KEYPOINTS_3D", "triangulation", False), ("KEYPOINTS_3D", "filtering", True))
+        for t, (source, keypoints) in enumerate(names.items())
     ]
-    rows.append(
-        (channel(f"timing:{group}", None, "TIMESTAMPS", ["synchronized"], timestamp, "timing", "float64"), group_times, None)
-    )
-    rows += [
-        (
-            channel(source, f"camera:{label}:image", "OVERLAY_2D", [f"{TRACKER_STAGE}.{name}" for name in names], pixel, "observations"),
-            camera_times[c],
-            overlay(t, c),
-        )
-        for t, (source, names) in enumerate(trackers.items())
-        for c, label in enumerate(labels)
+    run, rows, _ = fc.take_run(
+        files, cameras, trackers, STAGES, attempt_id="g03-synthetic-attempt", origin="posthoc", models=models(),
+        calibrated=True, points=points_3d,
+    )  # fmt: skip
+    (group,) = run["sensor_groups"]
+    run["camera_geometry"][group] = [
+        {
+            "id": table["name"], "camera_key": table["camera_key"], "index": table["index"],
+            "image_size": table["size"], "intrinsics": INTRINSICS,
+            "extrinsics": {"quaternion_wxyz": [1.0, 0.0, 0.0, 0.0], "translation": table["translation"]},
+            "world_position": table["world_position"], "world_orientation": table["world_orientation"],
+        }
+        for table in toml_cameras(cameras, files)
     ]  # fmt: skip
-    for kind, stage, filtered in (("RAW_KEYPOINTS_3D", "triangulation", False), ("KEYPOINTS_3D", "filtering", True)):
-        rows += [
-            (channel(source, "calibrated_world", kind, names, millimetre, stage), group_times, points(t, filtered))
-            for t, (source, names) in enumerate(trackers.items())
-        ]
-    # A `TIMESTAMPS` value is the `timestamp_s` of its row (row rule 6).
-    rows = [(0, ch, times, value or (lambda frame, n, k, times=times: times[frame])) for ch, times, value in rows]
-    channels = [ch for _, ch, _, _ in rows]
-
-    sources = {
-        f"camera:{label}": {
-            "kind": "camera",
-            "definition": {
-                "camera_key": item["camera_key"], "camera_label": label, "video_filename": Path(item["name"]).name,
-                "timing_filename": Path(item["name"]).with_suffix(".csv").name, "timing_method": "recorded",
-                "inferred_offset_s": 0.0,
-            },
-        }
-        for label, item in zip(labels, files)
-    }  # fmt: skip
-    sources[f"timing:{group}"] = {"kind": "timing", "definition": {"method": "mean_camera_times"}}
-    sources |= {source: {"kind": "tracker", "definition": {}} for source in trackers}
-    reference_frames = {
-        f"camera:{label}:image": {
-            "camera_key": item["camera_key"], "calibration_camera": label, "width": camera["width"],
-            "height": camera["height"],
-        }
-        for label, item, camera in zip(labels, files, cameras)
-    }  # fmt: skip
-    reference_frames["calibrated_world"] = {
+    run["reference_frames"]["calibrated_world"] = {
         "name": "calibrated_world", "basis": "blender_x_right_y_forward_z_up", "units": "mm", "alignment": None,
         "additional_transform": None,
-    }  # fmt: skip
-    provenance = {
-        stage: {
-            "attempt_id": "g03-synthetic-attempt",
-            "recorded_at": f"2000-01-01T00:01:0{second}Z",
-            "effective_settings": {},
-            "default_settings": None,
-            "input_signatures": {"synthetic_input": "0" * 64},
-            "software": {"python": "3.13.13", "packages": {}, "core_sha256": "0" * 64},
-            "output_sources": list(dict.fromkeys(ch["source"] for ch in channels if ch["stage"] == stage)),
-            "limitations": [],
-            "base_run_id": None,
-            "base_descriptor_signature": None,
-            "origin": "posthoc",
-            "coverage": None,  # SFF-834
-        }
-        for second, stage in enumerate(STAGES)
-    }
-    run = {
-        "calibration_updates": {},
-        "scale_fits": [],
-        "camera_geometry": {
-            group: [
-                {
-                    "id": table["name"], "camera_key": table["camera_key"], "index": table["index"],
-                    "image_size": table["size"], "intrinsics": INTRINSICS,
-                    "extrinsics": {"quaternion_wxyz": [1.0, 0.0, 0.0, 0.0], "translation": table["translation"]},
-                    "world_position": table["world_position"], "world_orientation": table["world_orientation"],
-                }
-                for table in toml_cameras(cameras, files)
-            ]
-        },
-        "sensor_groups": {
-            group: {
-                "clock_description": "recording-relative seconds; timing method declared per source",
-                "sample_count": len(group_times),
-            }
-        },
-        "sources": sources,
-        "reference_frames": reference_frames,
-        "models": models(),
-        "processing": {group: {"stage_provenance": {"version": 1, "stages": provenance}}},
-        "channels": channels,
-        "static_channels": [],
-        "checkpoints": [],
     }  # fmt: skip
     return run, rows
 
@@ -273,10 +198,10 @@ def take_cameras() -> list[dict]:
     return cameras
 
 
-def write_case(folder: Path) -> tuple[dict, list[dict], dict]:
-    """Write the take of G3 into `folder`. Return its facts, its cameras and its audio."""
-    cameras, audio = take_cameras(), g01.audio()
-    facts = capture_cases.finished_take(folder, g01.TAKE, cameras, audio)
+def write_case(folder: Path) -> tuple[dict, list[dict], list[dict]]:
+    """Write the take of G3 into `folder`. Return its facts, its cameras and the rows of its Parquet."""
+    cameras = take_cameras()
+    facts = capture_cases.finished_take(folder, g01.TAKE, cameras, g01.audio())
     files = facts["files"][: len(cameras)]
     toml = fc.calibration_toml(
         {
@@ -299,29 +224,19 @@ def write_case(folder: Path) -> tuple[dict, list[dict], dict]:
         toml_cameras(cameras, files),
     )
     run, rows = run_and_rows(cameras, files)
-    descriptor = {
-        "format_version": common.FORMAT_VERSION,
-        "writer": common.WRITER,
-        "take_uuid": facts["take_uuid"],
-        "recording_id": facts["recording_name"],
-        "recording_info": {},
-        "runs": {"0": run},
-    }
+    descriptor = fc.descriptor(facts["take_uuid"], facts["recording_name"], run)
     toml_facts = {"calibration_uuid": CALIBRATION_UUID, "source_take_uuid": SOURCE_TAKE_UUID}
     facts = fc.add_processing(folder, facts, toml, toml_facts, descriptor, lambda path: fc.write_parquet(path, descriptor, rows))
-    return facts, cameras, audio
+    return facts, cameras, [row for group in fc.parquet_rows(descriptor, rows) for row in group]
 
 
 def build(out: Path) -> None:
     """Write the case `take` of G3 into `out`, with its two expected results and its truth file."""
-    facts, cameras, audio = write_case(out / "take")
+    facts, cameras, values = write_case(out / "take")
     for scope in ("full", "player"):
         (out / f"take.{scope}.json").write_bytes(common.canonical_json(fc.expected_result(facts, scope)))
-    # The digest of the values that the generator gave to the Parquet writer (recording-files/golden/README.md), for SFT-747.
-    run, rows = run_and_rows(cameras, facts["files"][: len(cameras)])
-    values = [row for group in fc.parquet_rows({"runs": {"0": run}}, rows) for row in group]
-    truth = {  # the facts of G1, and the values of the Parquet
-        "audio": {"name": facts["files"][-1]["name"], "click_samples": audio["click_samples"]},
+    truth = {  # the facts of G1, and the digest of the values of the Parquet (recording-files/golden/README.md), for SFT-747
+        "audio": {"name": facts["files"][-1]["name"], "click_samples": g01.audio()["click_samples"]},
         "cameras": [
             {"name": item["name"], "flash_positions": camera["flash_positions"]}
             for item, camera in zip(facts["files"], cameras)

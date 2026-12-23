@@ -35,6 +35,8 @@ CONVENTIONS = {
     "coordinates": "per reference frame",
     "array_order": "frames, names, components",
 }
+TIMESTAMP, PIXEL = {"timestamp_s": "s"}, {"x": "px", "y": "px", "visibility": "1"}
+MILLIMETRE = {"x": "mm", "y": "mm", "z": "mm"}
 PLAYER_SUFFIXES = (".json",)  # SFF-892: of the folder files, the scope `player` reads only the JSON files
 
 # ---------------------------------------------------------------- times (SFF-782, SFF-828)
@@ -163,6 +165,118 @@ def values_sha256(rows) -> str:
                 data = struct.pack("<d" if kind == "float64" else "<q", value)
             digest.update(b"\x01" + data)
     return digest.hexdigest()
+
+
+# ---------------------------------------------------------------- run 0 of a descriptor (section 16)
+
+
+def channel(group: str, source: str, reference_frame: str | None, kind: str, names: list[str], components: dict,
+            stage: str, dtype: str = "float32") -> dict:  # fmt: skip
+    return {
+        "sensor_group": group, "source": source, "reference_frame": reference_frame, "kind": kind,
+        "names": names, "components": components, "stage": stage, "dtype": dtype,
+    }  # fmt: skip
+
+
+def take_run(files: list[dict], cameras: list[dict], trackers: dict, recorded_at: dict, *, attempt_id: str, origin: str,
+             models: dict, calibrated: bool, points: tuple | list = ()) -> tuple[dict, list[tuple], list[int]]:  # fmt: skip
+    """Run 0 with the `TIMESTAMPS` channels (SFF-828) and one `OVERLAY_2D` channel for each tracker and camera.
+
+    `trackers` holds, for each source, its definition, its names and `value(c)`, which gives the value
+    function of `write_parquet` for camera c. `points` holds the 3D channels: (source, kind, names, stage,
+    value function). `recorded_at` holds the time of each stage. The function returns the run, the items
+    for `write_parquet` and the group time of each frame in ns. The caller sets `coverage`, and with 3D
+    channels also the camera geometry and the reference frame `calibrated_world`.
+    """
+    labels = [item["camera_label"] for item in files]
+    group = sensor_group_name([item["camera_key"] for item in files])
+    strict = [strict_ns([record[4] for record in item["records"]]) for item in files]
+    group_times_ns = group_ns(strict)
+    camera_times = [[seconds(s) for s in times] for times in strict]
+    group_times = [seconds(m) for m in group_times_ns]
+
+    items = [
+        (channel(group, f"camera:{label}", None, "TIMESTAMPS", ["capture"], TIMESTAMP, "timing", "float64"), times, None)
+        for label, times in zip(labels, camera_times)
+    ]
+    items.append(
+        (channel(group, f"timing:{group}", None, "TIMESTAMPS", ["synchronized"], TIMESTAMP, "timing", "float64"), group_times, None)
+    )
+    items += [
+        (channel(group, source, f"camera:{label}:image", "OVERLAY_2D", names, PIXEL, "observations"), camera_times[c], value(c))
+        for source, (_, names, value) in trackers.items()
+        for c, label in enumerate(labels)
+    ]
+    items += [
+        (channel(group, source, "calibrated_world", kind, names, MILLIMETRE, stage), group_times, value)
+        for source, kind, names, stage, value in points
+    ]
+    # A `TIMESTAMPS` value is the `timestamp_s` of its row (row rule 6).
+    rows = [(0, ch, times, v or (lambda frame, n, k, times=times: times[frame])) for ch, times, v in items]
+    channels = [ch for ch, _, _ in items]
+    sources = {
+        f"camera:{label}": {
+            "kind": "camera",
+            "definition": {
+                "camera_key": item["camera_key"], "camera_label": label, "video_filename": Path(item["name"]).name,
+                "timing_filename": Path(item["name"]).with_suffix(".csv").name, "timing_method": "recorded",
+                "inferred_offset_s": 0.0,
+            },
+        }
+        for label, item in zip(labels, files)
+    }  # fmt: skip
+    sources[f"timing:{group}"] = {"kind": "timing", "definition": {"method": "mean_camera_times"}}
+    sources |= {source: {"kind": "tracker", "definition": definition} for source, (definition, _, _) in trackers.items()}
+    reference_frames = {
+        f"camera:{label}:image": {
+            "camera_key": item["camera_key"], "calibration_camera": label if calibrated else None,
+            "width": camera["width"], "height": camera["height"],
+        }
+        for label, item, camera in zip(labels, files, cameras)
+    }  # fmt: skip
+    stages = {
+        stage: {
+            "attempt_id": attempt_id,
+            "recorded_at": time,
+            "effective_settings": {},
+            "default_settings": None,
+            "input_signatures": {"synthetic_input": "0" * 64},
+            "software": {"python": "3.13.13", "packages": {}, "core_sha256": "0" * 64},
+            "output_sources": list(dict.fromkeys(ch["source"] for ch in channels if ch["stage"] == stage)),
+            "limitations": [],
+            "base_run_id": None,
+            "base_descriptor_signature": None,
+            "origin": origin,
+            "coverage": None,  # SFF-834: null for a posthoc run; the caller sets it for a realtime run
+        }
+        for stage, time in recorded_at.items()
+    }
+    run = {
+        "calibration_updates": {},
+        "scale_fits": [],
+        "camera_geometry": {},  # with no geometry in the run, SFF-837 compares nothing
+        "sensor_groups": {
+            group: {
+                "clock_description": "recording-relative seconds; timing method declared per source",
+                "sample_count": len(group_times),
+            }
+        },
+        "sources": sources,
+        "reference_frames": reference_frames,
+        "models": models,
+        "processing": {group: {"stage_provenance": {"version": 1, "stages": stages}}},
+        "channels": channels,
+        "static_channels": [],
+        "checkpoints": [],  # SFF-834: a realtime run has no checkpoints
+    }
+    return run, rows, group_times_ns
+
+
+def descriptor(take_uuid: str, rec: str, run: dict) -> dict:
+    return {
+        "format_version": common.FORMAT_VERSION, "writer": common.WRITER, "take_uuid": take_uuid,
+        "recording_id": rec, "recording_info": {}, "runs": {"0": run},
+    }  # fmt: skip
 
 
 # ---------------------------------------------------------------- processing info JSON (section 14)
