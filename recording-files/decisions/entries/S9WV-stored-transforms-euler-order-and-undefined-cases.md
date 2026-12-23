@@ -1,6 +1,6 @@
 # S9WV — Stored transforms, the Euler order and undefined cases
 
-**Status:** accepted, 2026-12-23 (user: approved the changes of the review of 2026-12-23).
+**Status:** absorbed into [`SPEC.md#15-calibration-toml`](../../SPEC.md#15-calibration-toml), [`SPEC.md#16-tracking-parquet`](../../SPEC.md#16-tracking-parquet), [`SPEC.md#21-legacy-folders`](../../SPEC.md#21-legacy-folders), [`SPEC.md#22-privacy-and-safety`](../../SPEC.md#22-privacy-and-safety), [`SPEC.md#23-the-reader-result`](../../SPEC.md#23-the-reader-result), [`SPEC.md#5-the-recording-manifest`](../../SPEC.md#5-the-recording-manifest), [`parts/parquet-descriptor.md#reference-frames`](../../parts/parquet-descriptor.md#reference-frames), [`parts/parquet-descriptor.md#cameramodel-closed`](../../parts/parquet-descriptor.md#cameramodel-closed), [`parts/parquet-descriptor.md#eulerconvention-closed`](../../parts/parquet-descriptor.md#eulerconvention-closed), [`parts/parquet-descriptor.md#channels-and-their-contents`](../../parts/parquet-descriptor.md#channels-and-their-contents), 2026-12-23 (on `main`; was accepted, 2026-12-23 (user: approved the changes of the review of 2026-12-23)).
 
 ## Decision
 

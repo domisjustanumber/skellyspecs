@@ -1,6 +1,6 @@
 # WD0P — A lock that shows that a take is recorded
 
-**Status:** accepted, 2026-12-23 (user: approved the changes of the review of 2026-12-23).
+**Status:** absorbed into [`SPEC.md#section-12-continued-the-lock-of-the-recording`](../../SPEC.md#section-12-continued-the-lock-of-the-recording), [`SPEC.md#12-writing-crashed-files-and-repair`](../../SPEC.md#12-writing-crashed-files-and-repair), [`SPEC.md#23-the-reader-result`](../../SPEC.md#23-the-reader-result), 2026-12-23 (on `main`; was accepted, 2026-12-23 (user: approved the changes of the review of 2026-12-23)).
 
 ## Decision
 

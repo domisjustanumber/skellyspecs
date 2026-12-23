@@ -1,6 +1,6 @@
 # DJK6 — Corrections for crashed files, times and reasons
 
-**Status:** accepted, 2026-12-23 (user: approved the changes of the review of 2026-12-23).
+**Status:** absorbed into [`SPEC.md#section-12-continued-a-media-file-with-no-block-or-fragment`](../../SPEC.md#section-12-continued-a-media-file-with-no-block-or-fragment), [`SPEC.md#12-writing-crashed-files-and-repair`](../../SPEC.md#12-writing-crashed-files-and-repair), [`SPEC.md#11-clocks-the-fit-and-reader-timing`](../../SPEC.md#11-clocks-the-fit-and-reader-timing), [`SPEC.md#7-csv-timing-sidecars-common-rules`](../../SPEC.md#7-csv-timing-sidecars-common-rules), [`SPEC.md#9-audio-file`](../../SPEC.md#9-audio-file), [`SPEC.md#20-opening-a-folder`](../../SPEC.md#20-opening-a-folder), [`SPEC.md#23-the-reader-result`](../../SPEC.md#23-the-reader-result), [`SPEC.md#4-the-take-folder-layout-and-names`](../../SPEC.md#4-the-take-folder-layout-and-names), 2026-12-23 (on `main`; was accepted, 2026-12-23 (user: approved the changes of the review of 2026-12-23)).
 
 ## Decision
 
