@@ -18,8 +18,9 @@ A **name** is a string that matches `^[a-z][a-z0-9_-]*$`.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `schema_version` | string | yes | The pipeline spec version, in SemVer, in quotes, for example `"2.0.0-alpha.1"`. skellyspecs gives the version in [`formats.toml`](../formats.toml) ([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)). The [changelog](changelog.md#revisions) gives the versions. |
+| `schema_version` | string | yes | The pipeline spec version, in SemVer, in quotes, for example `"2.0.0-alpha.2"`. skellyspecs gives the version in [`formats.toml`](../formats.toml) ([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)). The [changelog](changelog.md#revisions) gives the versions. |
 | `pipeline_id` | name | yes | The id of the pipeline. The file name is `<pipeline_id>.pipeline.yaml`. |
+| `name` | string | no | The name of the pipeline for people, on one line, for example `RF-DETR+RTMW`. A host shows it in a list of pipelines, and shows `pipeline_id` when it is empty. It is not a part of the key. Default: empty. |
 | `source` | mapping | yes | Who made the file, as the sidecar [`source`](../model-sidecars/common/identity.md#fields): `{name, version}`, for example `{name: skellytracker, version: "2.0.0"}`. The key of the pipeline is `<pipeline_id>@<source.name>`. |
 | `source.name` | string | yes | The name of the source. It matches `^[a-z0-9]+(-[a-z0-9]+)*$`, as `source.name` of a sidecar. |
 | `source.version` | string | yes | The version of the file. The catalog compares versions in PEP 440 order. |
@@ -67,13 +68,15 @@ A **name** is a string that matches `^[a-z][a-z0-9_-]*$`.
 
 - Write only the params that you change. The defaults of an `onnx_model` node come from the `object.decode` fields of its sidecar. The node sections give the defaults of the other node types (skellytracker ADR-7NY2 item 11).
 - A shipped or an exported file must give `sidecar_sha256` for each `onnx_model` node (skellytracker ADR-7NY2 item 10). The hand-written [examples](examples/) do not give it.
+- Give a short `name`: the models of the pipeline, for example `YOLOX+RTMW`. Do not put the source, the version or the word "experimental" in it. A host shows these facts from the file and its channel.
 - Write the text for people in the `description` of the pipeline and of each node, not in a YAML comment. An editor that saves the file drops the comments. The built-ins and the examples have no comment (skellytracker ADR-2RWC).
 
 ## Examples
 
 ```yaml
-schema_version: "2.0.0-alpha.1"
+schema_version: "2.0.0-alpha.2"
 pipeline_id: mediapipe-holistic-tasks
+name: MediaPipe Holistic
 source: {name: skellytracker, version: "2.0.0"}
 description: MediaPipe Holistic, one Tasks landmarker on the full frame.
 nodes:

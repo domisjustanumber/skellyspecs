@@ -62,7 +62,7 @@ field = "schema_version"
 files = ["<pipeline_id>.pipeline.yaml"]
 writers = ["skellytracker"]
 readers = ["skellytracker"]
-current = "2.0.0-alpha.1"
+current = "2.0.0-alpha.2"
 scan = [
     "tracker-pipelines/*.md",
     "tracker-pipelines/nodes/*.md",
