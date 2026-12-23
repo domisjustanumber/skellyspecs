@@ -23,9 +23,10 @@ from typing import Any
 
 import pytest
 
-import sidecar_trace as st
+import sidecar_matrix as sm
+import sidecar_sections as ss
 
-sn = st.sidecar_normalize  # the lead copy: model-sidecars/reference/sidecar_normalize.py
+sn = ss.sidecar_normalize  # the lead copy: model-sidecars/reference/sidecar_normalize.py
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TOOLS_DIR = REPO_ROOT / "tools"
@@ -44,17 +45,17 @@ def relative(path: Path) -> str:
 
 @functools.cache
 def section_paths() -> tuple[Path, ...]:
-    return tuple(st.section_files(REPO_ROOT))
+    return tuple(ss.section_files(REPO_ROOT))
 
 
 @functools.cache
 def front_of(path: Path) -> dict[str, Any]:
-    return st.parse_front_matter(path.read_text(encoding="utf-8"), relative(path))[0]
+    return ss.parse_front_matter(path.read_text(encoding="utf-8"), relative(path))[0]
 
 
 @functools.cache
-def all_sections() -> tuple[st.Section, ...]:
-    return tuple(st.load_sections(REPO_ROOT))
+def all_sections() -> tuple[ss.Section, ...]:
+    return tuple(ss.load_sections(REPO_ROOT))
 
 
 def section_ids() -> list[str]:
@@ -94,20 +95,20 @@ def test_there_are_section_files() -> None:
 
 def test_every_section_file_has_valid_front_matter() -> None:
     # load_sections raises a TraceError on a file whose front matter breaks a FrontMatter rule.
-    assert len(st.load_sections(REPO_ROOT)) == len(section_paths())
+    assert len(ss.load_sections(REPO_ROOT)) == len(section_paths())
 
 
 @pytest.mark.parametrize("path", section_paths(), ids=path_ids)
 def test_a_section_has_the_draft_banner_exactly_when_it_is_draft(path: Path) -> None:
-    body = st.parse_front_matter(path.read_text(encoding="utf-8"), relative(path))[1]
+    body = ss.parse_front_matter(path.read_text(encoding="utf-8"), relative(path))[1]
     lines = [line for line in body.splitlines() if line.strip()]
     assert lines[0].startswith("# "), relative(path)
-    banner = lines[1].startswith(st.DRAFT_BANNER)
+    banner = lines[1].startswith(ss.DRAFT_BANNER)
     assert banner == (front_of(path)["status"]["spec"] == "draft"), relative(path)
 
 
 def test_each_no_model_reason_names_a_section() -> None:
-    no_model = st.load_inventory(REPO_ROOT)["no_model"]
+    no_model = ss.load_inventory(REPO_ROOT)["no_model"]
     assert set(no_model) <= set(section_ids())
     assert all(isinstance(reason, str) and reason.strip() for reason in no_model.values())
 
@@ -116,7 +117,7 @@ def test_each_no_model_reason_names_a_section() -> None:
 def test_a_section_names_the_inverse_step_exactly_when_it_has_an_inverse(
     path: Path,
 ) -> None:
-    body = st.parse_front_matter(path.read_text(encoding="utf-8"), relative(path))[1]
+    body = ss.parse_front_matter(path.read_text(encoding="utf-8"), relative(path))[1]
     has_inverse = "inverse" in headings_of(body)
     assert ("inverse" in front_of(path)["implemented_by"]) == has_inverse
 
@@ -142,7 +143,7 @@ def test_section_ids_are_unique() -> None:
 
 
 def test_the_section_map_matches_the_section_files() -> None:
-    rows = st.readme_section_map(REPO_ROOT)
+    rows = ss.readme_section_map(REPO_ROOT)
     assert len({row.id for row in rows}) == len(rows)
     assert {row.id for row in rows} == {front_of(p)["id"] for p in section_paths()}
     assert [row.id for row in rows] == section_ids()
@@ -154,7 +155,7 @@ def test_the_section_map_matches_the_section_files() -> None:
 
 
 def test_the_section_map_lists_every_file_once() -> None:
-    files = [row.file for row in st.readme_section_map(REPO_ROOT)]
+    files = [row.file for row in ss.readme_section_map(REPO_ROOT)]
     assert sorted(files) == sorted(relative(path) for path in section_paths())
 
 
@@ -228,7 +229,7 @@ def test_implemented_by_has_the_form_of_a_package_reference(
     section_id: str, step: str, reference: str
 ) -> None:
     """The form only. `skellytracker/tests/spec/test_package_traceability.py` finds the file and the symbol."""
-    parts = st.split_reference(reference)
+    parts = ss.split_reference(reference)
     if parts is None:
         return
     path, _symbol = parts
@@ -254,7 +255,7 @@ def test_there_are_implementing_functions_in_the_new_code() -> None:
 
 @pytest.mark.parametrize("section", all_sections(), ids=lambda s: s.id)
 def test_the_vector_file_exists_and_has_the_name_of_the_section(
-    section: st.Section,
+    section: ss.Section,
 ) -> None:
     if section.vectors is None:
         return
@@ -342,8 +343,8 @@ DETECTOR_SECTIONS = {
 }
 
 
-def synthetic(data: dict[str, Any]) -> st.Sidecar:
-    return st.Sidecar(
+def synthetic(data: dict[str, Any]) -> sm.Sidecar:
+    return sm.Sidecar(
         key=f"{data['model_id']}@test",
         model_id=data["model_id"],
         source="test",
@@ -357,7 +358,7 @@ def synthetic(data: dict[str, Any]) -> st.Sidecar:
 
 
 @functools.cache
-def sections_by_id() -> dict[str, st.Section]:
+def sections_by_id() -> dict[str, ss.Section]:
     return {section.id: section for section in all_sections()}
 
 
@@ -392,7 +393,7 @@ def test_a_sidecar_matches_exactly_the_sections_of_its_selectors(
         if s.kind in sn.UNIVERSAL_KINDS and not s.front.selectors
     }
     sidecar = synthetic(data)
-    applicable = st.applicable_models(all_sections(), [sidecar])
+    applicable = sm.applicable_models(all_sections(), [sidecar])
     assert {sid for sid, models in applicable.items() if models} == universal | expected
 
 
@@ -413,7 +414,7 @@ def test_a_detector_without_a_selection_gets_no_derived_selection() -> None:
 
 def test_the_cells_that_carry_text() -> None:
     def cell(section_id: str, data: dict[str, Any]) -> str:
-        return st._cell(sections_by_id()[section_id], synthetic(data))
+        return sm._cell(sections_by_id()[section_id], synthetic(data))
 
     poses = {**BOTTOM_UP_POSE, "outputs": [{"semantic": "instance_keypoints"}]}
     no_resize = {**BOTTOM_UP_POSE, "input": {"normalization": "unit_float"}}

@@ -30,7 +30,7 @@ FOREIGN = {"skellytracker", "skellycam", "skellysync", "freemocap", "skellyforge
 DYNAMIC_CALLS = {"import_module", "__import__", "importorskip", "spec_from_file_location", "run_path", "run_module"}
 DYNAMIC = {
     ("tools/make_vectors.py", "load_reference"),
-    ("tools/sidecar_trace.py", "_load_normalizer"),
+    ("tools/sidecar_sections.py", "_load_normalizer"),
     ("tools/make_golden.py", "<module>"),
     ("tools/conformance_suite.py", "__init__"),
     ("recording-files/tests/conformance/conftest.py", "__getattr__"),

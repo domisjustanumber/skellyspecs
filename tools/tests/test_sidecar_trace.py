@@ -22,9 +22,13 @@ from typing import Any
 import pytest
 import yaml
 
+import sidecar_compare as sc
+import sidecar_impact as si
+import sidecar_matrix as sm
+import sidecar_sections as ss
 import sidecar_trace as st
 
-TRACE_PATH = Path(st.__file__)
+TRACE_MODULES = ("sidecar_trace", "sidecar_sections", "sidecar_matrix", "sidecar_impact", "sidecar_compare")
 
 # --------------------------------------------------------------------------------------------
 # A small repository
@@ -190,7 +194,7 @@ def make_repo(tmp_path: Path) -> Path:
 
 
 def test_front_matter_is_the_text_between_the_first_two_rules() -> None:
-    front, body = st.parse_front_matter(
+    front, body = ss.parse_front_matter(
         "---\nid: a\nlist: [1, 2]\n---\n\n# Title\n\n---\nx: 1\n"
     )
     assert front == {"id": "a", "list": [1, 2]}
@@ -198,7 +202,7 @@ def test_front_matter_is_the_text_between_the_first_two_rules() -> None:
 
 
 def test_front_matter_reads_a_file_with_crlf_line_endings() -> None:
-    front, body = st.parse_front_matter("---\r\nid: a\r\n---\r\n# Title\r\n")
+    front, body = ss.parse_front_matter("---\r\nid: a\r\n---\r\n# Title\r\n")
     assert front == {"id": "a"}
     assert body == "# Title\r\n"
 
@@ -214,8 +218,8 @@ def test_front_matter_reads_a_file_with_crlf_line_endings() -> None:
     ],
 )
 def test_bad_front_matter_raises(text: str) -> None:
-    with pytest.raises(st.TraceError):
-        st.parse_front_matter(text, "file.md")
+    with pytest.raises(ss.TraceError):
+        ss.parse_front_matter(text, "file.md")
 
 
 VALID = {
@@ -233,16 +237,16 @@ VALID = {
 DROP = object()  # a key that the test removes
 
 
-def synthetic_section(section_id: str, kind: str, implemented_by: dict[str, str]) -> st.Section:
-    front = st.FrontMatter(section_id, section_id, kind, (), implemented_by, (), (), None, {})
-    return st.Section(section_id, section_id, kind, f"{section_id}.md", front, "")
+def synthetic_section(section_id: str, kind: str, implemented_by: dict[str, str]) -> ss.Section:
+    front = ss.FrontMatter(section_id, section_id, kind, (), implemented_by, (), (), None, {})
+    return ss.Section(section_id, section_id, kind, f"{section_id}.md", front, "")
 
 
 def test_front_matter_parse_gives_an_immutable_front_matter() -> None:
-    front = st.FrontMatter.parse(VALID, "pre", "a.md")
+    front = ss.FrontMatter.parse(VALID, "pre", "a.md")
     assert front.selectors == ("input.resize.method=a",)
     assert front.implemented_by["forward"] == "pkg/a.py::f"
-    assert st.FRONT_MATTER_KEYS == tuple(VALID)
+    assert ss.FRONT_MATTER_KEYS == tuple(VALID)
     with pytest.raises(TypeError):
         front.status["spec"] = "stable"  # type: ignore[index]
 
@@ -292,28 +296,28 @@ def test_front_matter_parse_refuses_a_broken_rule(
     change: dict[str, Any], folder: str, problem: str
 ) -> None:
     data = {key: value for key, value in {**VALID, **change}.items() if value is not DROP}
-    with pytest.raises(st.TraceError, match=f"^a.md: .*{re.escape(problem)}"):
-        st.FrontMatter.parse(data, folder, "a.md")
+    with pytest.raises(ss.TraceError, match=f"^a.md: .*{re.escape(problem)}"):
+        ss.FrontMatter.parse(data, folder, "a.md")
 
 
 def test_front_matter_parse_skips_the_status_check_when_implemented_by_is_bad() -> None:
     data = {**VALID, "implemented_by": {**VALID["implemented_by"], "forward": 3}}
-    with pytest.raises(st.TraceError) as info:
-        st.FrontMatter.parse(data, "pre", "a.md")
+    with pytest.raises(ss.TraceError) as info:
+        ss.FrontMatter.parse(data, "pre", "a.md")
     assert "`status" not in str(info.value)
 
 
 def test_split_reference() -> None:
-    assert st.split_reference("missing") is None
-    assert st.split_reference("a/b.py::Class.method") == ("a/b.py", "Class.method")
+    assert ss.split_reference("missing") is None
+    assert ss.split_reference("a/b.py::Class.method") == ("a/b.py", "Class.method")
 
 
 @pytest.mark.parametrize(
     "value", ["a/b.py", "a/b.py::", "::name", "a.py::b::c", "Missing", ""]
 )
 def test_a_bad_reference_raises(value: str) -> None:
-    with pytest.raises(st.TraceError):
-        st.split_reference(value)
+    with pytest.raises(ss.TraceError):
+        ss.split_reference(value)
 
 
 SOURCE = """
@@ -346,7 +350,7 @@ if os.name:
     ["function", "coroutine", "Thing", "Thing.method", "Thing.prop"],
 )
 def test_find_symbol_finds_functions_classes_and_methods(symbol: str) -> None:
-    assert st.find_symbol(SOURCE, symbol)
+    assert si.find_symbol(SOURCE, symbol)
 
 
 @pytest.mark.parametrize(
@@ -366,15 +370,15 @@ def test_find_symbol_finds_functions_classes_and_methods(symbol: str) -> None:
     ],
 )
 def test_find_symbol_rejects_anything_else(symbol: str) -> None:
-    assert not st.find_symbol(SOURCE, symbol)
+    assert not si.find_symbol(SOURCE, symbol)
 
 
 def test_symbol_text_gives_the_lines_of_a_symbol_and_its_decorators() -> None:
-    assert st.symbol_text(SOURCE, "function") == "def function(): ..."
+    assert si.symbol_text(SOURCE, "function") == "def function(): ..."
     assert (
-        st.symbol_text(SOURCE, "Thing.prop") == "    @property\n    def prop(self): ..."
+        si.symbol_text(SOURCE, "Thing.prop") == "    @property\n    def prop(self): ..."
     )
-    thing = st.symbol_text(SOURCE, "Thing")
+    thing = si.symbol_text(SOURCE, "Thing")
     assert thing is not None
     assert thing.startswith("class Thing:\n    def method(self): ...")
     assert thing.endswith("    attribute = 1")
@@ -382,7 +386,7 @@ def test_symbol_text_gives_the_lines_of_a_symbol_and_its_decorators() -> None:
 
 @pytest.mark.parametrize("symbol", ["CONSTANT", "Thing.missing", "missing", ""])
 def test_symbol_text_is_none_for_a_symbol_that_the_module_lacks(symbol: str) -> None:
-    assert st.symbol_text(SOURCE, symbol) is None
+    assert si.symbol_text(SOURCE, symbol) is None
 
 
 def test_symbol_text_ignores_line_endings_trailing_blanks_and_the_place() -> None:
@@ -391,18 +395,18 @@ def test_symbol_text_ignores_line_endings_trailing_blanks_and_the_place() -> Non
     )
     for variant in (moved, moved.replace("\n", "\r\n"), moved.replace("\n", "\r")):
         for symbol in ("function", "Thing", "Thing.prop"):
-            assert st.symbol_text(variant, symbol) == st.symbol_text(SOURCE, symbol)
+            assert si.symbol_text(variant, symbol) == si.symbol_text(SOURCE, symbol)
 
 
 def test_symbol_text_sees_a_change_of_a_body_or_a_decorator() -> None:
     changed = SOURCE.replace("def method(self): ...", "def method(self): return 1")
-    assert st.symbol_text(changed, "Thing.method") != st.symbol_text(
+    assert si.symbol_text(changed, "Thing.method") != si.symbol_text(
         SOURCE, "Thing.method"
     )
-    assert st.symbol_text(changed, "Thing") != st.symbol_text(SOURCE, "Thing")
-    assert st.symbol_text(changed, "function") == st.symbol_text(SOURCE, "function")
+    assert si.symbol_text(changed, "Thing") != si.symbol_text(SOURCE, "Thing")
+    assert si.symbol_text(changed, "function") == si.symbol_text(SOURCE, "function")
     undecorated = SOURCE.replace("    @property\n", "")
-    assert st.symbol_text(undecorated, "Thing.prop") != st.symbol_text(
+    assert si.symbol_text(undecorated, "Thing.prop") != si.symbol_text(
         SOURCE, "Thing.prop"
     )
 
@@ -413,7 +417,7 @@ def test_symbol_text_sees_a_change_of_a_body_or_a_decorator() -> None:
 
 
 def test_the_section_map_lists_the_rows_in_order(repo: Path) -> None:
-    rows = st.readme_section_map(repo)
+    rows = ss.readme_section_map(repo)
     assert [(r.id, r.file, r.title) for r in rows] == [
         ("common.a", "common/a.md", "Common A"),
         ("pre.resize.letterbox", "pre/letterbox.md", "Letterbox"),
@@ -422,7 +426,7 @@ def test_the_section_map_lists_the_rows_in_order(repo: Path) -> None:
 
 
 def test_sections_come_in_the_order_of_the_map(repo: Path) -> None:
-    assert [s.id for s in st.load_sections(repo)] == [
+    assert [s.id for s in ss.load_sections(repo)] == [
         "common.a",
         "pre.resize.letterbox",
         "post.object.selection.nms",
@@ -435,17 +439,17 @@ def test_a_section_that_the_map_omits_comes_last(repo: Path) -> None:
         "model-sidecars/pre/another.md",
         front_matter("pre.another", "preprocessor", ["x"], {"validate": "missing", "forward": "missing"}),
     )
-    assert [s.id for s in st.load_sections(repo)][-1] == "pre.another"
+    assert [s.id for s in ss.load_sections(repo)][-1] == "pre.another"
 
 
 def test_a_repeated_section_id_raises(repo: Path) -> None:
     write(repo, "model-sidecars/common/copy.md", front_matter("common.a", "common", []))
-    with pytest.raises(st.TraceError, match="common.a"):
-        st.load_sections(repo)
+    with pytest.raises(ss.TraceError, match="common.a"):
+        ss.load_sections(repo)
 
 
 def test_section_properties(repo: Path) -> None:
-    section = {s.id: s for s in st.load_sections(repo)}["pre.resize.letterbox"]
+    section = {s.id: s for s in ss.load_sections(repo)}["pre.resize.letterbox"]
     assert section.path == "pre/letterbox.md"
     assert section.kind == "preprocessor"
     assert section.tests == ("pkg/test_pre.py",)
@@ -456,7 +460,7 @@ def test_section_properties(repo: Path) -> None:
 
 
 def test_missing_entries_list_the_missing_steps(repo: Path) -> None:
-    entries = st.missing_entries(st.load_sections(repo))
+    entries = sm.missing_entries(ss.load_sections(repo))
     assert [(s.id, step) for s, step in entries] == [
         ("common.a", "validate"),
         ("common.a", "load"),
@@ -475,16 +479,16 @@ def test_the_normalization_row_shows_the_mode() -> None:
     custom = _fake_sidecar({"mode": "custom"}, "1", derived=())
     # A dated version adds no label: the package sidecars are not in the matrix (ADR-C0YD item 1).
     dated = _fake_sidecar("imagenet_bgr", "v2024.09.1019", derived=())
-    assert st._normalization_label(current) == "imagenet_bgr"
-    assert st._normalization_label(custom) == "custom"
-    assert st._normalization_label(dated) == "imagenet_bgr"
-    assert st._normalization_label(_fake_sidecar("none", "1", ())) == "none"
+    assert sm._normalization_label(current) == "imagenet_bgr"
+    assert sm._normalization_label(custom) == "custom"
+    assert sm._normalization_label(dated) == "imagenet_bgr"
+    assert sm._normalization_label(_fake_sidecar("none", "1", ())) == "none"
 
 
 def _fake_sidecar(
     normalization: Any, version: str, derived: tuple[str, ...]
-) -> st.Sidecar:
-    return st.Sidecar(
+) -> sm.Sidecar:
+    return sm.Sidecar(
         key="m@s",
         model_id="m",
         source="s",
@@ -501,44 +505,44 @@ def _fake_sidecar(
 
 
 def test_the_bottom_up_row_shows_packed_keypoints_and_instance_keypoints_outputs() -> None:
-    def sidecar(outputs: list[dict[str, Any]]) -> st.Sidecar:
+    def sidecar(outputs: list[dict[str, Any]]) -> sm.Sidecar:
         fake = _fake_sidecar("none", "1", ())
-        return st.Sidecar(**{**fake.__dict__, "normalized": {"outputs": outputs}})
+        return sm.Sidecar(**{**fake.__dict__, "normalized": {"outputs": outputs}})
 
     packed = sidecar([{"semantic": "packed_detections", "packed_keypoints": {"offset": 6}}])
     poses = sidecar([{"semantic": "packed_detections"}, {"semantic": "instance_keypoints"}])
     both = sidecar([{"semantic": "instance_keypoints", "packed_keypoints": {"offset": 6}}])
     neither = sidecar([{"semantic": "packed_detections", "packed_keypoints": None}])
-    assert st._bottom_up_label(packed) == "x (packed)"
-    assert st._bottom_up_label(poses) == "x (instance_keypoints)"
-    assert st._bottom_up_label(both) == "x (packed, instance_keypoints)"
-    assert st._bottom_up_label(neither) == "x"
+    assert sm._bottom_up_label(packed) == "x (packed)"
+    assert sm._bottom_up_label(poses) == "x (instance_keypoints)"
+    assert sm._bottom_up_label(both) == "x (packed, instance_keypoints)"
+    assert sm._bottom_up_label(neither) == "x"
 
 
 def test_the_selection_row_shows_the_selection_only() -> None:
-    assert st._selection_label(_fake_sidecar("none", "1", ())) == "none"
+    assert sm._selection_label(_fake_sidecar("none", "1", ())) == "none"
     dated = _fake_sidecar("none", "v2024.09.1019", ("normalization",))
-    assert st._selection_label(dated) == "none"
+    assert sm._selection_label(dated) == "none"
 
 
 def test_a_kind_export_example_meets_the_example_item_of_the_gate() -> None:
     section = synthetic_section("s", "common", {})
-    counts = st.VectorCounts(cases=1, verified=1, rules=frozenset())
-    assert st.gate_items(section, counts, Counter(forecast=2), None) == ["example"]
-    assert st.gate_items(section, counts, Counter(export=1), None) == []
-    assert st.gate_items(section, counts, Counter(), "reason") == []
+    counts = sm.VectorCounts(cases=1, verified=1, rules=frozenset())
+    assert sm.gate_items(section, counts, Counter(forecast=2), None) == ["example"]
+    assert sm.gate_items(section, counts, Counter(export=1), None) == []
+    assert sm.gate_items(section, counts, Counter(), "reason") == []
 
 
 def test_the_vectors_item_counts_only_numeric_cases_of_an_algorithm() -> None:
     plain = synthetic_section("s", "common", {})
     algorithm = synthetic_section("p", "preprocessor", {"forward": "x"})
-    none = st.VectorCounts(cases=0, verified=0, rules=frozenset())
-    refusal_only = st.VectorCounts(cases=1, verified=0, rules=frozenset(), numeric=0, numeric_verified=0)
-    open_case = st.VectorCounts(cases=2, verified=1, rules=frozenset(), numeric=2, numeric_verified=1)
-    assert st.gate_items(plain, none, Counter(export=1), None) == []
-    assert st.gate_items(algorithm, none, Counter(export=1), None) == ["vectors"]
-    assert st.gate_items(algorithm, refusal_only, Counter(export=1), None) == ["vectors"]
-    assert st.gate_items(plain, open_case, Counter(export=1), None) == ["vectors"]
+    none = sm.VectorCounts(cases=0, verified=0, rules=frozenset())
+    refusal_only = sm.VectorCounts(cases=1, verified=0, rules=frozenset(), numeric=0, numeric_verified=0)
+    open_case = sm.VectorCounts(cases=2, verified=1, rules=frozenset(), numeric=2, numeric_verified=1)
+    assert sm.gate_items(plain, none, Counter(export=1), None) == []
+    assert sm.gate_items(algorithm, none, Counter(export=1), None) == ["vectors"]
+    assert sm.gate_items(algorithm, refusal_only, Counter(export=1), None) == ["vectors"]
+    assert sm.gate_items(plain, open_case, Counter(export=1), None) == ["vectors"]
 
 
 # --------------------------------------------------------------------------------------------
@@ -547,26 +551,26 @@ def test_the_vectors_item_counts_only_numeric_cases_of_an_algorithm() -> None:
 
 
 def test_the_impact_text_says_so_when_nothing_is_affected() -> None:
-    text = st.format_impact("a..b", ["x.py"], [])
+    text = si.format_impact("a..b", ["x.py"], [])
     assert text == "Range: a..b\nChanged files: 1\nNo section is affected.\n"
 
 
 needs_git = pytest.mark.skipif(
-    shutil.which("git") is None or not (st.REPO_ROOT / ".git").exists(),
+    shutil.which("git") is None or not (ss.REPO_ROOT / ".git").exists(),
     reason="git is not installed, or the repository has no .git",
 )
 
 
 @needs_git
 def test_an_empty_git_range_lists_no_file() -> None:
-    assert st.changed_files("HEAD..HEAD") == []
+    assert si.changed_files("HEAD..HEAD") == []
 
 
 @needs_git
 @pytest.mark.parametrize("git_range", ["", "--stat", "no-such-revision-0123456789"])
 def test_a_bad_git_range_raises(git_range: str) -> None:
-    with pytest.raises(st.TraceError):
-        st.changed_files(git_range)
+    with pytest.raises(ss.TraceError):
+        si.changed_files(git_range)
 
 
 # The functions of a git repository that the test makes. The repository uses the files of
@@ -639,13 +643,13 @@ def test_diff_entries_give_the_status_and_the_blobs(git_repo: Path) -> None:
     write(git_repo, "pkg/new.py", "x = 1\n")
     git(git_repo, "add", "pkg/new.py")
     (git_repo / "pkg" / "post.py").unlink()
-    entries = {entry.path: entry for entry in st.diff_entries("HEAD", git_repo)}
+    entries = {entry.path: entry for entry in si.diff_entries("HEAD", git_repo)}
     assert sorted(entries) == ["pkg/new.py", "pkg/post.py", "pkg/pre.py"]
     assert [entries[name].status for name in sorted(entries)] == ["A", "D", "M"]
     assert entries["pkg/pre.py"].old_blob
     assert entries["pkg/new.py"].old_blob is None
     assert entries["pkg/post.py"].old_blob and entries["pkg/post.py"].new_blob is None
-    assert st.changed_files("HEAD", git_repo) == sorted(entries)
+    assert si.changed_files("HEAD", git_repo) == sorted(entries)
 
 
 # --------------------------------------------------------------------------------------------
@@ -656,14 +660,14 @@ def test_diff_entries_give_the_status_and_the_blobs(git_repo: Path) -> None:
 def test_diff_yaml_of_equal_values_is_empty() -> None:
     value = {"a": [1, 2, {"b": None}], "c": {"d": "x"}, "e": 1.5}
     assert (
-        st.diff_yaml(value, {"c": {"d": "x"}, "e": 1.5, "a": [1, 2, {"b": None}]}) == []
+        sc.diff_yaml(value, {"c": {"d": "x"}, "e": 1.5, "a": [1, 2, {"b": None}]}) == []
     )
 
 
 def test_diff_yaml_names_the_keys_that_differ() -> None:
     ours = {"a": 1, "b": {"c": [1, 2, 3], "d": "x"}, "only_ours": True}
     theirs = {"a": 2, "b": {"c": [1, 2, 4], "d": "x"}, "only_theirs": True}
-    assert st.diff_yaml(ours, theirs) == [
+    assert sc.diff_yaml(ours, theirs) == [
         "a: 1 in the example, 2 in the exporter copy",
         "b.c: [1, 2, 3] in the example, [1, 2, 4] in the exporter copy",
         "only_ours: only in the example",
@@ -674,21 +678,21 @@ def test_diff_yaml_names_the_keys_that_differ() -> None:
 def test_diff_yaml_walks_lists_of_mappings() -> None:
     ours = {"outputs": [{"name": "a", "rank": 3}, {"name": "b"}]}
     theirs = {"outputs": [{"name": "a", "rank": 4}, {"name": "b"}]}
-    assert st.diff_yaml(ours, theirs) == [
+    assert sc.diff_yaml(ours, theirs) == [
         "outputs[0].rank: 3 in the example, 4 in the exporter copy"
     ]
 
 
 def test_diff_yaml_walks_lists_of_mappings_that_have_no_names_by_index() -> None:
     ours = {"x": [{"id": 1}, {"id": 2}]}
-    assert st.diff_yaml(ours, {"x": [{"id": 1}, {"id": 3}]}) == [
+    assert sc.diff_yaml(ours, {"x": [{"id": 1}, {"id": 3}]}) == [
         "x[1].id: 2 in the example, 3 in the exporter copy"
     ]
-    assert st.diff_yaml({"x": [{"id": 1}]}, {"x": [{"id": 1}, {"id": 2}]}) == [
+    assert sc.diff_yaml({"x": [{"id": 1}]}, {"x": [{"id": 1}, {"id": 2}]}) == [
         "x[1:]: extra items in the exporter copy: 1"
     ]
     twins = {"x": [{"name": "a", "v": 1}, {"name": "a", "v": 2}]}
-    assert st.diff_yaml(
+    assert sc.diff_yaml(
         twins, {"x": [{"name": "a", "v": 1}, {"name": "a", "v": 3}]}
     ) == ["x[1].v: 2 in the example, 3 in the exporter copy"]
 
@@ -696,12 +700,12 @@ def test_diff_yaml_walks_lists_of_mappings_that_have_no_names_by_index() -> None
 def test_diff_yaml_matches_mappings_by_name_when_the_names_differ() -> None:
     ours = {"c": [{"name": "a", "x": 1}, {"name": "b"}]}
     theirs = {"c": [{"name": "b"}, {"name": "z"}, {"name": "a", "x": 2}]}
-    assert st.diff_yaml(ours, theirs) == [
+    assert sc.diff_yaml(ours, theirs) == [
         "c[a].x: 1 in the example, 2 in the exporter copy",
         "c[z]: only in the exporter copy",
     ]
     only_ours = {"c": [{"name": "k"}, {"name": "a", "x": 1}]}
-    assert st.diff_yaml(only_ours, {"c": [{"name": "a", "x": 1}]}) == [
+    assert sc.diff_yaml(only_ours, {"c": [{"name": "a", "x": 1}]}) == [
         "c[k]: only in the example"
     ]
 
@@ -709,50 +713,50 @@ def test_diff_yaml_matches_mappings_by_name_when_the_names_differ() -> None:
 def test_diff_yaml_reports_names_in_a_different_order() -> None:
     ours = {"c": [{"name": "a"}, {"name": "b"}]}
     theirs = {"c": [{"name": "b"}, {"name": "a"}]}
-    assert st.diff_yaml(ours, theirs) == ["c: the same names in a different order"]
+    assert sc.diff_yaml(ours, theirs) == ["c: the same names in a different order"]
 
 
 def test_diff_yaml_counts_the_items_that_a_long_list_has_on_one_side() -> None:
     ours = {"p": [f"n{i}" for i in range(10)]}
     theirs = {"p": [f"n{i}" for i in range(2, 12)]}
-    assert st.diff_yaml(ours, theirs) == [
+    assert sc.diff_yaml(ours, theirs) == [
         "p: 2 only in the example: 'n0', 'n1'; 2 only in the exporter copy: 'n10', 'n11'"
     ]
     many = {"p": [f"m{i}" for i in range(10)]}
-    (line,) = st.diff_yaml(ours, many)
+    (line,) = sc.diff_yaml(ours, many)
     assert line.startswith("p: 10 only in the example: 'n0', 'n1', 'n2', ...; 10 only")
 
 
 def test_diff_yaml_reports_a_long_list_in_a_different_order() -> None:
     names = [f"n{i}" for i in range(10)]
-    assert st.diff_yaml({"p": names}, {"p": names[::-1]}) == [
+    assert sc.diff_yaml({"p": names}, {"p": names[::-1]}) == [
         "p: the same 10 items in a different order"
     ]
-    assert st.diff_yaml({"p": names}, {"p": list(names)}) == []
+    assert sc.diff_yaml({"p": names}, {"p": list(names)}) == []
 
 
 def test_diff_yaml_compares_long_lists_of_pairs() -> None:
     ours = {"edges": [[f"p{i}", f"p{i + 1}"] for i in range(10)]}
     theirs = {"edges": [*ours["edges"][:-1], ["p9", "q"]]}
-    assert st.diff_yaml(ours, theirs) == [
+    assert sc.diff_yaml(ours, theirs) == [
         "edges: 1 only in the example: ['p9', 'p10']; 1 only in the exporter copy: ['p9', 'q']"
     ]
 
 
 def test_diff_yaml_tells_apart_a_bool_an_int_and_a_float() -> None:
-    assert st.diff_yaml({"a": True}, {"a": 1})
-    assert st.diff_yaml({"a": 1}, {"a": 1.0})
-    assert st.diff_yaml({"a": [1, True]}, {"a": [1, 1]})
-    assert not st.diff_yaml({"a": [1, True]}, {"a": [1, True]})
+    assert sc.diff_yaml({"a": True}, {"a": 1})
+    assert sc.diff_yaml({"a": 1}, {"a": 1.0})
+    assert sc.diff_yaml({"a": [1, True]}, {"a": [1, 1]})
+    assert not sc.diff_yaml({"a": [1, True]}, {"a": [1, True]})
 
 
 def test_diff_yaml_shortens_long_values() -> None:
-    (line,) = st.diff_yaml({"a": "x" * 200}, {"a": "y"})
+    (line,) = sc.diff_yaml({"a": "x" * 200}, {"a": "y"})
     assert len(line) < 100 and "..." in line
 
 
 def test_the_top_level_can_differ() -> None:
-    assert st.diff_yaml([1], {"a": 1}) == [
+    assert sc.diff_yaml([1], {"a": 1}) == [
         "<top level>: [1] in the example, {'a': 1} in the exporter copy"
     ]
 
@@ -773,8 +777,9 @@ def test_main_without_a_resolver_stops_with_status_2(argv: list[str], capsys: py
 # --------------------------------------------------------------------------------------------
 
 
-def test_the_tool_imports_only_the_standard_library_yaml_and_its_siblings() -> None:
-    tree = ast.parse(TRACE_PATH.read_text(encoding="utf-8"))
+@pytest.mark.parametrize("name", TRACE_MODULES)
+def test_the_tool_imports_only_the_standard_library_yaml_and_its_siblings(name: str) -> None:
+    tree = ast.parse((ss.REPO_ROOT / "tools" / f"{name}.py").read_text(encoding="utf-8"))
     modules: set[str] = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -783,10 +788,10 @@ def test_the_tool_imports_only_the_standard_library_yaml_and_its_siblings() -> N
             modules.add((node.module or "").split(".")[0])
     # No host package: the host gives the resolver (`main`, `resolve`), and the selector matching
     # loads from model-sidecars/reference/sidecar_normalize.py.
-    allowed = set(sys.stdlib_module_names) | {"yaml", "sidecar_refs"}
+    allowed = set(sys.stdlib_module_names) | {"yaml", "sidecar_refs", *TRACE_MODULES}
     assert modules <= allowed, modules - allowed
 
 
 def test_the_tool_loads_the_lead_copy_of_the_selector_matching() -> None:
-    path = st.REPO_ROOT / "model-sidecars" / "reference" / "sidecar_normalize.py"
-    assert Path(st.sidecar_normalize.__file__).resolve() == path.resolve()
+    path = ss.REPO_ROOT / "model-sidecars" / "reference" / "sidecar_normalize.py"
+    assert Path(ss.sidecar_normalize.__file__).resolve() == path.resolve()

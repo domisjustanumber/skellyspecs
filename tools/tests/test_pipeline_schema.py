@@ -29,7 +29,7 @@ import pytest
 import yaml
 
 import make_pipeline_schema as mps
-import sidecar_trace as st
+import sidecar_sections as ss
 
 PORT_TYPES = {"image", "boxes", "keypoints", "flag"}
 
@@ -168,7 +168,7 @@ def test_each_node_class_has_a_section_file_and_known_port_types() -> None:
         name = mps.type_name(node)
         path = mps.PIPELINE_DIR / "nodes" / f"{name}.md"
         assert path.is_file(), f"no node file {path.name}"
-        front, _ = st.parse_front_matter(path.read_text(encoding="utf-8"), path.name)
+        front, _ = ss.parse_front_matter(path.read_text(encoding="utf-8"), path.name)
         assert front.get("id") == f"node.{name}", f"{path.name}: the id must be node.{name}"
         assert {kind for kinds in (*node.input_ports.values(), *node.output_ports.values()) for kind in kinds} <= PORT_TYPES, name
 

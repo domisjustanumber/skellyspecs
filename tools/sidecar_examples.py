@@ -8,7 +8,7 @@ import functools
 import re
 from pathlib import Path
 
-import sidecar_trace
+import sidecar_sections
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -72,7 +72,7 @@ def defined_keys() -> frozenset[str]:
     paths += [p for folder in ("format", "common", "pre", "post") for p in (SPEC_ROOT / folder).rglob("*.md")]
     paths.remove(SCHEMA_FILE_SECTION)
     for path in paths[1:]:
-        front, _ = sidecar_trace.parse_front_matter(path.read_text(encoding="utf-8"), str(path))
+        front, _ = sidecar_sections.parse_front_matter(path.read_text(encoding="utf-8"), str(path))
         for selector in front.get("selectors") or []:
             names.update(re.findall(r"\w+", str(selector).split("=")[0]))
     for path in paths:

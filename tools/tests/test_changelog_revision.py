@@ -38,9 +38,9 @@ from pathlib import Path
 from typing import NamedTuple
 
 import pytest
-import sidecar_trace as st
+import sidecar_sections as ss
 
-SPEC = st.spec_dir()
+SPEC = ss.spec_dir()
 CHANGELOG = SPEC / "changelog.md"
 SUMMARY_ROW = re.compile(r"^\| (\d+) \|", re.MULTILINE)
 NUMBER = r"(\d+)\.(\d+)\.(\d+)"
@@ -81,12 +81,12 @@ def normative_fingerprint(paths: list[Path], spec: Path = SPEC) -> str:
     """Return the SHA-256 of the sorted heading lines and `V-` rule lines of the section files."""
     lines = []
     for path in paths:
-        _, body = st.parse_front_matter(path.read_text(encoding="utf-8"), path.name)
+        _, body = ss.parse_front_matter(path.read_text(encoding="utf-8"), path.name)
         fenced = False
         for line in body.splitlines():
             if line.startswith("```"):
                 fenced = not fenced
-            elif not fenced and (line.startswith("#") or st.RULE_LINE.match(line)):
+            elif not fenced and (line.startswith("#") or ss.RULE_LINE.match(line)):
                 line = re.sub(r"^- \[[xX]\]", "- [ ]", line.rstrip())
                 lines.append(top_folder_links(line, path, spec))
     return hashlib.sha256("\n".join(sorted(lines)).encode("utf-8")).hexdigest()
@@ -179,7 +179,7 @@ def assert_last_row(changelog: Path, paths: list[Path]) -> None:
 
 
 def test_the_last_row_line_holds_the_last_row_and_the_fingerprint() -> None:
-    assert_last_row(CHANGELOG, st.section_files())
+    assert_last_row(CHANGELOG, ss.section_files())
 
 
 def test_the_parse_reads_the_version_lines() -> None:
