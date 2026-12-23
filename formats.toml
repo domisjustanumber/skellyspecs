@@ -16,6 +16,8 @@
 #             repository declares its own versions in `[tool.skellyspecs]` of its pyproject.toml)
 #   current   the version that a writer of this skellyspecs commit writes: `X.Y.Z-alpha.N` until
 #             a final program release writes `X.Y.Z`
+#   major_follows  the programs that share the major of the format: a new major comes only with a new
+#             major of each of them, and takes that number (ADR-5EC2)
 #   scan      the files where each value of the field must be `current` or a released version
 #   scan_exclude  files of `scan` that the check skips, for example a changelog with old values
 #   planned   true for a format whose spec is not written yet (ADR-3P3G). It has `owner`, the
@@ -88,6 +90,7 @@ files = [
 ]
 writers = ["skellycam", "skellysync", "freemocap"]
 readers = ["skellycam", "skellysync", "freemocap", "freemocap_blender_addon"]
+major_follows = ["skellycam", "freemocap"]
 current = "2.0.0-alpha.1"
 scan = [
     "recording-files/README.md",

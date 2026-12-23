@@ -24,6 +24,7 @@ can implement a spec from its text alone.
 | `AGENTS.md` | The root instructions file for coding agents |
 | `CLAUDE.md` | Imports this file. It has no other content. Each module has the same `CLAUDE.md`. |
 | `README.md` | The list of the specs, the license and the development steps |
+| `implementer-guide.md` | How a repository runs the conformance suites against its code: the rules, the adapter functions and the state of each repository |
 | `recording-files/` | Module: the take folder of skellycam, skellysync and freemocap recordings ([`AGENTS.md`](recording-files/AGENTS.md)) |
 | `tracker-pipelines/` | Module: the pipeline spec of skellytracker ([`AGENTS.md`](tracker-pipelines/AGENTS.md)) |
 | `model-sidecars/` | Module: the model sidecar spec of skellytracker ([`AGENTS.md`](model-sidecars/AGENTS.md)) |
@@ -31,7 +32,7 @@ can implement a spec from its text alone.
 | `certify-reports/` | Module: the certify report format of the freemocap packages ([`AGENTS.md`](certify-reports/AGENTS.md)) |
 | `research/` | Module: the research notes and their sources ([`AGENTS.md`](research/AGENTS.md)) |
 | `decisions/` | The root decision log ([`README.md`](decisions/README.md)) and its open work ([`open-work.md`](decisions/open-work.md)): the decisions for the whole repository |
-| `tools/` | Each tool of each module, with its tests in `tools/tests/`: the doc checks `check_decision_log.py`, `check_links.py`, `check_private_data.py`, `check_ai_attribution.py`, `check_camera_media.py`, `check_line_ends.py`, `check_references.py` and `check_spec_traceability.py`, the kit tools `kit_sync.py`, `link_skills.py`, `upstream_skills.py`, `move_agent_history.py` and `release.py`, the format version tool `format_versions.py`, `make_golden.py` with `goldgen/`, and the spec tools of the two skellytracker specs: `intake_bundle.py`, `make_vectors.py` with `vector_form.py` and `vector_formulas/`, `sidecar_trace.py`, `sidecar_refs.py`, `make_pipeline_schema.py`, `make_parity_sample.py` and `check_ste_tokens.py`, and the certify tools `check_certify_templates.py` and `make_pci_names.py` |
+| `tools/` | Each tool of each module, with its tests in `tools/tests/`: the doc checks `check_decision_log.py`, `check_links.py`, `check_private_data.py`, `check_ai_attribution.py`, `check_camera_media.py`, `check_line_ends.py`, `check_references.py` and `check_spec_traceability.py`, the kit tools `kit_sync.py`, `link_skills.py`, `upstream_skills.py`, `move_agent_history.py` and `release.py`, the format version tool `format_versions.py`, `make_golden.py` with `goldgen/`, and the spec tools of the two skellytracker specs: `intake_bundle.py`, `make_vectors.py` with `vector_form.py` and `vector_formulas/`, `sidecar_trace.py`, `sidecar_refs.py`, `make_pipeline_schema.py`, `make_parity_sample.py` and `check_ste_tokens.py`, the certify tools `check_certify_templates.py` and `make_pci_names.py`, and the conformance tools `run_conformance.py`, `conformance_launcher.py`, `conformance_suite.py` and `conformance_vectors.py` |
 | `kit.toml` | The values of this repository for the tools, and the kit commit that it took ([section 4](#4-project-rules)) |
 | `.agents/skills/` | The skills and the source of each ([`README.md`](.agents/skills/README.md)) |
 | `plans/` | A local working folder. Git ignores it. |
@@ -105,7 +106,8 @@ A blocked request fails the test.
 - This repository holds no reader and no writer of a format that a program implements [ADR-YYP7](decisions/entries/YYP7-skellyspecs-one-repository-for-the-specs.md) item 3.
   A module can hold reference modules when its spec makes them part of the spec. The `AGENTS.md`
   of the module names them.
-- No tool, test or reference module imports a package of another repository.
+- No tool, test or reference module imports a package of another repository. A conformance suite
+  reaches an implementation only through its adapter ([implementer guide](implementer-guide.md)).
 - A spec change lands here first. A program then moves its pin to the new commit.
 - skellyspecs gives each file format version. Change a version in `formats.toml` only with
   `tools/format_versions.py` ([README](README.md#file-format-versions-normative)).

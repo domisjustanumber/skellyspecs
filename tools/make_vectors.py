@@ -36,9 +36,8 @@ A file has either `verified_against` (the list of independent implementations
 that produced the same results) or `unverified` (the reason that none did). An
 entry is a skellytracker function (`path::function`) or an exporter function
 (`{<Exporter repo>: <file>::<function>}`). This tool checks the form of an entry only, and
-imports no skellytracker function. `skellytracker/tests/spec/test_package_verified_against.py` checks that
-each skellytracker entry names a function, and `skellytracker/tests/spec/test_package_vectors.py` runs each
-skellytracker function through its adapter in `PACKAGE_RUNNERS`.
+imports no skellytracker function. An entry is a record of the landing. The conformance suites run
+the current code of an implementation (implementer-guide.md).
 
 Usage:
     python tools/make_vectors.py            # write the files

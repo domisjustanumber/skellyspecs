@@ -74,6 +74,11 @@ def has_fraction(value: Any) -> bool:
     return False
 
 
+def exact_unless_fractional(tolerance: float, *results: Any) -> float:
+    """The file tolerance when a result holds a fraction, else 0: integers match exactly."""
+    return tolerance if has_fraction(list(results)) else 0
+
+
 def _in_order(keys: list[Any], order: tuple[Any, ...]) -> bool:
     """True when each key is in `order` once and the keys keep that order."""
     if not all(key in order for key in keys):
@@ -96,9 +101,7 @@ def entry_problems(entry: Any) -> list[str]:
 
     A string names a skellytracker function: it must have the form of
     `PACKAGE_ENTRY`. A mapping is one `{<Exporter repo>: <file>::<function>}`.
-    This check does not find the function. A skellytracker test checks that each
-    skellytracker entry of each vector file names a function
-    (`skellytracker/tests/spec/test_package_verified_against.py`).
+    This check does not find the function: an entry is a record of the landing.
     """
     if isinstance(entry, str):
         if PACKAGE_ENTRY.fullmatch(entry):

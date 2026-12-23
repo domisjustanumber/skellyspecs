@@ -13,7 +13,8 @@ own folder, with its own rules and decision log:
 | [`certify-reports/`](certify-reports/README.md) | The certify report format of the freemocap packages |
 
 This repository holds no reader and no writer of a format that a program implements. The programs
-pin a commit of this repository and run its tests against their own code.
+pin a commit of this repository and run its tests against their own code. The
+[implementer guide](implementer-guide.md) gives the process.
 
 ## File format versions (normative)
 
@@ -37,15 +38,28 @@ from skellyspecs. It does not set a format version
   with no format change makes no format version. A format version is not the release number of a
   program.
 - **Writer.** A writer writes the newest format version that it implements.
-- **Reader.** A reader reads each version of a major that it knows and skips the fields that it does
-  not know. It refuses a file of a major that it does not know.
+- **Reader.** A reader declares the majors that it reads. It reads each version of these majors and
+  skips the fields that it does not know. It refuses a file of each other major.
+- **Old majors.** A program can stop to read an old major. It drops the oldest major first, and only
+  in a new major version of the program ([ADR-5EC2](decisions/entries/5EC2-recording-format-major-follows-the-app-major.md)).
+- **Major of the recording files.** The programs of `major_follows` in `formats.toml`, skellycam and
+  freemocap, share the major of the format ([ADR-5EC2](decisions/entries/5EC2-recording-format-major-follows-the-app-major.md)):
+  - A change that an older reader cannot read waits for a new major version of each of these programs.
+  - The format takes the number of that major. When the programs have different majors, the number is
+    the next one above the highest, and each program takes it. A format major can skip numbers.
+  - So a file of format major N opens in version N or later of each program, until the program drops N.
+  - A new major of a program with no such change does not change the format version.
+  - A minor and a patch of the format do not follow a program.
+  - A change is a break only for the files that a final program release has written. A file that only
+    pre-releases wrote can still change.
+  - A program that refuses a file of a higher major N tells the user to install version N or later.
 - **Registry.** [`formats.toml`](formats.toml) lists each format, its version field, its current
   version and its released versions. For each released version, it records the date and the program
   release that first wrote it. `uv run python tools/format_versions.py show` prints the table.
 - **Release of a format version.** Run `uv run python tools/format_versions.py bump <format>
   release --first-written-by "<program> <version>"`. In the same commit, add the changelog heading
   of the version. Tag the commit `<format>/vX.Y.Z`. To start the next version, run `bump <format>
-  major`, `minor` or `patch`. `uv run pytest tools/tests` runs `format_versions.py check`. It fails
+  major`, `minor` or `patch`. A major of the recording files needs `--to N`. `uv run pytest tools/tests` runs `format_versions.py check`. It fails
   when a changelog has no heading for a version, or when a scanned file gives a version that is not
   in `formats.toml`.
 - **Changelog.** Each spec has a changelog with one heading for each version. `changelog` of
@@ -53,10 +67,12 @@ from skellyspecs. It does not set a format version
 - **No version of skellyspecs.** skellyspecs has no version of its own, and it makes no release of
   itself. A tag `<format>/vX.Y.Z` marks the release of one format version
   ([ADR-35EN](decisions/entries/35EN-skellyspecs-has-no-version-of-its-own.md)).
-- **Code repositories.** A code repository pins a full commit SHA of skellyspecs, not a tag. It
-  declares, in `[tool.skellyspecs]` of its `pyproject.toml`, the version that it writes and the
-  majors that it reads, for each format. Its tests check the declaration against `formats.toml` of
-  the pinned commit. The release CI of freemocap makes the table of what each program of the release
+- **Code repositories.** A code repository pins a full commit SHA of skellyspecs, not a tag. A format
+  can have its own pin. The repository declares, in `[tool.skellyspecs]` of its `pyproject.toml`, the
+  version that it writes and the majors that it reads, for each format. Its tests check the
+  declaration against `formats.toml` of the pinned commits ([implementer guide](implementer-guide.md)).
+  The pin tells what the repository is tested against. The format version tells which files work
+  together. The release CI of freemocap makes the table of what each program of the release
   set writes and reads, and fails when a reader in the set cannot read the major of a writer in the
   set.
 

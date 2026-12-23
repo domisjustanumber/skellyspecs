@@ -22,7 +22,7 @@ something that no other example covers
 - Each example is a file under `model-sidecars/examples/detectors/`. Its path follows the
   `detectors/` layout of the package, so that each `$ref` path resolves.
 - Package code does not read the examples. The tools under `tools/` read them:
-  - `tools/tests/test_examples.py` and `skellytracker/tests/spec/test_package_examples.py` check that each example parses, resolves and has a provenance
+  - `tools/tests/test_examples.py` and `model-sidecars/tests/conformance/test_sidecar_examples.py` check that each example parses, resolves and has a provenance
     entry.
   - `uv run --project ../skellytracker --no-sync python -B ../skellytracker/skellytracker/tests/repo_tools/sidecar_trace_package.py matrix` writes
     [`TRACEABILITY.md`](../TRACEABILITY.md). It maps each example to the sections that it uses.
@@ -108,7 +108,7 @@ Replace the example when the copy of its exporter obeys each rule
    only in the examples of the spec.
 6. **Check.** Apply the validation rules of each section that the sidecar uses (the
    [index of validation rules](../README.md)). Make sure that each `$ref` resolves. Run
-   `uv run pytest tools/tests`. `skellytracker/tests/spec/test_package_examples.py` checks that the example resolves.
+   `uv run pytest tools/tests`. `model-sidecars/tests/conformance/test_sidecar_examples.py` checks that the example resolves in an implementation ([implementer guide](../../implementer-guide.md)).
 7. **Land it.** A new or replaced example changes no normative text. Thus it goes in a non-spec PR
    with its provenance ([`model-sidecars/AGENTS.md`](../AGENTS.md)). A spec-forced edit goes in
    the content commit of its change

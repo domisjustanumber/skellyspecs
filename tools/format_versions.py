@@ -4,7 +4,7 @@ Usage::
 
     uv run python tools/format_versions.py show
     uv run python tools/format_versions.py check
-    uv run python tools/format_versions.py bump FORMAT PART [--first-written-by TEXT] [--date DATE]
+    uv run python tools/format_versions.py bump FORMAT PART [--to N] [--first-written-by TEXT] [--date DATE]
 
 `formats.toml` in the repository root lists each file format of skellyspecs. skellyspecs gives the
 version of each format. A code repository takes the version from this file, at its pinned commit.
@@ -24,7 +24,8 @@ version of each format. A code repository takes the version from this file, at i
 `bump` writes only `formats.toml`. PART is one of:
 
 - `major`, `minor`, `patch`: start the next version as `X.Y.Z-alpha.1`. The current version must
-  be released.
+  be released. For a format with `major_follows`, `major` needs `--to N`: the next major that is
+  higher than the major of each of these programs (ADR-5EC2).
 - `alpha`: increase `N` of the current pre-release.
 - `release`: remove the pre-release tag and record the version, its date and the program release
   that first wrote it. Add the changelog heading in the same commit, and tag the commit
@@ -106,6 +107,7 @@ class Format:
     readers: list[str] = field(default_factory=list)
     scan: list[str] = field(default_factory=list)
     scan_exclude: list[str] = field(default_factory=list)
+    major_follows: list[str] = field(default_factory=list)
     planned: bool = False
     owner: str = ""
     versions: list[dict] = field(default_factory=list)
@@ -236,12 +238,19 @@ def bump(
     first_written_by: str | None = None,
     date: str | None = None,
     root: Path = REPO_ROOT,
+    to: int | None = None,
 ) -> Version:
     """Change `current` of one format in `formats.toml`, and record a release. Keep the other text."""
     fmt = next((f for f in load(root) if f.id == format_id), None)
     if fmt is None:
         raise ValueError(f"no format {format_id!r} in {REGISTRY}")
     new = next_version(Version.parse(fmt.current), part)
+    if (to is not None) != (part == "major" and bool(fmt.major_follows)):
+        raise ValueError("--to N is for `major` of a format with major_follows, and that step needs it")
+    if to is not None:
+        if to < new.major:
+            raise ValueError(f"--to {to} is not higher than the major of {fmt.current}")
+        new = Version(to, 0, 0, 1)
     if part == "release" and fmt.planned:
         raise ValueError(f"{format_id!r} is planned: write its spec and changelog before a release (ADR-3P3G)")
     if part == "release" and not first_written_by:
@@ -277,6 +286,7 @@ def main(argv: list[str] | None = None) -> int:
     bump_parser.add_argument("part", choices=["major", "minor", "patch", "alpha", "release"])
     bump_parser.add_argument("--first-written-by")
     bump_parser.add_argument("--date")
+    bump_parser.add_argument("--to", type=int)
     args = parser.parse_args(argv)
     if args.command == "show":
         print(show())
@@ -288,7 +298,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"format versions: {'fail' if problems else 'pass'}")
         return 1 if problems else 0
     try:
-        new = bump(args.format, args.part, args.first_written_by, args.date)
+        new = bump(args.format, args.part, args.first_written_by, args.date, to=args.to)
     except ValueError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

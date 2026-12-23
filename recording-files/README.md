@@ -48,7 +48,10 @@ reads legacy folders stays in skellycam, skellysync and freemocap ([ADR-SY2H](de
 
 ## Compatibility promise (normative)
 
-- A conforming reader must read every released format version.
+- A file of format major N opens in version N or later of skellycam and of freemocap, until that
+  program drops the major N ([File format versions](../README.md#file-format-versions-normative),
+  [ADR-5EC2](../decisions/entries/5EC2-recording-format-major-follows-the-app-major.md)).
+- A conforming reader must read every released format version of each major that it declares.
 - A released format version is one with no pre-release tag in its `format_version`, for example
   `2.0.0` ([Versioning](#versioning-normative)).
 - A file whose `format_version` has a pre-release tag, for example `2.0.0-alpha.1`, has no
@@ -67,7 +70,8 @@ reads legacy folders stays in skellycam, skellysync and freemocap ([ADR-SY2H](de
   entry `recording-files` of [`formats.toml`](../formats.toml) holds the current version.
   [changelog.md](changelog.md) gives the changes of each version ([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md),
   [ADR-P3HY](decisions/entries/P3HY-one-semver-format-version-and-no-inner-versions.md)).
-  - A change that an older reader cannot read needs a new major version.
+  - A change that an older reader cannot read needs a new major version, and a new major version of
+    skellycam and of freemocap with the same number.
   - An added field needs a new minor version, or a new major version.
   - A change of the text with no change of the files needs a new patch version.
   - A release of skellycam, skellysync or freemocap that does not change the format does not change
@@ -85,7 +89,7 @@ reads legacy folders stays in skellycam, skellysync and freemocap ([ADR-SY2H](de
     skellysync, freemocap and the Blender addon give the warning `prerelease`
     ([ADR-2MQE](decisions/entries/2MQE-tests-prerelease-serial-and-exports.md) item 8,
     [ADR-YBT1](../decisions/entries/YBT1-spec-only-test-adapter-and-labels.md), [ADR-P3HY](decisions/entries/P3HY-one-semver-format-version-and-no-inner-versions.md)).
-  - A reader must refuse a file with a `major` that it does not know.
+  - A reader must refuse a file with a `major` that it does not know or no longer reads.
   - A reader must read a file with a higher `minor` or `patch` of a `major` that it knows, and skip
     the fields that it does not know.
 - **Container versions.** The version of a container (Matroska, MP4, Parquet) is not the format

@@ -11,7 +11,7 @@ functions that make such a call:
 - `load_reference` and `_load_normalizer` load a reference module of this repository, or a file
   that the caller gives.
 - `tools/make_golden.py` imports the modules of `tools/goldgen/`.
-- The conformance tests of `recording-files/` import the adapter that the environment variable
+- `tools/conformance_suite.py` and the conformance tests of `recording-files/` import the adapter that the environment variable
   `SKELLYSPECS_ADAPTER` names, and the other Parquet readers of the dependency group
   `conformance`. An implementation runs these tests against its own adapter.
 
@@ -32,6 +32,7 @@ DYNAMIC = {
     ("tools/make_vectors.py", "load_reference"),
     ("tools/sidecar_trace.py", "_load_normalizer"),
     ("tools/make_golden.py", "<module>"),
+    ("tools/conformance_suite.py", "__init__"),
     ("recording-files/tests/conformance/conftest.py", "__getattr__"),
     ("recording-files/tests/conformance/test_s16_parquet.py", "test_sft_747_other_parquet_readers"),
 }

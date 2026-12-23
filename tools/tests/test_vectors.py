@@ -12,8 +12,8 @@ tests check three things:
 - hand-computed anchors from the section text agree with the files.
 
 This file moves to the specs repository with the vector tools. It imports no skellytracker, onnx
-or onnxruntime (`skellytracker/tests/repo_tools/test_intake_gate.py` checks it). The skellytracker test
-`skellytracker/tests/spec/test_package_vectors.py` runs the package functions that `verified_against` names.
+or onnxruntime (`skellytracker/tests/repo_tools/test_intake_gate.py` checks it). The suite
+`model-sidecars/tests/conformance/` runs the code of an implementation.
 """
 
 from __future__ import annotations
@@ -38,8 +38,8 @@ from vector_form import (
     CaseDefect,
     agrees,
     entry_problems,
+    exact_unless_fractional,
     file_problems,
-    has_fraction,
     problems,
 )
 
@@ -100,11 +100,6 @@ def inverse_of(section: str, case: dict[str, Any]) -> dict[str, Any]:
     assert inverse["function"] == "inverse"
     assert inverse["params"] == case["params"]
     return inverse
-
-
-def exact_unless_fractional(section: str, *results: Any) -> float:
-    """The file tolerance when a result holds a fraction, else 0: integers match exactly."""
-    return load(f"{section}.yaml")["tolerance"] if has_fraction(list(results)) else 0
 
 
 @functools.cache
@@ -269,7 +264,6 @@ def test_unverified_gives_a_reason(path: Path) -> None:
 
 @pytest.mark.parametrize("path", vector_paths(), ids=lambda p: p.name)
 def test_each_verified_against_entry_has_its_form(path: Path) -> None:
-    """`skellytracker/tests/spec/test_package_verified_against.py` checks that each skellytracker entry names a function."""
     data = load(path.name)
     for entry in [*data.get("verified_against", []), *(e for c in data["cases"] for e in c.get("verified_against", []))]:
         assert not entry_problems(entry), entry
@@ -1392,7 +1386,7 @@ def test_unprojection_inverts_the_forward_map(
     # inverse of the file's matrix differs from `source_xy` by about 1e-5 relative.
     expected = inverse_case["expect"]["source_xy"]
     tolerance = exact_unless_fractional(
-        section, case["expect"], inverse_case["input"]["model_xy"], expected
+        load(f"{section}.yaml")["tolerance"], case["expect"], inverse_case["input"]["model_xy"], expected
     )
     assert source == pytest.approx(expected, rel=1e-5, abs=tolerance)
 

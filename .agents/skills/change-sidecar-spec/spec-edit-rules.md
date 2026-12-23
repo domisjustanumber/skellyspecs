@@ -161,8 +161,8 @@ A spec change has no class (skellytracker ADR-C0YD item 1).
   and the entries of `verified_against`.
 - A `verified_against` entry is a skellytracker function (`skellytracker/<path>.py::function`) or
   an exporter function (`{<Exporter repo>: <file>::<function>}`). The vector tools check each entry
-  for its form only. `skellytracker/tests/spec/test_package_verified_against.py` imports the module of each
-  skellytracker entry and checks that the entry names a function.
+  for its form only. An entry is a record of the landing. The conformance suite runs the current code
+  of an implementation ([implementer guide](../../../implementer-guide.md)).
 - A vector file must be 256 KiB or smaller. The limit applies to the file that
   `tools/make_vectors.py` writes, with the cases of each proposal for the section.
 - A content change updates the vectors of its section in the same commit.

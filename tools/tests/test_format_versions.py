@@ -185,3 +185,12 @@ def test_bump_refuses_a_release_of_a_planned_format(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="planned"):
         fv.bump("later", "release", first_written_by="code 1.0.0", root=root)
     assert fv.bump("later", "alpha", root=root) == fv.Version.parse("1.0.0-alpha.2")
+
+
+def test_a_major_that_follows_programs_needs_its_number(tmp_path: Path) -> None:
+    released = '\n[[format.version]]\nversion = "2.0.0"\ndate = "2026-01-01"\nfirst_written_by = "app 2.0.0"\n'
+    root = _repo(tmp_path, BLOCK.format(current="2.0.0") + 'major_follows = ["app"]\n' + released)
+    for to in (None, 2):
+        with pytest.raises(ValueError, match="--to"):
+            fv.bump("demo", "major", root=root, to=to)
+    assert str(fv.bump("demo", "major", root=root, to=5)) == "5.0.0-alpha.1"

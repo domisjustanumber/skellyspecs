@@ -13,7 +13,9 @@ task. Delete an item when its work is done. The PR that closes an item records t
     changes with a new commit to pin:
     - a renamed heading or file of `model-sidecars/`, `tracker-pipelines/` or `exporter-guide/`
       (it links to them with relative links, and its link check reads each heading);
-    - a renamed module of `tools/`, or a renamed helper of `tools/tests/` (its tests import them);
+    - a renamed module of `tools/`, or a renamed helper of `tools/tests/`. Only the exporter tools
+      `intake_gate.py` and `sidecar_trace_package.py` of skellytracker and their three test files import them.
+      Change these files to commands of the tools ([ADR-GWF3](entries/GWF3-one-conformance-process-for-each-implementer.md));
     - a second YAML file under `model-sidecars/examples/` that is not a sidecar.
   - The exporter guide ([ADR-NRH7](entries/NRH7-import-of-the-exporter-guide.md)): the pages of the
     guide, of the model addition workflow and of the skills give the paths of the spec folders, the

@@ -25,6 +25,8 @@ exclude-newer = "2026-11-18T23:59:59Z"
 
 [tool.pytest.ini_options]
 testpaths = ["tools/tests"]
+# The conformance suites import the modules of tools/ (implementer-guide.md).
+pythonpath = ["tools"]
 # The stages of the conformance tests: labels, not build stages (recording-files/conformance.md, "The stage of each test").
 markers = [
     "stage1a: the test serves skellycam recording and playback",

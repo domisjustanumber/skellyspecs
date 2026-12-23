@@ -9,40 +9,21 @@ copy is not a source (ADR-VV8B).
 
 This file moves to the specs repository with the spec. It imports no skellytracker, onnx or
 onnxruntime, and it reads no file of the package (`skellytracker/tests/repo_tools/test_intake_gate.py` checks the
-imports). The skellytracker test `skellytracker/tests/spec/test_package_examples.py` resolves and validates
-each example with the spec loader `skellytracker/core/model_spec/`, and checks the package files
-for the placeholder.
+imports). The suite `model-sidecars/tests/conformance/` resolves and
+validates each example with the loader of an implementation.
 """
 
-import functools
 import re
 from pathlib import Path
 
 import pytest
 import sidecar_refs
-import sidecar_trace
 import yaml
 from intake_bundle import FRAGMENT_KEYS, INVENTORY_KEYS
+from sidecar_examples import EXAMPLES_DETECTORS, EXAMPLES_ROOT, defined_keys, example_key, example_paths, is_sidecar
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-EXAMPLES_ROOT = REPO_ROOT / "model-sidecars" / "examples"
 INVENTORY_PATH = REPO_ROOT / "model-sidecars" / "inventory.yaml"
-EXAMPLES_DETECTORS = EXAMPLES_ROOT / "detectors"
-
-
-def is_sidecar(path: Path) -> bool:
-    """The rule of `tools/sidecar_trace.py`: `schema_version`, and `model_id` equal to the file name."""
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
-    return (
-        isinstance(data, dict)
-        and "schema_version" in data
-        and data.get("model_id") == path.stem
-    )
-
-
-def example_paths() -> list[Path]:
-    """Every example sidecar."""
-    return sorted(p for p in EXAMPLES_DETECTORS.rglob("*.yaml") if is_sidecar(p))
 
 
 def inventory() -> dict:
@@ -51,10 +32,6 @@ def inventory() -> dict:
 
 def fragment_entries() -> dict:
     return inventory().get("fragments") or {}
-
-
-def example_key(path: Path) -> str:
-    return path.relative_to(EXAMPLES_ROOT).as_posix()
 
 
 def test_there_are_examples() -> None:
@@ -80,74 +57,6 @@ def test_example_has_a_source(path: Path) -> None:
     assert isinstance(source["version"], str) and source["version"]
 
 
-SPEC_ROOT = REPO_ROOT / "model-sidecars"
-# The keys of these maps are names (sizes, precisions, overlay parts), not fields.
-NAME_KEYED_MAPS = {
-    "sizes",
-    "precision_artifacts",
-    "dtype",
-    "normalization_by_precision",
-    "parts",
-    "groups",  # sizes.<size>.score_map.groups: the keys are landmark-schema group names
-}
-# These map keypoint names to sources. The check does not read inside them.
-KEYPOINT_MAPS = {"derived_points"}
-# The section of the landmark schema files defines the keys of a schema file, not of a sidecar.
-SCHEMA_FILE_SECTION = SPEC_ROOT / "post" / "keypoint" / "landmark-schema.md"
-REMOVED_KEYS = frozenset({"canonical_mapping"})  # ADR-23F5: the field left the sidecar spec
-
-
-@functools.cache
-def defined_keys() -> frozenset[str]:
-    """Each name in backticks in a heading or a Field table of the spec index or a section file.
-
-    The field path of each `selectors` item of a section also counts, for example
-    `batching.batch_conversion`, which no Field table names. A dotted name such as `keypoint.skeletons[].edges` defines each of its parts. The index gives the
-    top-level keys, for example `batching`. The check skips `post/keypoint/landmark-schema.md`,
-    because it defines the keys of a schema file. `REMOVED_KEYS` holds a key that a frozen heading
-    or a schema-file heading still names, for example `canonical_mapping`.
-    shortcut: a name, not a path. A defined key in the wrong place passes. Check paths when the
-    Fields tables give full paths.
-    shortcut: the check does not read inside `derived_points`, and each word
-    in backticks in a heading counts, also a value such as `none`. Parse the Field column only when
-    a misspelt key passes.
-    """
-    names: set[str] = set()
-    paths = [SPEC_ROOT / "sidecar-spec.md"]
-    paths += [p for folder in ("format", "common", "pre", "post") for p in (SPEC_ROOT / folder).rglob("*.md")]
-    paths.remove(SCHEMA_FILE_SECTION)
-    for path in paths[1:]:
-        front, _ = sidecar_trace.parse_front_matter(path.read_text(encoding="utf-8"), str(path))
-        for selector in front.get("selectors") or []:
-            names.update(re.findall(r"\w+", str(selector).split("=")[0]))
-    for path in paths:
-        fence = field_table = False
-        for line in path.read_text(encoding="utf-8").splitlines():
-            if line.startswith("```"):
-                fence = not fence
-            field_table = line.startswith("|") and (field_table or line.startswith("| Field |"))
-            if fence:
-                continue
-            text = line if line.startswith("#") else line.split("|")[1] if field_table else ""
-            for name in re.findall(r"`([^`]+)`", text):
-                names.update(re.findall(r"[$\w]+", name))
-    return frozenset(names) - REMOVED_KEYS
-
-
-def unknown_keys(node: object, parent: object = None) -> list[str]:
-    if isinstance(node, list):
-        return [key for item in node for key in unknown_keys(item, parent)]
-    if not isinstance(node, dict):
-        return []
-    found = []
-    for key, value in node.items():
-        if parent not in NAME_KEYED_MAPS and str(key) not in defined_keys():
-            found.append(str(key))
-        if key not in KEYPOINT_MAPS:
-            found += unknown_keys(value, key)
-    return found
-
-
 def test_a_selector_path_is_a_defined_key() -> None:
     """`batching.batch_conversion` is only in a selector and a note (ADR-JAA4)."""
     assert "batch_conversion" in defined_keys()
@@ -155,8 +64,6 @@ def test_a_selector_path_is_a_defined_key() -> None:
 
 def placeholder_scan_paths(folders: tuple[str, ...] = ("model-sidecars", "tracker-pipelines", "tools")) -> list[Path]:
     """Every YAML file of `folders`, and every Markdown file of the two specs when `folders` holds `model-sidecars`.
-
-    `skellytracker/tests/spec/test_package_examples.py` scans the folder `skellytracker` of the package.
     """
     paths = [
         p
@@ -186,8 +93,6 @@ def test_the_placeholder_scan_reads_the_sidecars_and_the_spec() -> None:
 
 def test_no_file_outside_the_examples_holds_the_placeholder() -> None:
     """The placeholder hash is valid only under `model-sidecars/examples/` (V-common.sizes_and_artifacts-11).
-
-    `skellytracker/tests/spec/test_package_examples.py` checks the files of the package.
     """
     holders = placeholder_holders()
     assert not holders, holders

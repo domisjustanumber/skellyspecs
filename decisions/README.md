@@ -22,6 +22,7 @@ These entries are `accepted`.
 
 | # | Decision | Status |
 |---|----------|--------|
+| [5EC2](entries/5EC2-recording-format-major-follows-the-app-major.md) | A break of the recording format waits for a new major of skellycam and freemocap and takes its number; a program can drop old majors | accepted |
 | [YYP7](entries/YYP7-skellyspecs-one-repository-for-the-specs.md) | skellyspecs: four spec folders as modules, entry placement, rename edit, Apache-2.0 only, import from skellytracker | accepted |
 | [P8EE](entries/P8EE-two-way-kit-sync.md) | Two-way kit sync: `kit_sync.py` and `kit.toml`; other-systems units skipped; local rules after the blocks; `entry_limit` 6 500; log-change rules in the skill | accepted |
 | [4W0X](entries/4W0X-import-of-the-two-skellytracker-specs.md) | Import of `model-sidecars/` and `tracker-pipelines/` from skellytracker: script, link rules, tools, pins, changelog rows, six superseded entries | accepted |
@@ -48,6 +49,7 @@ These entries wait for a decision of the user. Section is the section or area of
 
 | # | Decision | Section | Status |
 |---|----------|---------|--------|
+| [GWF3](entries/GWF3-one-conformance-process-for-each-implementer.md) | One conformance process: shared suites here; an adapter, pins, format declarations and expected results in each repository | none | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).

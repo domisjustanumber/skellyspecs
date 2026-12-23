@@ -78,7 +78,7 @@ of skellytracker.
    of `change-pipeline-spec` in the same commit group
    (skellytracker ADR-271H item 5).
    When row K11 of the intake is `new`, the model PR holds `landmark_schemas/<name>.yaml`. The example
-   needs a registered schema (`V-post.keypoint.schema-10`). `skellytracker/tests/spec/test_landmark_schemas.py` of skellytracker checks the file
+   needs a registered schema (`V-post.keypoint.schema-10`). `model-sidecars/tests/conformance/test_landmark_schemas.py` checks the file
    (skellytracker ADR-23F5).
    The model PR puts `parity/` in `skellytracker/tests/sidecar/fixtures/parity/<model_id>/`
    ([Reference files](../../../model-sidecars/model-addition-workflow/parity.md#reference-files);
