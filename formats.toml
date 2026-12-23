@@ -120,8 +120,8 @@ rules = [
     "recording-files/parts/*.md",
 ]
 rules_version = "2.0.0-alpha.1"
-rules_sha256 = "0c5713292d0bd8500083b3f3b6c73e7a5f53711d0dba77a65d68c1153f9e9ca7"
-rules_note = "SFF-710: an internal draft change does not change N. The entry gives the stored transforms, the Euler order and seven undefined cases (ADR-S9WV)."
+rules_sha256 = "6d8321866e4838977d7617a76e9d399d93ba0e903fd2e11a47adcc5ece643f28"
+rules_note = "SFF-710: an internal draft change does not change N. Changes of the review of 2026-12-23: ADR-WD0P, ADR-DJK6, ADR-S9WV."
 scan = [
     "recording-files/README.md",
     "recording-files/SPEC.md",

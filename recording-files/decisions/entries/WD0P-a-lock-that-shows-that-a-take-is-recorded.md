@@ -7,7 +7,9 @@
 1. The take folder has a new empty file, `.recording.lock`. Each process that writes a file of the take
    during the recording holds a shared lock on it from before its first write to after its last write.
    The process that starts the take makes the file and takes its lock before each other write of the
-   take, and holds it until it wrote the manifest with `state` `finished` (SFF-909).
+   take, and holds it until it wrote the manifest with `state` `finished` (SFF-909). It also releases the
+   lock when it ends the take and the manifest stays `recording`. Else no program could repair that take
+   while the app runs.
 2. A repair holds the exclusive lock. A program asks the question of SFF-793, and repairs, only when it
    can take that lock.
 3. An absent file means that no program records the take. A program makes the file only after the user

@@ -3135,7 +3135,9 @@ only for each whole-file write.
 - The process that starts the take makes the file and takes its shared lock before it writes another
   file of the take. No other writer process opens a file of the take before that. The process holds
   its lock until its last write, which is the manifest with `state` `finished` (SFF-724). So a
-  process holds the lock at each moment of the recording.
+  process holds the lock at each moment of the recording. The process also releases its lock when it
+  ends the take and the manifest stays `recording`, for example because the last write of the
+  manifest failed. A process that still writes a file of the take keeps its own lock.
 - A repair (SFF-793) holds the **exclusive** lock. A program asks the question of SFF-793 only when it
   can take the exclusive lock. It holds the lock from before the first change to after the last
   change of the repair. The completion of SFF-894 is a part of the recording: the program that records
