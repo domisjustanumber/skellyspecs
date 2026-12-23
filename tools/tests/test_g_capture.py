@@ -107,7 +107,21 @@ def whole_blocks(media: bytes, rows: list[bytes]) -> int:
     return next((count for count, (first, n) in enumerate(fields) if first + n > held), len(rows))
 
 
-# ---------------------------------------------------------------- the warning `camera_gap`
+# ---------------------------------------------------------------- the links and the warning `camera_gap`
+
+
+CAPTURE_RESULTS = [p for name in ("G02", "G04", "G05", "G06", "G11", "G12", "G18") for p in sorted((GOLDEN / name).glob("*.full.json"))]
+
+
+@pytest.mark.parametrize("path", CAPTURE_RESULTS, ids=lambda p: p.relative_to(GOLDEN).as_posix())
+def test_links_of_a_capture_only_take(path):
+    """SFF-872: the take has no TOML and no Parquet, and the row counts need two finished camera files."""
+    (take,) = load(path)["takes"]
+    finished = [item for item in take["files"] if item["kind"] == "camera" and item["state"] == "finished"]
+    assert {link["check"]: link["state"] for link in take["links"]} == {
+        "take_uuid": "ok", "camera_key": "ok", "frames": "ok" if len(finished) >= 2 else "not_checked",
+        "dimensions": "not_checked", "rotation": "ok", "files": "ok", "hashes": "not_checked", "calibration": "not_checked",
+    }  # fmt: skip
 
 
 @pytest.mark.parametrize(("path", "position"), [("G01/take", 1), ("G06/repaired", 0), ("G12/take", 0)])
@@ -430,6 +444,10 @@ def test_g12_vectors():
 # ---------------------------------------------------------------- G18
 
 
+# The process wrote 37 bytes of the next block before it ended (CAPTURE_VECTORS_CHOICES.md).
+G18_REPAIR = "# repair cut_bytes=0 media_cut_bytes=37 repair_writer=skellyspecs-goldgen 1.0.0"
+
+
 def _sof(jpeg: bytes) -> bytes:
     """The frame header of a baseline JPEG, from its length field: the size, the components and their factors."""
     at = jpeg.index(b"\xff\xc0")
@@ -442,15 +460,18 @@ def test_g18_missing_rows_against_the_files():
     manifest = json.loads((folder / "recording_manifest.json").read_bytes())
     take = take_of("G18", "take")
     assert [item["state"] for item in take["files"]] == ["finished", "finished", "repaired"]
+    missing_rows = []
     for item, camera, summary in zip(take["files"], manifest["cameras"], manifest["summary"]["cameras"]):
         _, rows, footer = read_sidecar(folder / camera["timing"])
         media = (folder / camera["video"]).read_bytes()
         blocks = complete_blocks(media)
         missing = [int(row[4]) & 16 != 0 for row in rows]
+        missing_rows.append([p for p, is_missing in enumerate(missing) if is_missing])
         with_bytes = [(int(row[5]), int(row[6])) for row in rows if row[5]]
         assert blocks == with_bytes and item["rows"] == len(rows) == 12  # SFF-759: a block for each row with a `byte_offset`
         if item["state"] == "repaired":
             assert len(media) == sum(blocks[-1]), "no byte after the last block (SFF-894)"
+            assert footer[-2] == G18_REPAIR
         assert f"missing={sum(missing)} " in footer[-1] and summary["missing"] == sum(missing)
         frames = [media[o : o + s] for (o, s), m in zip(blocks, missing) if not m]
         for (offset, size), is_missing in zip(blocks, missing):
@@ -459,6 +480,7 @@ def test_g18_missing_rows_against_the_files():
         for record, row in zip(item["records"], rows):
             assert (record[2] is None) == (row[2] == "") and (record[4] is None) == (row[2] == "")  # SFF-781
     assert [len(blocks) for blocks in [complete_blocks((folder / c["video"]).read_bytes()) for c in manifest["cameras"]]] == [12, 12, 8]
+    assert missing_rows == [[4], [7, 8, 9, 10, 11], [8, 9, 10, 11]]
     assert [w["code"] for w in manifest["warnings"]] == ["camera_dead", "camera_dead", "camera_file_short"]
 
 
@@ -487,6 +509,6 @@ def test_g18_no_block():
     _, rows, footer = read_sidecar(first.with_suffix(".csv"))
     assert int(rows[0][4]) & 16 and rows[0][2] and len(complete_blocks(first.read_bytes())) == len(rows) == 6
     _, rows, footer = read_sidecar(empty.with_suffix(".csv"))
-    assert all(int(row[4]) & 16 and row[5] == row[2] == "" for row in rows) and footer[-2].startswith("# repair ")
+    assert all(int(row[4]) & 16 and row[5] == row[2] == "" for row in rows) and footer[-2] == G18_REPAIR
     assert [w["detail"] for w in manifest["warnings"]] == ["last_frame=none reason=hang", "blocks=0 rows=6"]
     assert all(record[2] is record[4] is None for record in take["files"][1]["records"])

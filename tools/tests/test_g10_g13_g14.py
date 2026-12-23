@@ -43,6 +43,12 @@ def rows(path: Path) -> list[dict]:
     return pq.read_table(path).to_pylist()
 
 
+def check_image_frames(run: dict, m: dict) -> None:
+    """SFF-829: the size of the reference frame of each camera is the size of its stored JPEG frames."""
+    sizes = {name: f"{frame['width']}x{frame['height']}" for name, frame in run["reference_frames"].items()}
+    assert sizes == {f"camera:{c['camera_label']}:image": c["stored_px"] for c in m["summary"]["cameras"]}
+
+
 # ---------------------------------------------------------------- the journal scan of SFF-843
 
 
@@ -154,6 +160,7 @@ def test_fold_check_and_parquet_run(folder, case, version):
     d = descriptor(parquet)
     assert list(d["runs"]) == ["0"]
     run = d["runs"]["0"]
+    check_image_frames(run, m)
     header = json.loads(scan(data)["good"][0][2])
     channels = [{k: v for k, v in c.items() if k != "channel_index"} for c in header["channels"]]
     assert [c for c in run["channels"] if c["kind"] != "TIMESTAMPS"] == channels
@@ -266,6 +273,7 @@ def test_g14_charuco_run():
     m = manifest(case)
     parquet = case / f"{m['recording_name']}_data.parquet"
     run = descriptor(parquet)["runs"]["0"]
+    check_image_frames(run, m)
     board = tomllib.loads((case / m["calibration"]["file"]).read_bytes().decode())["metadata"]["board"]
     source = f"charuco_detector:{board['squares_x']}x{board['squares_y']}"
     assert run["sources"][source] == {"kind": "tracker", "definition": board}

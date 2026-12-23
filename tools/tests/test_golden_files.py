@@ -194,6 +194,24 @@ def number(text: str) -> int | None:
     return int(text) if text else None
 
 
+def finished_takes() -> list[Path]:
+    """Each golden take with a finished manifest. A take of G11 has a sidecar that a reader refuses."""
+    manifests = [p for p in sorted(GOLDEN.glob("G*/*/recording_manifest.json")) if p.parts[-3] != "G11"]
+    return [p.parent for p in manifests if json.loads(p.read_bytes())["state"] == "finished"]
+
+
+@pytest.mark.parametrize("case", finished_takes(), ids=relative)
+def test_manifest_agrees_with_the_sidecars(case):
+    manifest = json.loads((case / "recording_manifest.json").read_bytes())
+    sidecars = [read_sidecar(case / camera["timing"]) for camera in manifest["cameras"]]
+    summary = manifest["summary"]
+    last_arrival_ns = [int(times[-1]) for _, rows, _ in sidecars if (times := [row[2] for row in rows if row[2]])]
+    assert summary["duration_s"] == (max(last_arrival_ns) + 500_000) // 10**6 / 1000  # SFF-728: rounded half up
+    assert [c["display_rotation"] for c in summary["cameras"]] == [int(header["display_rotation"]) for header, _, _ in sidecars]
+    for camera in manifest["cameras"]:  # SFF-806: the key of its TOML table is the label
+        assert camera["calibration_camera"] == (camera["camera_label"] if manifest["calibration"] else None)
+
+
 @pytest.mark.parametrize("case", G01_CASES, ids=relative)
 def test_g01_results_agree_with_the_sidecars(case):
     full = load(case.with_name(case.name + ".full.json"))
