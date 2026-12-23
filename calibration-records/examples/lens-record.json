@@ -1,0 +1,66 @@
+{
+  "format": "lens-record",
+  "format_version": "1.0.0-alpha.1",
+  "writer": {
+    "name": "example",
+    "version": "0.0.0"
+  },
+  "measured_on": "2026-12-22",
+  "tools": {
+    "caliscope": "0.0.0",
+    "mtf_mapper": "0.0.0"
+  },
+  "lens": {
+    "lens_id": "acme-m12.2.8mm-f2.0",
+    "maker": "acme",
+    "model": "m12.2.8mm-f2.0",
+    "mount": "M12",
+    "ir_filter": "none"
+  },
+  "nominal": {
+    "focal_length_mm": 2.8,
+    "f_number": 2.0,
+    "image_circle_mm": 7.0,
+    "view_angle_h_deg": 110.0,
+    "view_angle_v_deg": 80.0,
+    "view_angle_d_deg": 130.0,
+    "for_sensor": "1/2.6",
+    "distortion_percent": -30.0
+  },
+  "measured": {
+    "copies": 3,
+    "focal_length_mm": {
+      "value": 2.91,
+      "copies": 3,
+      "low": 2.89,
+      "high": 2.94
+    },
+    "t_number": {
+      "value": 2.3,
+      "copies": 3,
+      "low": 2.2,
+      "high": 2.4
+    },
+    "t_number_reference": "acme-c.8mm-f1.4",
+    "f_number": null,
+    "focus_setting_m": {
+      "value": 1.5,
+      "copies": 3,
+      "low": 1.4,
+      "high": 1.6
+    },
+    "focus_near_m": {
+      "value": 0.6,
+      "copies": 3,
+      "low": 0.55,
+      "high": 0.7
+    },
+    "focus_far_m": {
+      "value": 6.0,
+      "copies": 3,
+      "low": 4.5,
+      "high": 8.0
+    },
+    "focus_threshold": 0.8
+  }
+}

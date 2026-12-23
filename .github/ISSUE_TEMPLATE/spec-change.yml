@@ -17,6 +17,7 @@ body:
         - tracker-pipelines
         - recording-files
         - certify-reports
+        - calibration-records
     validations:
       required: true
   - type: input

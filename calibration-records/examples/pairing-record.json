@@ -1,0 +1,318 @@
+{
+  "format": "pairing-record",
+  "format_version": "1.0.0-alpha.1",
+  "writer": {
+    "name": "example",
+    "version": "0.0.0"
+  },
+  "measured_on": "2026-12-22",
+  "tools": {
+    "caliscope": "0.0.0",
+    "mtf_mapper": "0.0.0"
+  },
+  "camera": {
+    "usb_id": "1bcf:2d50",
+    "product": "DCXIN Camera",
+    "device_release": "0234",
+    "firmware_version": "12.01.01",
+    "firmware_serial": "01.00.000",
+    "fingerprint": "646edc4087e736858a783d775fd28ff81605830f3b0a413761ad4d943db6935b",
+    "descriptors_sha256": "4a162480b22f318f7272c95fc111ad4ab6cef39f2e081d6656747eca7c377e3e",
+    "link_speed_mbps": 5000
+  },
+  "lens_id": "acme-m12.2.8mm-f2.0",
+  "width": 1920,
+  "height": 1200,
+  "copies": 3,
+  "setup": {
+    "focus_setting_m": 1.5,
+    "ir_filter_fitted": false
+  },
+  "model": {
+    "name": "brown_conrady",
+    "coefficients": {
+      "k1": -0.31,
+      "k2": 0.11,
+      "p1": 0.0,
+      "p2": 0.0,
+      "k3": -0.02
+    },
+    "fitted": [
+      "k1",
+      "k2",
+      "k3"
+    ],
+    "fx": {
+      "value": 970.2,
+      "copies": 3,
+      "low": 968.0,
+      "high": 973.5
+    },
+    "fy": {
+      "value": 970.6,
+      "copies": 3,
+      "low": 968.3,
+      "high": 973.9
+    },
+    "cx": {
+      "value": 958.1,
+      "copies": 3,
+      "low": 950.2,
+      "high": 966.0
+    },
+    "cy": {
+      "value": 601.4,
+      "copies": 3,
+      "low": 595.0,
+      "high": 607.7
+    },
+    "fit_error_px": {
+      "value": 0.21,
+      "copies": 3,
+      "low": 0.19,
+      "high": 0.25
+    },
+    "holdout_error_centre_px": {
+      "value": 0.24,
+      "copies": 3,
+      "low": 0.2,
+      "high": 0.3
+    },
+    "holdout_error_corner_px": {
+      "value": 0.41,
+      "copies": 3,
+      "low": 0.35,
+      "high": 0.52
+    },
+    "session_difference_px": {
+      "value": 0.3,
+      "copies": 3,
+      "low": 0.2,
+      "high": 0.4
+    },
+    "submission": null
+  },
+  "field_of_view": {
+    "h_deg": {
+      "value": 89.4,
+      "copies": 3,
+      "low": 89.1,
+      "high": 89.7
+    },
+    "v_deg": {
+      "value": 63.4,
+      "copies": 3,
+      "low": 63.2,
+      "high": 63.7
+    },
+    "d_deg": {
+      "value": 101.2,
+      "copies": 3,
+      "low": 100.8,
+      "high": 101.6
+    }
+  },
+  "distortion": {
+    "tv_percent": {
+      "value": -6.1,
+      "copies": 3,
+      "low": -6.4,
+      "high": -5.9
+    },
+    "corner_percent": {
+      "value": -18.2,
+      "copies": 3,
+      "low": -18.9,
+      "high": -17.8
+    }
+  },
+  "relative_illumination": {
+    "at_50_percent": {
+      "value": 88.0,
+      "copies": 3,
+      "low": 86.0,
+      "high": 90.0
+    },
+    "at_70_percent": {
+      "value": 74.0,
+      "copies": 3,
+      "low": 71.0,
+      "high": 77.0
+    },
+    "at_100_percent": {
+      "value": 48.0,
+      "copies": 3,
+      "low": 44.0,
+      "high": 52.0
+    },
+    "grid": [
+      [
+        44.0,
+        50.5,
+        55.7,
+        59.2,
+        60.4,
+        59.2,
+        55.7,
+        50.5,
+        44.0
+      ],
+      [
+        50.5,
+        58.0,
+        64.3,
+        68.7,
+        70.3,
+        68.7,
+        64.3,
+        58.0,
+        50.5
+      ],
+      [
+        55.7,
+        64.3,
+        72.0,
+        77.9,
+        80.2,
+        77.9,
+        72.0,
+        64.3,
+        55.7
+      ],
+      [
+        59.2,
+        68.7,
+        77.9,
+        86.0,
+        90.1,
+        86.0,
+        77.9,
+        68.7,
+        59.2
+      ],
+      [
+        60.4,
+        70.3,
+        80.2,
+        90.1,
+        100.0,
+        90.1,
+        80.2,
+        70.3,
+        60.4
+      ],
+      [
+        59.2,
+        68.7,
+        77.9,
+        86.0,
+        90.1,
+        86.0,
+        77.9,
+        68.7,
+        59.2
+      ],
+      [
+        55.7,
+        64.3,
+        72.0,
+        77.9,
+        80.2,
+        77.9,
+        72.0,
+        64.3,
+        55.7
+      ],
+      [
+        50.5,
+        58.0,
+        64.3,
+        68.7,
+        70.3,
+        68.7,
+        64.3,
+        58.0,
+        50.5
+      ],
+      [
+        44.0,
+        50.5,
+        55.7,
+        59.2,
+        60.4,
+        59.2,
+        55.7,
+        50.5,
+        44.0
+      ]
+    ]
+  },
+  "sharpness": {
+    "video_format": "1920x1200@30/MJPG",
+    "mtf50_centre": {
+      "value": 0.31,
+      "copies": 3,
+      "low": 0.29,
+      "high": 0.33
+    },
+    "mtf50_mid": [
+      {
+        "value": 0.26,
+        "copies": 3,
+        "low": 0.23,
+        "high": 0.28
+      },
+      {
+        "value": 0.26,
+        "copies": 3,
+        "low": 0.23,
+        "high": 0.28
+      },
+      {
+        "value": 0.26,
+        "copies": 3,
+        "low": 0.23,
+        "high": 0.28
+      },
+      {
+        "value": 0.26,
+        "copies": 3,
+        "low": 0.23,
+        "high": 0.28
+      }
+    ],
+    "mtf50_corner": [
+      {
+        "value": 0.17,
+        "copies": 3,
+        "low": 0.12,
+        "high": 0.2
+      },
+      {
+        "value": 0.17,
+        "copies": 3,
+        "low": 0.12,
+        "high": 0.2
+      },
+      {
+        "value": 0.17,
+        "copies": 3,
+        "low": 0.12,
+        "high": 0.2
+      },
+      {
+        "value": 0.17,
+        "copies": 3,
+        "low": 0.12,
+        "high": 0.2
+      }
+    ]
+  },
+  "mjpeg_typical_frame_bytes": {
+    "value": 310000,
+    "copies": 3,
+    "low": 295000,
+    "high": 330000
+  },
+  "derived_from": null
+}

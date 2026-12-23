@@ -30,6 +30,7 @@ these files, so that the programs agree and a new program can join from the text
 | [`model-sidecars/`](model-sidecars/README.md) | A **sidecar**: a YAML file beside an ONNX model that tells how to run it | The exporters, skellytracker | skellytracker |
 | [`tracker-pipelines/`](tracker-pipelines/README.md) | A **pipeline**: a YAML file that connects models and other steps (**nodes**) into one graph | skellytracker | skellytracker |
 | [`certify-reports/`](certify-reports/README.md) | A **certify report**: the result of the self-test of a program on one computer | skellytracker, skellycam, freemocap | skellycertify |
+| [`calibration-records/`](calibration-records/README.md) | A **camera record**, a **lens record** and a **pairing record** of a calibration: what a bench measured on a camera model and a lens model (draft) | calbench of skellycalibrations | Not decided |
 
 The table shows the planned programs also. The
 [state of each repository](implementer-guide.md#the-state-of-each-repository) shows what each one tests now.

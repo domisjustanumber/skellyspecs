@@ -289,3 +289,71 @@ readers = ["skellyforge"]
 current = "1.0.0-alpha.1"
 planned = true
 owner = "skellyforge"
+
+[[format]]
+id = "camera-records"
+title = "Camera record (calibration)"
+spec = "calibration-records"
+changelog = "calibration-records/camera-record.md"
+field = "format_version"
+files = ["a camera record (JSON)"]
+writers = ["calbench (skellycalibrations)"]
+readers = ["not decided"]
+current = "1.0.0-alpha.1"
+rules = [
+    "calibration-records/camera-record.md",
+    "calibration-records/common.md",
+]
+rules_version = "1.0.0-alpha.1"
+rules_sha256 = "b892245ab825006d8e0de21291e848fc71f3f8a9f7cadc5a115a5a60d8f1726f"
+rules_note = ""
+scan = [
+    "calibration-records/camera-record.md",
+    "calibration-records/examples/camera-record.json",
+]
+
+
+[[format]]
+id = "lens-records"
+title = "Lens record (calibration)"
+spec = "calibration-records"
+changelog = "calibration-records/lens-record.md"
+field = "format_version"
+files = ["a lens record (JSON)"]
+writers = ["calbench (skellycalibrations)"]
+readers = ["not decided"]
+current = "1.0.0-alpha.1"
+rules = [
+    "calibration-records/lens-record.md",
+    "calibration-records/common.md",
+]
+rules_version = "1.0.0-alpha.1"
+rules_sha256 = "e5d84d9c52b390edee3f8542889df4f29d1798daba4df4bf427668dd9c8bda45"
+rules_note = ""
+scan = [
+    "calibration-records/lens-record.md",
+    "calibration-records/examples/lens-record.json",
+]
+
+
+[[format]]
+id = "pairing-records"
+title = "Pairing record (calibration)"
+spec = "calibration-records"
+changelog = "calibration-records/pairing-record.md"
+field = "format_version"
+files = ["a pairing record (JSON)"]
+writers = ["calbench (skellycalibrations)"]
+readers = ["not decided"]
+current = "1.0.0-alpha.1"
+rules = [
+    "calibration-records/pairing-record.md",
+    "calibration-records/common.md",
+]
+rules_version = "1.0.0-alpha.1"
+rules_sha256 = "7513cc478a0098d7fb8f63aedfa99ff13128eef76f13f777bc27f179212ce449"
+rules_note = ""
+scan = [
+    "calibration-records/pairing-record.md",
+    "calibration-records/examples/pairing-record.json",
+]

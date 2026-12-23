@@ -31,6 +31,7 @@ can implement a spec from its text alone.
 | `model-sidecars/` | Module: the model sidecar spec of skellytracker ([`AGENTS.md`](model-sidecars/AGENTS.md)) |
 | `exporter-guide/` | Module: the guide for model exporters ([`AGENTS.md`](exporter-guide/AGENTS.md)) |
 | `certify-reports/` | Module: the certify report format of the freemocap packages ([`AGENTS.md`](certify-reports/AGENTS.md)) |
+| `calibration-records/` | Module: the formats of the camera record, the lens record and the pairing record of a calibration ([`AGENTS.md`](calibration-records/AGENTS.md)) |
 | `research/` | Module: the research notes and their sources ([`AGENTS.md`](research/AGENTS.md)) |
 | `decisions/` | The root decision log ([`README.md`](decisions/README.md)) and its open work ([`open-work.md`](decisions/open-work.md)): the decisions for the whole repository |
 | `images/` | The diagrams of `README.md`. Change them only with `tools/make_readme_diagrams.py`. |

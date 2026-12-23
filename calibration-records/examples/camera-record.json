@@ -1,0 +1,130 @@
+{
+  "format": "camera-record",
+  "format_version": "1.0.0-alpha.1",
+  "writer": {
+    "name": "calbench",
+    "version": "0.1.0a1"
+  },
+  "measured_on": "2026-12-22",
+  "tools": {},
+  "units_measured": 1,
+  "camera": {
+    "usb_id": "1bcf:2d50",
+    "product": "DCXIN Camera",
+    "device_release": "0234",
+    "firmware_version": "12.01.01",
+    "firmware_serial": "01.00.000",
+    "fingerprint": "646edc4087e736858a783d775fd28ff81605830f3b0a413761ad4d943db6935b",
+    "descriptors_sha256": "4a162480b22f318f7272c95fc111ad4ab6cef39f2e081d6656747eca7c377e3e",
+    "link_speed_mbps": 5000,
+    "named": {
+      "maker": "DECXIN",
+      "model": "AR0234 mono",
+      "sensor": "AR0234",
+      "colour": "mono"
+    },
+    "calibrated_on_unit": {
+      "serial": null
+    },
+    "nominal": {
+      "sensor": "AR0234",
+      "colour": "mono",
+      "pixel_size_um": 3.0,
+      "native_width": 1920,
+      "native_height": 1200,
+      "lens_mount": null
+    }
+  },
+  "usb": {
+    "speed": "super",
+    "usb_version": "3.20",
+    "stream_transfer": [
+      "isochronous"
+    ]
+  },
+  "controls": {
+    "gain": {
+      "minimum": 0,
+      "maximum": 48,
+      "step": 1,
+      "default": 48
+    },
+    "exposure_100us": {
+      "minimum": 1,
+      "maximum": 10000,
+      "step": 1,
+      "default": 156
+    },
+    "sharpness": {
+      "minimum": 15,
+      "maximum": 33210,
+      "step": 1,
+      "default": 2000
+    },
+    "backlight_compensation": {
+      "minimum": 0,
+      "maximum": 3,
+      "step": 1,
+      "default": 0
+    },
+    "hue": {
+      "minimum": 1,
+      "maximum": 200,
+      "step": 1,
+      "default": 200
+    }
+  },
+  "modes": [
+    {
+      "mode": "1920x1200@120/MJPG",
+      "relation": null,
+      "crop_box": null,
+      "scale": null,
+      "fps_held": 120.25,
+      "declared": {
+        "max_frame_bytes": 4608000,
+        "max_bit_rate": 4294967280,
+        "min_bit_rate": 368640000
+      },
+      "measured": {
+        "bytes_max": 1466742,
+        "bytes_p99": 1466266,
+        "bytes_mean": 1464758,
+        "bit_rate": 1409082000,
+        "frames": 482,
+        "frames_dropped": 0,
+        "frames_broken": 0,
+        "jpeg_quality_min": 93,
+        "jpeg_quality_max": 95,
+        "subsampling": "4:2:2",
+        "limited_by": "link"
+      },
+      "conditions": {
+        "pass": "rough",
+        "scene": "noise-pattern-on-screen",
+        "block_px": null,
+        "gain": 48,
+        "exposure_100us": 78,
+        "sharpness": 33210,
+        "lens_id": null,
+        "usb_controller": "xhci_hcd",
+        "hub_depth": 0
+      }
+    }
+  ],
+  "image_orientation": {
+    "rotation_cw_deg": 180,
+    "mirrored": false,
+    "reference": "text_on_board_upright",
+    "method": "target_on_screen",
+    "corrected_by": "display",
+    "camera_controls": null,
+    "verified": null
+  },
+  "behaviours": [
+    "start-pause",
+    "sharpness-makes-frames-smaller",
+    "backlight-sets-trigger-mode"
+  ],
+  "response_curve": null
+}
