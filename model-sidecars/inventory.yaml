@@ -57,14 +57,14 @@ examples:
     kind: export
     exporter_layout_path: null
     tracked: true
-    commit: 1e2a3c4d4ec3c2c784acd3821639811ddd340317
+    commit: 64d500e0a1dc2823a138df36b54f75f6b238d427
     edits: []
     notes: >-
       A byte copy of the sidecar that the writer code of the exporter wrote
-      (openmmlab_exporter.sidecar.writer, branch v2). The exporter tracks the file at exporter_path.
-      The commit is the last exporter commit that changed the file; source_commit 8a6f87ab619b9a30be7e3d9519a098f23c92c746 of the bundle
-      has the same bytes. The sidecar has the real SHA-256 of each b3 ONNX file and no $ref. It has
-      one size, m: the rebuild exports only m. It has source.version 1.0.0.
+      (openmmlab_exporter.sidecar.writer, branch main). The exporter tracks the file at exporter_path.
+      The commit changed only schema_version, to 2.0.0-alpha.1, and source.version, to 1.1.1-alpha.1,
+      against the file of the bundle. The sidecar has the real SHA-256 of each b3 ONNX file and no
+      $ref. It has one size, m: the rebuild exports only m.
     bundle: model-yolox-person@openmmlab-exporter@v6
 
 fragments: {}
