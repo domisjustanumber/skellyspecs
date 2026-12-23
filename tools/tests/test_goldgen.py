@@ -10,10 +10,13 @@ from __future__ import annotations
 import array
 import io
 import json
+import os
+import platform
 import struct
 from fractions import Fraction
 from pathlib import Path
 
+import make_golden
 import pytest
 from goldgen import capture_cases, common
 
@@ -79,6 +82,34 @@ def test_expected_result_scopes(rows, frames):
     )
     assert list(full) == LINK_CHECKS and full["frames"] == frames  # SFF-872, SFF-754
     assert player == full | {"frames": "not_checked"}  # SFF-892
+
+
+# ---------------------------------------------------------------- the command make_golden.py
+
+
+@pytest.mark.skipif(
+    (platform.system(), platform.machine()) != ("Windows", "AMD64"),
+    reason="only the reference platform gives the committed bytes (recording-files/golden/README.md)",
+)
+def test_the_generator_gives_the_committed_bytes(capsys):
+    for name in ("av", "PIL", "pyarrow"):
+        pytest.importorskip(name)
+    assert make_golden.main(["--check"]) == 0, capsys.readouterr().out
+
+
+def test_a_failed_delete_of_the_old_folder_stops_the_command(tmp_path, monkeypatch):
+    """Else a locked old file stays in the folder, and `SHA256SUMS` lists it."""
+    (tmp_path / "G01").mkdir()
+    (tmp_path / "G01" / "old").write_bytes(b"")
+    monkeypatch.setattr(make_golden, "GOLDEN", tmp_path)
+    monkeypatch.setattr(make_golden, "FOLDERS", {"G01": lambda target: target.mkdir(exist_ok=True)})
+
+    def locked(*_, **__):
+        raise PermissionError
+
+    monkeypatch.setattr(os, "unlink", locked)
+    with pytest.raises(PermissionError):
+        make_golden.main([])
 
 
 # ---------------------------------------------------------------- the media builders

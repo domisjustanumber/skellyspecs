@@ -42,7 +42,8 @@ def main(argv: list[str]) -> int:
     for name in [args.only] if args.only else sorted(FOLDERS):
         target = GOLDEN / name
         if not args.check:
-            shutil.rmtree(target, ignore_errors=True)
+            if target.exists():
+                shutil.rmtree(target)
             FOLDERS[name](target)
             (target / "SHA256SUMS").write_text(common.sums_text(target), encoding="utf-8", newline="\n")
             print(f"{name}: written")
