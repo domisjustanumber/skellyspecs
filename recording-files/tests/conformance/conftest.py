@@ -137,7 +137,8 @@ STAGES = {
     "748": "2", "749": "2", "750": "2", "751": "3", "752": "2", "753": "2", "754": "2", "755": "2",
     "756": "2", "757": "2", "758": "2", "759": "2", "760": "1b", "761": "2", "762": "2", "763": "2",
     "764": "1a", "765": "1a", "766": "2", "767": "1a", "768": "2", "769": "2", "770": "2", "771": "1a",
-    "772": "1a", "773": "1a", "774": "3", "780": "1a", "781": "1a", "782": "2",
+    "772": "1a", "773": "1a", "774": "3", "780": "1a", "781": "1a", "782": "2", "783": "1a",
+    "784": "1a", "785": "1a",
 }  # fmt: skip
 
 # The parts of a test that have an earlier stage. A part is the function name after `test_sft_<NNN>_`,
@@ -162,7 +163,7 @@ PARTS = {
     "708": {"1a": ["manifest", "check_on_golden"]},
     "709": {"1a": ["summary_is_not_used[g1_*]"]},
     "710": {"1a": ["missing_or_wrong_manifest[audio_only]"]},
-    "730": {"1a": ["whole_files_and_live_files", "fsync_provisional", "lock_form"]},
+    "730": {"1a": ["whole_files_and_live_files", "fsync_provisional", "lock_form", "rename_retry"]},
     "733": {"1a": ["repair", "check_on_golden", "camera_file_provisional", "missing_rows_with_no_block"]},
     "736": {"1a": ["camera_configs_by_key[g1]", "confirmed_key", "bad_key_origin[g1_*]", "provisional_key_origin"]},
     "737": {"1a": ["golden_part"], "2": ["golden_part_against_the_parquet"]},
@@ -171,7 +172,7 @@ PARTS = {
     "761": {"1a": ["device_pairs_and_orphan_files[g1_*]"]},
     "762": {"1a": ["refused_pairs_count[g1_*]", "takes_and_counts[g1_*]"]},
     "763": {"1a": ["link_checks_unfinished_files"]},
-    "766": {"1a": ["golden_part", "writer_part", "may_contain_private_data[g1_audio_only]"]},
+    "766": {"1a": ["golden_part", "writer_part", "may_contain_private_data[g1_*]"]},
     "768": {
         "1a": [
             "committed_results", "folders_that_the_test_makes[empty-*]", "folders_that_the_test_makes[one_timing_sidecar-*]",

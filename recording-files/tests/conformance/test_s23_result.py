@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 
+import checks_capture as capture
 import checks_folder as checks
 import pytest
 
@@ -151,3 +153,34 @@ def test_sft_769_committed_results(golden_or_skip, name, case):
     """SFT-769, on the committed results: the `player` result against the `full` result. It needs no implementation."""
     folder = golden_or_skip(name, case)
     assert checks.scope_faults(checks.committed(folder, "full"), checks.committed(folder, "player")) == []
+
+
+def _bad_label(path):
+    capture.set_header(path, "camera_label", "not_a_label")
+
+
+# Each sidecar gets the two faults of its ID, and the reader gives the first of them.
+TWO_FAULTS = {
+    "missing_metadata-bad_rate": lambda path: (
+        capture.set_header(path, "nominal_rate", "0/1"),
+        path.write_bytes(re.sub(rb"(?m)^# clock_hz=.*\n", b"", path.read_bytes())),
+    ),
+    "bad_rate-bad_rotation": lambda path: (capture.set_header(path, "display_rotation", 45), capture.set_header(path, "nominal_rate", "0/1")),
+    "bad_rotation-bad_label": lambda path: (_bad_label(path), capture.set_header(path, "display_rotation", 45)),
+    "bad_label-bad_metadata": lambda path: (capture.set_header(path, "clock", "unknown_clock"), _bad_label(path)),
+    "bad_metadata-bad_time": lambda path: (capture.set_row(path, 1, "arrival_ns", 2**53), capture.set_row(path, 3, "source_frame_number", "+1")),
+    "bad_label-crc_mismatch": lambda path: (
+        _bad_label(path), path.write_bytes(path.read_bytes().replace(capture.read_sidecar(path).row_lines[2].encode(), b"2,x", 1)),
+    ),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("faults", TWO_FAULTS)
+def test_sft_785_two_faults(reader, js_reader, variant, faults, kind):
+    """SFT-785 Reader: two faults in one timing sidecar, Python and JS. Checks: SFF-886, SFF-887."""
+    folder = variant("G01")
+    TWO_FAULTS[faults](folder / checks.manifest(folder)["cameras"][0]["timing"])
+    result = json.loads(checks.read_bytes(kind, reader, js_reader, folder))
+    item = checks.the_take(result)["files"][0]
+    assert (item["state"], item["reason"]) == ("invalid", faults.split("-")[0])

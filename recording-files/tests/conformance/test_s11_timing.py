@@ -83,6 +83,30 @@ def test_sft_726_fit(writer, tmp_path):
         c.check_fit(path)
 
 
+def test_sft_726_no_row(writer, tmp_path):
+    """SFT-726, a normal end with no row: no fit line. Checks: SFF-775."""
+    folder = tmp_path / "take"
+    c.record_take(writer, folder, audio=c.microphone(), frames=0, blocks=0)
+    sidecars = c.media_files(folder, ".csv")
+    assert len(sidecars) == 3
+    for path in sidecars:
+        sidecar = c.check_sidecar_common(path)
+        assert sidecar.rows == [] and [line.split(" ")[1] for line in sidecar.footer] == ["end"]
+
+
+def test_sft_726_counter_restart(writer, tmp_path):
+    """SFT-726, a source frame number that starts again. Checks: SFF-756, SFF-776."""
+    folder = tmp_path / "take"
+    take = writer.TakeWriter(folder, "synthetic_take", [c.camera(0)], None, writer=c.WRITER)
+    for position, number in enumerate(RESTART):
+        take.write_frame(0, c.jpeg(position), take.take_start_host_ns + 33_333_333 * (position + 1), source_frame_number=number)
+    take.close()
+    (sidecar,) = c.sidecars_by_position(folder)
+    c.check_fit(sidecar.path)
+    assert 6 in [int(segment["pos_first"]) for segment in sidecar.lines("fit_segment")], "a segment starts at the lower number"
+    assert sidecar.integers("flags") == [0, 0, c.GAP, c.REPEAT, 0, 0, c.GAP, 0, 0]
+
+
 def test_sft_726_check_on_golden(golden_or_skip):
     """SFT-726, the same check on the sidecars of G1. Checks: SFF-775, SFF-776, SFF-778."""
     for path in c.media_files(golden_or_skip("G01"), ".csv"):
@@ -181,11 +205,15 @@ def _audio_fit(folder, name: str) -> tuple[c.Sidecar, list[dict]]:
     return sidecar, (c.audio_fit_of_lines(sidecar) if sidecar.finished else c.audio_fit_of_reader(sidecar))
 
 
+# SFT-726: a gap at position 2, a repeat at position 3 and a restart at position 6.
+RESTART = [1000, 1001, 1003, 1003, 1004, 1005, 0, 1, 2]
+
 VECTORS_729 = [
     "click_times:G01/take",
     *(f"reader_fit:G05/{case}" for case in G5_CASES),
     *(f"fitted_ns:{target}:{impl}" for target in ("G01/take", *(f"G05/{case}" for case in G5_CASES)) for impl in c.IMPLS),
     "one_row:G05/audio_clean_kill",
+    "equal_first_samples:G05/audio_clean_kill",
     "silence_row:G05/audio_clean_kill",
     *(f"usable_length:{target}" for target in ("G01/take", *(f"G05/{case}" for case in G5_CASES))),
 ]
@@ -235,6 +263,15 @@ def test_sft_729_audio_mapping_and_length(reader, js_reader, golden_or_skip, var
         assert [record[4] for record in item["records"]] == [None], "each `fitted_ns` is null"
         assert list(reader.audio_details(folder, name)["fit_segments"]) == [], "the reader computes no fit"
         assert reader.sample_time_ns(folder, name, 0) is None, "the reader maps no sample to take time"
+    elif vector == "equal_first_samples":  # two rows, and the first has no sample
+        folder = variant(*target.split("/"))
+        path = c.sidecar_path(folder, name)
+        c.set_row(path, 0, "n_samples", 0)
+        c.set_row(path, 1, "first_sample", 0)
+        sidecar = c.read_sidecar(path)
+        path.write_bytes(sidecar.data[: sidecar.data.index(sidecar.row_lines[2].encode())])
+        assert c.audio_fit_of_reader(c.read_sidecar(path)) == []
+        assert list(reader.audio_details(folder, name)["fit_segments"]) == [], "the reader computes no fit"
     elif vector == "silence_row":
         changed = variant(*target.split("/"))
         path = c.sidecar_path(changed, name)

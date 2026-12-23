@@ -714,8 +714,8 @@ A take folder has this layout ([ADR-5XNA](decisions/entries/5XNA-folder-layout-n
 
 **SFF-715** (writer) `<rec>` is a string of 1 to 128 bytes of UTF-8. It holds no control
 character, no `.` and none of `/ \ : * ? " < > |`. It does not start or end with a space. It is not a
-reserved device name of Windows (`CON`, `PRN`, `AUX`, `NUL`, `COM1` to `COM9`, `LPT1` to `LPT9`), in
-any case. The capture writer fixes `<rec>` when the take starts. No writer changes it later.
+reserved device name of Windows (`CON`, `PRN`, `AUX`, `NUL`, `COM1` to `COM9`, `LPT1` to `LPT9`,
+`COM¹`, `COM²`, `COM³`, `LPT¹`, `LPT²`, `LPT³`), in any case [@windowsFileNames]. The capture writer fixes `<rec>` when the take starts. No writer changes it later.
 
 **SFF-716** (writer) A writer gives each file and subfolder of the layout above its exact name. It
 does not write a file of this spec under another name or in another subfolder.
@@ -966,7 +966,7 @@ has, in this order: header lines, one column line, data rows, and footer lines.
 # take_uuid=6f1c2c1e1d7e4c479a3e2f2b3c4d5e6f
 ...
 frame,source_frame_number,arrival_ns,sample_ns,flags,byte_offset,byte_size,crc32
-0,1000,1203311,1180002,0,4127,61234,5b1e0c2a
+0,1000,1203311,1180002,0,4127,61234,c4935ff2
 ...
 # fit_segment pos_first=0 pos_last=18341 t0_ns=1190001 period_ps=33366700000
 # end rows=18342 gaps=2 filled=0 missing=0 encode_skips=0
@@ -1006,6 +1006,12 @@ torn footer line counts in `torn_bytes`
 when it has fit lines and a `# repair` line (SFF-795). A reader uses its complete rows. It does not
 use its fit lines: a reader uses the fit lines only of a finished or repaired sidecar
 ([ADR-YYE3](decisions/entries/YYE3-spec-v2-details-part-11.md) item 28c).
+A sidecar with a wrong row CRC is `damaged` (SFF-746), also when its last line is an `# end` line. A
+reader does not use its fit lines, because the read stops before the last row: `fit` is false, with
+the warning `missing_fit`. The times are those of an unfinished file: `arrival_ns` (SFF-781), or the
+fit of SFF-784. The frames that a reader uses are also those of an unfinished file (SFF-740,
+SFF-754, SFF-792). SFF-759 does not apply. `torn_bytes` stays 0 when the last line is an `# end` line
+(SFF-791) ([ADR-DJK6](decisions/entries/DJK6-corrections-for-crashed-files-times-and-reasons.md)).
 
 **SFF-748** (reader) A reader refuses a timing sidecar (state `invalid`) whose header lacks a
 key that its kind requires (reason `missing_metadata`), or has a value in a wrong form (reason
@@ -1250,6 +1256,14 @@ holds no version field and no writer string of this format: its timing sidecar h
 an `Opus` sample entry and its `dOps` box, and an `mvex` box. The `moov` lists no samples. The audio
 follows as `moof` and `mdat` pairs. Each `moof` has one `traf` with a `tfhd` that has the flag
 `default-base-is-moof`, a `tfdt` of version 1 and one `trun`. The media timescale is 48000.
+The file differs in three points from the text of the Opus mapping [@opusInIsobmff, section 4]:
+
+- It has no edit list. A reader removes the pre-skip samples itself (SFF-766).
+- It has no sample group of the type `roll`.
+- The pre-skip is the value that the encoder gives (SFF-762), for example 312 samples. The mapping
+  asks for 80 ms or more.
+
+A general player can thus play the pre-skip samples at the start of the file ([ADR-DJK6](decisions/entries/DJK6-corrections-for-crashed-files-times-and-reasons.md)).
 
 **SFF-761** (writer) Each fragment holds the Opus packets of about 1 s of audio, except the last
 fragment, which can hold less. The `tfdt` of the first fragment is 0. It includes the pre-skip
@@ -1361,12 +1375,17 @@ time-zone name.
 timing sidecar in its footer: one `# fit` line with `fitter`, `fitter_version` and `fitter_params` (a
 JSON object on one line), then one or more `# fit_segment` lines. `fitter_params` is the last key of
 the `# fit` line (SFF-745). The fitting method is the writer's choice. A conversion writer MAY write
-a fit.
+a fit. A writer writes no `# fit` line and no `# fit_segment` line when no row of the sidecar has a
+time, for example after a normal end with 0 rows ([ADR-DJK6](decisions/entries/DJK6-corrections-for-crashed-files-times-and-reasons.md)).
 
 **SFF-776** (writer) In a video sidecar, the segments are in position order, with no gap and no
 overlap, and together they hold each position of the file. `t0_ns` is the fitted time of the frame at
 `pos_first`, relative to the take start. `period_ps` is the fitted frame period in picoseconds, an
 integer greater than 0. A new segment starts where the camera stalls, restarts or changes rate.
+A new segment also starts at each row whose source frame number is lower than that of the last row
+before it that has one: the counter of the camera started again. That row has the flag `gap`
+(SFF-756). An equal number is a `repeat`, and a larger number is the next frame or a `gap`. The two do
+not show a restart ([ADR-DJK6](decisions/entries/DJK6-corrections-for-crashed-files-times-and-reasons.md)).
 
 **SFF-777** (reader) The fitted time of the frame at position p in a video segment is
 `t0_ns` + ⌊d × `period_ps` / 1000⌋. d is the source frame number of p minus the source frame number
@@ -1437,12 +1456,12 @@ row whose block is not in `records` (SFF-792,
 - The reader computes each value with integers of unlimited size, and it evaluates the segment with
   SFF-779 for each sample of the file.
 
-When the reader uses fewer than two rows, or `period_fs` is not greater than 0 (SFF-778), the reader
-computes no fit. It then maps no sample of the file to take time.
+When the reader uses fewer than two rows, when n_b is not greater than n_a, or when `period_fs` is not
+greater than 0 (SFF-778), the reader computes no fit ([ADR-DJK6](decisions/entries/DJK6-corrections-for-crashed-files-times-and-reasons.md)). It then maps no sample of the file to take time.
 
 **SFF-785** (reader) The usable length of an audio file is the smaller of the samples that the
 CSV rows hold and the samples that the file holds. The samples that the file holds are the samples
-of its complete fragments, minus the pre-skip. A reader schedules no audio after that length.
+of its complete fragments, minus the pre-skip, and never less than 0. A reader schedules no audio after that length.
 
 ## 12. Writing, crashed files and repair
 
@@ -1451,10 +1470,15 @@ The rules of [ADR-G1YG](decisions/entries/G1YG-writing-crash-reading-and-repair.
 **SFF-786** (writer) A writer writes each file that it writes whole (the manifest, the info JSONs,
 the calibration TOML, the Parquet) as `<name>.tmp` in the same folder, forces it to disk, then
 replaces the old file with it in one rename. It does not write the file in place.
+On Windows, the rename fails while another program holds the old file open. The writer then tries the
+rename again for 10 s. After that time, it deletes the `.tmp` file and reports an error. The old file
+stays ([ADR-DJK6](decisions/entries/DJK6-corrections-for-crashed-files-times-and-reasons.md)).
 
 **SFF-787** (writer) A writer writes each live file (a camera file, a timing sidecar, the audio
 file, the journal) by appends only. It flushes each record (a block, a row, a fragment, a journal
-record) after it writes it.
+record) after it writes it. This rule applies until the normal end of the file. At the normal end, the
+writer of a camera file can also fill in elements before the first Cluster. It changes no block
+([ADR-DJK6](decisions/entries/DJK6-corrections-for-crashed-files-times-and-reasons.md)).
 
 **SFF-788** (writer) (provisional: the cost of fsync) While it records, a writer forces each live
 file to disk about once a second.
@@ -1533,8 +1557,7 @@ holds that lock during the repair ([ADR-WD0P](decisions/entries/WD0P-a-lock-that
 A repair does each step for the whole take before the next step: (1) it cuts each media file;
 (2) it cuts each sidecar; (3) it appends the footer lines of SFF-795: first the fit lines to each
 sidecar, then the `# repair` line to each sidecar, then the `# end` line to each sidecar; (4) it
-writes the manifest. In the tail repair of SFF-795, step 1 appends the placeholder blocks and step
-2 appends the cut rows again ([ADR-76NN](decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 6)
+writes the manifest
 ([ADR-E68K](decisions/entries/E68K-camera-match-repair-order-and-g5-g6-files.md) item 3,
 [ADR-158N](decisions/entries/158N-details-for-the-decisions-of-round-3.md) item 3). An
 interrupted repair leaves the manifest in the state `recording`. A repair that stops in step 3 can
@@ -1554,9 +1577,8 @@ repair writes no manifest
 
 **SFF-794** (writer, reader) A repair never changes a byte before its cut. It cuts each file of a
 device pair after the last record that it keeps (SFF-795 to SFF-797). Then it appends the footer
-lines of SFF-795 to the sidecar, and, in the tail repair of SFF-795, the cut rows again before
-them. It appends nothing to the media file, except the placeholder blocks of the tail repair
-([ADR-5B03](decisions/entries/5B03-choices-for-the-format-changes-f1-to-f10.md) item 4; the appended rows, [ADR-76NN](decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 6). A repaired camera file has no
+lines of SFF-795 to the sidecar. It appends nothing to the media file. It changes no pair whose sidecar
+has an `# end` line as its last line, also when the pair is `damaged` or `invalid` ([ADR-DJK6](decisions/entries/DJK6-corrections-for-crashed-files-times-and-reasons.md)). A repaired camera file has no
 normal end: the repair writes no Cues and does not write the SeekHead again. A repaired audio file
 has no `mfra` box. These writes would change bytes before the cut. A reader accepts a repaired
 camera file with no normal end, and reads it as SFF-740 gives for an unfinished camera file: with no index and no normal end
@@ -1571,13 +1593,8 @@ file (SFF-797). n is the smaller of two numbers: the number of rows with byte fi
 first bad row (each row with byte fields, when no row is bad), and the number of complete blocks. When n is the
 number of rows with byte fields before the first bad row, the repair also keeps the `missing` rows
 with empty byte fields that follow them, up to the first bad row. These rows do not count as blocks
-([ADR-6AT7](decisions/entries/6AT7-format-changes-f1-to-f10-missing-frames-and-short-files.md) item 2; the wording, [ADR-76NN](decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 7). A later repair MAY replace the tail of a
-short file with placeholders (SFF-756) ([ADR-6AT7](decisions/entries/6AT7-format-changes-f1-to-f10-missing-frames-and-short-files.md) item 2).
-Such a repair cuts the sidecar before its first row with empty byte fields. It appends a placeholder
-block to the camera file for each cut row, and it appends each cut row again with the byte fields
-of its placeholder ([ADR-5B03](decisions/entries/5B03-choices-for-the-format-changes-f1-to-f10.md) item 4). A program runs it only after the question of SFF-793 and the
-agreement of the user. Its `# repair` line has the bytes that it cut from the sidecar in
-`cut_bytes`, and `media_cut_bytes` 0 ([ADR-76NN](decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 6).
+([ADR-6AT7](decisions/entries/6AT7-format-changes-f1-to-f10-missing-frames-and-short-files.md) item 2; the wording, [ADR-76NN](decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 7). Version 2.0.0 has no repair that adds blocks to a short file
+([ADR-DJK6](decisions/entries/DJK6-corrections-for-crashed-files-times-and-reasons.md)).
 A repaired video sidecar has as many rows with byte fields as its camera file has blocks (SFF-759)
 ([ADR-B6WH](decisions/entries/B6WH-repair-equal-pair-cut-and-no-normal-end.md) items 1 and 4,
 [ADR-W5AK](decisions/entries/W5AK-details-for-the-decisions-q83-to-q111.md) item 2). The repair
@@ -1587,7 +1604,8 @@ a complete fragment (SFF-792) of the audio file that the repair keeps (SFF-796).
 and the manifest `duration_s` of the audio count only the samples of the kept rows (SFF-728,
 SFF-769)
 ([ADR-7JJJ](decisions/entries/7JJJ-audio-repair-refused-header-values-and-the-rules-of-w5ak.md)
-item 2). The repair computes the fit from the kept rows and appends the fit lines, the line
+item 2). The repair computes the fit from the kept rows (no fit when no kept row has a time,
+SFF-775) and appends the fit lines, the line
 `# repair cut_bytes=<n> media_cut_bytes=<m> repair_writer=<writer string>`, and the `# end` line.
 `cut_bytes` is for the sidecar, and `media_cut_bytes` is for the media file. `repair_writer` is the
 last key of the line (SFF-745). A reader reports a sidecar as `repaired` only when it has a
@@ -1597,8 +1615,8 @@ last key of the line (SFF-745). A reader reports a sidecar as `repaired` only wh
 [ADR-YYE3](decisions/entries/YYE3-spec-v2-details-part-11.md) item 28c).
 
 **SFF-796** (writer) The repair of an audio file cuts the file after the last fragment whose
-`moof` and `mdat` are complete. It removes a zero-filled tail only when the box walk finds an
-incomplete box. It does not remux the file, and it appends no `mfra` box (SFF-794). This is step 1
+`moof` and `mdat` are complete. It removes each byte after that fragment, also a tail of zeros
+([ADR-DJK6](decisions/entries/DJK6-corrections-for-crashed-files-times-and-reasons.md)). It does not remux the file, and it appends no `mfra` box (SFF-794). This is step 1
 of SFF-793. In step 2, the repair cuts the audio sidecar to its first n rows. n is the smaller of
 two numbers: the number of rows before the first bad row, and the number of first rows whose block
 has each sample in a complete fragment of the cut file. In step 3, it appends the fit lines, the
@@ -1606,8 +1624,7 @@ repair line and the `# end` line to the audio sidecar (SFF-795).
 
 **SFF-797** (writer) (provisional: the repair of a camera file, desk test DT-R1) The repair of a
 camera file keeps its first n blocks (SFF-795). Each of them is a complete block. It cuts the file
-after block n − 1, changes no byte before its cut and appends nothing, except the placeholders of
-the tail repair of SFF-795 (the exception, [ADR-76NN](decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 6; SFF-794,
+after block n − 1 (SFF-910 when n is 0), changes no byte before its cut and appends nothing (SFF-794,
 [ADR-B6WH](decisions/entries/B6WH-repair-equal-pair-cut-and-no-normal-end.md) item 1).
 
 **SFF-798** (writer) A repair that stops before its end leaves the manifest in the state
@@ -2360,7 +2377,9 @@ is `synthetic`.
 **SFF-864** (reader) A device pair is a file in the media folder whose name ends in `.csv` and
 whose first line is `# skellyspecs=video_timing` or `# skellyspecs=audio_timing`, with the
 media file of the same stem and the suffix `.mkv` (video) or `.m4a` (audio). A camera file starts with
-the EBML magic `1A 45 DF A3`. An audio file has `ftyp` as its first box. A reader ignores each file
+the EBML magic `1A 45 DF A3`. An audio file has `ftyp` as its first box. A media file that a crash cut
+before the end of these bytes, also a file of 0 bytes, is still the media file of its pair
+(SFF-910). A reader ignores each file
 whose name starts with `.` when it looks for device pairs. No name of SFF-715 starts with `.`
 ([ADR-1N59](decisions/entries/1N59-player-opens-an-annotated-folder.md)).
 
@@ -2756,6 +2775,13 @@ code that this spec names, and no other
 ([ADR-Q4BK](decisions/entries/Q4BK-spec-v2-details-part-4.md),
 [ADR-ATW0](decisions/entries/ATW0-spec-v2-details-part-6.md)).
 
+When two or more reasons apply to one `invalid` file, the reader reports the first in this order:
+`missing_media`, `missing_metadata`, `bad_rate`, `bad_rotation`, `bad_label`, `bad_metadata`,
+`bad_time`, `code_in_file`, `take_fact_mismatch`, `bad_schema`. The order applies to the whole file,
+not to the place of the faults in it. `crc_mismatch` is not in the list: it is the reason of a
+`damaged` file, and `invalid` comes before `damaged` (SFF-886). A timing sidecar alone whose
+`take_uuid` the reader cannot read is the exception: SFF-865 gives its reason ([ADR-DJK6](decisions/entries/DJK6-corrections-for-crashed-files-times-and-reasons.md)).
+
 **SFF-888** (reader) `folder_state` is `ok` when the folder has one or more takes,
 `unreadable` when it has no take but one or more files of this format, `legacy` by SFF-875, and
 `empty` when it has no regular file other than the two lock files (SFF-909). A folder that holds only a TOML, a Parquet or a journal of
@@ -2852,7 +2878,7 @@ and appends a `missing` row with empty byte fields (SFF-754) for each multi-came
 number of rows of the take. That number is the number of multi-camera frames that the program
 counted, or, when it counted none, the largest number of rows of the other sidecars of the take
 ([ADR-76NN](decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 10). Then it appends the `# repair` line and the `# end` line. It writes the
-fit lines of SFF-795 only when it has a fitter. This is not the repair of SFF-793: the program does
+fit lines of SFF-795 only when it has a fitter and a row has a time (SFF-775). This is not the repair of SFF-793: the program does
 not ask the user. A reader reports the pair as `repaired` (SFF-795)
 ([ADR-6AT7](decisions/entries/6AT7-format-changes-f1-to-f10-missing-frames-and-short-files.md) item 4).
 The program completes a camera pair after a write to its camera file failed (SFF-754) in the same way
@@ -3124,6 +3150,28 @@ On Windows, the lock is on byte 0, for 1 byte. A writer uses `LockFileEx` with n
 `msvcrt.locking` takes only an exclusive lock. On Linux and macOS, the lock is `flock` on the whole
 file: `LOCK_SH` for a writer and `LOCK_EX` for a repair
 ([ADR-WD0P](decisions/entries/WD0P-a-lock-that-shows-that-a-take-is-recorded.md)).
+
+### Section 12, continued: a media file with no block or fragment
+
+This requirement belongs to section 12. It has the next free ID.
+
+**SFF-910** (writer, reader) A crash can leave a media file with no complete block or fragment. The
+**end of the header** of such a file is:
+
+- in a camera file, the offset after the last complete element of the Segment before the first
+  Cluster, when the Tracks element is complete;
+- in an audio file, the offset after the `moov` box, when `ftyp` and `moov` are complete;
+- else 0. This is the case for a file of 0 bytes.
+
+The pair is `unfinished`. `rows` counts the usable rows (SFF-746). `records` is empty, except for the
+usable `missing` rows with no block of a video sidecar that has no row with byte fields. `torn_bytes`
+counts the bytes of the media file from the end of the header (SFF-791).
+
+A repair cuts the media file at the end of the header, so a file with no complete header has 0 bytes
+after the repair. n of SFF-795 is 0. The sidecar keeps no row, except the `missing` rows with no block
+that SFF-795 keeps. When no kept row has a time, the sidecar gets no fit line (SFF-775). It gets the
+`# repair` line and the `# end` line. A reader reports the pair as `repaired`, with `fit` false and
+the warning `missing_fit` ([ADR-DJK6](decisions/entries/DJK6-corrections-for-crashed-files-times-and-reasons.md)).
 
 ## Appendix A. Golden folders
 

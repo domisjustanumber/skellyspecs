@@ -120,8 +120,8 @@ rules = [
     "recording-files/parts/*.md",
 ]
 rules_version = "2.0.0-alpha.1"
-rules_sha256 = "8ea5f76704082e73c1d59ed4584e952a514ca8a4ed6ec404f8b92c854d5e0bd8"
-rules_note = "SFF-710: an internal draft change does not change N. SFF-909 gives the lock of the recording (ADR-WD0P)."
+rules_sha256 = "27da16ca3725cc2b0625a89b368812bd917c4a78489eb7bbb04fd0885888594a"
+rules_note = "SFF-710: an internal draft change does not change N. SFF-910 gives a media file with no block or fragment, and the entry gives the other corrections (ADR-DJK6)."
 scan = [
     "recording-files/README.md",
     "recording-files/SPEC.md",

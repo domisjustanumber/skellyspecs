@@ -249,6 +249,8 @@ def audio_fit_of_reader(sidecar: Sidecar) -> list[dict]:
     a, b = sidecar.rows[0], sidecar.rows[-1]
     time_a, time_b = (int(row["adc_ns"] or row["host_ns"]) for row in (a, b))
     n_a, n_b = int(a["first_sample"]), int(b["first_sample"])
+    if n_b <= n_a:
+        return []
     period_fs = (time_b - time_a) * 10**6 // (n_b - n_a)
     if period_fs <= 0:
         return []
@@ -331,11 +333,12 @@ class Mkv:
     tracks: list = field(default_factory=list)  # each: number, type, codec, default_duration
     blocks: list = field(default_factory=list)  # the complete SimpleBlocks, in file order
     ids: set = field(default_factory=set)
+    header_end: int = 0  # the end of the header (SFF-910), 0 when it has no complete Tracks
 
     @property
     def blocks_end(self) -> int:
-        """The offset after the last complete block."""
-        return self.blocks[-1].end
+        """The offset after the last complete block, or the end of the header."""
+        return self.blocks[-1].end if self.blocks else self.header_end
 
 
 def parse_mkv(data: bytes) -> Mkv:
@@ -343,6 +346,8 @@ def parse_mkv(data: bytes) -> Mkv:
     out, cluster_time = Mkv(), 0
     for element_id, at, size, parent in ebml_elements(data):
         out.ids.add(element_id)
+        if parent == SEGMENT and size is not None and at + size <= len(data) and TRACKS in out.ids and CLUSTER not in out.ids:
+            out.header_end = at + size
         if size is None or element_id in MASTERS:
             if element_id == TRACK_ENTRY:
                 out.tracks.append({})
@@ -586,8 +591,9 @@ def media_complete_end(path: Path) -> int:
     """The offset after the last complete block of a camera file, or the last complete fragment of an audio file."""
     data = path.read_bytes()
     if path.suffix == ".mkv":
-        return parse_mkv(data).blocks_end
-    return parse_mp4(data).complete_end
+        return parse_mkv(data).blocks_end if len(data) >= 4 else 0
+    has_header = [kind for kind, _, _ in boxes(data, 0, len(data))][:2] == [b"ftyp", b"moov"]
+    return parse_mp4(data).complete_end if has_header else 0
 
 
 def torn_bytes_of_pair(media: Path) -> int:
@@ -601,7 +607,7 @@ def audio_usable_samples(media: Path) -> int:
     """The usable length of an audio file (SFF-785)."""
     sidecar = read_sidecar(media.with_suffix(".csv"))
     mp4 = parse_mp4(media.read_bytes())
-    held = sum(fragment["samples"] for fragment in mp4.fragments) - mp4.pre_skip
+    held = max(0, sum(fragment["samples"] for fragment in mp4.fragments) - mp4.pre_skip)
     return min(sum(n for n in sidecar.integers("n_samples")), held)
 
 
@@ -928,7 +934,7 @@ def check_text_conventions(folder: Path) -> None:
 
 # ---------------------------------------------------------------- SFT-705: names and layout
 
-RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
+RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"{port}{i}" for port in ("COM", "LPT") for i in "123456789¹²³")}
 SUBFOLDERS = {MEDIA, "annotated_videos", "exports", "blender", "logs"}
 LABEL = re.compile(r"[0-9a-f]{6,8}|cam[0-9]+")
 
@@ -1211,7 +1217,10 @@ def check_fit(path: Path) -> None:
         assert int(segment[first]) == expected and int(segment[last]) >= expected, "no gap and no overlap"
         assert int(segment[period]) > 0
         expected = int(segment[last]) + 1
-        if sidecar.kind == "audio":
+        if sidecar.kind == "video":
+            numbers = [n for n in sidecar.integers("source_frame_number")[int(segment[first]) : expected] if n is not None]
+            assert numbers == sorted(numbers), "a segment starts where the source frame number starts again (SFF-776)"
+        else:
             assert int(segment["n0"]) == int(sidecar.rows[int(segment[first])]["first_sample"])
     assert expected == len(sidecar.rows), "the segments hold each position or row"
 

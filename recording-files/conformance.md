@@ -186,7 +186,7 @@ This list is normative. The license of the text is Apache-2.0 ([LICENSE](../LICE
 | SFT-727 | 1a | |
 | SFT-728 | 1a | |
 | SFT-729 | 1a | |
-| SFT-730 | 2 | 1a: `whole_files_and_live_files`, `fsync_provisional`, `lock_form` |
+| SFT-730 | 2 | 1a: `whole_files_and_live_files`, `fsync_provisional`, `lock_form`, `rename_retry` |
 | SFT-731 | 1a | |
 | SFT-732 | 1a | |
 | SFT-733 | 2 | 1a: `repair`, `check_on_golden`, `camera_file_provisional`, `missing_rows_with_no_block` |
@@ -222,7 +222,7 @@ This list is normative. The license of the text is Apache-2.0 ([LICENSE](../LICE
 | SFT-763 | 2 | 1a: `link_checks_unfinished_files` |
 | SFT-764 | 1a | |
 | SFT-765 | 1a | |
-| SFT-766 | 2 | 1a: `golden_part`, `writer_part`, `may_contain_private_data[g1_audio_only]` |
+| SFT-766 | 2 | 1a: `golden_part`, `writer_part`, `may_contain_private_data[g1_*]` |
 | SFT-767 | 1a | |
 | SFT-768 | 2 | `<golden case>`; 1a: `committed_results`, `folders_that_the_test_makes[empty-*]`, `folders_that_the_test_makes[one_timing_sidecar-*]`, `folders_that_the_test_makes[only_capture_info-*]`, `folders_that_the_test_makes[empty_annotated_video-player]`, `folders_that_the_test_makes[empty_annotated_video-js]` |
 | SFT-769 | 2 | `<golden case>`; 1a: `scope_player`, `scope_player_against_full[G16]`, `scope_player_against_full[G15-v1a]`, `folder_file_alone[*-player]`, `folder_file_alone[*-js]`, `committed_results` |
@@ -234,6 +234,9 @@ This list is normative. The license of the text is Apache-2.0 ([LICENSE](../LICE
 | SFT-780 | 1a | |
 | SFT-781 | 1a | |
 | SFT-782 | 2 | 1a: `lock_form`, `writer_and_repair`, `reader` |
+| SFT-783 | 1a | |
+| SFT-784 | 1a | |
+| SFT-785 | 1a | |
 
 The second table gives the stage of the committed `full` result and of the committed `player`
 result of each golden case. "each" is each case of the folder. "each other
@@ -876,10 +879,14 @@ unknown `clock` is `invalid` with `bad_metadata`. The same checks on Linux and m
 tests T-S7 (SFF-773). The Windows checks do not wait.
 
 **SFT-726** Writer: the fit
-Checks: SFF-775, SFF-776, SFF-778
-Input: the output of skellycam for G1.
+Checks: SFF-756, SFF-775, SFF-776, SFF-778
+Input: the output of skellycam for G1; a take of the test adapter with no frame and no audio block; a
+take of one camera whose source frame numbers are 1000, 1001, 1003, 1003, 1004, 1005, 0, 1 and 2.
 Pass: each finished sidecar has one `# fit` line and segments that hold each position or row, in
-order, with no gap or overlap. `fitter_params` is the last key of the `# fit` line.
+order, with no gap or overlap. `fitter_params` is the last key of the `# fit` line. Each sidecar of the
+take with no row has only the `# end` line as its footer. In the third take, a segment starts at
+position 6, the first lower number. The rows 2 and 6 have the flag `gap`, and row 3 has the flag
+`repeat`.
 
 **SFT-727** Reader: fit evaluation
 Checks: SFF-777, SFF-779, SFF-780
@@ -908,7 +915,7 @@ camera 1 is shown at any time.
 Checks: SFF-784, SFF-785
 Input: G1, and G5 (a killed audio file with no fit); a copy of the G5 audio sidecar, changed at
 test time, in which one row between the first row and the last row has the flag `silence`, with a
-correct row CRC.
+correct row CRC; a copy with two rows whose `first_sample` is 0.
 Pass: the take time of each click is the time of the matching video flash to within 1 ms. With no
 fit, the reader fits the rows and gives `missing_fit`, and `fit` of the item is false. The fit of
 the reader is the one segment of
@@ -918,7 +925,8 @@ the fit that the reader uses: the fit lines for G1, and the fit of the reader fo
 JS. For the copy with one row, each `fitted_ns` is null. A row with
 the flag `silence` is a usable row for the fit: the copy with the flag `silence` gives the same
 `rows` and the same fit as G5. For a copy
-of the G5 audio sidecar with one row, the reader computes no fit and maps no sample to take time. No
+of the G5 audio sidecar with one row, the reader computes no fit and maps no sample to take time. The
+same is true for the copy with two rows and an equal `first_sample`. No
 audio is scheduled after the usable length: the smaller of the samples of the CSV rows and the
 samples of the complete fragments minus the pre-skip.
 
@@ -935,7 +943,10 @@ for each whole-file write that it makes: the manifest and the capture info JSON.
 to the journal without the lock, also while another program holds the lock (external: freemocap). The lock is the
 file lock of the operating system on the empty file `.processing.lock`, in the form of SFF-789 for
 the OS: while the test holds that lock, the writer does not replace the manifest. After a kill, the lock file
-that no process holds does not stop the next writer. The check
+that no process holds does not stop the next writer. While the test holds the manifest open for 1 s
+at the end of the take, the writer tries the rename again, and the manifest then has `state`
+`finished`. When the test does not close the manifest (Windows only), the writer reports an error, the
+manifest does not change, and no `.tmp` file is left. The check
 that a writer forces each live file to disk about once a second is provisional: it waits for the
 measurement of the cost of fsync (SFF-788). The other checks do not wait.
 
@@ -977,7 +988,7 @@ the user agrees, and when the user does not agree, the SHA-256 of each file and 
 not change (external: user). Before a call of `repair_take`, the reader reads the files of G5 in place. After the repair, each byte before the cut is
 unchanged, each sidecar has a fit, a repair line and an `# end` line, and the reader reports
 `repaired`. Each sidecar keeps no row after its first bad row. Each repaired video sidecar has as
-many rows as its camera file has blocks. Each repaired audio sidecar keeps only the rows whose
+many rows with byte fields as its camera file has blocks. Each repaired audio sidecar keeps only the rows whose
 every sample is in a complete fragment of the cut audio file (9 rows for G5
 `audio_torn_fragment`), and the manifest `duration_s` of the audio is from its `# end` line
 ([ADR-7JJJ](decisions/entries/7JJJ-audio-repair-refused-header-values-and-the-rules-of-w5ak.md)
@@ -1725,3 +1736,37 @@ While another process records the take, a program does not ask the question of S
 user). The process that writes the journal holds the shared lock (external: freemocap). The reader
 gives the copy of G1 the committed result, in Python and JS. The folder with only the two lock files
 is `empty`.
+
+**SFT-783** Writer and reader: a media file with no block or fragment
+Checks: SFF-740, SFF-775, SFF-791, SFF-792, SFF-795, SFF-910
+Input: copies of G1, changed at test time, with the manifest `state` `recording`. In each copy, one
+pair, a camera pair or the audio pair, has a sidecar with 3 rows and no footer line. Its media file
+ends: at the end of its header; 40 bytes after that; in the middle of Tracks or `moov`; or at 0
+bytes. One more copy for each kind has 0 rows, and its media file ends at the end of its header. G18
+`no_block`.
+Pass: the reader gives the pair as `unfinished`, with the number of rows of the sidecar in `rows`, no
+item in `records`, `fit` false and `missing_fit`, in Python and JS. `torn_bytes` counts from the end
+of the header, or from 0 when the header is not complete. The repair cuts the media file at that
+offset. The sidecar then has no row and no fit line, and the reader gives the pair as `repaired`. No
+byte of the finished pairs changes. The header of the camera file of G18 `no_block` ends at the end of
+the file.
+
+**SFT-784** Writer and reader: a damaged row in a finished sidecar
+Checks: SFF-746, SFF-747, SFF-759, SFF-791, SFF-794
+Input: a copy of G1, changed at test time, with one flipped bit in the middle row of a video sidecar
+and of the audio sidecar; a copy with the flipped bit in one video sidecar, whose other video sidecar
+has 3 rows and no footer line, and with the manifest `state` `recording`.
+Pass: the reader gives each changed pair as `damaged` with `crc_mismatch`, in Python and JS. `rows` and
+`records` stop before the changed row, and `torn_bytes` is 0. `fit` is false, with `missing_fit`. The
+player time of each frame is its `arrival_ns`, and the audio times come from the fit of SFF-784. The
+repair of the second copy changes only the unfinished pair.
+
+**SFT-785** Reader: two faults in one timing sidecar
+Checks: SFF-886, SFF-887
+Input: copies of G1, changed at test time. In each copy, one video sidecar has two faults: a missing
+header key and a wrong `nominal_rate`; a wrong `nominal_rate` and a `display_rotation` of 45; a
+`display_rotation` of 45 and a wrong `camera_label`; a wrong `camera_label` and an unknown `clock`; an
+integer in a wrong form in row 3 and a time of 2^53 ns in row 1; a wrong `camera_label` and a row with a
+wrong CRC.
+Pass: the state is `invalid`, and the reason is the first in the order of SFF-887, in Python and JS:
+`missing_metadata`, `bad_rate`, `bad_rotation`, `bad_label`, `bad_metadata` and `bad_label`.

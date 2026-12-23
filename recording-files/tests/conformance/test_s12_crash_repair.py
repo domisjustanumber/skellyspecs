@@ -154,6 +154,39 @@ def test_sft_730_lock_form(writer, tmp_path):
         assert c.load_json(folder / c.MANIFEST)["state"] == "finished"
 
 
+@pytest.mark.parametrize(
+    "released",
+    [True, pytest.param(False, marks=pytest.mark.skipif(sys.platform != "win32", reason="an open file stops a rename only on Windows"))],
+    ids=["released", "not_released"],
+)
+def test_sft_730_rename_retry(writer, tmp_path, released):
+    """SFT-730, the rename of a whole file that another program holds open. Checks: SFF-786."""
+    folder = tmp_path / "take"
+    take = writer.TakeWriter(folder, "synthetic_take", [c.camera(0)], None, writer=c.WRITER)
+    take.write_frame(0, c.jpeg(0), take.take_start_host_ns + 33_333_333, source_frame_number=0)
+    before, outcome = (folder / c.MANIFEST).read_bytes(), []
+
+    def close() -> None:
+        try:
+            take.close()
+            outcome.append(None)
+        except Exception as error:  # noqa: BLE001  the writer reports the failed rename
+            outcome.append(error)
+
+    thread = threading.Thread(target=close, daemon=True)
+    with open(folder / c.MANIFEST, "rb"):
+        thread.start()
+        thread.join(1.0 if released else 60.0)
+    thread.join(60.0)
+    assert not thread.is_alive() and len(outcome) == 1
+    if released:
+        assert outcome == [None] and c.load_json(folder / c.MANIFEST)["state"] == "finished"
+    else:
+        assert outcome != [None], "the writer reports an error"
+        assert (folder / c.MANIFEST).read_bytes() == before
+    assert not list(folder.rglob("*.tmp"))
+
+
 @pytest.mark.provisional("the measurement of the cost of fsync (SFF-788)")
 def test_sft_730_fsync_provisional(writer, tmp_path):
     """SFT-730, the provisional check: a writer forces each live file to disk about once a second. Checks: SFF-788."""

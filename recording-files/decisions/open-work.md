@@ -22,7 +22,9 @@ the result.
   ([ADR-76NN](entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 8). The fold (SFF-844) gives no value for it. It waits for the freemocap port.
 - **The tests of the review of 2026-12-23 wait for gate 2.** The user approved the changes of the
   review, and has not seen these tests: SFT-782
-  ([ADR-WD0P](entries/WD0P-a-lock-that-shows-that-a-take-is-recorded.md)).
+  ([ADR-WD0P](entries/WD0P-a-lock-that-shows-that-a-take-is-recorded.md)); SFT-783, SFT-784, SFT-785 and
+  the new parts of SFT-726, SFT-729 and SFT-730
+  ([ADR-DJK6](entries/DJK6-corrections-for-crashed-files-times-and-reasons.md)).
 - **The lock of the recording (SFF-909).** skellycam and freemocap do not take it yet. `flock` on Linux
   and macOS did not run ([ADR-WD0P](entries/WD0P-a-lock-that-shows-that-a-take-is-recorded.md)).
 - **The full repair (stage 2).** A new test and a golden case for the repair of a take that holds a
