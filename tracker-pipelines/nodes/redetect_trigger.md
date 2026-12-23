@@ -27,7 +27,7 @@ maximum number of frames. A
 | Param | Type | Range | Default | Set during run | Description | Source |
 |---|---|---|---|---|---|---|
 | `max_frames_without_redetect` | `int` | >= 1 | required | yes | The maximum number of frames from one detection request to the next. A fitness check can ask earlier. 1: ask on each frame. | BBoxPolicyConfig.redetect_interval; ADR-HB6X |
-| `fitness_checks` | `list[FitnessCheck]` |  | `[]` | no | Checks on the previous frame that ask for a new detection. | BBoxPolicyConfig.fitness_checks |
+| `fitness_checks` | `list[MinKeypointScoreCheck \| KeypointsWithinBboxRatioCheck \| BboxAreaCollapseCheck \| BoxMissingCheck]` |  | `[]` | no | Checks on the previous frame that ask for a new detection. | BBoxPolicyConfig.fitness_checks |
 <!-- /node-table:params -->
 
 <!-- node-table:ports -->
@@ -49,7 +49,8 @@ maximum number of frames. A
 - A box is `(cx, cy, w, h, rotation)` in source-image pixels, with `rotation` in radians
   ([Graph](../graph.md#behaviour) item 3).
 - Each item of `fitness_checks` has a `check` and only the fields of that check
-  (`V-node.redetect_trigger-1`). A field that the item does not write takes its default:
+  ([`V-pipeline.graph-7`](../graph.md#validation-rules)). A field that the item does not write takes
+  its default. A field cannot be null:
 
   | `check` | Fields and defaults |
   |---|---|
@@ -119,8 +120,10 @@ maximum number of frames. A
 
 ## Validation rules
 
-- [ ] `V-node.redetect_trigger-1` Each item of `fitness_checks` must write only `check` and the fields of its `check`: `threshold` for `min_keypoint_score` and `keypoints_within_bbox_ratio`, and `min_area_ratio`, `expand_ratio` and `min_score` for `bbox_area_collapse`. The check `box_missing` has no field.
 - [ ] `V-node.redetect_trigger-2` The check `box_missing` needs a connected `previous_boxes` input (skellytracker ADR-RA0E item 4).
+
+[`V-pipeline.graph-7`](../graph.md#validation-rules) refuses a field of another check. The rule
+`V-node.redetect_trigger-1` is removed, and its ID is not used again ([ADR-1YZ5](../decisions/entries/1YZ5-the-resolved-export-of-a-pipeline-loads-again.md)).
 
 ## Implementer guidance
 

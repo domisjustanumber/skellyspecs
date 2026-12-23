@@ -31,13 +31,16 @@ RUNNING_MODES = ("image", "video", "live")
 
 
 def resolve_check(check: dict[str, Any]) -> dict[str, Any]:
-    """Return one fitness check with its defaults, or refuse it (node.redetect_trigger, V-node.redetect_trigger-1)."""
+    """Return one fitness check with its defaults, or refuse it (V-pipeline.graph-7)."""
     name = check.get("check")
     if name not in FIELDS:
         raise ValueError(f"unknown fitness check {name!r}")
     foreign = sorted(set(check) - {"check"} - set(FIELDS[name]))
     if foreign:
-        raise ValueError(f"V-node.redetect_trigger-1: the check {name} has no field {foreign}")
+        raise ValueError(f"the check {name} has no field {foreign}")
+    empty = sorted(key for key, value in check.items() if value is None)
+    if empty:
+        raise ValueError(f"the check {name} has no value for {empty}")
     return {**FIELDS[name], **check}
 
 

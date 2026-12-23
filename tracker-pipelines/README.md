@@ -138,4 +138,4 @@ A pipeline file and its run are valid when all of the following rules hold.
 - The node type `concat` and its rules `V-node.concat-1` to `V-node.concat-3` are removed. The IDs are not used again.
 - [Smooth keypoints node](nodes/smooth_keypoints.md#validation-rules): `V-node.smooth_keypoints-3`. The rules `V-node.smooth_keypoints-1` and `V-node.smooth_keypoints-2` are removed, and their IDs are not used again.
 - [Smooth boxes node](nodes/smooth_boxes.md#validation-rules): no rule. The rule `V-node.smooth_boxes-1` is removed, and its ID is not used again.
-- [Redetect trigger node](nodes/redetect_trigger.md#validation-rules): `V-node.redetect_trigger-1`, `V-node.redetect_trigger-2`
+- [Redetect trigger node](nodes/redetect_trigger.md#validation-rules): `V-node.redetect_trigger-2`. The rule `V-node.redetect_trigger-1` is removed, and its ID is not used again.

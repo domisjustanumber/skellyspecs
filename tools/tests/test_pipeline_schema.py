@@ -22,6 +22,7 @@ when there are no examples.
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 import pytest
@@ -179,9 +180,11 @@ EXAMPLES = sorted((mps.PIPELINE_DIR / "examples").glob("*.pipeline.yaml"))
 @needs_model
 @pytest.mark.skipif(not EXAMPLES, reason="no pipeline examples yet")
 @pytest.mark.parametrize("path", EXAMPLES, ids=lambda p: p.name)
-def test_each_example_passes_the_model(path: Path) -> None:
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
-    mps.load_model().PipelineConfig.model_validate(data)
+def test_each_example_and_its_resolved_form_pass_the_model(path: Path) -> None:
+    """The resolved form loads, and gives the same resolved form (pipeline.file, Behaviour item 8)."""
+    model = mps.load_model().PipelineConfig
+    resolved = model.model_validate(yaml.safe_load(path.read_text(encoding="utf-8"))).model_dump(mode="json")
+    assert model.model_validate(resolved).model_dump(mode="json") == resolved
 
 
 def _config(nodes: list[dict], outputs: dict | None = None, taps: list[dict] | None = None) -> dict:
@@ -260,7 +263,13 @@ TURNED = {**BOX, "params": {"size_rule": "alignment", "alignment_start": "body/a
         (_config([{**BOX, "inputs": {"keypoints": "body.keypoints", "previous_boxes": "person.boxes"},
                    "params": {"min_reference_ratio": 0.5}}]), "V-node.boxes_from_points-6"),
         (_config([{"id": "need", "type": "redetect_trigger",
-                   "params": {"max_frames_without_redetect": 30, "fitness_checks": [{"check": "box_missing", "threshold": 0.5}]}}]), "V-node.redetect_trigger-1"),
+                   "params": {"max_frames_without_redetect": 30, "fitness_checks": [{"check": "box_missing", "threshold": 0.5}]}}]), "box_missing.threshold\n  Extra inputs"),
+        (_config([{"id": "need", "type": "redetect_trigger",
+                   "params": {"max_frames_without_redetect": 30, "fitness_checks": [{"check": "min_keypoint_score", "threshold": None}]}}]),
+         "min_keypoint_score.threshold\n  Input should be a valid number"),
+        (_config([{"id": "carry", "type": "hold_boxes", "inputs": {"previous": "carry.boxes@prev", "current": "person.boxes"},
+                   "params": {"keypoint_margin": math.nan}}]), "keypoint_margin\n  Input should be a finite number"),
+        (_config([{**BOX, "params": {"points": ["body/a"], "derived_points": {"m": {"body/a": math.inf}}}}]), "finite number"),
         (_config([{"id": "need", "type": "redetect_trigger",
                    "params": {"max_frames_without_redetect": 30, "fitness_checks": [{"check": "box_missing"}]}}]), "V-node.redetect_trigger-2"),
         (_config([{"id": "crop", "type": "smooth_boxes", "inputs": {"boxes": "person.boxes"},
@@ -290,7 +299,7 @@ TURNED = {**BOX, "params": {"size_rule": "alignment", "alignment_start": "body/a
          "output-rotated-through-gate", "tap-frame", "assign-map-column", "assign-no-max-distance",
          "merge-map-part", "merge-no-body", "merge-no-format", "no-concat",
          "mediapipe-size-not-body", "floor-no-previous-boxes", "floor-no-reference-boxes",
-         "box-missing-field", "box-missing-no-previous-boxes", "unknown-box-method", "flat-filter-param", "param-of-the-other-method", "filter-no-method",
+         "box-missing-field", "check-field-null", "nan-param", "infinite-weight", "box-missing-no-previous-boxes", "unknown-box-method", "flat-filter-param", "param-of-the-other-method", "filter-no-method",
          "trigger-no-params", "trigger-no-maximum", "gate-point-no-prefix", "gate-points-mode", "flag-when-points-mode",
          "associate-no-weight", "hands-wrong-type"],
 )
@@ -327,6 +336,31 @@ def test_the_reference_model_accepts_the_new_optional_forms() -> None:
     assert by_id["plain"].params.points is None
     assert by_id["crop"].params.filter.model_dump() == {"method": "one_euro", "min_cutoff": 4.0, "beta": 0.02, "d_cutoff": 1.0}
     assert by_id["soft"].params.filter.method == "one_euro"
+
+
+@needs_model
+def test_a_resolved_form_has_only_the_params_that_apply() -> None:
+    """Each fitness check has its own fields, and only the variant `body` has `size`. The resolved form loads again."""
+    model = mps.load_model().PipelineConfig
+    checks = ["min_keypoint_score", "keypoints_within_bbox_ratio", "bbox_area_collapse", "box_missing"]
+    nodes = [
+        {**TRIGGER, "inputs": {"previous_boxes": "person.boxes"},
+         "params": {"max_frames_without_redetect": 30, "fitness_checks": [{"check": check} for check in checks]}},
+        *({"id": variant, "type": "mediapipe_tasks", "inputs": {"image": "frame.image"}, "params": {"variant": variant}}
+          for variant in ("hand", "face", "holistic")),
+        {"id": "pose", "type": "mediapipe_tasks", "inputs": {"image": "frame.image"}, "params": {"variant": "body"}},
+    ]
+    resolved = model.model_validate(_config(nodes)).model_dump(mode="json")
+    params = {node["id"]: node["params"] for node in resolved["nodes"]}
+    assert params["need"]["fitness_checks"] == [
+        {"check": "min_keypoint_score", "threshold": 0.3},
+        {"check": "keypoints_within_bbox_ratio", "threshold": 0.5},
+        {"check": "bbox_area_collapse", "min_area_ratio": 0.25, "expand_ratio": 1.10, "min_score": 0.0},
+        {"check": "box_missing"},
+    ]
+    assert params["pose"]["size"] == "heavy"
+    assert not [name for name in ("hand", "face", "holistic") if "size" in params[name]]
+    assert model.model_validate(resolved).model_dump(mode="json") == resolved
 
 
 @needs_model

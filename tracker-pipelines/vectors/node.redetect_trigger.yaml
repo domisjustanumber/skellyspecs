@@ -155,7 +155,8 @@ cases:
         - {frame_index: 0, previous_keypoints: null, previous_boxes: null}
     expect: {triggered: [true, true]}
   - id: refused-field-of-another-check
-    note: "expand_ratio is a field of bbox_area_collapse"
+    note: "no rule: V-pipeline.graph-7 refuses the field. expand_ratio is a field of
+      bbox_area_collapse"
     checks: [refused]
     params:
       max_frames_without_redetect: 1
@@ -163,7 +164,7 @@ cases:
     input:
       running_mode: video
       frames: [{frame_index: 0, previous_keypoints: null, previous_boxes: null}]
-    expect: {error: V-node.redetect_trigger-1}
+    expect: {error: no-rule}
   - id: box-missing
     note: "frame 0: `last` is empty. frame 1: the box row is there. frame 2: previous_boxes is
       empty, so the check fails. frame 3: the row is not present, so the check fails.
@@ -212,13 +213,23 @@ cases:
         - {frame_index: 5, previous_keypoints: null, previous_boxes: null}
     expect: {triggered: [true, false, true, true, false, true]}
   - id: refused-field-of-box-missing
-    note: "box_missing has no field"
+    note: "no rule: V-pipeline.graph-7 refuses the field, because box_missing has no field"
     checks: [refused]
     params: {max_frames_without_redetect: 1, fitness_checks: [{check: box_missing, threshold: 0.5}]}
     input:
       running_mode: video
       frames: [{frame_index: 0, previous_keypoints: null, previous_boxes: null}]
-    expect: {error: V-node.redetect_trigger-1}
+    expect: {error: no-rule}
+  - id: refused-field-with-no-value
+    note: "no rule: V-pipeline.graph-7 refuses null. An item leaves out a field to take its default"
+    checks: [refused]
+    params:
+      max_frames_without_redetect: 1
+      fitness_checks: [{check: min_keypoint_score, threshold: null}]
+    input:
+      running_mode: video
+      frames: [{frame_index: 0, previous_keypoints: null, previous_boxes: null}]
+    expect: {error: no-rule}
   - id: a-failed-check-starts-the-count-again
     note: "the maximum is 3. The check asks on frame 2, so the count starts again there: frame
       3 is not a request, and frame 5 is the next one"
