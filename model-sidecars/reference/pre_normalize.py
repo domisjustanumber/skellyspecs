@@ -1,36 +1,17 @@
-"""Reference implementation of the section pre.normalize, as the proposal changes it.
-
-This file uses ASD-STE100 Simplified Technical English.
+"""Reference implementation of the section pre.normalize.
 
 Section ID: pre.normalize (section file model-sidecars/pre/normalization.md).
-Proposal: proposal-normalize-custom-defaults@openmmlab-exporter (slug normalize-custom-defaults).
-skellytracker ADR-1V57 covers it. It depends on
-proposal-normalize-input-dtype@openmmlab-exporter (skellytracker ADR-XH1J). This file
-is the part 3 file of that proposal, version 2 (SHA-256
-88cf2d1fc83103d14f442593c561731ea52ec23ff96e1f8353f42fe03b59e559), with one change: an absent
-custom key has a value (scale 1, mean [0, 0, 0], std [1, 1, 1]).
-Target file in skellytracker: model-sidecars/reference/pre_normalize.py.
+Source commit: OpenMMLab-Exporter 7bc72b45137faa4b211d05a38f58812ffae5a109. Host function:
+onnx_runtime/preprocess.py::make_normalizer, with its helper resolve_normalization. The host
+function has no input.resize.compute_dtype, so the compute_dtype part of V-pre.normalize-3 comes
+from the section text.
 
-Source commit: OpenMMLab-Exporter onnx_runtime/preprocess.py::make_normalizer, with its helpers
-resolve_normalization, the top-level check and the custom check, at
-7bc72b45137faa4b211d05a38f58812ffae5a109 ("Check the top-level normalization when an override
-applies"). That host code casts the result of each mode to the input dtype, refuses uint8 with a
-mode other than none, has no int8 and checks the top-level normalization also when an override
-applies. The host function has no input.resize.compute_dtype. Thus the compute_dtype part of
-V-pre.normalize-3 comes from the text of part 2 of the proposal only.
+The module implements the full section: the resolution of the mode for a precision, the channel
+order, the four modes, the cast to input.dtype, and the validation rules V-pre.normalize-1, -2 and
+-3. The section has no inverse.
 
-The custom keys. Each key of a custom object other than mode is optional (V-pre.normalize-1). An
-absent key has the value scale 1, mean [0, 0, 0] or std [1, 1, 1] (the custom row of the proposed
-mode table). The host function gives the same values.
-
-Full section. This file implements the full section as changed: the resolution of the mode for a
-precision, the channel order, the four modes, the cast to input.dtype, and the validation rules
-V-pre.normalize-1, -2 and -3. The section has no inverse. In skellytracker, this file replaced the
-reference implementation of ADR-XH1J.
-
-Imported sections: pre.resize.interpolation (module pre_resize_interpolation, in
-model-sidecars/reference/). Its function compute_dtype gives the dtype of
-input.resize.compute_dtype. Fixtures: none.
+Imported sections: pre.resize.interpolation (module pre_resize_interpolation). Its function
+compute_dtype gives the dtype of input.resize.compute_dtype. Fixtures: none.
 
 Rules of other sections that this module refuses:
 - V-common.input-2 (the values of input.dtype). The section common.input has no algorithm and no
@@ -41,26 +22,13 @@ Rules of other sections that this module refuses:
 - V-pre.resize.interpolation-1 (the values of input.resize.compute_dtype), through
   pre_resize_interpolation.compute_dtype.
 
-Vector results: vectors/pre.normalize.yaml of the proposal bundle (the 2 new cases).
-make_vectors.py fill (at skellytracker 8fed6f34eb22643e0b6cc38a7c6b80014bfe1d75) wrote expect
-with this file. It found no problem. The host function make_normalizer gives the same results for
-both cases (part 4 of the proposal).
-Parity: no model in scope uses a custom object, so no parity run covers the changed branch. The
-code of this file, without the docstrings, is equal to the file that ran in the yolox-person
-parity check (OpenMMLab-Exporter ADR-YR3X: pass; version 1 of the part 3 file of
-proposal-normalize-input-dtype@openmmlab-exporter, SHA-256
-a08587221f792e0c37c69d18015ccd2547c9957b61afef682227035706770c75). Part 5 of the proposal gives
-the details.
-
 The input is pixels of the resized frame in BGR source order, as OpenCV delivers them. The last
 axis holds the 3 channels. The pixels have the compute dtype of the resize (uint8 or float32).
 For method none, they are the 8-bit source pixels. The output has the same shape, in the channel
 order of input.color_format, in input.dtype. The NCHW transpose is not part of this section.
 
 The arithmetic is in float32, with the float32 value of each constant, in the order of the formula
-(skellytracker ADR-XXZ8 item 2). Then cast_to_input_dtype casts the result to input.dtype. The
-host also does the arithmetic in float32, with float32 statistics and scale. The host names
-imagenet_bgr and imagenet_rgb are not spec modes, so this module does not accept them.
+(skellytracker ADR-XXZ8 item 2). Then cast_to_input_dtype casts the result to input.dtype.
 """
 
 from __future__ import annotations

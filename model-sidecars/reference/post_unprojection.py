@@ -1,34 +1,19 @@
-"""Reference implementation of the sidecar section post.unprojection (variant of the yolox-person bundle).
+"""Reference implementation of the sidecar section post.unprojection.
 
 Note:
 
-- Section ID: post.unprojection.
-- Bundle: model-yolox-person@openmmlab-exporter. The target file is reference/post_unprojection.py.
-  The rtmw-wholebody133 model bundle has a different variant of this file, because it holds a
-  different set of section modules.
-- Source commit: OpenMMLab-Exporter onnx_runtime/unprojection.py::unproject_points,
-  onnx_runtime/unprojection.py::unproject_boxes and onnx_runtime/preprocess.py::to_model_pixels at
-  5dd5c93ac6555ac907ae2ebfbc27dc6de5e3c278. The host code is unchanged at
-  18320f4e51660fe0cb9c546441eb9be09d53f339.
+- Section ID: post.unprojection (model-sidecars/post/unprojection.md).
+- Source commit: OpenMMLab-Exporter 5dd5c93ac6555ac907ae2ebfbc27dc6de5e3c278. Host functions:
+  onnx_runtime/unprojection.py::unproject_points, onnx_runtime/unprojection.py::unproject_boxes and
+  onnx_runtime/preprocess.py::to_model_pixels.
 - Imported section modules: pre.resize.letterbox (pre_resize_letterbox, the function inverse),
   post.object.decode (post_object_decode, the functions clamp_enabled, clamp and size_mask) and
   pre.resize.affine_crop (pre_resize_affine_crop, the functions inverse, check_rules and
-  case_policy). In skellytracker, the import of pre_resize_affine_person_crop replaced the fixture
-  affine_person_crop_inverse of the bundle file (ADR-3S5G). The section and the module were then
-  renamed (ADR-G3FA).
-- Fixtures: pre.resize.stretch (stretch_inverse) and pre.resize.fit (fit_inverse). No place of
-  "Imports of other sections" has a module of these sections.
+  case_policy).
+- Fixtures: pre.resize.stretch (stretch_inverse) and pre.resize.fit (fit_inverse). These sections
+  have no reference module.
 - The method none has no algorithm (its Inverse is the identity), so no section module exists for
   it. This module returns the position unchanged.
-- Vector results: model-sidecars/vectors/post.unprojection.yaml of skellytracker
-  8351b7f8c20c8db74eb3e547478970e4dceb0308 (SHA-256
-  cacfd8c9125777d533d3549e9fcd70cc47b38a4698b324f2cf596c731e09ad82). make_vectors.py fill ran in a
-  <payload>/reference folder with only the reference files of this bundle (the staged
-  pre_resize_letterbox, pre_resize_interpolation, pre_normalize, post_object_decode,
-  post_object_selection_nms and this file). It printed no problems, and the filled file has the same
-  expect values as the spec file. All 30 cases pass through run at the tolerance 0.0001.
-- Parity: unchanged. The yolox-person parity check ran with this module in place of the host code
-  (OpenMMLab-Exporter ADR-3NNK (decisions/scripts/yolox_person_reference_swap.py at 53a48480d0b715f9b726963bce002ddb503b050b)). That run used this file before this note line changed (SHA-256 85d8a64f66f3cd771d0a381d40e9c721b9859a9674ceaebcd6cc73beac2bfac7).
 
 The unprojection has two steps. to_model_pixels converts a decoded position to model-input pixels.
 resize_inverse then applies the Inverse of the resize method. A box then gets the clamp of

@@ -1,31 +1,14 @@
 """Reference implementation of section `post.object.decode` (the shared decode steps).
 
 Section ID: post.object.decode (model-sidecars/post/object/decode.md, heading
-"Selection behaviour": the score order with its tie rule and shared steps 1, 2, 4, 5 and 6;
-ADR-17KN).
+"Selection behaviour": the score order with its tie rule and shared steps 1, 2, 4, 5 and 6).
 
-Source commit: OpenMMLab-Exporter 5dd5c93ac6555ac907ae2ebfbc27dc6de5e3c278 (ADR-H1EF), unchanged
-at 18320f4e51660fe0cb9c546441eb9be09d53f339. Host functions: OpenMMLab-Exporter
+Source commit: OpenMMLab-Exporter 5dd5c93ac6555ac907ae2ebfbc27dc6de5e3c278. Host functions:
 onnx_runtime/decode_nms.py::convert_boxes, ::NmsDecoder._candidates (the np.rint of
 class_field), ::NmsDecoder.__init__ (the field defaults and the thresholds), ::NmsDecoder.decode
 (the sort and the size filter) and onnx_runtime/unprojection.py::clamp_boxes. The class filter of
 shared step 1 (`class_names`, `filter_classes` and `no_source_class`) comes from the section text
-(skellytracker ADR-88WQ). It replaces the class map of the host (::_class_mapper,
-::NmsDecoder.map_classes and ::NmsDecoder._no_source_class).
-
-Vector results: vectors/post.object.decode.yaml has 4 cases. Each is a data-only validator case
-(`function: none`). No function of this module runs them. `make_vectors.py fill` in a payload
-layout gives no problem and no change of `expect`. The numeric cases of other sections also ran
-through the functions of this module for the steps that they show (score order, class ids, box
-format, clamp, size filter, confidence threshold), with the tolerance of each file. All pass:
-post.object.selection.none 12 of 12 (in float64 and in float32), post.object.selection.top_k 10 of 10
-(`score_order` on the flattened scores; the unprojection of one case comes from
-post.unprojection), post.object.selection.nms 24 of 24 (through the post.object.selection.nms module,
-which calls this module; `score_order` also gives the output order of the 23 cases with a kept
-row) and the 13 box cases of post.unprojection (`output_xyxy` from `source_xyxy`).
-
-Parity: unchanged. The yolox-person parity check ran with this module in place of the host code
-(OpenMMLab-Exporter ADR-3NNK (decisions/scripts/yolox_person_reference_swap.py at 53a48480d0b715f9b726963bce002ddb503b050b)). That run used this file before this note line changed (SHA-256 f1110a43571abb1f2f0e6105b4af2b3b2f23be63a0b498adbfc77f76e1e8cf56).
+(skellytracker ADR-88WQ).
 
 Imports of other sections: none. Fixtures: none.
 

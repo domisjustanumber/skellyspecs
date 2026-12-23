@@ -4,38 +4,17 @@ Note:
 
 - Section ID: post.object.selection.nms (model-sidecars/post/object/selection-nms.md, heading
   "Behaviour", steps 1 to 7).
-- Source commit: OpenMMLab-Exporter 5dd5c93ac6555ac907ae2ebfbc27dc6de5e3c278 (ADR-H1EF). The host
-  code is unchanged at 18320f4e51660fe0cb9c546441eb9be09d53f339. Host functions:
-  OpenMMLab-Exporter onnx_runtime/decode_nms.py::NmsDecoder (the methods decode and map_classes,
-  and the reading of the nms object in the constructor) and
-  onnx_runtime/decode_nms.py::build_nms_decode_model (the ONNX NonMaxSuppression graph,
-  center_point_box 0, opset 13), at 5dd5c93ac6555ac907ae2ebfbc27dc6de5e3c278. The class filter
-  of step 3 comes from the section text of post.object.decode (skellytracker ADR-88WQ), not from
-  map_classes of the host.
+- Source commit: OpenMMLab-Exporter 5dd5c93ac6555ac907ae2ebfbc27dc6de5e3c278. Host functions:
+  onnx_runtime/decode_nms.py::NmsDecoder (the methods decode and map_classes, and the reading of
+  the nms object in the constructor) and onnx_runtime/decode_nms.py::build_nms_decode_model (the
+  ONNX NonMaxSuppression graph, center_point_box 0, opset 13). The class filter of step 3 comes
+  from the section text of post.object.decode (skellytracker ADR-88WQ). check_excluded_fields comes
+  from the text of V-post.object.selection.nms-1.
 - Imported section modules: post.object.decode (post_object_decode: shared steps 1, 2, 4, 5 and 6) and
   post.unprojection (post_unprojection: the box_space conversion of shared step 2 and the
   unprojection of shared step 3). post_unprojection imports pre.resize.letterbox
   (pre_resize_letterbox) and pre.resize.affine_crop (pre_resize_affine_crop).
 - Fixtures: none.
-- Vector results: model-sidecars/vectors/post.object.selection.nms.yaml of skellytracker
-  8351b7f8c20c8db74eb3e547478970e4dceb0308. All 24 cases pass through run (20 cases with
-  boxes_space model_input, 4 cases with boxes_space source). make_vectors.py fill printed no
-  problems, and no expect value changed. The check float32-stable passes.
-- Class filter (skellytracker ADR-88WQ): the cases now give classes and keep_classes in place of
-  the four old class fields. The kept rows, scores and boxes of each case do not change. The
-  class_indices of two cases change to the model class index: no-class-source-gives-class-zero and
-  class-is-the-model-class-index.
-- Parity: unchanged. The yolox-person parity check ran with this module in place of the host code
-  (OpenMMLab-Exporter ADR-3NNK (decisions/scripts/yolox_person_reference_swap.py at 53a48480d0b715f9b726963bce002ddb503b050b)). That run used this file before this note line changed (SHA-256 b93949be81e65edac82c9714668c0f24592faac7fe1338fa442a5c6b62db87bf).
-- Exclusion check: check_excluded_fields refuses class_logits_output, top_k and max_detections in
-  the decode block (V-post.object.selection.nms-1). Its source is the rule text, not the host code.
-  The host does not check the exclusion (host code unchanged at
-  c2e610e91fee0a961032e12737ff9147697a7e53). The vector file adds 3 data-only validator cases
-  (function: none), one for each field. No case runs the check. The 24 numeric cases give the
-  same result as with the file before the check (skellytracker
-  b065f6e6850686b65bcd08ca944116d739aa62de). The check refuses only an invalid decode block, and
-  the yolox-person decode block has none of the three fields, so the parity result above does
-  not change.
 
 The functions work on one image. The batch axis B is a loop outside this module.
 

@@ -1,31 +1,14 @@
-"""Reference implementation of the section pre.resize.affine_crop, as the proposal changes it.
+"""Reference implementation of the section pre.resize.affine_crop.
 
-This file uses ASD-STE100 Simplified Technical English.
+Section ID: pre.resize.affine_crop (section file model-sidecars/pre/resize-affine-crop.md).
+Source commit: none (no host code implements a rotated ROI). The functions come from the section
+text. For a box with rotation 0, the host function OpenMMLab-Exporter
+onnx_runtime/preprocess.py::affine_crop_geometry at 2c554cb817ec1cce82af0c97f46e96eef15e3cb6
+implements the text. The rotated warp points have the form of mmpose v1.3.2
+(5408bc76f5b848cf925a0d1857899011d8c5b497) get_warp_matrix and _rotate_point.
 
-Section ID: pre.resize.affine_crop (proposed). The current ID is pre.resize.affine_person_crop. The
-proposed section file is model-sidecars/pre/resize-affine-crop.md. The current file is
-model-sidecars/pre/resize-affine-person-crop.md.
-Proposal: proposal-affine-crop-rotated-roi@openmmlab-exporter (slug affine-crop-rotated-roi). It is
-a follow-up of proposal-affine-crop-matrix@openmmlab-exporter (skellytracker ADR-3S5G).
-Target file in skellytracker: model-sidecars/reference/pre_resize_affine_crop.py. It replaces
-model-sidecars/reference/pre_resize_affine_person_crop.py.
-
-source commit: none (no host code). The OpenMMLab-Exporter host code implements the current text
-for a box with rotation 0: OpenMMLab-Exporter onnx_runtime/preprocess.py::affine_crop_geometry at
-2c554cb817ec1cce82af0c97f46e96eef15e3cb6. No host code implements a rotated ROI. The functions come
-from the text of part 2 of the proposal. The rotated warp points have the form of mmpose v1.3.2
-(5408bc76f5b848cf925a0d1857899011d8c5b497) get_warp_matrix and _rotate_point. The file does not
-import mmpose.
-
-Full section. This file is the landed file model-sidecars/reference/pre_resize_affine_person_crop.py
-at skellytracker 924c9773e48432a7ef7162b26942f69692615fbe with the change of the proposal:
-- the crop takes an ROI (c_x, c_y, w, h, rotation) in source pixels. A box [x1, y1, x2, y2] gives
-  the ROI with rotation 0 (roi_from_box);
-- the expansion and the aspect fix apply along the ROI axes;
-- the warp points P1 and P2 turn with the rotation;
-- the rename: the method affine_crop, the section ID pre.resize.affine_crop and the rule IDs
-  V-pre.resize.affine_crop-1 to -3.
-For rotation 0, M is bit for bit the M of the current text.
+The module implements the full section: the ROI, its expansion and its aspect fix along the ROI
+axes, the warp matrix M, the warp, the Inverse and the validation rules.
 
 Imports of other sections: pre.resize.interpolation (pre_resize_interpolation, the values
 INTERPOLATION_FLAGS and COMPUTE_DTYPES). Fixtures: none.
@@ -33,12 +16,6 @@ INTERPOLATION_FLAGS and COMPUTE_DTYPES). Fixtures: none.
 The function crop_size refuses an ROI that gives an empty crop (w <= 0 or h <= 0, or NaN) with
 ValueError. The function roi_values refuses a value that is not finite. The ROI is a host value,
 not a sidecar value, so the refusals have no rule ID.
-
-Vector results: fill of skellytracker tools/make_vectors.py (924c9773e48432a7ef7162b26942f69692615fbe)
-wrote the expect of the cases of part 4 with this file.
-Parity result: pass (OpenMMLab-Exporter ADR-WRM2, gates G1 to G3).
-
-Uses only NumPy, OpenCV, the Python standard library and the module pre_resize_interpolation.
 """
 
 from __future__ import annotations

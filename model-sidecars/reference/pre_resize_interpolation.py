@@ -1,18 +1,11 @@
 """Reference implementation of the sidecar section pre.resize.interpolation.
 
 Section ID: pre.resize.interpolation (model-sidecars/pre/interpolation.md).
-Source commit: OpenMMLab-Exporter onnx_runtime/preprocess.py::letterbox and
-onnx_runtime/preprocess.py::affine_person_crop at 5dd5c93ac6555ac907ae2ebfbc27dc6de5e3c278.
-The code is unchanged at 18320f4e51660fe0cb9c546441eb9be09d53f339.
-The host constants are _INTERPOLATION and COMPUTE_DTYPES of the same file.
-Source commit of resize_limit, resize_difference and check_resize (proposal
-resize-pixel-tolerance, heading "Resize limit"): none (no host code).
+Source commit: OpenMMLab-Exporter 5dd5c93ac6555ac907ae2ebfbc27dc6de5e3c278. Host functions:
+onnx_runtime/preprocess.py::letterbox and onnx_runtime/preprocess.py::affine_person_crop, with the
+constants _INTERPOLATION and COMPUTE_DTYPES of the same file. resize_limit, resize_difference and
+check_resize have no host code. They come from the section text.
 Imported section modules: none. Fixtures: none.
-Vector results: the vector file has 7 validator cases (function: none; ADR-KV0Q added 3). The proposal
-resize-pixel-tolerance added 13 cases of check_resize, so the file has 20 cases.
-make_vectors.py fill wrote the expect values of the 13 new cases with this file.
-Parity: yolox-person: unchanged. Its parity check ran with this module in place of the host code
-(OpenMMLab-Exporter ADR-3NNK (decisions/scripts/yolox_person_reference_swap.py at 53a48480d0b715f9b726963bce002ddb503b050b)). That run used this file before this note changed (SHA-256 5c3efe96de6aeaf1494a34f3780cb8f7cd924d0d899ca851080ba54c1fa70dc4). rtmw-wholebody133: to run. Its intake has blocking rows, so it has no parity run of the model.
 
 The module has one function for each part of the section:
 
@@ -128,7 +121,7 @@ def pixel_centre(method: str, index: float) -> float:
 def resize_limit(resize: Mapping[str, Any]) -> float:
     """Return the resize limit of ``input.resize.compute_dtype``, on the 0-255 scale.
 
-    Section pre.resize.interpolation, heading "Resize limit" (proposal resize-pixel-tolerance).
+    Section pre.resize.interpolation, heading "Resize limit".
     The limit is 1 for ``uint8`` (1 step of uint8) and 0.05 for ``float32``. A compute dtype that
     V-pre.resize.interpolation-1 refuses gives a ValueError with that rule ID.
     Source: none (no host code).
@@ -140,7 +133,7 @@ def resize_limit(resize: Mapping[str, Any]) -> float:
 def resize_difference(reference: Any, result: Any, resize: Mapping[str, Any]) -> tuple[float, bool]:
     """Return ``(max_difference, within_limit)`` of the resize result of a host.
 
-    Section pre.resize.interpolation, heading "Resize limit" (proposal resize-pixel-tolerance).
+    Section pre.resize.interpolation, heading "Resize limit".
     ``reference`` is the output of the OpenCV call of the method, in the compute dtype.
     ``result`` is the result of the host for the same host frame and the same geometry. The
     whole result counts, also the pad and the border. The check converts both results to
@@ -175,7 +168,7 @@ def resize_difference(reference: Any, result: Any, resize: Mapping[str, Any]) ->
 def check_resize(params: Mapping[str, Any], input: Mapping[str, Any]) -> dict[str, Any]:
     """Return ``{"max_difference": ..., "within_limit": ...}`` for one resize result of a host.
 
-    Section pre.resize.interpolation, heading "Resize limit" (proposal resize-pixel-tolerance).
+    Section pre.resize.interpolation, heading "Resize limit".
     ``params["resize"]`` is the ``input.resize`` block. Only its ``compute_dtype`` is read.
     ``input`` holds ``reference`` and ``result``, two HWC images as nested lists.
     Source: none (no host code).

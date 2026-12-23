@@ -1,12 +1,9 @@
-"""Reference implementation of the proposed section post.keypoint.score_map.
+"""Reference implementation of the section post.keypoint.score_map.
 
-Section ID: post.keypoint.score_map (proposed section file model-sidecars/post/keypoint/score-map.md).
-Proposal: simcc-score-map of OpenMMLab-Exporter, part 3.
-Target file in skellytracker: model-sidecars/reference/post_keypoint_score_map.py.
+Section ID: post.keypoint.score_map (section file model-sidecars/post/keypoint/score-map.md).
+Source commit: OpenMMLab-Exporter ce919d8cc41a8dbe345145670eb358c9fe7accaf. Host function:
+onnx_runtime/score_map.py::map_scores. This file is its minimal form.
 Imported sections: none. Fixtures: none.
-
-source commit: see the header of proposal.md (OpenMMLab-Exporter onnx_runtime/score_map.py::map_scores
-is the host implementation; this file is its minimal form).
 
 The module implements the full section: the pair of each keypoint (the pair of its landmark-schema
 group, else the size pair), the missing rule on the raw score, and the logistic map. The raw score is

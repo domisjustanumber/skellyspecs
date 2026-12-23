@@ -3,23 +3,10 @@
 Section ID: ``pre.resize.letterbox`` (``model-sidecars/pre/resize-letterbox.md``).
 This module has the forward letterbox and its Inverse (points and boxes).
 
-Source commit: OpenMMLab-Exporter 5dd5c93ac6555ac907ae2ebfbc27dc6de5e3c278. The host code is the
-same at 18320f4e51660fe0cb9c546441eb9be09d53f339. The host functions are:
-
-- OpenMMLab-Exporter onnx_runtime/preprocess.py::round_size at 5dd5c93ac6555ac907ae2ebfbc27dc6de5e3c278
-- OpenMMLab-Exporter onnx_runtime/preprocess.py::letterbox at 5dd5c93ac6555ac907ae2ebfbc27dc6de5e3c278
-- OpenMMLab-Exporter onnx_runtime/unprojection.py::letterbox_geometry at 5dd5c93ac6555ac907ae2ebfbc27dc6de5e3c278
-- OpenMMLab-Exporter onnx_runtime/unprojection.py::inverse_points at 5dd5c93ac6555ac907ae2ebfbc27dc6de5e3c278
-- OpenMMLab-Exporter onnx_runtime/unprojection.py::inverse_boxes at 5dd5c93ac6555ac907ae2ebfbc27dc6de5e3c278
-
-Vector results: ``vectors/pre.resize.letterbox.yaml`` of skellytracker
-8351b7f8c20c8db74eb3e547478970e4dceb0308. All 52 cases pass (26 ``run``, 26 ``inverse``).
-``make_vectors.py fill`` printed no problems, and the filled file is byte-identical to the spec
-file. The formula module of the section agrees within the tolerance 0.0001. The host functions
-give the same results on all 52 cases.
-
-Parity: unchanged. The yolox-person parity check ran with this module in place of the host code
-(OpenMMLab-Exporter ADR-3NNK (decisions/scripts/yolox_person_reference_swap.py at 53a48480d0b715f9b726963bce002ddb503b050b)). That run used this file before this note line changed (SHA-256 babce8c2a9dc2f85869df94ad8e4288452489827130cf0f3905da319d9cbfd80).
+Source commit: OpenMMLab-Exporter 5dd5c93ac6555ac907ae2ebfbc27dc6de5e3c278. Host functions:
+onnx_runtime/preprocess.py::round_size, onnx_runtime/preprocess.py::letterbox,
+onnx_runtime/unprojection.py::letterbox_geometry, onnx_runtime/unprojection.py::inverse_points and
+onnx_runtime/unprojection.py::inverse_boxes.
 
 Imported section modules: none. Fixtures: none. The forward function gets the OpenCV
 interpolation flag from its caller. Section ``pre.resize.interpolation`` maps

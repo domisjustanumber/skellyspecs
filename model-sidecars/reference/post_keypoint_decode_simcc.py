@@ -1,16 +1,8 @@
-"""Reference implementation of the section post.keypoint.decode.simcc, as the proposal simcc-score-rule changes it.
+"""Reference implementation of the section post.keypoint.decode.simcc.
 
 Section ID: post.keypoint.decode.simcc (section file model-sidecars/post/keypoint/decode-simcc.md).
-Proposal: simcc-score-rule of OpenMMLab-Exporter, part 3.
-Target file in skellytracker: model-sidecars/reference/post_keypoint_decode_simcc.py.
+Source commit: none (no host code). The functions come from the section text.
 Imported sections: none. Fixtures: none.
-
-source commit: none (no host code). OpenMMLab-Exporter has no committed host SimCC decode. The
-functions come from the text of part 2 of the proposal. The parity run of part 5 loaded version 1
-of this file. Versions 2 and 3 change only docstrings: the code is the same.
-
-Vector results: the cases of vectors/post.keypoint.decode.simcc.yaml of the proposal bundle. They are
-unverified: no exporter and no skellytracker code implements the proposed rule yet.
 
 The module implements the full section: the argmax bin of each axis, the score, the rule for a
 score <= 0, the rule for a NaN raw value and the bin-to-pixel scale. The section is 2D only
