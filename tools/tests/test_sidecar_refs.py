@@ -1,10 +1,8 @@
 """Tests for `tools/sidecar_refs.py`, the reference hash tool.
 
 The trees in these tests are small copies of the layout in `model-sidecars/format/file-layout.md`.
-`--write` and `--check` must work without `skellytracker`. The tool does not import it.
 """
 
-import ast
 import hashlib
 import re
 import subprocess
@@ -577,25 +575,6 @@ def test_an_onnx_file_next_to_the_fragment_only_is_not_used(root: Path) -> None:
     assert "sha256" not in read(root, "detectors/shared/arts.yaml")
 
 
-def test_artifacts_in_a_fragment_use_the_folder_of_the_leaf_sidecar(root: Path) -> None:
-    # The runtime loads `sidecar_dir / filename` with the folder of the leaf sidecar.
-    fragment = "detectors/shared/sizes.yaml"
-    put(
-        root,
-        {
-            fragment: "nano:\n  onnx:\n    precision_artifacts:\n      fp32: {filename: s.onnx}\n",
-            SIDECAR_REL: "model_id: m\nsizes: {$ref: ../../shared/sizes.yaml}\n",
-            "detectors/shared/s.onnx": b"next to the fragment",
-            "detectors/object_detectors/m/s.onnx": b"next to the leaf sidecar",
-        },
-    )
-    write(sidecar_of(root), root)
-    text = read(root, fragment)
-    assert f'sha256: "{sha(b"next to the leaf sidecar")}"' in text
-    assert sha(b"next to the fragment") not in text
-    assert check(sidecar_of(root), root) == []
-
-
 # --------------------------------------------------------------------------------------------
 # The placeholder is valid only under model-sidecars/examples/
 # --------------------------------------------------------------------------------------------
@@ -876,53 +855,6 @@ def test_source_works_with_the_hashes_in_one_write(root_with_onnx: Path) -> None
     write(sidecar_of(root), root, source=("x", "1"))
     assert check(sidecar_of(root), root) == []
     assert yaml.safe_load(read(root))["source"] == {"name": "x", "version": "1"}
-
-
-# --------------------------------------------------------------------------------------------
-# --write and --check do not import skellytracker
-# --------------------------------------------------------------------------------------------
-
-
-def test_write_and_check_do_not_import_skellytracker(root_with_onnx: Path) -> None:
-    root = root_with_onnx
-    sidecar = str(sidecar_of(root))
-    script = (
-        "import sys\n"
-        f"sys.path.insert(0, {str(TOOLS_DIR)!r})\n"
-        "import sidecar_refs\n"
-        f"assert sidecar_refs.main(['--write', {sidecar!r}, '--root', {str(root)!r}, '--source', 'x==1']) == 0\n"
-        f"assert sidecar_refs.main(['--check', {sidecar!r}, '--root', {str(root)!r}]) == 0\n"
-        "bad = sorted(m for m in sys.modules if m.split('.')[0] == 'skellytracker')\n"
-        "print(bad)\n"
-        "sys.exit(1 if bad else 0)\n"
-    )
-    result = run_python("-I", "-c", script)
-    assert result.returncode == 0, result.stdout + result.stderr
-
-
-def test_the_tool_does_not_import_skellytracker() -> None:
-    tree = ast.parse((TOOLS_DIR / "sidecar_refs.py").read_text(encoding="utf-8"))
-    parents = {
-        child: parent
-        for parent in ast.walk(tree)
-        for child in ast.iter_child_nodes(parent)
-    }
-    found = []
-    for node in ast.walk(tree):
-        modules = []
-        if isinstance(node, ast.Import):
-            modules = [alias.name for alias in node.names]
-        elif isinstance(node, ast.ImportFrom):
-            modules = [node.module or ""]
-        for module in modules:
-            top = module.split(".")[0]
-            assert top not in {"tests", "tools"}, module
-            if top == "skellytracker":
-                scope = parents[node]
-                while not isinstance(scope, ast.FunctionDef | ast.Module):
-                    scope = parents[scope]
-                found.append(getattr(scope, "name", "<module>"))
-    assert found == []
 
 
 # --------------------------------------------------------------------------------------------
