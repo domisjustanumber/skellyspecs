@@ -1,20 +1,180 @@
 # skellyspecs
 
-This repository holds the specs of the freemocap programs
-([ADR-YYP7](decisions/entries/YYP7-skellyspecs-one-repository-for-the-specs.md)). Each spec is in its
-own folder, with its own rules and decision log:
+The freemocap programs give files to each other. skellycam records a take, and freemocap opens it. An
+exporter describes a model, and skellytracker runs it. This repository says exactly what is in each of
+these files, so that the programs agree and a new program can join from the text alone.
 
-| Folder | Spec |
+- **It holds specs and tests.** It is not a package. A program must not import it
+  ([ADR-YYP7](decisions/entries/YYP7-skellyspecs-one-repository-for-the-specs.md)).
+- **The spec changes first.** A change of a file format merges here. Then each program changes its code.
+- **Each format has its own version.** A new version of one format does not change the others.
+- **Most formats are still drafts.** Only the certify report format has a released version.
+  [`formats.toml`](formats.toml) gives the current version of each format.
+
+## Start here
+
+| You want to | Read |
 |---|---|
-| [`recording-files/`](recording-files/README.md) | The take folder of skellycam, skellysync and freemocap recordings |
-| [`tracker-pipelines/`](tracker-pipelines/README.md) | The pipeline spec of skellytracker |
-| [`model-sidecars/`](model-sidecars/README.md) | The model sidecar spec of skellytracker |
-| [`exporter-guide/`](exporter-guide/README.md) | The guide for model exporters (phases 1 and 2) |
-| [`certify-reports/`](certify-reports/README.md) | The certify report format of the freemocap packages |
+| Know what a file holds | The spec in [The specs](#the-specs) |
+| Read or write one of these files in your program | The spec, then the [implementer guide](implementer-guide.md) |
+| Export a model to ONNX for skellytracker | The [exporter guide](exporter-guide/README.md) |
+| Add a finished model or a pipeline | [Add a model](#add-a-model) or [Add a pipeline or a node type](#add-a-pipeline-or-a-node-type) |
+| Change a format | [Change a format](#change-a-format), then [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Work on this repository, as a person or an agent | [AGENTS.md](AGENTS.md) and [Development](#development) |
 
-This repository holds no reader and no writer of a format that a program implements. The programs
-pin a commit of this repository and run its tests against their own code. The
-[implementer guide](implementer-guide.md) gives the process.
+## The specs
+
+| Spec | The file | Written by | Read by |
+|---|---|---|---|
+| [`recording-files/`](recording-files/README.md) | The **take folder** of one recording: the videos, the audio, the timing files and the results | skellycam, freemocap, skellysync | The same programs, the Blender addon |
+| [`model-sidecars/`](model-sidecars/README.md) | A **sidecar**: a YAML file beside an ONNX model that tells how to run it | The exporters, skellytracker | skellytracker |
+| [`tracker-pipelines/`](tracker-pipelines/README.md) | A **pipeline**: a YAML file that connects models and other steps (**nodes**) into one graph | skellytracker | skellytracker |
+| [`certify-reports/`](certify-reports/README.md) | A **certify report**: the result of the self-test of a program on one computer | skellytracker, skellycam, freemocap | skellycertify |
+
+The table shows the planned programs also. The
+[state of each repository](implementer-guide.md#the-state-of-each-repository) shows what each one tests now.
+
+Two more folders are not specs of a file: [`exporter-guide/`](exporter-guide/README.md) tells how to build
+a model exporter, and [`research/`](research/README.md) holds research notes. Each folder has its own rules
+in `AGENTS.md` and its own `decisions/`, which gives the reason for each rule.
+
+## How a program uses a spec
+
+A program **pins** one commit of this repository: it names the exact commit that its tests use. The
+shared tests are here, so each program passes the same tests. The program gives only an **adapter**: a small
+file that connects the shared tests to its code. CI of the program runs them.
+
+```mermaid
+flowchart LR
+  launcher["<b>Program</b><br/>Test launcher<br/>gets the pinned commit"]
+  adapter["<b>Program</b><br/>Adapter<br/>calls the code, holds no expected value"]
+  code["<b>Program</b><br/>Package code<br/>knows nothing of the tests"]
+  suite["<b>skellyspecs</b><br/>Shared tests"]
+  data["<b>skellyspecs</b><br/>Test data<br/>inputs and expected values"]
+  launcher -. starts .-> suite
+  suite -. reads .-> data
+  suite -- imports --> adapter
+  adapter -- imports --> code
+  classDef here fill:#d5f0e6,stroke:#1f7a5c,color:#10352a
+  classDef there fill:#e8e8ec,stroke:#6b6b78,color:#22222a
+  class suite,data here
+  class launcher,adapter,code there
+```
+
+The program must not import this repository. A program with no pin and no adapter has no proof that it
+follows a spec. The [implementer guide](implementer-guide.md) gives the steps and the rules.
+
+## How a change is made
+
+In each diagram, a grey box is a step of the contributor. A green box is a step of the maintainer, or of
+a session that works for the maintainer. The first line of a box gives the repository of the step, when
+a diagram has more than one. "Approve the CI run" applies only until the contributor has one
+merged PR in that repository.
+
+### Change a format
+
+The label `direction-ok` means that a PR is worth its work. Wait for it before you open the PR.
+The merge is the acceptance. [CONTRIBUTING.md](CONTRIBUTING.md) gives each step.
+
+```mermaid
+flowchart TD
+  issue["Open a 'Spec change' issue<br/>search the open issues first"] --> label["Add the label direction-ok<br/>or ask, or close with the reason"]
+  label --> pr["Open a PR to skellyspecs<br/>text, decision, changelog, test"]
+  pr --> ci["Approve the CI run<br/>read the code first"]
+  ci --> merge["Review and merge<br/>the change is accepted"]
+  merge --> pin["Each program moves its pin<br/>and changes its code in the same PR"]
+  classDef you fill:#e8e8ec,stroke:#6b6b78,color:#22222a
+  classDef maintainer fill:#d5f0e6,stroke:#1f7a5c,color:#10352a
+  class issue,pr you
+  class label,ci,merge,pin maintainer
+```
+
+### Add a model
+
+A model goes to skellytracker, not to this repository. It comes here only when the spec cannot describe
+it. [Submit your work](model-sidecars/model-addition-workflow/submit-your-work.md#submit-a-model) gives
+each step.
+
+```mermaid
+flowchart TD
+  intake["<b>Exporter</b><br/>Fill in the intake<br/>compare the model with the spec"]
+  issue["<b>skellyspecs</b><br/>Open an issue"] --> label["<b>skellyspecs</b><br/>Add the label direction-ok"]
+  label --> specpr["<b>skellyspecs</b><br/>Open a spec PR<br/>text and test cases"]
+  specpr --> specmerge["<b>skellyspecs</b><br/>Approve the CI run, review, merge"]
+  pin["<b>skellytracker</b><br/>Move the pin<br/>add the code for the change"]
+  sidecar["<b>Exporter</b><br/>Make the sidecar<br/>run the checks"] --> upload["<b>Exporter</b><br/>Upload the ONNX files<br/>to Hugging Face"]
+  modelpr["<b>skellytracker</b><br/>Open a model PR<br/>sidecar, intake, reference files"] --> ci["<b>skellytracker</b><br/>Approve the CI run<br/>read the code first"]
+  ci --> merge["<b>skellytracker</b><br/>Run the model by hand, review, merge<br/>CI runs no model yet"]
+  intake -- gap --> issue
+  specmerge --> pin
+  pin --> sidecar
+  intake -- no gap --> sidecar
+  upload --> modelpr
+  classDef you fill:#e8e8ec,stroke:#6b6b78,color:#22222a
+  classDef maintainer fill:#d5f0e6,stroke:#1f7a5c,color:#10352a
+  class intake,issue,specpr,sidecar,upload,modelpr you
+  class label,specmerge,pin,ci,merge maintainer
+```
+
+### Add a pipeline or a node type
+
+A pipeline that uses only the current node types goes directly to skellytracker. A new node type is a
+change of the pipeline spec, so it comes here first.
+[Pipeline contributions](tracker-pipelines/contributions.md) gives each step.
+
+```mermaid
+flowchart TD
+  plan["<b>Exporter</b><br/>Plan the pipeline<br/>its models merge first"]
+  issue["<b>skellyspecs</b><br/>Open an issue"] --> label["<b>skellyspecs</b><br/>Add the label direction-ok"]
+  label --> specpr["<b>skellyspecs</b><br/>Open a node PR<br/>text and test cases"]
+  specpr --> specmerge["<b>skellyspecs</b><br/>Approve the CI run, review, merge"]
+  pin["<b>skellytracker</b><br/>Move the pin<br/>add the code of the node"]
+  write["<b>Exporter</b><br/>Write the pipeline file<br/>run the checks"]
+  pipepr["<b>skellytracker</b><br/>Open a pipeline PR<br/>the file, with its intake in the PR text"] --> ci["<b>skellytracker</b><br/>Approve the CI run<br/>read the code first"]
+  ci --> merge["<b>skellytracker</b><br/>Review and merge"]
+  plan -- a node type is missing --> issue
+  specmerge --> pin
+  pin --> write
+  plan -- all node types exist --> write
+  write --> pipepr
+  classDef you fill:#e8e8ec,stroke:#6b6b78,color:#22222a
+  classDef maintainer fill:#d5f0e6,stroke:#1f7a5c,color:#10352a
+  class plan,issue,specpr,write,pipepr you
+  class label,specmerge,pin,ci,merge maintainer
+```
+
+### The two shortcuts
+
+A correction of a typo or a link needs no issue. Work that the maintainer asks a session for needs no
+issue and no PR.
+
+```mermaid
+%%{init: {"flowchart": {"subGraphTitleMargin": {"top": 6, "bottom": 22}}}}%%
+flowchart TD
+  subgraph small["Small correction by a contributor"]
+    direction TB
+    fix["Open a PR, with no issue"] --> ci["Approve the CI run"]
+    ci --> merge["Merge<br/>no format version changes"]
+  end
+  subgraph session["Work that the maintainer asks a session for"]
+    direction TB
+    ask["Ask for the change"] --> commit["The session commits to main<br/>on its computer, after the tests"]
+    commit --> push["Approve the push"]
+    push --> pin["The programs move their pins"]
+  end
+  classDef you fill:#e8e8ec,stroke:#6b6b78,color:#22222a
+  classDef maintainer fill:#d5f0e6,stroke:#1f7a5c,color:#10352a
+  class fix you
+  class ci,merge,ask,commit,push,pin maintainer
+  classDef repo fill:transparent,stroke:#8a8a99
+  class small,session repo
+```
+
+## Development
+
+Run `uv sync`. Then run `uv run pre-commit install` once in each clone. Run all tests with
+`uv run --group golden --group specs pytest`. They test this repository: its text, its links, its data and its tools.
+They do not test a program. [AGENTS.md](AGENTS.md) gives the rules for a change.
 
 ## File format versions (normative)
 
@@ -79,18 +239,9 @@ from skellyspecs. It does not set a format version
   The pin tells what the repository is tested against. The format version tells which files work
   together. The release CI of freemocap makes the table of what each program of the release
   set writes and reads, and fails when a reader in the set cannot read the major of a writer in the
-  set.
+  set. This check is not built yet ([state of each repository](implementer-guide.md#the-state-of-each-repository)).
 
 ## Licenses
 
 Each file of this repository, also the spec text, has the license Apache-2.0 ([LICENSE](LICENSE),
 [ADR-YYP7](decisions/entries/YYP7-skellyspecs-one-repository-for-the-specs.md) item 6).
-
-## Contribute
-
-To change a spec, follow [CONTRIBUTING.md](CONTRIBUTING.md). To add a model, follow
-[Submit your work](model-sidecars/model-addition-workflow/submit-your-work.md).
-
-## Development
-
-Read [AGENTS.md](AGENTS.md). Run `uv sync`, then `uv run pre-commit install`, then `uv run pytest`.

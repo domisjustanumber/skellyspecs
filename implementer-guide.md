@@ -177,7 +177,7 @@ Run the runner of the skellyspecs checkout in the environment of the repository:
 |---|---|---|
 | skellytracker | `model-sidecars` (two adapters), `tracker-pipelines`, `certify-reports` | The exporter tools `intake_gate.py` and `sidecar_trace_package.py` and their three test files import tools of skellyspecs ([open work](decisions/open-work.md)) |
 | OpenMMLab-Exporter | none | Nothing. It writes `model-sidecars`, and skellytracker is its host |
-| skellycam | `recording-files` (the writer, at an older pin), `certify-reports` | `certify_reports()`. The declaration of `recording-files`: the writer gives the old version fields. The reader |
+| skellycam | `recording-files` (the writer, at an older pin), `certify-reports`, on the branch `dom/native-jpeg-next` | The reader. The suite of `recording-files` still has tests that skellycam expects to fail |
 | freemocap | `certify-reports`, `recording-files` (the annotated videos, SFT-742) | The other files that it writes for `recording-files`: the processing info JSON and the Parquet descriptor have the old integer `schema_version`. The reader. The check of the release set |
 | skellysync | none | `recording-files` |
 | Blender addon | none | `recording-files`. It reads only take manifests now |
