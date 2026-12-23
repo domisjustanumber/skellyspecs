@@ -21,17 +21,9 @@ from __future__ import annotations
 import io
 from pathlib import Path
 
-from goldgen import capture_cases, common
+from goldgen import capture_cases, common, g01
 
-TAKE = {
-    "rec": "g18_synthetic_take",
-    "take_uuid": "00000000000040008000000000000018",
-    "take_start_host_ns": 1_000_000_000_000,
-    "take_start_utc_ns": 946_684_800_000_000_000,  # 2000-01-01T00:00:00Z
-    "utc_offset_min": 0,
-    "clock": "windows_qpc",
-    "clock_hz": 10_000_000,
-}
+TAKE = g01.TAKE | {"rec": "g18_synthetic_take", "take_uuid": "00000000000040008000000000000018"}
 NO_BLOCK_TAKE = TAKE | {"take_uuid": "00000000000040008000000000000118"}
 KILL_CUT_BYTES = 37  # the bytes of the next block that the camera process wrote before it ended
 LATTICES = [(33_483_200, 33_333_400_000), (33_133_500, 33_333_333_333), (33_250_000, 33_333_300_000)]

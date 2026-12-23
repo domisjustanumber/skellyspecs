@@ -16,7 +16,8 @@ from pathlib import Path
 
 from goldgen import capture_cases, common, g01, g03
 from goldgen import folder_common as fc
-from goldgen.g07 import MANIFEST, link, load_json, replace_file, replace_json, write_results
+from goldgen.capture_cases import MANIFEST, load_json, replace_file, replace_json, write_scopes
+from goldgen.g07 import link
 
 OTHER_TAKE_UUID = "00000000000040008000000000000901"  # a take that is in no golden folder
 OTHER_CALIBRATION_UUID = "00000000000040008000000000000902"  # a calibration that is in no golden folder
@@ -141,4 +142,4 @@ def expected_result(case: str, facts: dict, scope: str) -> dict:
 def build(out: Path) -> None:
     for case in CHECKS:
         facts = write_vector(case, out / case)
-        write_results(out, case, lambda scope: expected_result(case, facts, scope))
+        write_scopes(out, case, lambda scope: expected_result(case, facts, scope))

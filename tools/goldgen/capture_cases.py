@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import datetime
 import io
+import json
 import struct
 from fractions import Fraction
 from pathlib import Path
@@ -560,10 +561,39 @@ def write_files(folder: Path, files: dict) -> None:
         (folder / path).write_bytes(data)
 
 
-def write_results(out: Path, case: str, facts: dict, folder_warnings: tuple = (), truth: dict | None = None) -> None:
-    """Write the two expected results of a case and, when given, its truth file (recording-files/golden/README.md)."""
+def load_json(path: Path) -> dict:
+    return json.loads(path.read_bytes())
+
+
+def replace_file(folder: Path, path: str, data: bytes) -> None:
+    """Write a file of the take again. When the manifest lists it with a `sha256`, the manifest gets the
+    new SHA-256 (SFF-723), so that the change is the only fault of the case."""
+    (folder / path).write_bytes(data)
+    if path != MANIFEST:
+        manifest = load_json(folder / MANIFEST)
+        for item in manifest["files"]:
+            if item["path"] == path and item["sha256"] is not None:
+                item["sha256"] = common.sha256_hex(data)
+        (folder / MANIFEST).write_bytes(common.file_json(manifest))
+
+
+def replace_json(folder: Path, path: str, change) -> None:
+    """Change a JSON file of the take with `change(value)` and write it again (SFF-702)."""
+    value = load_json(folder / path)
+    change(value)
+    replace_file(folder, path, common.file_json(value))
+
+
+def write_scopes(out: Path, case: str, result_of, truth: dict | None = None) -> None:
+    """Write the two expected results of a case and, when given, its truth file (recording-files/golden/README.md).
+
+    `result_of(scope)` gives a result.
+    """
     for scope in ("full", "player"):
-        result = expected_result(facts, scope, folder_warnings)
-        (out / f"{case}.{scope}.json").write_bytes(common.canonical_json(result))
+        (out / f"{case}.{scope}.json").write_bytes(common.canonical_json(result_of(scope)))
     if truth is not None:
         (out / f"{case}.truth.json").write_bytes(common.canonical_json(truth))
+
+
+def write_results(out: Path, case: str, facts: dict, folder_warnings: tuple = (), truth: dict | None = None) -> None:
+    write_scopes(out, case, lambda scope: expected_result(facts, scope, folder_warnings), truth)

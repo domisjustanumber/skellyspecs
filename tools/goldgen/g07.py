@@ -3,54 +3,23 @@ the cases `no_manifest` and `other_take_manifest`.
 
 `no_manifest` is G3 with no `recording_manifest.json`. `other_take_manifest` is G3 whose manifest holds
 another `take_uuid`. In each case, the reader rebuilds the links by a scan (SFF-731, SFF-867).
-recording-files/golden/G07_G09_CHOICES.md gives each value that the spec does not give. This module also holds the
-small helpers that g08.py and g09.py use.
+recording-files/golden/G07_G09_CHOICES.md gives each value that the spec does not give.
 """
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
-from goldgen import common, g03
 from goldgen import folder_common as fc
+from goldgen import g03
+from goldgen.capture_cases import MANIFEST, replace_json, write_scopes
 
-MANIFEST = "recording_manifest.json"
 OTHER_TAKE_UUID = "00000000000040008000000000000701"  # a take that is in no golden folder
-
-
-def write_results(out: Path, case: str, result_of) -> None:
-    """Write `<case>.full.json` and `<case>.player.json`. `result_of(scope)` gives the result."""
-    for scope in ("full", "player"):
-        (out / f"{case}.{scope}.json").write_bytes(common.canonical_json(result_of(scope)))
 
 
 def link(take: dict, check: str) -> dict:
     (item,) = [item for item in take["links"] if item["check"] == check]
     return item
-
-
-def load_json(path: Path) -> dict:
-    return json.loads(path.read_bytes())
-
-
-def replace_file(folder: Path, path: str, data: bytes) -> None:
-    """Write a file of the take again. When the manifest lists it with a `sha256`, the manifest gets the
-    new SHA-256 (SFF-723), so that the change is the only fault of the case."""
-    (folder / path).write_bytes(data)
-    if path != MANIFEST:
-        manifest = load_json(folder / MANIFEST)
-        for item in manifest["files"]:
-            if item["path"] == path and item["sha256"] is not None:
-                item["sha256"] = common.sha256_hex(data)
-        (folder / MANIFEST).write_bytes(common.file_json(manifest))
-
-
-def replace_json(folder: Path, path: str, change) -> None:
-    """Change a JSON file of the take with `change(value)` and write it again (SFF-702)."""
-    value = load_json(folder / path)
-    change(value)
-    replace_file(folder, path, common.file_json(value))
 
 
 def rebuilt_result(facts: dict, scope: str, manifest: str) -> dict:
@@ -72,7 +41,7 @@ def build(out: Path) -> None:
         facts, _, _ = g03.write_case(folder)
         if case == "no_manifest":
             (folder / MANIFEST).unlink()
-            write_results(out, case, lambda scope: rebuilt_result(facts, scope, "missing"))
+            write_scopes(out, case, lambda scope: rebuilt_result(facts, scope, "missing"))
             continue
         replace_json(folder, MANIFEST, lambda m: m.update(take_uuid=OTHER_TAKE_UUID))
 
@@ -84,4 +53,4 @@ def build(out: Path) -> None:
             result["folder_warnings"] = ["orphan_file"]
             return result
 
-        write_results(out, case, result_of)
+        write_scopes(out, case, result_of)

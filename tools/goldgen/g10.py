@@ -9,7 +9,6 @@ give.
 from __future__ import annotations
 
 import contextlib
-import json
 from pathlib import Path
 
 from goldgen import capture_cases, common, g01, g03, g13
@@ -61,30 +60,24 @@ def _add_x_future_to_sidecar(path: Path, flag_row: int | None) -> None:
     path.write_bytes("\n".join(lines).encode())
 
 
-def _add_member(path: Path) -> bytes:
-    data = common.file_json(json.loads(path.read_bytes()) | {"x_future": 1})  # the last member
-    path.write_bytes(data)
-    return data
-
-
 def higher_minor(case: Path) -> dict:
     with versions(HIGHER_MINOR):
         facts, _, _ = g03.write_case(case)
     for item in facts["files"]:
         _add_x_future_to_sidecar(case / Path(item["name"]).with_suffix(".csv"), FLAG_ROW if item is facts["files"][0] else None)
     rec = facts["recording_name"]
-    hashes = {path: common.sha256_hex(_add_member(case / path)) for path in (f"{rec}_info.json", f"{rec}_recording_info.json")}
+    for path in (f"{rec}_info.json", f"{rec}_recording_info.json"):
+        capture_cases.replace_json(case, path, lambda v: v.update(x_future=1))  # the last member
     label = facts["files"][0]["camera_label"]
     toml = case / f"{rec}_camera_calibration.toml"
     _replace_once(toml, b"\n[metadata.board]\n", b"x_future = 1\n\n[metadata.board]\n")
     toml_bytes = _replace_once(toml, f"\n[{label}.controls_at_calibration]\n".encode(), f"x_future = 1\n\n[{label}.controls_at_calibration]\n".encode())
-    # The manifest gets the hashes of the changed files (SFF-723) and its own `x_future`.
-    manifest_path = case / capture_cases.MANIFEST
-    manifest = json.loads(manifest_path.read_bytes())
-    for item in manifest["files"]:
-        item["sha256"] = hashes.get(item["path"], item["sha256"])
-    manifest["calibration"]["sha256"] = common.sha256_hex(toml_bytes)
-    manifest_path.write_bytes(common.file_json(manifest | {"x_future": 1}))
+
+    def change(manifest: dict) -> None:
+        manifest["calibration"]["sha256"] = common.sha256_hex(toml_bytes)  # SFF-723
+        manifest["x_future"] = 1
+
+    capture_cases.replace_json(case, capture_cases.MANIFEST, change)
     return facts
 
 
@@ -99,8 +92,7 @@ def refused(item: dict) -> dict:
 def build(out: Path) -> None:
     # higher_minor: each version field is 2.1.0-alpha.1; the reader gives the result of G3 (SFF-709).
     facts = higher_minor(out / "higher_minor")
-    for scope in ("full", "player"):
-        (out / f"higher_minor.{scope}.json").write_bytes(common.canonical_json(fc.expected_result(facts, scope)))
+    capture_cases.write_scopes(out, "higher_minor", lambda scope: fc.expected_result(facts, scope))
 
     # unknown_major_sidecar: the sidecar of camera 1 has 3.0.0-alpha.1.
     case = out / "unknown_major_sidecar"
@@ -113,14 +105,14 @@ def build(out: Path) -> None:
     case = out / "unknown_major_folder_file"
     facts = capture_cases.finished_take(case, g01.TAKE, g01.cameras(), g01.audio())
     info = _replace_once(case / facts["info_path"], f'"format_version": "{common.FORMAT_VERSION}"'.encode(), f'"format_version": "{UNKNOWN_MAJOR}"'.encode())
-    manifest_path = case / capture_cases.MANIFEST
-    manifest = json.loads(manifest_path.read_bytes())
-    manifest["files"][0]["sha256"] = common.sha256_hex(info)
-    manifest_path.write_bytes(common.file_json(manifest))
-    for scope in ("full", "player"):
+    capture_cases.replace_file(case, facts["info_path"], info)
+
+    def unknown_major(scope: str) -> dict:
         result = capture_cases.expected_result(facts, scope)
         result["takes"][0]["folder_files"][0] |= {"state": "unsupported_version", "reason": None}  # SFF-886
-        (out / f"{case.name}.{scope}.json").write_bytes(common.canonical_json(result))
+        return result
+
+    capture_cases.write_scopes(out, case.name, unknown_major)
 
     # higher_minor_journal: G13 with a journal header of 2.1.0-alpha.1 and one good record of the type 200.
     g13.write_results(out, "higher_minor_journal", g13.write_case(out / "higher_minor_journal", HIGHER_MINOR, unknown_record=True))
@@ -129,9 +121,12 @@ def build(out: Path) -> None:
     # `prerelease` (SFF-891).
     with versions(RELEASED):
         facts = capture_cases.finished_take(out / "prerelease_0", g01.TAKE, g01.cameras(), g01.audio())
-    for scope in ("full", "player"):
+
+    def released(scope: str) -> dict:
         result = capture_cases.expected_result(facts, scope)
         (take,) = result["takes"]
         for item in take["files"] + take["folder_files"]:
             item["warnings"] = [code for code in item["warnings"] if code != "prerelease"]
-        (out / f"prerelease_0.{scope}.json").write_bytes(common.canonical_json(result))
+        return result
+
+    capture_cases.write_scopes(out, "prerelease_0", released)

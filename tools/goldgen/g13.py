@@ -14,18 +14,10 @@ import struct
 import zlib
 from pathlib import Path
 
-from goldgen import capture_cases, common, g03
+from goldgen import capture_cases, common, g01, g03
 from goldgen import folder_common as fc
 
-TAKE = {
-    "rec": "g13_synthetic_take",
-    "take_uuid": "00000000000040008000000000000013",
-    "take_start_host_ns": 1_000_000_000_000,
-    "take_start_utc_ns": 946_684_800_000_000_000,  # 2000-01-01T00:00:00Z
-    "utc_offset_min": 0,
-    "clock": "windows_qpc",
-    "clock_hz": 10_000_000,
-}
+TAKE = g01.TAKE | {"rec": "g13_synthetic_take", "take_uuid": "00000000000040008000000000000013"}
 FRAMES = 12
 LATTICES = [(33_483_200, 33_333_400_000), (33_133_500, 33_333_250_000)]  # the lattices of G1
 TRACKER = "keypoint_model:synthetic_pair"
@@ -200,19 +192,18 @@ def write_case(folder: Path, journal_version: str | None = None, unknown_record:
     info = fc.processing_info(d, (folder / parquet_path).read_bytes(), 0)
     (folder / info_path).write_bytes(info)
 
-    manifest_path = folder / capture_cases.MANIFEST
-    manifest = json.loads(manifest_path.read_bytes())
-    manifest["files"] += [
-        {"path": journal_path, "role": "realtime_journal", "owner": "freemocap", "sha256": None},  # SFF-723
-        {"path": parquet_path, "role": "tracking", "owner": "freemocap", "sha256": None},
-        {"path": info_path, "role": "processing_info", "owner": "freemocap", "sha256": common.sha256_hex(info)},
-    ]
-    manifest["files"].sort(key=lambda item: item["path"].encode())
-    # SFF-728: one run with the origin `realtime`, and its latest `recorded_at`.
-    manifest["summary"]["processing_runs"] = [{"run_id": 0, "origin": "realtime", "recorded_at": max(RECORDED_AT.values())}]
-    manifest_path.write_bytes(common.file_json(manifest))
+    def change(manifest: dict) -> None:
+        manifest["files"] += [
+            {"path": journal_path, "role": "realtime_journal", "owner": "freemocap", "sha256": None},  # SFF-723
+            {"path": parquet_path, "role": "tracking", "owner": "freemocap", "sha256": None},
+            {"path": info_path, "role": "processing_info", "owner": "freemocap", "sha256": common.sha256_hex(info)},
+        ]
+        manifest["files"].sort(key=lambda item: item["path"].encode())
+        # SFF-728: one run with the origin `realtime`, and its latest `recorded_at`.
+        manifest["summary"]["processing_runs"] = [{"run_id": 0, "origin": "realtime", "recorded_at": max(RECORDED_AT.values())}]
+        facts["folder_files"] = [(item["path"], item["role"]) for item in manifest["files"]]
 
-    facts["folder_files"] = [(item["path"], item["role"]) for item in manifest["files"]]
+    capture_cases.replace_json(folder, capture_cases.MANIFEST, change)
     return facts | {"journal": journal_path, "journal_counts": scan["counts"], "truth": {"journal": {"name": journal_path} | scan["truth"]}}
 
 
@@ -234,9 +225,7 @@ def expected_result(facts: dict, scope: str) -> dict:
 
 
 def write_results(out: Path, case: str, facts: dict) -> None:
-    for scope in ("full", "player"):
-        (out / f"{case}.{scope}.json").write_bytes(common.canonical_json(expected_result(facts, scope)))
-    (out / f"{case}.truth.json").write_bytes(common.canonical_json(facts["truth"]))
+    capture_cases.write_scopes(out, case, lambda scope: expected_result(facts, scope), facts["truth"])
 
 
 def build(out: Path) -> None:

@@ -17,15 +17,7 @@ from pathlib import Path
 
 from goldgen import capture_cases, g01
 
-TAKE = {
-    "rec": "g05_synthetic_take",
-    "take_uuid": "00000000000040008000000000000005",
-    "take_start_host_ns": 1_000_000_000_000,
-    "take_start_utc_ns": 946_684_800_000_000_000,  # 2000-01-01T00:00:00Z
-    "utc_offset_min": 0,
-    "clock": "windows_qpc",
-    "clock_hz": 10_000_000,
-}
+TAKE = g01.TAKE | {"rec": "g05_synthetic_take", "take_uuid": "00000000000040008000000000000005"}
 # The muxer gives a Cluster of 5 frames to its output when frame 5 of the next Cluster arrives. So 26
 # frames give the offsets of blocks 0 to 24. No file of the take holds more than 22 rows or 20 blocks.
 MUXED = 26

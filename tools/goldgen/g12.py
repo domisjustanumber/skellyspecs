@@ -16,18 +16,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from goldgen import capture_cases, common
+from goldgen import capture_cases, common, g01
 from goldgen import folder_common as fc
 
-TAKE = {
-    "rec": "g12_synthetic_take",
-    "take_uuid": "00000000000040008000000000000012",
-    "take_start_host_ns": 1_000_000_000_000,
-    "take_start_utc_ns": 946_684_800_000_000_000,  # 2000-01-01T00:00:00Z
-    "utc_offset_min": 0,
-    "clock": "windows_qpc",
-    "clock_hz": 10_000_000,
-}
+TAKE = g01.TAKE | {"rec": "g12_synthetic_take", "take_uuid": "00000000000040008000000000000012"}
 FRAMES = 12
 AUDIO_T0_NS, AUDIO_PERIOD_FS = 12_345_678, 20_833_333_333
 BLOCK_SAMPLES, BLOCKS = 4800, 4

@@ -105,9 +105,6 @@ def build(out: Path) -> None:
     for case, case_cameras in (("take", cameras()), ("confirmed_key", confirmed)):
         case_audio = audio()
         facts = capture_cases.finished_take(out / case, TAKE, case_cameras, case_audio)
-        for scope in ("full", "player"):
-            result = capture_cases.expected_result(facts, scope)
-            (out / f"{case}.{scope}.json").write_bytes(common.canonical_json(result))
         truth = {
             "audio": {"name": facts["files"][-1]["name"], "click_samples": case_audio["click_samples"]},
             "cameras": [
@@ -115,4 +112,4 @@ def build(out: Path) -> None:
                 for item, camera in zip(facts["files"], case_cameras)
             ],
         }
-        (out / f"{case}.truth.json").write_bytes(common.canonical_json(truth))
+        capture_cases.write_results(out, case, facts, truth=truth)

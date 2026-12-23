@@ -11,7 +11,6 @@ give.
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 from goldgen import capture_cases, common, g03, g13
@@ -73,10 +72,7 @@ def build(out: Path) -> None:
     )  # fmt: skip
     d = fc.descriptor(CALIBRATION["take_uuid"], CALIBRATION["rec"], run)
     facts = fc.add_processing(folder, facts, data, toml_facts, d, lambda path: fc.write_parquet(path, d, rows))
-    manifest_path = folder / capture_cases.MANIFEST
-    manifest = json.loads(manifest_path.read_bytes())
-    manifest["purpose"] = "calibration"
-    manifest_path.write_bytes(common.file_json(manifest))
+    capture_cases.replace_json(folder, capture_cases.MANIFEST, lambda manifest: manifest.update(purpose="calibration"))
     write_results(out, "calibration_take", facts)
 
     # The motion-capture take: freemocap copies the TOML into it and updates the manifest (SFF-811).
@@ -84,14 +80,15 @@ def build(out: Path) -> None:
     facts = capture_cases.finished_take(folder, MOCAP, take_cameras, None)
     toml_path = f"{MOCAP['rec']}_camera_calibration.toml"
     (folder / toml_path).write_bytes(data)
-    manifest_path = folder / capture_cases.MANIFEST
-    manifest = json.loads(manifest_path.read_bytes())
-    for camera in manifest["cameras"]:
-        camera["calibration_camera"] = camera["camera_label"]  # the key of its TOML table (SFF-806)
-    manifest["calibration"] = {"calibration_uuid": CALIBRATION_UUID, "file": toml_path, "sha256": common.sha256_hex(data)}
-    manifest["summary"]["calibration"] = toml_facts  # SFF-728
-    manifest_path.write_bytes(common.file_json(manifest))
-    write_results(out, "mocap_take", facts | {"folder_files": [(toml_path, "calibration"),(facts["info_path"], "capture_info")]})
+
+    def change(manifest: dict) -> None:
+        for camera in manifest["cameras"]:
+            camera["calibration_camera"] = camera["camera_label"]  # the key of its TOML table (SFF-806)
+        manifest["calibration"] = {"calibration_uuid": CALIBRATION_UUID, "file": toml_path, "sha256": common.sha256_hex(data)}
+        manifest["summary"]["calibration"] = toml_facts  # SFF-728
+
+    capture_cases.replace_json(folder, capture_cases.MANIFEST, change)
+    write_results(out, "mocap_take", facts | {"folder_files": [(toml_path, "calibration"), (facts["info_path"], "capture_info")]})
 
     # The library of SFF-812: the library copy, and `last_successful_camera_calibration.toml`.
     (out / "library").mkdir()
@@ -101,9 +98,12 @@ def build(out: Path) -> None:
 
 def write_results(out: Path, case: str, facts: dict) -> None:
     has_parquet = any(role == "tracking" for _, role in facts["folder_files"])
-    for scope in ("full", "player"):
+
+    def result_of(scope: str) -> dict:
         result = fc.expected_result(facts, scope)
         for link in result["takes"][0]["links"]:
             if link["check"] == "dimensions" and not has_parquet:
                 link["state"] = "not_checked"  # SFF-872: the part needs the Parquet
-        (out / f"{case}.{scope}.json").write_bytes(common.canonical_json(result))
+        return result
+
+    capture_cases.write_scopes(out, case, result_of)

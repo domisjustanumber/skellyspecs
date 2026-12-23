@@ -8,11 +8,10 @@ spec does not give.
 
 from __future__ import annotations
 
-import json
 import pickle
 from pathlib import Path
 
-from goldgen import capture_cases, common, g01
+from goldgen import capture_cases, g01
 
 TAKE = g01.TAKE | {"rec": "g16_synthetic_take", "take_uuid": "00000000000040008000000000000016"}
 PICKLE = "harmless_plain_dict.pkl"
@@ -40,13 +39,13 @@ def build(out: Path) -> None:
     (case / NPY).write_bytes(npy_object_array())
 
     # `finished_take` takes no other file, so the manifest gets the item of the NPY here (SFF-723).
-    manifest_path = case / "recording_manifest.json"
-    manifest = json.loads(manifest_path.read_bytes())
-    manifest["files"].append({"path": NPY, "role": "export", "owner": "freemocap", "sha256": None})
-    manifest["files"].sort(key=lambda item: item["path"].encode())
-    manifest_path.write_bytes(common.file_json(manifest))
+    def change(manifest: dict) -> None:
+        manifest["files"].append({"path": NPY, "role": "export", "owner": "freemocap", "sha256": None})
+        manifest["files"].sort(key=lambda item: item["path"].encode())
 
-    for scope in ("full", "player"):
+    capture_cases.replace_json(case, capture_cases.MANIFEST, change)
+
+    def result_of(scope: str) -> dict:
         result = capture_cases.expected_result(facts, scope)
         npy_item = (
             {"path": NPY, "role": "export", "state": "invalid", "reason": "code_in_file", "warnings": []}  # SFF-884
@@ -56,4 +55,6 @@ def build(out: Path) -> None:
         (take,) = result["takes"]
         take["folder_files"] = sorted([*take["folder_files"], npy_item], key=lambda item: item["path"].encode())
         result["other_files"] = [{"name": PICKLE, "state": "invalid", "reason": "code_in_file"}]  # SFF-884
-        (out / f"{case.name}.{scope}.json").write_bytes(common.canonical_json(result))
+        return result
+
+    capture_cases.write_scopes(out, case.name, result_of)

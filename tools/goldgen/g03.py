@@ -233,8 +233,6 @@ def write_case(folder: Path) -> tuple[dict, list[dict], list[dict]]:
 def build(out: Path) -> None:
     """Write the case `take` of G3 into `out`, with its two expected results and its truth file."""
     facts, cameras, values = write_case(out / "take")
-    for scope in ("full", "player"):
-        (out / f"take.{scope}.json").write_bytes(common.canonical_json(fc.expected_result(facts, scope)))
     truth = {  # the facts of G1, and the digest of the values of the Parquet (recording-files/golden/README.md), for SFT-747
         "audio": {"name": facts["files"][-1]["name"], "click_samples": g01.audio()["click_samples"]},
         "cameras": [
@@ -246,4 +244,4 @@ def build(out: Path) -> None:
             "values_sha256": fc.values_sha256(values),
         },
     }  # fmt: skip
-    (out / "take.truth.json").write_bytes(common.canonical_json(truth))
+    capture_cases.write_scopes(out, "take", lambda scope: fc.expected_result(facts, scope), truth)
