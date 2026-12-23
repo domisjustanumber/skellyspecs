@@ -66,11 +66,13 @@ This list is normative. The license of the text is Apache-2.0 ([LICENSE](../LICE
     `repair_take` and `release_check`;
   - the writer of annotated videos: `write_annotated_videos(folder, run_id)`. It writes the annotated
     video of each camera of a take folder with a manifest, for one run. It draws on each stored frame but the last one of each
-    camera, which the run did not process. An adapter with no such writer does not have the function,
-    and the test is skipped;
+    camera, which the run did not process;
   - for the v1 camera files (a draft for gate 1), the detail functions `legacy_media` and
     `legacy_frame_at`
     ([Legacy v1 camera files](#legacy-v1-camera-files-section-21-continued)).
+- A test is skipped when the Python adapter does not have a function, or when a function or a method of
+  `TakeWriter` raises `NotImplementedError` ([implementer guide](../implementer-guide.md#the-suites-and-their-adapter-functions),
+  [ADR-57Z4](../decisions/entries/57Z4-the-recording-suite-uses-the-shared-adapter.md)). A `TakeWriter` that does not have a method, or an argument of one, raises it.
 - The JavaScript adapter is a command that takes a folder and the switch `--records`. It writes the
   `player` result of SFF-892 as canonical JSON to standard output, and no other byte.
 - The writer of the adapter writes only what a capture or a conversion needs: the camera files, the

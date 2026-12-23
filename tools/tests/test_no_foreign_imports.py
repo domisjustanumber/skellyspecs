@@ -11,9 +11,10 @@ functions that make such a call:
 - `load_reference` and `_load_normalizer` load a reference module of this repository, or a file
   that the caller gives.
 - `tools/make_golden.py` imports the modules of `tools/goldgen/`.
-- `tools/conformance_suite.py` and the conformance tests of `recording-files/` import the adapter that the environment variable
-  `SKELLYSPECS_ADAPTER` names, and the other Parquet readers of the dependency group
-  `conformance`. An implementation runs these tests against its own adapter.
+- `tools/conformance_suite.py` imports the adapter that the environment variable `SKELLYSPECS_ADAPTER`
+  names. An implementation runs the suites against its own adapter.
+- A conformance test of `recording-files/` imports the other Parquet readers of the dependency group
+  `conformance`.
 
 `tools/reference_check.py` reads a reference module with `ast` only. It makes
 no such call. A new call needs a review, and then a new item in the list.
@@ -32,8 +33,7 @@ DYNAMIC = {
     ("tools/make_vectors.py", "load_reference"),
     ("tools/sidecar_sections.py", "_load_normalizer"),
     ("tools/make_golden.py", "<module>"),
-    ("tools/conformance_suite.py", "__init__"),
-    ("recording-files/tests/conformance/conftest.py", "__getattr__"),
+    ("tools/conformance_suite.py", "__getattr__"),
     ("recording-files/tests/conformance/test_s16_parquet.py", "test_sft_747_other_parquet_readers"),
 }
 

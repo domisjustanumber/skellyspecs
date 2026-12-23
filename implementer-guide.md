@@ -93,7 +93,8 @@ reason = "The package has no code for this section."
 ## The suites and their adapter functions
 
 A test is skipped when the adapter does not have a function, or when the function raises
-`NotImplementedError`. A refusal of the package is a `ValueError` with the rule ID in its message.
+`NotImplementedError`. This is the rule for a method of `TakeWriter` of `recording-files` too: the class has
+the method, and the method raises `NotImplementedError`. A refusal of the package is a `ValueError` with the rule ID in its message.
 
 | Suite | Adapter functions | The repository also needs |
 |---|---|---|

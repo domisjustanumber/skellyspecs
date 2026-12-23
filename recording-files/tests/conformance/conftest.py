@@ -2,13 +2,12 @@
 
 The tests reach an implementation only through its test adapter. `SKELLYSPECS_ADAPTER` names
 the importable module of the Python adapter, and `SKELLYSPECS_JS_ADAPTER` the folder of the
-JavaScript adapter (decision K4Y1). This module imports no adapter at module level, so
-pytest can collect the tests with no adapter. A test that needs an adapter then fails with one line.
+JavaScript adapter (decision K4Y1). The Python adapter is the shared `Adapter` of
+`tools/conformance_suite.py`: a part that it does not have skips the test (decision 57Z4).
 """
 
 from __future__ import annotations
 
-import importlib
 import os
 import re
 import shutil
@@ -16,26 +15,14 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from conformance_suite import Adapter
 
 ROOT = Path(__file__).resolve().parents[2]
-ADAPTER = "SKELLYSPECS_ADAPTER"
 JS_ADAPTER = "SKELLYSPECS_JS_ADAPTER"
-NO_ADAPTER = (
-    f"no test adapter is configured: set {ADAPTER} to the importable module of the test adapter of an "
-    "implementation (recording-files/conformance.md, 'The test adapter')"
-)
 NO_JS_ADAPTER = (
     f"no JavaScript test adapter is configured: set {JS_ADAPTER} to the folder that holds "
     "`bin/read-folder.mjs` (recording-files/conformance.md, 'The test adapter')"
 )
-
-
-def adapter_name() -> str:
-    """The module name of the Python adapter. A test with no adapter fails with one line."""
-    name = os.environ.get(ADAPTER, "")
-    if not name:
-        pytest.fail(NO_ADAPTER, pytrace=False)
-    return name
 
 
 def js_command(folder: Path, records: bool = False) -> list[str]:
@@ -49,27 +36,25 @@ def js_command(folder: Path, records: bool = False) -> list[str]:
     return [node, str(script), str(folder), *(["--records"] if records else [])]
 
 
-class _Lazy:
-    """The Python adapter, imported at the first use of an attribute.
-
-    So a test with no implementation fails in its body, with one line, and not with a fixture error.
-    A test that first asks for a golden folder that is not built is skipped before that.
-    """
-
-    def __getattr__(self, name):
-        return getattr(importlib.import_module(adapter_name()), name)
-
-
 @pytest.fixture
 def reader():
     """The reader of the Python adapter: `read_folder`, `canonical_json` and the detail functions."""
-    return _Lazy()
+    return Adapter()
 
 
 @pytest.fixture
 def writer():
     """The writer of the Python adapter: `TakeWriter`, `repair_take` and `release_check`."""
-    return _Lazy()
+    return Adapter()
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_call(item):
+    """Skip a test when a method of `TakeWriter` raises `NotImplementedError`. `Adapter` does this for a function."""
+    try:
+        return (yield)
+    except NotImplementedError as error:
+        pytest.skip(f"the adapter: {error or 'not implemented'}")
 
 
 @pytest.fixture

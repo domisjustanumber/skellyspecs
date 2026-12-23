@@ -1,7 +1,8 @@
-"""The test adapter seam of recording-files/tests/conformance/conftest.py (decision YBT1; its form: decision K4Y1).
+"""The test adapter seam of recording-files/tests/conformance/conftest.py (decisions YBT1, K4Y1 and 57Z4).
 
 The fixtures `reader` and `writer` give the module that `SKELLYSPECS_ADAPTER` names. With no
-adapter, a test that calls one fails with one line. The check runs pytest on a copy of the conftest.
+adapter, a test that calls one fails with one line. A part that the adapter does not have skips the
+test. The check runs pytest on a copy of the conftest.
 """
 
 from __future__ import annotations
@@ -17,14 +18,38 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFTEST = ROOT / "recording-files" / "tests" / "conformance" / "conftest.py"
-STUB = "def read_folder(path, records=False, scope='full'):\n    return 'stub result'\n\n\nTakeWriter = 'stub writer'\n"
+STUB = """
+def read_folder(path, records=False, scope='full'):
+    return path, records, scope
+
+
+class TakeWriter:
+    def __init__(self, folder, *, mode='capture'):
+        if mode != 'capture':
+            raise NotImplementedError('no conversion')
+
+    def write_audio(self):
+        raise NotImplementedError('no audio')
+"""
 TESTS = """
+import pytest
+
+
 def test_sft_701_reader(reader):
-    assert reader.read_folder('take') == 'stub result'
+    assert reader.read_folder('take', scope='player') == ('take', False, 'player')
 
 
-def test_sft_702_writer(writer):
-    assert writer.TakeWriter == 'stub writer'
+def test_sft_702_no_function(reader):
+    reader.audio_details('take')
+
+
+def test_sft_703_not_implemented(writer):
+    with pytest.raises(ValueError):
+        writer.TakeWriter('take', mode='conversion')
+
+
+def test_sft_704_method_not_implemented(writer):
+    writer.TakeWriter('take').write_audio()
 """
 
 
@@ -35,23 +60,24 @@ def run_pytest(tmp_path: Path, adapter: str | None) -> subprocess.CompletedProce
     (suite / "test_stub.py").write_text(TESTS, encoding="utf-8")
     (tmp_path / "stub_adapter.py").write_text(STUB, encoding="utf-8")
     env = {key: value for key, value in os.environ.items() if not key.startswith("SKELLYSPECS_")}
-    env["PYTHONPATH"] = str(tmp_path)
+    env["PYTHONPATH"] = os.pathsep.join([str(tmp_path), str(ROOT / "tools")])
     if adapter is not None:
         env["SKELLYSPECS_ADAPTER"] = adapter
-    command = [sys.executable, "-m", "pytest", str(suite), "-q", "-rN", "-p", "no:cacheprovider", "--rootdir", str(suite)]
+    command = [sys.executable, "-m", "pytest", str(suite), "-q", "-rs", "-p", "no:cacheprovider", "--rootdir", str(suite)]
     return subprocess.run(command, capture_output=True, text=True, env=env, cwd=tmp_path)  # noqa: S603
 
 
-def test_the_fixtures_give_the_configured_adapter(tmp_path):
+def test_a_part_that_the_adapter_does_not_have_skips_the_test(tmp_path):
     done = run_pytest(tmp_path, "stub_adapter")
-    assert done.returncode == 0, done.stdout + done.stderr
-    assert "2 passed" in done.stdout
+    assert "1 passed, 3 skipped" in done.stdout, done.stdout + done.stderr
+    for reason in ("stub_adapter has no audio_details", "no conversion", "no audio"):
+        assert reason in done.stdout, reason
 
 
 def test_no_adapter_fails_with_one_line(tmp_path):
     done = run_pytest(tmp_path, None)
-    assert "2 failed" in done.stdout, done.stdout + done.stderr
-    assert done.stdout.count("no test adapter is configured: set SKELLYSPECS_ADAPTER") == 2
+    assert "4 failed" in done.stdout, done.stdout + done.stderr
+    assert done.stdout.count("no adapter: set SKELLYSPECS_ADAPTER") == 4
 
 
 def test_the_javascript_command_comes_from_the_adapter_folder(tmp_path, monkeypatch):

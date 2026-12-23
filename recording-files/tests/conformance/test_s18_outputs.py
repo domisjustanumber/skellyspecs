@@ -37,8 +37,6 @@ def test_sft_742_golden_part(writer, golden, tmp_path, golden_case, run_id):
 
     The writer draws on each frame but the last one of each camera, which the run did not process.
     """
-    if not hasattr(writer, "write_annotated_videos"):
-        pytest.skip("the adapter has no write_annotated_videos")
     folder = tmp_path / "take"
     shutil.copytree(golden(golden_case), folder)
     before = capture.snapshot(folder)

@@ -15,28 +15,25 @@ import pytest
 
 
 class Adapter:
-    """The adapter module. A function that it does not have skips the test."""
-
-    def __init__(self, name: str) -> None:
-        self._name, self._module = name, importlib.import_module(name)
+    """The adapter module, imported at the first use. A function that it does not have skips the test."""
 
     def __getattr__(self, name: str) -> Any:
-        function = getattr(self._module, name, None)
+        module = os.environ.get("SKELLYSPECS_ADAPTER")
+        if not module:
+            pytest.fail("no adapter: set SKELLYSPECS_ADAPTER to its importable module (implementer-guide.md)", pytrace=False)
+        function = getattr(importlib.import_module(module), name, None)
         if function is None:
-            pytest.skip(f"{self._name} has no {name}")
+            pytest.skip(f"{module} has no {name}")
 
-        def call(*args: Any) -> Any:
+        def call(*args: Any, **options: Any) -> Any:
             try:
-                return function(*args)
+                return function(*args, **options)
             except NotImplementedError as error:
-                pytest.skip(f"{self._name}.{name}: {error or 'not implemented'}")
+                pytest.skip(f"{module}.{name}: {error or 'not implemented'}")
 
         return call
 
 
 @pytest.fixture(scope="session")
 def adapter() -> Adapter:
-    name = os.environ.get("SKELLYSPECS_ADAPTER")
-    if not name:
-        pytest.fail("no adapter: set SKELLYSPECS_ADAPTER to its importable module (implementer-guide.md)", pytrace=False)
-    return Adapter(name)
+    return Adapter()
