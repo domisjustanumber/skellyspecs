@@ -28,6 +28,7 @@ import pytest
 
 MEDIA = "synchronized_videos"
 LOCK = ".processing.lock"
+RECORDING_LOCK = ".recording.lock"  # SFF-909
 MANIFEST = "recording_manifest.json"
 WRITER = "skellycam 2.0.0"
 # SFF-710: the format version of the current draft. A released writer of 2.0.0 writes `RELEASED`.
@@ -944,7 +945,7 @@ def check_names_and_layout(folder: Path, label_length: int | None = 6) -> None:
     rec = load_json(folder / MANIFEST)["recording_name"]
     check_rec(rec)
     root_names = {
-        MANIFEST, LOCK, f"{rec}_info.json", f"{rec}_recording_info.json", f"{rec}_camera_calibration.toml",
+        MANIFEST, LOCK, RECORDING_LOCK, f"{rec}_info.json", f"{rec}_recording_info.json", f"{rec}_camera_calibration.toml",
         f"{rec}_data.parquet", f"{rec}_realtime_journal.bin", f"{rec}.blend",
     }  # fmt: skip
     for path in folder.iterdir():
@@ -1074,7 +1075,7 @@ def check_camera_file(mkv_path: Path) -> Mkv:
 def check_no_overlay_file(folder: Path) -> None:
     """SFT-711: the take folder of a capture holds only the files that the capture writer writes."""
     rec = load_json(folder / MANIFEST)["recording_name"]
-    allowed = {MANIFEST, LOCK, f"{rec}_info.json", MEDIA}
+    allowed = {MANIFEST, LOCK, RECORDING_LOCK, f"{rec}_info.json", MEDIA}
     assert {path.name for path in folder.iterdir()} <= allowed
     assert all(path.suffix in (".mkv", ".csv", ".m4a") for path in (folder / MEDIA).iterdir())
 
@@ -1398,7 +1399,7 @@ def check_killed_folder(folder: Path) -> None:
     """SFT-730: after a kill, each whole file is complete or absent, with at most a `.tmp`, and each live file is a valid prefix."""
     for path in folder.iterdir():
         name = path.name.removesuffix(".tmp")
-        assert name in (MANIFEST, LOCK, MEDIA) or name.endswith("_info.json"), f"{path.name} is a file of a capture"
+        assert name in (MANIFEST, LOCK, RECORDING_LOCK, MEDIA) or name.endswith("_info.json"), f"{path.name} is a file of a capture"
         if path.name == MANIFEST:
             manifest = load_json(path)
             check_manifest_members(manifest)
@@ -1406,6 +1407,7 @@ def check_killed_folder(folder: Path) -> None:
         elif path.name.endswith("_info.json"):
             check_capture_info_members(load_json(path))
     assert (folder / LOCK).stat().st_size == 0, "the lock file is empty (SFF-789)"
+    assert (folder / RECORDING_LOCK).stat().st_size == 0, "the lock file is empty (SFF-909)"
     for path in (folder / MEDIA).iterdir() if (folder / MEDIA).is_dir() else []:
         data = path.read_bytes()
         if path.suffix == ".csv":

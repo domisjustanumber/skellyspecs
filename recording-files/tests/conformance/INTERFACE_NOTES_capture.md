@@ -116,6 +116,11 @@ A write of a whole file with any other event (for example `write` of the manifes
 - SFT-730 `lock_form` takes the lock of SFF-789 on `.processing.lock` in the test process, then
   calls `close` in a thread. The writer can wait for the lock or raise. The test accepts both, and
   checks only that the manifest does not change while the test holds the lock.
+- SFT-782 calls `repair_take` on the folder of a take that a `TakeWriter` of the test process
+  records. It also makes a `TakeWriter` for a folder that holds only `.recording.lock`, while the test
+  holds the exclusive lock of that file. Each call must raise an `OSError` (a `TimeoutError` is one) or
+  a `ValueError`. The writer can wait before it raises. The exception classes are assumed by the tests,
+  not decided.
 - SFT-717 accepts a `computed` key that is the hash of any of the forms 1, 2 and 3 of SFF-752 that
   the `device` values of the capture info JSON can build. The file records no reason when a writer
   does not use a serial

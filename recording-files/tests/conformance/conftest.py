@@ -137,7 +137,7 @@ STAGES = {
     "748": "2", "749": "2", "750": "2", "751": "3", "752": "2", "753": "2", "754": "2", "755": "2",
     "756": "2", "757": "2", "758": "2", "759": "2", "760": "1b", "761": "2", "762": "2", "763": "2",
     "764": "1a", "765": "1a", "766": "2", "767": "1a", "768": "2", "769": "2", "770": "2", "771": "1a",
-    "772": "1a", "773": "1a", "774": "3", "780": "1a", "781": "1a",
+    "772": "1a", "773": "1a", "774": "3", "780": "1a", "781": "1a", "782": "2",
 }  # fmt: skip
 
 # The parts of a test that have an earlier stage. A part is the function name after `test_sft_<NNN>_`,
@@ -185,6 +185,7 @@ PARTS = {
             "folder_file_alone[*-player]", "folder_file_alone[*-js]", "committed_results",
         ]
     },
+    "782": {"1a": ["lock_form", "writer_and_repair", "reader"]},
 }  # fmt: skip
 
 # In these tests, each other case that reads one golden case with a reader has the stage of that case in

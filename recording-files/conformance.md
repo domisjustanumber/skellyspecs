@@ -233,6 +233,7 @@ This list is normative. The license of the text is Apache-2.0 ([LICENSE](../LICE
 | SFT-774 | 3 | |
 | SFT-780 | 1a | |
 | SFT-781 | 1a | |
+| SFT-782 | 2 | 1a: `lock_form`, `writer_and_repair`, `reader` |
 
 The second table gives the stage of the committed `full` result and of the committed `player`
 result of each golden case. "each" is each case of the folder. "each other
@@ -1708,3 +1709,19 @@ Input: four copies of G1, changed at test time, with a correct CRC in each chang
 camera 0 with a `sample_ns` has bit 5; bit 6; both bits; bit 5 and bit 6 in turn.
 Pass: each file has the state and the warnings that it has in G1. The rule for a difference between two
 times is for the tests of each program that uses such a difference (external: skellycam, freemocap).
+
+**SFT-782** Writer and reader: the lock of the recording
+Checks: SFF-793, SFF-909
+Input: an empty file that two child processes lock with the shared lock of SFF-909 for the OS; a
+skellycam run; a copy of G1 with an empty `.recording.lock`, changed at test time; a folder that holds
+only `.recording.lock` and `.processing.lock`.
+Pass: the test cannot take the exclusive lock while one or two child processes hold the shared lock.
+After the test kills the two child processes, it can. While the test holds the exclusive lock, it cannot
+take the shared lock. This part needs no test adapter. It runs on the OS of the test.
+During the skellycam run, the test cannot take the exclusive lock, and a repair of the take folder is
+refused and changes no file. After the end of the take, the test can take the exclusive lock. While the
+test holds the exclusive lock on a new take folder, the writer refuses to start and writes no file.
+While another process records the take, a program does not ask the question of SFF-793 (external:
+user). The process that writes the journal holds the shared lock (external: freemocap). The reader
+gives the copy of G1 the committed result, in Python and JS. The folder with only the two lock files
+is `empty`.

@@ -20,6 +20,11 @@ the result.
 - **freemocap and the rows with no time.** A `missing` row with no `arrival_ns` has no player time
   (SFF-781), so its frame has no strict player time. SFF-828 has a provisional rule for such a frame
   ([ADR-76NN](entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 8). The fold (SFF-844) gives no value for it. It waits for the freemocap port.
+- **The tests of the review of 2026-12-23 wait for gate 2.** The user approved the changes of the
+  review, and has not seen these tests: SFT-782
+  ([ADR-WD0P](entries/WD0P-a-lock-that-shows-that-a-take-is-recorded.md)).
+- **The lock of the recording (SFF-909).** skellycam and freemocap do not take it yet. `flock` on Linux
+  and macOS did not run ([ADR-WD0P](entries/WD0P-a-lock-that-shows-that-a-take-is-recorded.md)).
 - **The full repair (stage 2).** A new test and a golden case for the repair of a take that holds a
   calibration TOML or a Parquet. The manifest summary of the repair takes values from them
   (SFF-728). The user reviews them at the gate 2 review of stage 2

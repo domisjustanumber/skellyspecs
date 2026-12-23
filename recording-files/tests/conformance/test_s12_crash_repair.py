@@ -1,4 +1,4 @@
-"""Conformance tests SFT-730 to SFT-734: writing, crashed files and repair (SPEC.md section 12).
+"""Conformance tests SFT-730 to SFT-734 and SFT-782: writing, crashed files and repair (SPEC.md section 12).
 
 The Pass text of each test is in recording-files/conformance.md. A test gets the reader or the writer from a
 fixture, so it fails with one line until the implementation exists (decision G21H).
@@ -10,6 +10,7 @@ import os
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -77,34 +78,48 @@ def test_sft_730_whole_files_and_live_files(writer, tmp_path):
             for pipe in (process.stdin, process.stdout, process.stderr):
                 pipe.close()
         c.check_killed_folder(killed)
-        # After a kill, the lock file that no process holds does not stop the next writer.
+        # After a kill, the lock files that no process holds do not stop the next writer.
         assert (killed / c.LOCK).is_file()
+        _hold_lock(killed / c.RECORDING_LOCK, wait=10.0)()
         writer.repair_take(killed, writer=REPAIR_WRITER)
         assert c.load_json(killed / c.MANIFEST)["state"] == "finished", f"kill point {point}"
 
 
-def _hold_lock(path: Path):
-    """Take the lock of SFF-789 for this OS on `path` (ADR-6AT7 item 7). Return a function that releases it."""
-    handle = open(path, "r+b")  # noqa: SIM115
-    if sys.platform == "win32":
+def _hold_lock(path: Path, shared: bool = False, wait: float = 0.0):
+    """Take the lock of SFF-789 (exclusive) or the shared lock of SFF-909 for this OS on `path`.
+
+    Return a function that releases it. Raise OSError when another handle holds the lock for `wait` seconds.
+    """
+    end = time.monotonic() + wait
+    while True:
+        handle = open(path, "r+b")  # noqa: SIM115
+        try:
+            _lock(handle, shared)
+            return handle.close  # a close of the only handle releases the lock
+        except OSError:
+            handle.close()
+            if time.monotonic() >= end:
+                raise
+            time.sleep(0.05)
+
+
+def _lock(handle, shared: bool) -> None:
+    if sys.platform != "win32":
+        import fcntl
+
+        fcntl.flock(handle, (fcntl.LOCK_SH if shared else fcntl.LOCK_EX) | fcntl.LOCK_NB)
+    elif not shared:
         import msvcrt
 
         msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)  # `LockFile` of byte 0, for 1 byte
-
-        def release() -> None:
-            handle.seek(0)
-            msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
-            handle.close()
     else:
-        import fcntl
+        import ctypes
+        import msvcrt
 
-        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-
-        def release() -> None:
-            fcntl.flock(handle, fcntl.LOCK_UN)
-            handle.close()
-
-    return release
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        fail_immediately, overlapped = 1, (ctypes.c_uint64 * 4)()  # an OVERLAPPED of zeros: offset 0
+        if not kernel32.LockFileEx(ctypes.c_void_p(msvcrt.get_osfhandle(handle.fileno())), fail_immediately, 0, 1, 0, overlapped):
+            raise ctypes.WinError(ctypes.get_last_error())
 
 
 def test_sft_730_lock_form(writer, tmp_path):
@@ -378,3 +393,84 @@ def test_sft_734_reader_changes_nothing(reader, variant, case):
     for scope in ("full", "player"):
         c.read_bytes(reader, folder, scope=scope)
     assert c.snapshot(folder) == before
+
+
+# A child process of SFT-782: a writer process that holds the shared lock until the test kills it.
+LOCK_CHILD = """
+import sys, time
+sys.path.insert(0, sys.argv[2])
+import test_s12_crash_repair as t
+release = t._hold_lock(t.Path(sys.argv[1]), shared=True)
+print("held", flush=True)
+time.sleep(600)
+"""
+
+
+def test_sft_782_lock_form(tmp_path):
+    """SFT-782, the form of the lock on this OS. It needs no test adapter. Checks: SFF-909."""
+    path = tmp_path / c.RECORDING_LOCK
+    path.touch()
+    command = [sys.executable, "-c", LOCK_CHILD, str(path), str(HERE)]
+    children = [subprocess.Popen(command, stdout=subprocess.PIPE) for _ in range(2)]  # noqa: S603
+    try:
+        assert [child.stdout.readline().strip() for child in children] == [b"held", b"held"], "two processes hold the shared lock"
+        for child in children:
+            with pytest.raises(OSError):
+                _hold_lock(path)
+            child.kill()
+            child.wait()
+        release = _hold_lock(path, wait=10.0)  # the OS releases the lock of a killed process
+        with pytest.raises(OSError):
+            _hold_lock(path, shared=True)
+        release()
+        _hold_lock(path, shared=True)()
+    finally:
+        for child in children:
+            child.kill()
+            child.wait()
+            child.stdout.close()
+
+
+def test_sft_782_writer_and_repair(writer, tmp_path):
+    """SFT-782 Writer: a recording and a repair exclude each other. Checks: SFF-793, SFF-909."""
+    folder = tmp_path / "take"
+    take = writer.TakeWriter(folder, "synthetic_take", [c.camera(0)], None, writer=c.WRITER)
+    lock = folder / c.RECORDING_LOCK
+    assert lock.stat().st_size == 0
+    take.write_frame(0, c.jpeg(0), take.take_start_host_ns + 33_333_333, source_frame_number=0)
+    with pytest.raises(OSError):
+        _hold_lock(lock)
+    before = (folder / c.MANIFEST).read_bytes()
+    with pytest.raises((OSError, ValueError)):
+        writer.repair_take(folder, writer=REPAIR_WRITER)
+    assert (folder / c.MANIFEST).read_bytes() == before, "the refused repair changes nothing"
+    take.write_frame(0, c.jpeg(1), take.take_start_host_ns + 66_666_666, source_frame_number=1)
+    take.close()
+    (sidecar,) = c.sidecars_by_position(folder)
+    assert sidecar.finished and not sidecar.repaired and len(sidecar.rows) == 2
+    _hold_lock(lock)()
+
+    held = tmp_path / "held"
+    held.mkdir()
+    (held / c.RECORDING_LOCK).touch()
+    release = _hold_lock(held / c.RECORDING_LOCK)
+    try:
+        with pytest.raises((OSError, ValueError)):
+            writer.TakeWriter(held, "synthetic_take", [c.camera(0)], None, writer=c.WRITER)
+        assert [path.name for path in held.iterdir()] == [c.RECORDING_LOCK], "the writer that refuses to start writes nothing"
+    finally:
+        release()
+
+
+@pytest.mark.parametrize("impl", c.IMPLS)
+def test_sft_782_reader(reader, js_reader, variant, expected, tmp_path, impl):
+    """SFT-782 Reader: the reader ignores the lock files. Checks: SFF-909."""
+    folder = variant("G01")
+    (folder / c.RECORDING_LOCK).touch()
+    assert c.result_bytes(impl, reader, js_reader, folder) == expected("G01", "take", c.scope_of(impl))
+    only_locks = tmp_path / "only_locks"
+    only_locks.mkdir()
+    for name in (c.RECORDING_LOCK, c.LOCK):
+        (only_locks / name).touch()
+    result = c.json.loads(c.result_bytes(impl, reader, js_reader, only_locks))
+    assert (result["folder_state"], result["other_files"]) == ("empty", [])

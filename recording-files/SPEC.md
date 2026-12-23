@@ -700,6 +700,7 @@ A take folder has this layout ([ADR-5XNA](decisions/entries/5XNA-folder-layout-n
   <rec>_realtime_journal.bin            section 17 (while it exists)
   <rec>.blend                           section 18
   .processing.lock                      section 12 (the lock file, SFF-789)
+  .recording.lock                       section 12 (the lock of the recording, SFF-909)
   synchronized_videos/
     <rec>.<label>.mkv                   section 6, one for each camera
     <rec>.<label>.csv                   section 8
@@ -1527,6 +1528,8 @@ is left over in a take whose manifest already has `state` `finished`. It folds t
 when the user agrees
 ([ADR-1HH0](decisions/entries/1HH0-lock-startup-repair-and-reader-model-check.md),
 [ADR-JB3A](decisions/entries/JB3A-repair-state-question-and-skellycam-lock.md)).
+A program asks the question, and repairs, only when it can take the exclusive lock of SFF-909. It
+holds that lock during the repair ([ADR-WD0P](decisions/entries/WD0P-a-lock-that-shows-that-a-take-is-recorded.md)).
 A repair does each step for the whole take before the next step: (1) it cuts each media file;
 (2) it cuts each sidecar; (3) it appends the footer lines of SFF-795: first the fit lines to each
 sidecar, then the `# repair` line to each sidecar, then the `# end` line to each sidecar; (4) it
@@ -2755,7 +2758,7 @@ code that this spec names, and no other
 
 **SFF-888** (reader) `folder_state` is `ok` when the folder has one or more takes,
 `unreadable` when it has no take but one or more files of this format, `legacy` by SFF-875, and
-`empty` when it has no regular file. A folder that holds only a TOML, a Parquet or a journal of
+`empty` when it has no regular file other than the two lock files (SFF-909). A folder that holds only a TOML, a Parquet or a journal of
 this format is `unreadable` in the two scopes (SFF-892, [ADR-XR63](decisions/entries/XR63-reader-rules-of-the-golden-review.md) item 10).
 
 **SFF-889** (reader) A file of this format (SFF-875) whose `take_uuid` a reader can read is in
@@ -3086,6 +3089,41 @@ kind. A reader does not refuse a file, and gives no warning, because of these bi
 difference between two values of `sample_ns` as the time between two frames only when the two values
 have the same known kind
 ([ADR-8G5Y](decisions/entries/8G5Y-the-kind-of-the-sample-time-in-the-row-flags.md) item 2).
+
+### Section 12, continued: the lock of the recording
+
+This requirement belongs to section 12. It has the next free ID.
+
+**SFF-909** (writer, reader) `.recording.lock` is an empty file at the root of the take folder. The
+lock is the file lock of the operating system on that file, not the existence of the file. It shows
+that a program records the take. `.processing.lock` (SFF-789) does not show that: a writer holds it
+only for each whole-file write.
+
+- Each process that writes a file of the take while the take is recorded holds a **shared** lock on
+  the file from before its first write to after its last write. This includes a process of a
+  conversion writer and the process that writes the journal.
+- The process that starts the take makes the file and takes its shared lock before it writes another
+  file of the take. No other writer process opens a file of the take before that. The process holds
+  its lock until its last write, which is the manifest with `state` `finished` (SFF-724). So a
+  process holds the lock at each moment of the recording.
+- A repair (SFF-793) holds the **exclusive** lock. A program asks the question of SFF-793 only when it
+  can take the exclusive lock. It holds the lock from before the first change to after the last
+  change of the repair. The completion of SFF-894 is a part of the recording: the program that records
+  the take does it with its shared lock.
+- A process that cannot take the shared lock writes no file of the take: a repair is at work.
+- When the file does not exist, no program records the take. This is the case for each take from
+  before this rule. A program makes the file only after the user agrees to the repair.
+- The operating system releases the lock of a process that ends or is killed. So no rule for a stale
+  lock is necessary. No program deletes the file.
+- A reader ignores the file, and it ignores `.processing.lock`. Neither file is in a list of the reader
+  result, has a warning, or is an item of the manifest. A folder with no other regular file than these
+  two is `empty` (SFF-888).
+
+On Windows, the lock is on byte 0, for 1 byte. A writer uses `LockFileEx` with no
+`LOCKFILE_EXCLUSIVE_LOCK`. A repair uses an exclusive lock in the form of SFF-789. Python
+`msvcrt.locking` takes only an exclusive lock. On Linux and macOS, the lock is `flock` on the whole
+file: `LOCK_SH` for a writer and `LOCK_EX` for a repair
+([ADR-WD0P](decisions/entries/WD0P-a-lock-that-shows-that-a-take-is-recorded.md)).
 
 ## Appendix A. Golden folders
 
