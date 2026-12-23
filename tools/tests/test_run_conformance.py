@@ -14,6 +14,7 @@ import format_declarations as fd
 import run_conformance as rc
 
 TEMPLATES = rc.SPECS / "certify-reports" / "common-templates.toml"
+NO_REPORT = '[[result]]\ntest = "test_module_reports"\noutcome = "skip"\nreason = "The fake adapter gives none."\n'
 FAILING = '[[result]]\ntest = "test_template*"\noutcome = "fail"\nreason = "a gap"\n'
 
 
@@ -35,14 +36,14 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         "def certify_reason_codes():\n    return ['a-code-with-no-entry']\n",
         encoding="utf-8",
     )
-    (root / "expected.toml").write_text(FAILING, encoding="utf-8")
+    (root / "expected.toml").write_text(NO_REPORT + FAILING, encoding="utf-8")
     shutil.copy(rc.LAUNCHER, root / "test_skellyspecs.py")
     return root
 
 
 def test_a_listed_failure_passes_and_an_unlisted_one_does_not(project: Path) -> None:
     assert rc.run(project, "certify") == []
-    (project / "expected.toml").write_text("", encoding="utf-8")
+    (project / "expected.toml").write_text(NO_REPORT, encoding="utf-8")
     assert rc.run(project, "certify")[0] == "test_template_file: fail, expected pass (no row)"
 
 
@@ -110,6 +111,7 @@ def test_a_suite_runs_from_its_own_pin(project: Path, tmp_path: Path) -> None:
     suite.mkdir(parents=True)
     (trees / old / "pyproject.toml").write_text("[tool.pytest.ini_options]\n", encoding="utf-8")
     (suite / "test_old.py").write_text("def test_template_of_the_old_commit():\n    assert False\n", encoding="utf-8")
+    (project / "expected.toml").write_text(FAILING, encoding="utf-8")
     assert rc.run(project, "certify", trees) == []
     (project / "pyproject.toml").write_text(text, encoding="utf-8")
     with pytest.raises(ValueError, match="at the pin"):

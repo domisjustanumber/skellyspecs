@@ -64,6 +64,10 @@ This list is normative. The license of the text is Apache-2.0 ([LICENSE](../LICE
     gives the stored bytes and the timing, and a test decodes with PyAV;
   - the writer: `TakeWriter` (with `write_frame`, `write_audio`, `add_warning` and `close`),
     `repair_take` and `release_check`;
+  - the writer of annotated videos: `write_annotated_videos(folder, run_id)`. It writes the annotated
+    video of each camera of a take folder with a manifest, for one run. It draws on each stored frame but the last one of each
+    camera, which the run did not process. An adapter with no such writer does not have the function,
+    and the test is skipped;
   - for the v1 camera files (a draft for gate 1), the detail functions `legacy_media` and
     `legacy_frame_at`
     ([Legacy v1 camera files](#legacy-v1-camera-files-section-21-continued)).
@@ -1094,6 +1098,8 @@ the written files and of `<rec>.blend1` do not wait.
 
 **SFT-742** (external: freemocap) Writer: annotated videos
 Checks: SFF-850, SFF-851, SFF-852, SFF-853, SFF-896, SFF-897
+Golden part: `write_annotated_videos` of the test adapter on G1 and G18. It has no sentence about the
+2D points and none about the reader result.
 Input: freemocap processing of G3 and G4, for run 0 and run 1.
 Pass: for each run, each camera has its annotated video and its sidecar at the paths of section
 18.2. The video has the track and block form of SFF-850, one block for each block of the camera file,

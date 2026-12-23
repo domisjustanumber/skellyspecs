@@ -99,7 +99,7 @@ A test is skipped when the adapter does not have a function, or when the functio
 |---|---|---|
 | `model-sidecars/tests/conformance` | `run_case(section, case)`, `failed_rules(sidecar, path)`, `resolve_sidecar(path, root)`, `load_sidecar(path, root)`, `landmark_schema_folder()` | `numpy`, `pyyaml` |
 | `tracker-pipelines/tests/conformance` | `run_case(section, case)`, `pipeline_config_schema()`, `pipeline_schema_file()`, `pipeline_versions()` | `numpy`, `pyyaml` |
-| `certify-reports/tests/conformance` | `certify_templates()`, `certify_reason_codes()` | nothing |
+| `certify-reports/tests/conformance` | `certify_templates()`, `certify_reason_codes()`, `certify_reports()` | nothing |
 | `recording-files/tests/conformance` | [The test adapter](recording-files/conformance.md#the-test-adapter) | PyAV, `numpy`, `pyarrow` |
 
 - `case` of `run_case` has the keys `id`, `function`, `params` and `input` of the vector file. The
@@ -108,6 +108,12 @@ A test is skipped when the adapter does not have a function, or when the functio
 - `failed_rules` returns the ID of each rule that the sidecar breaks. `path` is the path under the
   sidecar root, or `None`.
 - Each folder and each file is a `pathlib.Path`.
+- `certify_reports` returns module reports, each as the `dict` that `certify()` of the package gives.
+  Make them with the real report code of the package on stand-ins of the hardware, and give at least one
+  run with a check that passed and one run with a check that failed with facts.
+  [`tools/check_certify_report.py`](tools/check_certify_report.py) lists the rules that the suite checks.
+- `certify_reason_codes` returns each reason code and each notice code that the package can write. The
+  common codes are not necessary.
 
 Each suite needs `pytest`.
 
@@ -123,6 +129,18 @@ Each suite needs `pytest`.
 6. In CI, run `python <path>/test_skellyspecs.py fetch` before the tests. It gets only the pinned
    commits, into `.skellyspecs/`. No test uses the network.
 7. Add the repository to [the table of the state](#the-state-of-each-repository).
+
+### Change what the code writes
+
+A field, a value or a rule of a file format changes in skellyspecs first.
+
+1. Change the spec, its suite and its version in skellyspecs ([File format versions](README.md#file-format-versions-normative)).
+   Land that commit.
+2. In the repository, change the code, the pin, `writes` and `reads` in one commit
+   ([Move the pin of a format](#move-the-pin-of-a-format)).
+
+When a suite does not see the change, add the check to the suite in step 1. A code change that makes a
+suite fail, with no spec change, is a defect of the code.
 
 ### Move the pin of a format
 
@@ -159,8 +177,8 @@ Run the runner of the skellyspecs checkout in the environment of the repository:
 |---|---|---|
 | skellytracker | `model-sidecars` (two adapters), `tracker-pipelines`, `certify-reports` | The exporter tools `intake_gate.py` and `sidecar_trace_package.py` and their three test files import tools of skellyspecs ([open work](decisions/open-work.md)) |
 | OpenMMLab-Exporter | none | Nothing. It writes `model-sidecars`, and skellytracker is its host |
-| skellycam | `recording-files` (the writer, at an older pin), `certify-reports` | The declaration of `recording-files`: the writer gives the old version fields. The reader |
-| freemocap | `certify-reports` | `recording-files`, also its declaration. The check of the release set |
+| skellycam | `recording-files` (the writer, at an older pin), `certify-reports` | `certify_reports()`. The declaration of `recording-files`: the writer gives the old version fields. The reader |
+| freemocap | `certify-reports`, `recording-files` (the annotated videos, SFT-742) | The other files that it writes for `recording-files`: the processing info JSON and the Parquet descriptor have the old integer `schema_version`. The reader. The check of the release set |
 | skellysync | none | `recording-files` |
 | Blender addon | none | `recording-files`. It reads only take manifests now |
 | skellycertify | none | There is no suite for a program that reads a certify report |

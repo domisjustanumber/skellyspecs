@@ -62,6 +62,11 @@ from skellyspecs. It does not set a format version
   major`, `minor` or `patch`. A major of the recording files needs `--to N`. `uv run pytest tools/tests` runs `format_versions.py check`. It fails
   when a changelog has no heading for a version, or when a scanned file gives a version that is not
   in `formats.toml`.
+- **Rule files.** `rules` of `formats.toml` names the files that hold the rules of a format. When their
+  text changes, `format_versions.py check` fails until one of these is done:
+  - The format changed: step the version with `bump`, then run `uv run python tools/format_versions.py accept-rules <format>`.
+  - The format did not change, or the rule **Pre-release** asks for no new version: run `accept-rules
+    <format> --note "<why no new version>"`. The note goes into `formats.toml`, and a reviewer reads it.
 - **Changelog.** Each spec has a changelog with one heading for each version. `changelog` of
   `formats.toml` names it. Each field and each rule of a spec gives the version that added it.
 - **No version of skellyspecs.** skellyspecs has no version of its own, and it makes no release of

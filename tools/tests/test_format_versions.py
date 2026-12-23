@@ -16,6 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 def test_repository_formats_pass() -> None:
     assert fv.check(REPO_ROOT) == []
+    assert [f.id for f in fv.load(REPO_ROOT) if not f.rules and not f.planned] == []
 
 
 def _repo(tmp_path: Path, registry: str, changelog: str = "### 2.0.0\n", spec: str = "") -> Path:
@@ -194,3 +195,38 @@ def test_a_major_that_follows_programs_needs_its_number(tmp_path: Path) -> None:
         with pytest.raises(ValueError, match="--to"):
             fv.bump("demo", "major", root=root, to=to)
     assert str(fv.bump("demo", "major", root=root, to=5)) == "5.0.0-alpha.1"
+
+
+RULES = BLOCK + 'rules = ["spec/SPEC.md"]\nrules_version = ""\nrules_sha256 = ""\nrules_note = ""\n'
+
+
+def test_a_rule_change_needs_a_new_version_or_a_note(tmp_path: Path) -> None:
+    root = _repo(tmp_path, RULES.format(current="2.0.0-alpha.1"), spec="Rule one.\n")
+    rules = root / "spec" / "SPEC.md"
+    assert "not recorded" in fv.check(root)[0]
+    fv.accept_rules("demo", root=root)
+    assert fv.check(root) == []
+
+    rules.write_text("Rule\n  one.\n", encoding="utf-8")  # a new line break only
+    assert fv.check(root) == []
+
+    rules.write_text("Rule two.\n", encoding="utf-8")
+    assert "still 2.0.0-alpha.1" in fv.check(root)[0]
+    with pytest.raises(ValueError, match="--note"):
+        fv.accept_rules("demo", root=root)
+    note = 'No release wrote "alpha.1" \\ yet.'
+    fv.accept_rules("demo", note, root=root)
+    assert fv.check(root) == []
+    assert fv.load(root)[0].rules_note == note
+
+    rules.write_text("Rule three.\n", encoding="utf-8")
+    fv.bump("demo", "alpha", root=root)
+    assert "not recorded for 2.0.0-alpha.2" in fv.check(root)[0]
+    fv.accept_rules("demo", root=root)
+    assert fv.check(root) == []
+    assert fv.load(root)[0].rules_note == ""
+
+
+def test_a_rules_glob_with_no_file_fails(tmp_path: Path) -> None:
+    root = _repo(tmp_path, RULES.format(current="2.0.0-alpha.1").replace("SPEC.md\"]\nrules_v", "NONE.md\"]\nrules_v"))
+    assert "matches no file" in fv.check(root)[0]

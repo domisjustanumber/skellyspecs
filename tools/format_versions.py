@@ -5,6 +5,7 @@ Usage::
     uv run python tools/format_versions.py show
     uv run python tools/format_versions.py check
     uv run python tools/format_versions.py bump FORMAT PART [--to N] [--first-written-by TEXT] [--date DATE]
+    uv run python tools/format_versions.py accept-rules FORMAT [--note TEXT]
 
 `formats.toml` in the repository root lists each file format of skellyspecs. skellyspecs gives the
 version of each format. A code repository takes the version from this file, at its pinned commit.
@@ -19,9 +20,16 @@ version of each format. A code repository takes the version from this file, at i
 - a file of `scan` (less the files of `scan_exclude`) gives a value of the version field that is
   not the current version or a released version. A value is the field name, then `:` or `=`, then
   the value. To name an old value in a fact, write it in another form, for example "`schema_version`
-  with the value `"2.0.0"`".
+  with the value `"2.0.0"`";
+- the text of the files of `rules` is not the text that `rules_sha256` records, or `rules_version` is
+  not the current version (ADR-KP71). A change of line breaks and spaces only does not count.
 
-`bump` writes only `formats.toml`. PART is one of:
+`accept-rules` records the text of the files of `rules` for the current version. Run it after each
+change of a rule file, and after each `bump`. When the version stays the same, `--note` tells why the
+change needs no new version, for example "No program release wrote alpha.2 yet". `rules_note` keeps
+the note, so that a reviewer sees it in the diff.
+
+`bump` and `accept-rules` write only `formats.toml`. For `bump`, PART is one of:
 
 - `major`, `minor`, `patch`: start the next version as `X.Y.Z-alpha.1`. The current version must
   be released. For a format with `major_follows`, `major` needs `--to N`: the next major that is
@@ -38,6 +46,8 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import hashlib
+import json
 import re
 import sys
 import tomllib
@@ -108,6 +118,10 @@ class Format:
     scan: list[str] = field(default_factory=list)
     scan_exclude: list[str] = field(default_factory=list)
     major_follows: list[str] = field(default_factory=list)
+    rules: list[str] = field(default_factory=list)
+    rules_version: str = ""
+    rules_sha256: str = ""
+    rules_note: str = ""
     planned: bool = False
     owner: str = ""
     versions: list[dict] = field(default_factory=list)
@@ -128,6 +142,38 @@ def _value_pattern(fmt: Format) -> re.Pattern[str]:
     name = re.escape(fmt.field)
     prefix = re.escape(fmt.value_prefix)
     return re.compile(rf"[\"'`]?\b{name}\b[\"'`]?\s*[:=]\s*[\"'`]?{prefix}{VALUE}")
+
+
+def rules_hash(fmt: Format, root: Path = REPO_ROOT) -> str:
+    """The SHA-256 of the names and the words of the files of `rules`. ValueError: a glob matches no file."""
+    digest = hashlib.sha256()
+    paths: set[Path] = set()
+    for glob in fmt.rules:
+        found = {p for p in root.glob(glob) if p.is_file()}
+        if not found:
+            raise ValueError(f"rules {glob!r} matches no file")
+        paths |= found
+    for name, path in sorted((p.relative_to(root).as_posix(), p) for p in paths):
+        digest.update(f"{name}\0{' '.join(path.read_text(encoding='utf-8').split())}\0".encode())
+    return digest.hexdigest()
+
+
+def _check_rules(fmt: Format, root: Path) -> str | None:
+    if not fmt.rules:
+        return None
+    try:
+        actual = rules_hash(fmt, root)
+    except ValueError as error:
+        return str(error)
+    command = f"tools/format_versions.py accept-rules {fmt.id}"
+    if fmt.rules_version != fmt.current:
+        return f"the rules are not recorded for {fmt.current}. Finish the spec change, then run `{command}`"
+    if fmt.rules_sha256 != actual:
+        return (
+            f"a file of `rules` changed, and the version is still {fmt.current}. When the format changed, step "
+            f"the version with `bump`, then run `{command}`. Else run `{command} --note \"<why no new version>\"`"
+        )
+    return None
 
 
 def check(root: Path = REPO_ROOT) -> list[str]:
@@ -180,6 +226,8 @@ def check(root: Path = REPO_ROOT) -> list[str]:
         for version in [*released, current.base]:
             if log.is_file() and str(version) not in headings:
                 problems.append(f"{fmt.changelog}: no heading for the version {version}")
+        if problem := _check_rules(fmt, root):
+            problems.append(f"{where}: {problem}")
         allowed = {str(current), *(str(v) for v in released)}
         pattern = _value_pattern(fmt)
         excluded = {p for glob in fmt.scan_exclude for p in root.glob(glob)}
@@ -255,6 +303,19 @@ def bump(
         raise ValueError(f"{format_id!r} is planned: write its spec and changelog before a release (ADR-3P3G)")
     if part == "release" and not first_written_by:
         raise ValueError("release needs --first-written-by, for example 'skellycam 2.0.0'")
+    entry = ""
+    if part == "release":
+        day = date or datetime.date.today().isoformat()
+        entry = (
+            f'\n[[format.version]]\nversion = "{new}"\ndate = "{day}"\n'
+            f'first_written_by = "{first_written_by}"\n'
+        )
+    _write(root, format_id, {"current": str(new)}, entry)
+    return new
+
+
+def _write(root: Path, format_id: str, values: dict[str, str], tail: str = "") -> None:
+    """Change the lines `<key> = "..."` of one block of `formats.toml`, and add `tail` at its end."""
     path = root / REGISTRY
     text = path.read_text(encoding="utf-8")
     block = re.compile(rf'(?ms)^\[\[format\]\]\s*\nid = "{re.escape(format_id)}"\n.*?(?=^\[\[format\]\]|\Z)')
@@ -262,18 +323,28 @@ def bump(
     if not found:
         raise ValueError(f"no [[format]] block that starts with id = {format_id!r}")
     body = found[0]
-    body, count = re.subn(r'(?m)^current = "[^"]*"$', f'current = "{new}"', body, count=1)
-    if count != 1:
-        raise ValueError(f"no current = line in the block of {format_id!r}")
-    if part == "release":
-        day = date or datetime.date.today().isoformat()
-        entry = (
-            f'\n[[format.version]]\nversion = "{new}"\ndate = "{day}"\n'
-            f'first_written_by = "{first_written_by}"\n'
-        )
-        body = body.rstrip("\n") + "\n" + entry + ("\n" if found.end() < len(text) else "")
-    path.write_text(text[: found.start()] + body + text[found.end() :], encoding="utf-8")
-    return new
+    for key, value in values.items():
+        line = f"{key} = {json.dumps(value, ensure_ascii=False)}"  # a JSON string is a TOML basic string
+        body, count = re.subn(rf'(?m)^{key} = ".*"$', lambda _, line=line: line, body, count=1)
+        if count != 1:
+            raise ValueError(f"no {key} = line in the block of {format_id!r}")
+    if tail:
+        body = body.rstrip("\n") + "\n" + tail + ("\n" if found.end() < len(text) else "")
+    path.write_text(text[: found.start()] + body + text[found.end() :], encoding="utf-8", newline="\n")
+
+
+def accept_rules(format_id: str, note: str = "", root: Path = REPO_ROOT) -> None:
+    """Record the text of the rule files for the current version. The same version needs a note."""
+    fmt = next((f for f in load(root) if f.id == format_id), None)
+    if fmt is None or not fmt.rules:
+        raise ValueError(f"no format {format_id!r} with rules in {REGISTRY}")
+    actual = rules_hash(fmt, root)
+    if fmt.rules_version == fmt.current:
+        if fmt.rules_sha256 == actual:
+            return
+        if not note.strip():
+            raise ValueError(f"the version is still {fmt.current}: step it with bump, or give --note")
+    _write(root, format_id, {"rules_version": fmt.current, "rules_sha256": actual, "rules_note": note.strip()})
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -287,6 +358,9 @@ def main(argv: list[str] | None = None) -> int:
     bump_parser.add_argument("--first-written-by")
     bump_parser.add_argument("--date")
     bump_parser.add_argument("--to", type=int)
+    accept_parser = sub.add_parser("accept-rules")
+    accept_parser.add_argument("format")
+    accept_parser.add_argument("--note", default="")
     args = parser.parse_args(argv)
     if args.command == "show":
         print(show())
@@ -298,6 +372,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"format versions: {'fail' if problems else 'pass'}")
         return 1 if problems else 0
     try:
+        if args.command == "accept-rules":
+            accept_rules(args.format, args.note)
+            print(f"{args.format}: the rules are recorded")
+            return 0
         new = bump(args.format, args.part, args.first_written_by, args.date, to=args.to)
     except ValueError as error:
         print(f"error: {error}", file=sys.stderr)
