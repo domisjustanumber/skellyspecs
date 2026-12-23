@@ -42,10 +42,8 @@ task. Delete an item when its work is done. The PR that closes an item records t
     `model-rtmw-wholebody133` for `post.keypoint.score_map`
     ([ADR-F067](../model-sidecars/decisions/entries/F067-simcc-score-map.md)).
 - **The intake with GitHub issues and PRs** ([ADR-S0TT](entries/S0TT-spec-changes-and-models-come-as-issues-and-prs.md)).
-  - skellytracker: its own entry, its PR template with the place of each file of a model PR, a CI filter that
-    starts the checks for a PR to its working branch, a `permissions` block and SHA pins in each workflow.
-  - The user sets the approval of each fork run to all outside contributors in the two repositories, and
-    makes the labels `direction-ok` and `blocked`.
+  - skellytracker: a `permissions` block and SHA pins in each workflow.
+  - The user sets the approval of each fork run to all outside contributors in the two repositories.
   - Later stages: CI checks the files of a model PR, then CI runs the model. The decision whether CI can run
     an ONNX file of a contributor is open.
   - After the first model PR is merged, remove `list`, `verify`, `record` and the real `pack` from

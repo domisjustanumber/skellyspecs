@@ -88,7 +88,7 @@ Each file of this repository, also the spec text, has the license Apache-2.0 ([L
 
 ## Contribute
 
-To add a model or to change a spec, follow
+To change a spec, follow [CONTRIBUTING.md](CONTRIBUTING.md). To add a model, follow
 [Submit your work](model-sidecars/model-addition-workflow/submit-your-work.md).
 
 ## Development

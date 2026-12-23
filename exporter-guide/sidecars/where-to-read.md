@@ -12,8 +12,8 @@ build, you need no local copy of `skellyspecs` or skellytracker ([ADR-7MDK](../.
    ([Run the skellytracker tools](README.md#run-the-skellytracker-tools)). Before your first pass,
    take the newest commit of the branch:
    `git ls-remote https://github.com/domisjustanumber/skellytracker refs/heads/dom/sidecars-pipelines-jpegs`.
-2. **The `skellyspecs` commit.** skellytracker pins it. It is the `commit` of `[skellyspecs_pin]` in
-   `https://raw.githubusercontent.com/domisjustanumber/skellytracker/<skellytracker commit>/kit.toml`.
+2. **The `skellyspecs` commit.** skellytracker pins it. It is the `commit` of `[tool.skellyspecs]` in
+   `https://raw.githubusercontent.com/domisjustanumber/skellytracker/<skellytracker commit>/pyproject.toml`.
    Before you read another commit, do the comparison of "One pin for a pass" in
    [Run the skellytracker tools](README.md#run-the-skellytracker-tools).
 3. **Read at the commit.** Do not read the spec at a branch. A branch moves during your work. The

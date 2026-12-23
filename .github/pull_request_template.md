@@ -5,7 +5,7 @@
 ## Spec change
 
 <!-- Delete this part when the PR does not change the meaning of a spec.
-The steps: model-sidecars/model-addition-workflow/submit-your-work.md -->
+The steps: CONTRIBUTING.md -->
 
 Closes #
 

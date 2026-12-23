@@ -24,6 +24,7 @@ can implement a spec from its text alone.
 | `AGENTS.md` | The root instructions file for coding agents |
 | `CLAUDE.md` | Imports this file. It has no other content. Each module has the same `CLAUDE.md`. |
 | `README.md` | The list of the specs, the license and the development steps |
+| `CONTRIBUTING.md` | The steps of a contributor to change any spec: the issue, the label, the PR and the merge |
 | `implementer-guide.md` | How a repository runs the conformance suites against its code: the rules, the adapter functions and the state of each repository |
 | `recording-files/` | Module: the take folder of skellycam, skellysync and freemocap recordings ([`AGENTS.md`](recording-files/AGENTS.md)) |
 | `tracker-pipelines/` | Module: the pipeline spec of skellytracker ([`AGENTS.md`](tracker-pipelines/AGENTS.md)) |

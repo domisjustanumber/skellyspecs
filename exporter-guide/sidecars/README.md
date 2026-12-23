@@ -95,8 +95,8 @@ skellytracker ADR-6J8E item 1.
 - **One pin for a pass.** At the start of
   phase 2, record one skellytracker commit and one `skellyspecs` commit in your progress file and in
   a decision entry.
-  - The `skellyspecs` commit is the `commit` of `[skellyspecs_pin]` in
-    `kit.toml` of skellytracker at the skellytracker commit
+  - The `skellyspecs` commit is the `commit` of `[tool.skellyspecs]` in
+    `pyproject.toml` of skellytracker at the skellytracker commit
     ([Where to read the spec](where-to-read.md#where-to-read-the-spec)). Before you read another
     commit, open `https://github.com/domisjustanumber/skellyspecs/compare/<pin>...<commit>`. The
     comparison must list no file of `model-sidecars/`. Write the result in the intake. If it lists

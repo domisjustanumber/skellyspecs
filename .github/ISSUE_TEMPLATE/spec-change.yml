@@ -7,7 +7,7 @@ body:
       value: |
         One issue is one change that can be accepted alone. Search the open issues and PRs for the section ID first.
         If one asks for the same change, add your evidence there as a comment.
-        The steps are in [Submit your work](https://github.com/domisjustanumber/skellyspecs/blob/main/model-sidecars/model-addition-workflow/submit-your-work.md).
+        The steps are in [CONTRIBUTING.md](https://github.com/domisjustanumber/skellyspecs/blob/main/CONTRIBUTING.md).
   - type: dropdown
     id: spec
     attributes:

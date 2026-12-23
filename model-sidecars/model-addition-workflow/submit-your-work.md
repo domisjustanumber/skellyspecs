@@ -1,7 +1,8 @@
 # Submit your work
 
 A spec change starts as a GitHub issue and lands with a PR to `skellyspecs`. A new model lands with a
-PR to skellytracker. This page is the source of these steps
+PR to skellytracker. [CONTRIBUTING.md](../../CONTRIBUTING.md) gives the steps that are the same for each
+spec. This page gives the details for a model, a sidecar section and a node type
 ([ADR-S0TT](../../decisions/entries/S0TT-spec-changes-and-models-come-as-issues-and-prs.md)). They are
 the same for an exporter agent and for a human contributor.
 
