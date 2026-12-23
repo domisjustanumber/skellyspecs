@@ -10,6 +10,7 @@ the same small repositories (`make_repo`, `make_git_repo`).
 from __future__ import annotations
 
 import ast
+import os
 import re
 import shutil
 import subprocess
@@ -583,6 +584,8 @@ POST_V1 = "def decode(rows):\n    return rows\n\n\ndef helper(rows):\n    return
 
 
 def git(root: Path, *arguments: str) -> None:
+    """Run git in `root`. A git hook sets GIT_DIR, and `git -C` then uses the repository of the hook."""
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
     program = shutil.which("git")
     assert program is not None
     subprocess.run(  # noqa: S603
@@ -602,6 +605,7 @@ def git(root: Path, *arguments: str) -> None:
         ],
         check=True,
         capture_output=True,
+        env=env,
     )
 
 
@@ -619,6 +623,14 @@ def make_git_repo(repo: Path) -> Path:
     git(repo, "add", "--all")
     git(repo, "commit", "--quiet", "--message", "first")
     return repo
+
+
+@needs_git_program
+def test_the_git_helper_ignores_the_variables_of_a_git_hook(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GIT_DIR", str(repo / "hook.git"))
+    make_git_repo(repo)
+    assert (repo / ".git").is_dir()
+    assert not (repo / "hook.git").exists()
 
 
 @needs_git_program
