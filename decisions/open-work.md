@@ -58,10 +58,9 @@ task. Delete an item when its work is done. The PR that closes an item records t
   - A set of frames that freemocap records replaces the COCO images.
 - **File format versions** ([ADR-YA05](entries/YA05-skellyspecs-owns-each-file-format-version.md)).
   The code repositories change in their own tasks:
-  - skellytracker: the sidecar loader and the pipeline loader accept the versions of `formats.toml`
-    (not CalVer). The exporters export the reference examples again with `"2.0.0-alpha.1"`, and the
-    pipelines get the new `sidecar_sha256` values. The skellytracker log records that ADR-YA05
-    replaces skellytracker ADR-6GE2 for the spec versions.
+  - skellytracker: the branch `dom/sidecars-pipelines` takes the sidecar version `"2.0.0-alpha.1"`,
+    the two package sidecars of that version and their `sidecar_sha256` values. The branch
+    `dom/sidecars-pipelines-jpegs` has them.
   - freemocap: the writers of the recording files write one SemVer `format_version` and no
     `format_prerelease`. The inner integer versions go. freemocap adds `[tool.skellyspecs]` and the
     release-set check.

@@ -157,7 +157,8 @@ Run the runner of the skellyspecs checkout in the environment of the repository:
 
 | Repository | Suites | Not done |
 |---|---|---|
-| skellytracker | `model-sidecars` (two adapters), `tracker-pipelines`, `certify-reports` | The package sidecars have the value `2.0.0` until the exporters export them again. The exporter tools `intake_gate.py` and `sidecar_trace_package.py` and their three test files import tools of skellyspecs ([open work](decisions/open-work.md)) |
+| skellytracker | `model-sidecars` (two adapters), `tracker-pipelines`, `certify-reports` | The exporter tools `intake_gate.py` and `sidecar_trace_package.py` and their three test files import tools of skellyspecs ([open work](decisions/open-work.md)) |
+| OpenMMLab-Exporter | none | Nothing. It writes `model-sidecars`, and skellytracker is its host |
 | skellycam | `recording-files` (the writer, at an older pin), `certify-reports` | The declaration of `recording-files`: the writer gives the old version fields. The reader |
 | freemocap | `certify-reports` | `recording-files`, also its declaration. The check of the release set |
 | skellysync | none | `recording-files` |
