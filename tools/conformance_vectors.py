@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 import yaml
-from make_vectors import ROUND_DIGITS, clean
+from plain_data import ROUND_DIGITS, clean
 from vector_form import DATA_ONLY, NO_RULE, agrees, exact_unless_fractional
 
 RULE = re.compile(r"V-[a-z][a-z0-9_.]*[a-z0-9]-\d+")

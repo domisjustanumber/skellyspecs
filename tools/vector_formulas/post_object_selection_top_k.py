@@ -11,9 +11,8 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
-import post_object_decode as decode
-
 from vector_form import defect
+from vector_formulas import post_object_decode as decode
 
 CHECKS = decode.SELECTION_CHECKS
 

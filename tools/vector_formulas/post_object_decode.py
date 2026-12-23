@@ -14,9 +14,8 @@ from collections.abc import Callable
 from typing import Any
 
 import numpy as np
-import post_unprojection
-
 from vector_form import defect
+from vector_formulas import post_unprojection
 
 # The default of `min_score`.
 DEFAULT_CONFIDENCE = 0.7

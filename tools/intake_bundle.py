@@ -1547,22 +1547,6 @@ def _publish_problems(version_dir: Path, listed: dict, manifest: dict, yaml) -> 
 SIDECAR_ROOT = f"{SPEC}/examples/detectors"
 
 
-def _unique_yaml(text: str, yaml):  # noqa: ANN001, ANN202
-    """Load YAML safely and refuse a duplicate key (V-pipeline.file-5)."""
-
-    class Loader(yaml.SafeLoader):
-        pass
-
-    def mapping(loader, node, deep=False):  # noqa: ANN001, ANN202
-        keys = [loader.construct_object(k, deep=deep) for k, _ in node.value]
-        if len(keys) != len(set(map(str, keys))):
-            raise yaml.YAMLError(f"duplicate key in the mapping at line {node.start_mark.line + 1}")
-        return yaml.SafeLoader.construct_mapping(loader, node, deep)
-
-    Loader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, mapping)
-    return yaml.load(text, Loader=Loader)  # noqa: S506 - a SafeLoader subclass
-
-
 def _sidecars(model_id: str, folders: list[Path], yaml) -> dict[str, str]:  # noqa: ANN001
     """Return {source.name: sha256 of the bytes} of each sidecar `<model_id>.yaml` under the folders."""
     found: dict[str, str] = {}
@@ -1590,8 +1574,10 @@ def _pipeline_problems(
     path = version_dir / rel
     if not path.is_file():
         return []
+    from plain_data import unique_yaml
+
     try:
-        data = _unique_yaml(path.read_text(encoding="utf-8"), yaml)
+        data = unique_yaml(path.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         return [f"{rel}: not valid YAML: {exc}"]
     import make_pipeline_schema  # the reference model of this checkout, not bundle code

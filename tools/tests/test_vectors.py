@@ -22,6 +22,7 @@ import functools
 import math
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -1580,3 +1581,11 @@ def test_the_unprojection_cases_cover_every_scale_method_and_clamp_setting() -> 
 
 def test_the_unprojection_file_is_unverified_because_no_function_runs_it() -> None:
     assert "unverified" in load(f"{UNPROJECTION}.yaml")
+
+
+def test_the_conformance_vectors_load_no_maintenance_tool() -> None:
+    """An implementation loads this module with each suite that has vectors."""
+    code = "import sys, conformance_vectors; print({'make_vectors', 'intake_bundle', 'sidecar_trace'} & set(sys.modules))"
+    command = [sys.executable, "-c", code]
+    result = subprocess.run(command, cwd=mv.REPO_ROOT / "tools", capture_output=True, text=True, check=True)  # noqa: S603
+    assert result.stdout.strip() == "set()"

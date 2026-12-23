@@ -15,12 +15,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-import pre_resize_affine_crop
-import pre_resize_fit
-import pre_resize_letterbox
-import pre_resize_stretch
-
 from vector_form import defect
+from vector_formulas import pre_resize_affine_crop, pre_resize_fit, pre_resize_letterbox, pre_resize_stretch
 
 INVERSE = {
     "letterbox": pre_resize_letterbox.inverse,

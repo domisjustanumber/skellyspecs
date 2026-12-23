@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-import post_object_decode as decode
+from vector_formulas import post_object_decode as decode
 
 CHECKS = decode.SELECTION_CHECKS
 

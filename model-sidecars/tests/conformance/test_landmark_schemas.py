@@ -12,8 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-import yaml
-from intake_bundle import _unique_yaml
+from plain_data import unique_yaml
 from sidecar_examples import EXAMPLES_ROOT, example_key, example_paths
 
 SCHEMA_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
@@ -29,7 +28,7 @@ def schemas(adapter: Any) -> list[tuple[Path, dict]]:
 
 def load(path: Path) -> dict:
     """Load a schema file and refuse a repeated key (V-post.keypoint.landmark_schema-1)."""
-    return _unique_yaml(path.read_text(encoding="utf-8"), yaml)
+    return unique_yaml(path.read_text(encoding="utf-8"))
 
 
 def point_names(schema: dict) -> list[str]:

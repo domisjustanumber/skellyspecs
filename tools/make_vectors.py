@@ -70,11 +70,11 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-import numpy as np
 import yaml
 
 import intake_bundle
 import sidecar_trace
+from plain_data import EXACT_INT_LIMIT, ROUND_DIGITS, clean
 from vector_form import (
     CASE_KEYS,
     DATA_ONLY,
@@ -83,6 +83,18 @@ from vector_form import (
     agrees,
     defect,
     file_problems,
+)
+from vector_formulas import (  # noqa: F401 - `formula_module` finds a module by its name
+    post_object_decode,
+    post_object_selection_nms,
+    post_object_selection_none,
+    post_object_selection_top_k,
+    post_unprojection,
+    pre_normalize,
+    pre_resize_affine_crop,
+    pre_resize_fit,
+    pre_resize_letterbox,
+    pre_resize_stretch,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -101,11 +113,8 @@ FILE_ORDER = ("section", "notes", "tolerance", "checks", "verified_against", "un
 
 LINE_WIDTH = 100
 VECTOR_LIMIT = 256 * 1024
-ROUND_DIGITS = 6
 # A refusal message that starts with a rule ID names the rule that refuses the input.
 LEADING_RULE = re.compile(r"(V-[a-z][a-z0-9_.]*[a-z0-9]-\d+):")
-# From this size, a float is always whole; an int of it would write all of its digits.
-EXACT_INT_LIMIT = 2.0**53
 # The folders that `load_reference` has run, as given (`str(folder)`).
 _LOADED_FOLDERS: set[str] = set()
 
@@ -176,55 +185,18 @@ def outcome(
         return {"error": match.group(1) if match else NO_RULE}
 
 
+def formula_module(section: str) -> ModuleType | None:
+    """Return the formula module of `section`, or None when the section has only a reference."""
+    name = section.replace(".", "_")
+    return globals().get(name) if f"vector_formulas.{name}" in sys.modules else None
+
+
 def producer(section: str, folder: Path = REFERENCE_DIR) -> ModuleType:
     """Return the reference of `section` in `folder`, else its formula module."""
-    module = globals().get(section.replace(".", "_"))
-    if isinstance(module, ModuleType) and not (folder / f"{module.__name__}.py").is_file():
+    module = formula_module(section)
+    if module is not None and not (folder / f"{section.replace('.', '_')}.py").is_file():
         return module
     return load_reference(section, folder)
-
-
-# The formula modules load like reference modules, so they import each other by name.
-# A module loads before the modules that import it, so each name has one module object.
-post_object_decode = load_reference("post.object.decode", FORMULAS_DIR)
-pre_resize_letterbox = load_reference("pre.resize.letterbox", FORMULAS_DIR)
-pre_resize_stretch = load_reference("pre.resize.stretch", FORMULAS_DIR)
-pre_resize_fit = load_reference("pre.resize.fit", FORMULAS_DIR)
-pre_resize_affine_crop = load_reference("pre.resize.affine_crop", FORMULAS_DIR)
-pre_normalize = load_reference("pre.normalize", FORMULAS_DIR)
-post_object_selection_none = load_reference("post.object.selection.none", FORMULAS_DIR)
-post_object_selection_top_k = load_reference("post.object.selection.top_k", FORMULAS_DIR)
-post_object_selection_nms = load_reference("post.object.selection.nms", FORMULAS_DIR)
-post_unprojection = load_reference("post.unprojection", FORMULAS_DIR)
-
-
-def clean(value: Any, *, digits: int | None = None) -> Any:
-    """Return `value` as plain data; a whole float becomes an int.
-
-    With `digits`, a fraction is rounded to that many decimals. Without it,
-    a float keeps its exact value (inputs and parameters are never rounded).
-    NaN and infinity stay as they are.
-    """
-    if value is None or isinstance(value, (bool, str)):
-        return value
-    if isinstance(value, (int, np.integer)):
-        return int(value)
-    if isinstance(value, (float, np.floating)):
-        number = float(value)
-        if not math.isfinite(number):
-            return number
-        if digits is not None:
-            number = round(number, digits)
-        if abs(number) >= EXACT_INT_LIMIT:
-            return number
-        return int(number) if number == int(number) else number
-    if isinstance(value, dict):
-        return {str(k): clean(item, digits=digits) for k, item in value.items()}
-    if isinstance(value, (list, tuple, np.ndarray)):
-        return [clean(item, digits=digits) for item in value]
-    raise TypeError(f"cannot write {type(value).__name__}")
-
-
 
 
 # ---------------------------------------------------------------------------
@@ -466,7 +438,7 @@ def run_file(
     # A file of data-only validator cases runs no function, so its section needs no producer.
     data_only = all(case.get("function") == DATA_ONLY for case in data["cases"])
     source = None if data_only else producer(section, folder)
-    formulas = globals().get(section.replace(".", "_"))  # None: the section has only a reference
+    formulas = formula_module(section)
     cases = []
     for given in data["cases"]:
         case = dict(given)
