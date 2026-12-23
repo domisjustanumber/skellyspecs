@@ -12,10 +12,7 @@ functions that answer the question:
 - ``matches(selector, normalized)`` and ``applies(kind, selectors, normalized)`` match selectors
   against the normalized dict.
 
-Lead copy. This file is the lead copy of the module. The trace tool ``tools/sidecar_trace.py``
-loads this file by its path. A host can keep its own copy, for example the module
-``core/model_spec/sidecar_normalize.py`` of skellytracker. A host copy must have the code of this
-file. Only its module docstring can be different. Change this file first, then change each copy.
+The trace tool ``tools/sidecar_trace.py`` loads this file by its path. A host needs no copy of it.
 
 The module uses only the standard library. It imports no other module of the spec and nothing
 from ``tools/``.

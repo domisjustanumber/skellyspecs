@@ -51,8 +51,8 @@ root log (skellytracker ADR-GN3D).
   before [Patch review](model-addition-workflow/hand-over.md#patch-review)
   ([ADR-S0TT](../decisions/entries/S0TT-spec-changes-and-models-come-as-issues-and-prs.md)).
 - The folder `reference/` holds the reference modules of the spec. `reference/sidecar_normalize.py`
-  is the lead copy of the sidecar normalizer. A skellytracker test keeps the package copy equal to it
-  ([ADR-YYP7](../decisions/entries/YYP7-skellyspecs-one-repository-for-the-specs.md) item 8).
+  matches the section selectors to a sidecar, for the trace tool. An implementation needs no copy of it
+  ([ADR-1P7G](../decisions/entries/1P7G-no-host-copy-of-the-sidecar-normalizer.md)).
 - The spec tools are in the root `tools/`. Run `uv run --group specs pytest tools/tests` for their
   tests. `intake_bundle.py`, `old_bundles.py` and the `fill` command of `make_vectors.py` need `--root`: the path
   `intakes/` in a clone of skellytracker.

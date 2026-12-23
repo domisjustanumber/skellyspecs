@@ -46,8 +46,8 @@ rules = [
     "model-sidecars/post/**/*.md",
 ]
 rules_version = "2.0.0-alpha.1"
-rules_sha256 = "ccc9048e4777b39dafc001956266658f799fa7236dd428b850dc6b9e828f038b"
-rules_note = "Three sections name their new vector file; no rule changed."
+rules_sha256 = "6945a0ce9743f8ab13908f533144b5d639cd9194f7bd66c2a51d87ef2b6151f2"
+rules_note = "Changes of the review of 2026-12-23 before a program release wrote 2.0.0-alpha.1: ADR-GAE1, ADR-1P7G."
 scan = [
     "model-sidecars/*.md",
     "model-sidecars/common/*.md",

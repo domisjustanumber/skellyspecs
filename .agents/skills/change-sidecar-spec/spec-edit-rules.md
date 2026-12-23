@@ -221,10 +221,8 @@ The tool uses the discovery rule of
 `<model_id>@<source>`, because one `model_id` can have two sources, and it resolves composition with
 `resolve_sidecar_composition`. It normalizes each resolved sidecar with the spec defaults, and it
 matches the sidecar against the `selectors` of each section.
-The normalization and the selector matching are pure functions on the resolved dict. Their lead
-copy is `model-sidecars/reference/sidecar_normalize.py`, and the tool loads it. The package
-copy `skellytracker/core/model_spec/sidecar_normalize.py` must have the same code
-(`skellytracker/tests/spec/test_sidecar_normalize.py` of skellytracker). Change the lead copy first.
+The normalization and the selector matching are pure functions on the resolved dict. They are
+in `model-sidecars/reference/sidecar_normalize.py`, and the tool loads that file.
 The resolver is the one part that needs the package: `skellytracker/tests/repo_tools/sidecar_trace_package.py` of skellytracker gives
 `resolve_sidecar_composition` and the package sidecar root to the tool.
 `TRACEABILITY.md` gives: model against section; section to skellytracker functions to tests; section
