@@ -214,8 +214,8 @@ Do this step when no row is blocking (step 5 of
    rule that you checked. When row K11 is `new`, check by hand that `keypoint.point_names` equals
    the `points` of the groups of the new schema file, in order (`V-post.keypoint.schema-10`). Do not
    copy the file to the `landmark_schemas/` folder of a user root: when skellytracker lands the same
-   name in the package, `V-post.keypoint.landmark_schema-4` refuses each load
-   (skellytracker ADR-23F5).
+   name in the package, your copy still wins over the package file
+   ([ADR-D1JC](../../../model-sidecars/decisions/entries/D1JC-a-user-landmark-schema-wins.md)).
 9. Run the numeric vector cases of each section that the model uses through the host code. Record
    each section in `vector-runs.yaml` of the bundle
    ([Payload](../../../model-sidecars/model-addition-workflow/hand-over.md#payload)).

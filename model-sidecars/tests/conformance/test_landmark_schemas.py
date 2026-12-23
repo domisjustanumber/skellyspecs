@@ -2,8 +2,6 @@
 
 - `V-post.keypoint.landmark_schema-1` to `-3` and `V-post.keypoint.canonical_mapping-1` on each schema file;
 - `V-post.keypoint.schema-10` and `-11` on each keypoint example.
-
-`V-post.keypoint.landmark_schema-4` (no two files with one `name`) needs the user root. The host checks it at load.
 """
 
 import math

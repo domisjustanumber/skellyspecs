@@ -110,6 +110,7 @@ The rules of this list:
 | 56 | Versioning, identity, workflow | skellyspecs gives the spec version in `formats.toml`. The version changes only with a spec change and does not follow the skellytracker release. `V-format.versioning-1`: until `2.0.0` is released, only the recorded pre-releases of `2.0.0` are valid. A sidecar writes `"2.0.0-alpha.1"`. The writer of a published sidecar waits for the release of `2.0.0`. | user decision of 2026-12-11 ([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)) | [Schema versioning](format/versioning.md#behaviour) |
 | 57 | Resize, decode, schema | `V-pre.resize.interpolation-3`: `area` is not valid with `fit` or `affine_crop`. For `nearest`, the output of the OpenCV call gives the source pixel, and the formula goes. `prefixes` is a key of the `derived_points` map. The final rows of `selection: none` keep the order of the primary output. | user decision of 2026-12-23 ([ADR-KV0Q](decisions/entries/KV0Q-four-corrections-of-the-sidecar-spec.md)) | [Interpolation](pre/interpolation.md#behaviour) |
 | 58 | Object outputs, resize, normalization, bottom-up, NMS | `V-post.object.outputs-2`: with `packed_keypoints`, `len(fields)` equals its `offset`; otherwise it equals a concrete `shape[-1]`; otherwise there is no length check. `area` adapts to a downscale and does not sample at half-pixel centres. The reference result of the resize limit is the output of OpenCV 5.0.0. `V-pre.normalize-1`: the numbers of a `custom` object are finite, and each `std` is above 0. New rule `V-post.keypoint.bottom_up-3`: a bottom-up model does not use `selection: top_k`. New heading IoU of `selection: nms`: sorted corners, no added `1`, float64. The mmdet `letterbox` settings match mmdet only for a square target. | user decision of 2026-12-23 ([ADR-GAE1](decisions/entries/GAE1-seven-corrections-of-the-sidecar-spec.md)) | [Object outputs](post/object/outputs.md#validation-rules) |
+| 59 | Landmark schema | A landmark schema file of the user root wins over the package file with the same name. A file that breaks a rule is an error only for the sidecars that name its schema. `V-post.keypoint.landmark_schema-4` goes, and its number stays unused. | user decision of 2026-12-23 ([ADR-D1JC](decisions/entries/D1JC-a-user-landmark-schema-wins.md)) | [Landmark schema](post/keypoint/landmark-schema.md#behaviour) |
 
 ### Considered and deliberately not added
 
@@ -214,6 +215,7 @@ The rules of the versions
 - Row 57: `5f67c3dd6aad796eab2af6baf455a78ae1db915f1bbfb441296a8167d0948419`.
 - Pre-release 2.0.0-alpha.1: row 57.
 - Row 58: `db0feeea6035aacc42e3f6a9b1e6e81e416defd79ada911cf18ae10d66b0e7b7`.
+- Row 59: `0d30b3d054a81c3ced3591b08363dcfcfbea590a136ebbdca352815630adc2bf`.
 
 Version `2.0.0` is the first version. It replaces the revision `1.0` and the `schema_version`
 history before it. No release shipped a sidecar of that history

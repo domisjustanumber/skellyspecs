@@ -46,8 +46,8 @@ rules = [
     "model-sidecars/post/**/*.md",
 ]
 rules_version = "2.0.0-alpha.1"
-rules_sha256 = "6945a0ce9743f8ab13908f533144b5d639cd9194f7bd66c2a51d87ef2b6151f2"
-rules_note = "Changes of the review of 2026-12-23 before a program release wrote 2.0.0-alpha.1: ADR-GAE1, ADR-1P7G."
+rules_sha256 = "7f1df5892e5e76c3d1ed583d0feb1e8b9e2048b17b653192cfdd56f698afc082"
+rules_note = "Changes of the review of 2026-12-23 before a program release wrote 2.0.0-alpha.1: ADR-GAE1, ADR-1P7G, ADR-D1JC."
 scan = [
     "model-sidecars/*.md",
     "model-sidecars/common/*.md",

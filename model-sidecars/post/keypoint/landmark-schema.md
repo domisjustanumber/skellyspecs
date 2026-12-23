@@ -5,7 +5,7 @@ kind: schema
 selectors:
   - role=keypoint_detector
 implemented_by:
-  validate: skellytracker/core/model_spec/landmark_schemas.py::check_landmark_schema  # load_landmark_schema_registry checks V-post.keypoint.landmark_schema-4.
+  validate: skellytracker/core/model_spec/landmark_schemas.py::check_landmark_schema
   load: skellytracker/core/model_spec/landmark_schemas.py::load_landmark_schema_registry  # load_sidecar takes the user root as an argument. Stage 1.6 gives it the user root of the catalog.
 external_impl: []
 tests: [skellytracker/tests/model_spec/test_loader.py]
@@ -35,7 +35,7 @@ The point names of a schema are the `points` of its groups, in the order of the 
 ## Behaviour
 
 1. **Registry folders.** The registry reads each file `*.yaml` in the branch `landmark_schemas/` of two sidecar roots: the package root and the user root of the catalog ([Storage layout](../../format/file-layout.md#storage-layout)). The registry reads no subfolder.
-2. **Lookup.** A schema is found by its `name`. A name that no file of the registry holds is an error. The error names the schema. A name in two files is an error. The error names both paths (`V-post.keypoint.landmark_schema-4`).
+2. **Lookup.** A schema is found by its `name`. When the package root and the user root each have a file for a name, the registry uses the file of the user root. A user adds a file on top of the files of the package ([ADR-D1JC](../../decisions/entries/D1JC-a-user-landmark-schema-wins.md)). The two rules of item 3 then apply to the file of the user root, also for a sidecar of the package. A name that no file of the registry holds is an error. The error names the schema. A file that breaks a rule is an error only for the sidecars that name its schema. The error names the file and the rule. The registry does not use the file of the package in its place.
 3. **Sidecar load.** The load of a keypoint sidecar finds the schema that `keypoint.landmark_schema` names, and checks `V-post.keypoint.schema-10` and `V-post.keypoint.schema-11` ([Keypoint schema](schema.md#validation-rules)). Thus the i-th keypoint of the model is in the group that holds the i-th point of the schema. The sidecar keeps `point_names` and `skeletons`.
 4. **Canonical mappings.** The registry holds the canonical mappings. A sidecar has no canonical mapping ([Canonical mapping](canonical-mapping.md#behaviour)).
 5. **New schemas.** A model with a convention that the registry does not hold brings a new schema file, with its canonical mapping, in its model PR ([Payload](../../model-addition-workflow/hand-over.md#payload)).
@@ -47,13 +47,12 @@ The point names of a schema are the `points` of its groups, in the order of the 
 - [ ] `V-post.keypoint.landmark_schema-1` A schema file must have the keys `name`, `source` and `groups`. It can have `canonical_mapping`. It must have no other key and must not repeat a key in a mapping. `name` must match `^[A-Za-z][A-Za-z0-9_]*$` and must equal the file name without `.yaml`. `source` must be a non-empty string.
 - [ ] `V-post.keypoint.landmark_schema-2` `groups` must be a non-empty list. Each group must have exactly the keys `name` and `points`. Each group name must match `^[a-z][a-z0-9_-]*$` and must be unique in the file. `points` must be a non-empty list of strings.
 - [ ] `V-post.keypoint.landmark_schema-3` Each point name must be unique in the file. It must not contain `/` or a whitespace character.
-- [ ] `V-post.keypoint.landmark_schema-4` Two files of the registry must not have the same `name`.
 
 See also [Canonical mapping](canonical-mapping.md#validation-rules) and [Keypoint schema](schema.md#validation-rules).
 
 ## Implementer guidance
 
-- `model-sidecars/tests/conformance/test_landmark_schemas.py` checks each package file against `V-post.keypoint.landmark_schema-1` to `-3` and `V-post.keypoint.canonical_mapping-1`, and each keypoint example against `V-post.keypoint.schema-10` and `-11`. The host checks `-4` at load, because it needs the user root.
+- `model-sidecars/tests/conformance/test_landmark_schemas.py` checks each package file against `V-post.keypoint.landmark_schema-1` to `-3` and `V-post.keypoint.canonical_mapping-1`, and each keypoint example against `V-post.keypoint.schema-10` and `-11`.
 
 ## Authoring guidance
 
