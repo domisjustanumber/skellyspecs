@@ -113,6 +113,7 @@ HEX8 = re.compile(r"[0-9a-f]{8}")
 HEX16 = re.compile(r"[0-9a-f]{16}")
 UUID4 = re.compile(r"[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}")  # SFF-703
 GAP, FILLED, ENCODE_SKIP, REPEAT, MISSING = 1, 2, 4, 8, 16  # SFF-756
+CAMERA_TIME, DRIVER_TIME = 32, 64  # SFF-907
 OVERFLOW, SILENCE = 1, 2  # SFF-768
 
 
@@ -1140,12 +1141,15 @@ def check_video_sidecars(folder: Path, capture: bool = True) -> list[Sidecar]:
                 assert config["key_origin"] in ("confirmed_by_user", "assigned", "provisional") and HEX16.fullmatch(key) and int(key, 16)
         assert sidecar.integers("frame") == list(range(len(sidecar.rows))), "the rows count from 0"
         numbers, flags = sidecar.integers("source_frame_number"), sidecar.integers("flags")
+        samples = sidecar.integers("sample_ns")
         for k, flag in enumerate(flags):
             before = numbers[k - 1] if k else None
             known = k > 0 and numbers[k] is not None and before is not None
             assert bool(flag & GAP) == (known and numbers[k] not in (before, before + 1)), f"the flag `gap` of row {k}"
             assert bool(flag & REPEAT) == (known and numbers[k] == before), f"the flag `repeat` of row {k}"
-            assert flag & ~(GAP | FILLED | ENCODE_SKIP | REPEAT | MISSING) == 0
+            assert flag & ~(GAP | FILLED | ENCODE_SKIP | REPEAT | MISSING | CAMERA_TIME | DRIVER_TIME) == 0
+            kinds = (0, CAMERA_TIME, DRIVER_TIME) if samples[k] is not None else (0,)
+            assert flag & (CAMERA_TIME | DRIVER_TIME) in kinds, f"the kind of `sample_ns` of row {k} (SFF-907)"
         (end,) = sidecar.lines("end")
         counts = [len(flags), *(sum(1 for flag in flags if flag & bit) for bit in (GAP, FILLED, MISSING, ENCODE_SKIP))]
         assert [int(end[key]) for key in ("rows", "gaps", "filled", "missing", "encode_skips")] == counts, "the `# end` counts agree"

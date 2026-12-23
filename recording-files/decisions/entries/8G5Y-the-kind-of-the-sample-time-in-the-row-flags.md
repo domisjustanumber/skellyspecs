@@ -1,7 +1,7 @@
 # 8G5Y — The kind of the sample time in the row flags
 
 **Status:** accepted, 2026-12-23 (user; this closes gate 1 of SFF-907, SFF-908, SFT-780 and SFT-781). It
-stays accepted until gate 2: the requirements have the draft form.
+stays accepted until the user approves gate 2: the tests SFT-780 and SFT-781.
 
 ## Decision
 

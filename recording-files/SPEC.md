@@ -550,7 +550,7 @@ Terms:
 | host clock | The monotonic clock of the computer that recorded the take (section 11). |
 | take start | The time `take_start_host_ns`. Times in the CSV rows are relative to it. |
 | arrival time | The host-clock time at which the writer received a frame or an audio block. |
-| sample time | The host-clock time that the capture driver gives for a frame or an audio block. |
+| sample time | The host-clock time that the camera or the capture driver gives for a frame, or that the driver gives for an audio block. |
 | fitted time | The writer's estimate, on the host clock, of the regular lattice of a camera or of the sample clock (section 11). It is not corrected for latency. |
 | player time | The time that a reader uses to place a frame or a sample (section 11). |
 | position | The place of a frame in its camera file, or of a row in its CSV: 0, 1, 2 and so on, in file order. |
@@ -1174,8 +1174,8 @@ a complete block, and the usable `missing` rows with no block ([ADR-76NN](decisi
 [ADR-B6WH](decisions/entries/B6WH-repair-equal-pair-cut-and-no-normal-end.md) item 2).
 
 **SFF-755** (writer) `arrival_ns` is the host-clock time at which the writer received the frame,
-minus the take start. `sample_ns` is the time that the capture driver gives for the frame, on the host
-clock, minus the take start. It is empty when the driver gives none. A conversion writer writes an old
+minus the take start. `sample_ns` is the time that the camera or the capture driver gives for the frame,
+on the host clock, minus the take start. SFF-907 gives its kind. It is empty when neither gives a time. A conversion writer writes an old
 per-frame time as `arrival_ns`. In a `missing` row, `arrival_ns` and `sample_ns` follow SFF-756.
 
 **SFF-756** (writer) `flags` is a decimal integer of bits. Bit 0 (1): `gap`, the source frame
@@ -1188,7 +1188,8 @@ the camera gave no new frame for this multi-camera frame
 to bit 1, because it copies no frame. Bit 2 (4): `encode_skip`, the writer did not store one or more
 frames before this frame because the JPEG encoder failed. Bit 3 (8): `repeat`, the source frame
 number is equal to the source frame number of the row before. Bit 4 (16): `missing`, the camera gave
-no usable frame for this row. A writer writes 0 to the other bits
+no usable frame for this row. Bit 5 (32): `camera_time`, and bit 6 (64): `driver_time`, the kind of
+`sample_ns` (SFF-907). A writer writes 0 to the other bits
 ([ADR-W6HV](decisions/entries/W6HV-spec-v2-details-part-3.md),
 [ADR-ATW0](decisions/entries/ATW0-spec-v2-details-part-6.md)).
 
@@ -3068,27 +3069,23 @@ until t reaches the next T_k. The reader does not close or shorten the gap.
 
 ### Section 8, continued: the kind of the sample time
 
-Status: **gate 1 approved on 2026-12-23, draft form until gate 2** ([ADR-8G5Y](decisions/entries/8G5Y-the-kind-of-the-sample-time-in-the-row-flags.md)). SFF-907 and SFF-908 belong to section 8 and have the draft
-form of section 2. SFF-755 and SFF-756 apply with no change until gate 2: a writer writes 0 to bits 5
-and 6. At gate 2, these texts change in the same commit:
+These requirements belong to section 8. They have the next free IDs.
 
-- The term "sample time" and SFF-755: the camera or the capture driver gives the time, not only the
-  capture driver.
-- SFF-756 names bit 5 and bit 6, with a link to SFF-907.
-
-**Draft SFF-907** (writer) Two bits of `flags` (SFF-756) of a video sidecar give the kind of `sample_ns`.
+**SFF-907** (writer) Two bits of `flags` (SFF-756) of a video sidecar give the kind of `sample_ns`.
 Bit 5 (32): `camera_time`, `sample_ns` is the time of the frame on the clock of the camera, converted
 to the host clock. Bit 6 (64): `driver_time`, `sample_ns` is the time that the capture driver gives
 for the frame. A writer that knows the kind of a time writes its bit, also in a `missing` row that
 holds a `sample_ns`. A row with an empty `sample_ns` has neither bit. A `sample_ns` of 0 or less is a
 time. When the writer does not know the kind, it writes the time with neither bit. No row has both
 bits. The rows of one file can have different kinds. The `# end` line and the manifest do not count
-these bits (SFF-758). A repair does not change the bits of a row that it keeps.
+these bits (SFF-758). A repair does not change the bits of a row that it
+keeps ([ADR-8G5Y](decisions/entries/8G5Y-the-kind-of-the-sample-time-in-the-row-flags.md)).
 
-**Draft SFF-908** (reader) A `sample_ns` with neither bit of SFF-907, or with both bits, has an unknown
+**SFF-908** (reader) A `sample_ns` with neither bit of SFF-907, or with both bits, has an unknown
 kind. A reader does not refuse a file, and gives no warning, because of these bits. A reader uses the
 difference between two values of `sample_ns` as the time between two frames only when the two values
-have the same known kind.
+have the same known kind
+([ADR-8G5Y](decisions/entries/8G5Y-the-kind-of-the-sample-time-in-the-row-flags.md) item 2).
 
 ## Appendix A. Golden folders
 
