@@ -438,3 +438,20 @@ cases:
     verified_against:
       - {OpenMMLab-Exporter: onnx_runtime/preprocess.py::make_normalizer}
       - skellytracker/core/detectors/processing/pre/normalize.py::normalize
+  - id: override-key-is-a-precision-key
+    note: "the key float16 is a dtype, not a precision key. A host that ignores it uses the
+      top-level mode for fp16. The sidecar shows only its input block. The case checks
+      only the rules of this section."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        input:
+          name: input
+          dtype: {fp32: float32, fp16: float16}
+          color_format: rgb
+          normalization: imagenet
+          normalization_by_precision: {float16: unit_float}
+    expect: {failed: [V-pre.normalize-2]}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar

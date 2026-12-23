@@ -206,3 +206,15 @@ cases:
     expect: {border: [114, 114, 114]}
     verified_against:
       - skellytracker/core/detectors/processing/pre/resize_fit.py::fit
+  - id: pad-value-is-required
+    note: "input.resize.pad_value is absent, and there is no default for fit. The sidecar shows
+      only its input and sizes blocks. The case checks only the rules of this section."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        input: {name: input, dtype: {fp32: float32}, resize: {method: fit}}
+        sizes: {nano: {input: {shape: [-1, 3, 416, 416], resize: {target_size: [416, 416]}}}}
+    expect: {failed: [V-pre.resize.fit-1]}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar
