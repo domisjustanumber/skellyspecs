@@ -81,6 +81,45 @@ cases:
     expect: {failed: []}
     verified_against:
       - skellytracker/core/model_spec/rules.py::check_sidecar
+  - id: area-with-fit-is-refused
+    note: "cv2.warpAffine has no area filter. The sidecar shows only its input and sizes
+      blocks. The case checks only the rules of this section."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        input:
+          name: input
+          dtype: {fp32: float32}
+          resize: {method: fit, interpolation: area, pad_value: 114}
+        sizes: {nano: {input: {shape: [-1, 3, 640, 640], resize: {target_size: [640, 640]}}}}
+    expect: {failed: [V-pre.resize.interpolation-3]}
+  - id: area-with-affine-crop-is-refused
+    note: "cv2.warpAffine has no area filter. The sidecar shows only its input and sizes
+      blocks. The case checks only the rules of this section."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        input:
+          name: input
+          dtype: {fp32: float32}
+          resize: {method: affine_crop, interpolation: area}
+        sizes: {nano: {input: {shape: [-1, 3, 640, 640], resize: {target_size: [640, 640]}}}}
+    expect: {failed: [V-pre.resize.interpolation-3]}
+  - id: area-with-letterbox-is-valid
+    note: "cv2.resize has an area filter. The sidecar shows only its input and sizes blocks.
+      The case checks only the rules of this section."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        input:
+          name: input
+          dtype: {fp32: float32}
+          resize: {method: letterbox, interpolation: area, pad_value: 114}
+        sizes: {nano: {input: {shape: [-1, 3, 640, 640], resize: {target_size: [640, 640]}}}}
+    expect: {failed: []}
   - id: limit-uint8-equal-results
     note: "compute_dtype is absent, so the limit is 1 step of uint8. The case checks only the
       resize limit. It checks no V- rule."

@@ -108,6 +108,7 @@ The rules of this list:
 | 54 | All | The spec is now in the repository skellyspecs, in the folder `model-sidecars/`. Each path `specs/model-sidecar/` of the text is now `model-sidecars/`, and each path `specs/pipeline/` is now `tracker-pipelines/`. A link to an entry of the skellytracker root log is now plain text. No rule for a sidecar changes. | the move of the specs to skellyspecs ([ADR-4W0X](../decisions/entries/4W0X-import-of-the-two-skellytracker-specs.md)) | [Model Sidecar Specification](README.md#model-sidecar-specification) |
 | 55 | File layout, identity | Each sidecar root has a channel: `builtin`, `prod`, `experimental` or `user`. The place of the root gives it. New heading Selection: a hash selects the sidecar of the key with that SHA-256, in each version and each root; else a version pin selects that version in each channel; else the newest `source.version` of the channels `builtin` and `prod` wins. A key with no version and no sidecar in `builtin` or `prod` fails to load. The rule "the newest version wins" was only Implementer guidance of Identity. | user decision of 2026-12-08, skellytracker ADR-T0C1 items 5 to 8 ([ADR-5HS0](../decisions/entries/5HS0-channels-and-sidecar-selection.md)) | [Selection](format/file-layout.md#selection) |
 | 56 | Versioning, identity, workflow | skellyspecs gives the spec version in `formats.toml`. The version changes only with a spec change and does not follow the skellytracker release. `V-format.versioning-1`: until `2.0.0` is released, only the recorded pre-releases of `2.0.0` are valid. A sidecar writes `"2.0.0-alpha.1"`. The writer of a published sidecar waits for the release of `2.0.0`. | user decision of 2026-12-11 ([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)) | [Schema versioning](format/versioning.md#behaviour) |
+| 57 | Resize, decode, schema | `V-pre.resize.interpolation-3`: `area` is not valid with `fit` or `affine_crop`. For `nearest`, the output of the OpenCV call gives the source pixel, and the formula goes. `prefixes` is a key of the `derived_points` map. The final rows of `selection: none` keep the order of the primary output. | user decision of 2026-12-23 ([ADR-KV0Q](decisions/entries/KV0Q-four-corrections-of-the-sidecar-spec.md)) | [Interpolation](pre/interpolation.md#behaviour) |
 
 ### Considered and deliberately not added
 
@@ -209,7 +210,8 @@ The rules of the versions
 - Row 54: `6c151a28f15959f684c74e4ad495399de050c39002feecf40c64acb73e888abf`.
 - Row 55: `d3fffc3a46a6ac81b8f62558557450c3390ba76d6b49e1b47d3e1f47fd3e3c04`.
 - Row 56: `43475d5ff316e8fade792bdf3885fe02f54ae7b012eee38f106240e5b62ab440`.
-- Pre-release 2.0.0-alpha.1: row 56.
+- Row 57: `5f67c3dd6aad796eab2af6baf455a78ae1db915f1bbfb441296a8167d0948419`.
+- Pre-release 2.0.0-alpha.1: row 57.
 
 Version `2.0.0` is the first version. It replaces the revision `1.0` and the `schema_version`
 history before it. No release shipped a sidecar of that history

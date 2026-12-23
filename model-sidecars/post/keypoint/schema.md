@@ -83,7 +83,7 @@ The host computes derived points from `point_names`. The skeleton edges can refe
 
 A derived point is missing when one or more of its source keypoints are missing ([Decoded keypoints](#decoded-keypoints)). The mean and the weighted forms do not drop a missing source. The score of a derived point is the minimum of the scores of its sources.
 
-A `prefixes` list expands one entry to both sides. The prefix applies to the derived name and to each source. With `prefixes: [right_hand_, left_hand_]`, `[prefix]palm_center: ["root", "thumb1", "forefinger1"]` produces `right_hand_palm_center = mean(right_hand_root, right_hand_thumb1, right_hand_forefinger1)` and `left_hand_palm_center = mean(left_hand_root, left_hand_thumb1, left_hand_forefinger1)`. An entry without `[prefix]` is literal. `[prefix]` keys must be YAML-quoted. An unquoted leading `[` opens a flow sequence. A flow sequence is a parse error as a block-mapping key.
+A `prefixes` list expands one entry to both sides. `prefixes` is a key of the `derived_points` map, beside the entries. Thus a derived point cannot have the name `prefixes` ([ADR-KV0Q](../../decisions/entries/KV0Q-four-corrections-of-the-sidecar-spec.md)). The prefix applies to the derived name and to each source. With `prefixes: [right_hand_, left_hand_]`, `[prefix]palm_center: ["root", "thumb1", "forefinger1"]` produces `right_hand_palm_center = mean(right_hand_root, right_hand_thumb1, right_hand_forefinger1)` and `left_hand_palm_center = mean(left_hand_root, left_hand_thumb1, left_hand_forefinger1)`. An entry without `[prefix]` is literal. `[prefix]` keys must be YAML-quoted. An unquoted leading `[` opens a flow sequence. A flow sequence is a parse error as a block-mapping key.
 
 ### `keypoint.decode`
 

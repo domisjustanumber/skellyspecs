@@ -59,9 +59,7 @@
   [`model-sidecars/post/object/decode.md`](../post/object/decode.md)). Map the area filter of
   the upstream, for example `min_bbox_size` of mmdet, to `object.decode.min_box_size`. Omit
   `object.decode.min_box_size` when the upstream keeps the boxes with zero area
-  (skellytracker ADR-17KN). The spec does not define
-  the dtype of the score comparison ([Spec defects](../decisions/open-work.md#spec-defects)).
-  Record what the upstream does.
+  (skellytracker ADR-17KN). The host compares scores in float32. Record what the upstream does.
 - **Pose.** Write `point_names` in native model output order. Record the skeletons, the decode
   method and the `landmark_schema`. For a bottom-up model, record how the keypoint rows align with the
   detection rows. The spec says that a packed keypoint `score` is already activated. The spec has no

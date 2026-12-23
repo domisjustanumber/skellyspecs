@@ -41,7 +41,7 @@ status: {spec: stable, validate: implemented, forward: implemented}
 | Value | OpenCV constant | Typical use |
 |-------|-----------------|-------------|
 | `linear` | `cv2.INTER_LINEAR` | YOLO/Ultralytics, mmdet/mmpose, RF-DETR (default) |
-| `area` | `cv2.INTER_AREA` | Downscale with area resampling |
+| `area` | `cv2.INTER_AREA` | Downscale with area resampling. Only for `letterbox` and `stretch` (`V-pre.resize.interpolation-3`) |
 | `cubic` | `cv2.INTER_CUBIC` | Upscale with higher quality |
 | `nearest` | `cv2.INTER_NEAREST` | Nearest-neighbor |
 
@@ -54,7 +54,7 @@ Each resize method that resizes the image uses the pixel-centre convention of on
 | `letterbox`, `stretch` | `cv2.resize` | A position on the image plane. Pixel `i` covers `[i, i + 1)`. | `i + 0.5` |
 | `fit`, `affine_crop` | `cv2.warpAffine` | A pixel index. The destination pixel `(x, y)` samples the source at `M^-1 · (x, y, 1)`. | `i` |
 
-`cv2.resize` samples at half-pixel centres for `linear`, `cubic` and `area`. With `cv2.resize`, `nearest` (`cv2.INTER_NEAREST`) gives the destination pixel `x` the source pixel `floor(x * src_n / dst_n)`. This is not a half-pixel rule. The coordinate convention of the table does not change.
+`cv2.resize` samples at half-pixel centres for `linear`, `cubic` and `area`. With `cv2.resize`, `nearest` (`cv2.INTER_NEAREST`) takes one source pixel for each destination pixel. This is not a half-pixel rule. The output of the OpenCV call gives that source pixel. `floor(x * src_n / dst_n)` gives a different pixel at some sizes ([ADR-KV0Q](../decisions/entries/KV0Q-four-corrections-of-the-sidecar-spec.md)). The coordinate convention of the table does not change.
 
 The model-input coordinates of [Unprojection](../post/unprojection.md#behaviour) use the convention of the method. The Inverse of each method maps them back in the same convention. No step adds or removes a `0.5` offset.
 
@@ -95,6 +95,7 @@ The spec starts at the host frame of [Input](../common/input.md#fields). The dec
 
 - [ ] `V-pre.resize.interpolation-1` If `input.resize.compute_dtype` is present, it must be `uint8` or `float32` ([ADR-PHJ3](../decisions/entries/PHJ3-resize-compute-dtype.md)).
 - [ ] `V-pre.resize.interpolation-2` If `input.resize.compute_dtype` is absent or `uint8`, each value of `input.resize.pad_value` and of `input.resize.crop_policy.pad_value` must be an integer from 0 to 255. A fractional pad has no 8-bit value (skellytracker ADR-XXZ8 item 2).
+- [ ] `V-pre.resize.interpolation-3` If `input.resize.method` is `fit` or `affine_crop`, `input.resize.interpolation` must not be `area`. `cv2.warpAffine` gives the pixels of `linear` for `cv2.INTER_AREA` ([ADR-KV0Q](../decisions/entries/KV0Q-four-corrections-of-the-sidecar-spec.md)).
 
 See also [Input](../common/input.md#validation-rules).
 

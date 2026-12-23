@@ -8,8 +8,8 @@ The host constants are _INTERPOLATION and COMPUTE_DTYPES of the same file.
 Source commit of resize_limit, resize_difference and check_resize (proposal
 resize-pixel-tolerance, heading "Resize limit"): none (no host code).
 Imported section modules: none. Fixtures: none.
-Vector results: the landed vector file has 4 validator cases (function: none). The proposal
-resize-pixel-tolerance adds 13 cases of check_resize, so the file then has 17 cases.
+Vector results: the vector file has 7 validator cases (function: none; ADR-KV0Q added 3). The proposal
+resize-pixel-tolerance added 13 cases of check_resize, so the file has 20 cases.
 make_vectors.py fill wrote the expect values of the 13 new cases with this file.
 Parity: yolox-person: unchanged. Its parity check ran with this module in place of the host code
 (OpenMMLab-Exporter ADR-3NNK (decisions/scripts/yolox_person_reference_swap.py at 53a48480d0b715f9b726963bce002ddb503b050b)). That run used this file before this note changed (SHA-256 5c3efe96de6aeaf1494a34f3780cb8f7cd924d0d899ca851080ba54c1fa70dc4). rtmw-wholebody133: to run. Its intake has blocking rows, so it has no parity run of the model.
@@ -20,7 +20,7 @@ The module has one function for each part of the section:
 - compute_dtype: the dtype of input.resize.compute_dtype.
 - to_compute_dtype: the cast of the 8-bit image before the resize and the pad.
 - pixel_centre: the pixel-centre convention of the OpenCV call of each resize method.
-- failed_rules: the validation rule V-pre.resize.interpolation-1.
+- failed_rules: the validation rules V-pre.resize.interpolation-1 and V-pre.resize.interpolation-3.
 - resize_limit: the resize limit of input.resize.compute_dtype.
 - resize_difference: the check of a resize result of a host against the reference result.
 - check_resize: the case function of resize_difference.
@@ -39,6 +39,7 @@ import numpy as np
 
 SECTION = "pre.resize.interpolation"
 RULE_COMPUTE_DTYPE = "V-pre.resize.interpolation-1"
+RULE_NO_AREA_WARP = "V-pre.resize.interpolation-3"
 
 DEFAULT_INTERPOLATION = "linear"
 INTERPOLATION_FLAGS = {
@@ -187,17 +188,17 @@ def failed_rules(resize: Mapping[str, Any]) -> list[str]:
     """Return the rules of this section that the ``input.resize`` block fails.
 
     Section pre.resize.interpolation, rule V-pre.resize.interpolation-1: if
-    ``compute_dtype`` is present, it must be ``uint8`` or ``float32``.
+    ``compute_dtype`` is present, it must be ``uint8`` or ``float32``. Rule
+    V-pre.resize.interpolation-3: a method that calls ``cv2.warpAffine`` has no ``area``.
     Source: the compute_dtype check of OpenMMLab-Exporter
     onnx_runtime/preprocess.py::affine_person_crop at 5dd5c93ac6555ac907ae2ebfbc27dc6de5e3c278.
     """
-    if "compute_dtype" not in resize:
-        return []
-    try:
-        compute_dtype(resize)
-    except ValueError:
-        return [RULE_COMPUTE_DTYPE]
-    return []
+    failed = []
+    if resize.get("compute_dtype", DEFAULT_COMPUTE_DTYPE) not in COMPUTE_DTYPES:
+        failed.append(RULE_COMPUTE_DTYPE)
+    if RESIZE_CALLS.get(resize.get("method")) == "cv2.warpAffine" and resize.get("interpolation") == "area":
+        failed.append(RULE_NO_AREA_WARP)
+    return failed
 
 
 def run(params: Mapping[str, Any], input: Mapping[str, Any]) -> dict[str, Any]:

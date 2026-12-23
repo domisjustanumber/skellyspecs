@@ -41,6 +41,18 @@ cases:
       class_indices: [0, 1]
       boxes_xyxy: [[10, 0, 18, 8], [40, 0, 48, 8]]
       boxes_space: model_input
+  - id: rows-keep-their-order
+    note: "the scores ascend: the host does not sort the rows"
+    params: {classes: [person], score_field: score, class_field: class_index, min_score: 0.25}
+    input:
+      fields: [x1, y1, x2, y2, score, class_index]
+      rows: [[0, 0, 8, 8, 0.5, 0], [10, 0, 18, 8, 0.75, 0], [20, 0, 28, 8, 0.875, 0]]
+    expect:
+      kept_rows: [0, 1, 2]
+      scores: [0.5, 0.75, 0.875]
+      class_indices: [0, 0, 0]
+      boxes_xyxy: [[0, 0, 8, 8], [10, 0, 18, 8], [20, 0, 28, 8]]
+      boxes_space: model_input
   - id: default-confidence-threshold
     note: "min_score is absent: the default is 0.7"
     params: {classes: [person], score_field: score, class_field: class_index}

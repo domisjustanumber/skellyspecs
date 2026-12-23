@@ -71,16 +71,6 @@ part of the rtmw-wholebody133 example" landed version 5 of its bundle.
 
 Spec defects found during the spec-build stage. Each one needs a content change to the spec:
 
-- `cv2.warpAffine` runs `cv2.INTER_AREA` as `cv2.INTER_LINEAR` (OpenCV 4.13.0). `area` with `fit`
-  or `affine_crop` thus gives the pixels of `linear`. The
-  [interpolation](../pre/interpolation.md#behaviour) table names `cv2.INTER_AREA` for `area`. No
-  current model uses this pair ([ADR-G79P](entries/G79P-pixel-centres-per-resize-method.md)).
-- The `nearest` sentence of [Pixel centres](../pre/interpolation.md#pixel-centres) gives the source
-  pixel `floor(x * src_n / dst_n)`. `cv2.INTER_NEAREST` does not take this pixel at each size. A
-  resize of an index ramp with OpenCV 5.0.0 gives a different pixel at 16 of 416 columns for
-  640 to 416, at 24 of 416 for 1920 to 416, and at 0 of 640 for 1280 to 640. The reference call is
-  normative. A proposal must correct the sentence
-  ([ADR-J1HK](entries/J1HK-resize-pixel-tolerance.md)).
 - The [Storage layout](../format/file-layout.md#storage-layout) gives no folder to a sidecar whose
   `role` has both `object_detector` and `keypoint_detector`. Both one-stage pose exporters write such a
   sidecar under `detectors/keypoint_detectors/`. Ultralytics-Exporter uses `yolo26/body/`
@@ -95,9 +85,6 @@ Spec defects found during the spec-build stage. Each one needs a content change 
   128x128 canvas, that inverse gives 425 and the spec inverse gives 427. (`qai_hub_models==0.64.0`,
   `qai_hub_models-0.64.0-py3-none-any.whl`, `qai_hub_models/utils/image_processing.py:327-328,
   499-538`; hand calculation)
-- The test vectors found these points that the spec does not define. Each vector file avoids them:
-  - the order of the final rows for `selection: none`. The YOLO26 graph gives its rows in descending
-    score order, and ultralytics 8.4.184 keeps that order with no sort (`utils/nms.py:74-77`).
 - `affine_crop` fills the border with a constant. The MediaPipe Holistic hand chain fills the
   border with the edge pixels. It makes its ROI from the wrist, pinky and index keypoints of a body
   pose (MediaPipe-Exporter [`docs/mediapipe-whole-body.md:79-88`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L79-L88), [`docs/mediapipe-whole-body.md:381-399`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L381-L399)).
@@ -121,11 +108,6 @@ Spec defects found during the spec-build stage. Each one needs a content change 
   [`docs/mediapipe-whole-body.md:141-143`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L141-L143), [`docs/mediapipe-whole-body.md:147-149`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L147-L149)). Qualcomm-Exporter multiplies `z` by the
   input width and writes `depth_unit: pixel` ([`qai_catalog.py:346`](https://github.com/domisjustanumber/Qualcomm-Exporter/blob/c7b91329e70963b38e14c8429bc2cb26d449478e/qai_catalog.py#L346),
   [`qai_sidecar.py:255`](https://github.com/domisjustanumber/Qualcomm-Exporter/blob/c7b91329e70963b38e14c8429bc2cb26d449478e/qai_sidecar.py#L255)). Thus two hosts can give depths that differ by a factor of 2.5.
-- [`keypoint.derived_points`](../post/keypoint/schema.md#keypointderived_points) does not say where
-  the `prefixes` list is. The text gives only `prefixes: [right_hand_, left_hand_]` and a
-  `[prefix]` entry. The spec loader reads `prefixes` as a key of the `derived_points` map, beside
-  the entries. Thus a derived point cannot have the name `prefixes`. No reference example has
-  `derived_points`. (skellytracker `skellytracker/core/model_spec/rules.py` (`expand_derived_points`))
 - The spec has no role for an ROI refiner model. `V-common.identity-2` allows only `object_detector`
   and `keypoint_detector` ([Identity](../common/identity.md#validation-rules)). The closed `semantic` set
   has no value for ROI points ([Outputs](../common/outputs.md#fields)). The
