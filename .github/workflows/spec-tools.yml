@@ -1,6 +1,6 @@
 name: Spec tools
 
-# doc-checks.yml is kit text and installs only the group dev. This workflow adds the group specs.
+# doc-checks.yml is kit text and installs only the group dev. This workflow adds the groups specs and golden.
 on:
   push:
   pull_request:
@@ -23,7 +23,8 @@ jobs:
           python-version: "3.13.18"
       # OpenCV loads these libraries. The CI of skellytracker installs the same ones.
       - run: sudo apt-get update && sudo apt-get install -y libgl1 libegl1 libgles2
-      - run: uv sync --only-group dev --only-group specs
-      # conftest.py leaves out the spec-tool tests when an import fails. This step makes that a failure.
-      - run: uv run --no-sync python -c "import numpy, yaml, cv2, pydantic, scipy"
+      - run: uv sync --only-group dev --only-group specs --only-group golden
+      # conftest.py leaves out the spec-tool tests when an import fails, and the golden tests skip. This step
+      # makes that a failure.
+      - run: uv run --no-sync python -c "import numpy, yaml, cv2, pydantic, scipy, av, PIL, pyarrow"
       - run: uv run --no-sync pytest tools/tests
