@@ -453,3 +453,18 @@ cases:
     verified_against:
       - {OpenMMLab-Exporter: onnx_runtime/unprojection.py::inverse_points}
       - skellytracker/core/detectors/processing/pre/resize_letterbox.py::inverse_points
+  - id: rounding-is-required
+    note: "input.resize.rounding is absent, and there is no default. The sidecar shows only its
+      input and sizes blocks. The case checks only the rules of this section."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        input:
+          name: input
+          dtype: {fp32: float32}
+          resize: {method: letterbox, pad_position: center}
+        sizes: {nano: {input: {shape: [-1, 3, 416, 416], resize: {target_size: [416, 416]}}}}
+    expect: {failed: [V-pre.resize.letterbox-1]}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar

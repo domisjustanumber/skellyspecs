@@ -1,0 +1,59 @@
+# tools/make_vectors.py writes `expect`. Edit the other keys, then run it.
+# Hosts ignore `checks`. The names are the self-checks of the generator.
+section: post.object.outputs
+notes:
+  - "Normative text: model-sidecars/post/object/outputs.md."
+  - "Each case is a data-only validator case (`function: none`): `input.sidecar` is the
+    sidecar, and `expect.failed` lists the rules of this section that it fails. A
+    sidecar shows only the blocks that these rules read."
+tolerance: 0
+verified_against:
+  - skellytracker/core/model_spec/rules.py::check_sidecar
+cases:
+  - id: open-last-dimension-has-no-length-check
+    note: "an RTMO graph can have an open last dimension. The output has no packed_keypoints,
+      so nothing gives the length of fields."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        outputs:
+          - name: dets
+            dtype: {fp32: float32}
+            shape: [-1, -1, -1]
+            semantic: packed_detections
+            fields: [x1, y1, x2, y2, score]
+        object: {classes: [person], decode: {selection: none, score_field: score}}
+    expect: {failed: []}
+  - id: packed-offset-gives-the-length-of-fields
+    note: "fields has 5 names, and packed_keypoints.offset is 6. The host would read each
+      keypoint from the wrong column."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        outputs:
+          - name: output0
+            dtype: {fp32: float32}
+            shape: [-1, 300, 57]
+            semantic: packed_detections
+            fields: [x1, y1, x2, y2, score]
+            packed_keypoints: {offset: 6, components: [x, "y", score]}
+        object: {classes: [person], decode: {selection: none, score_field: score}}
+    expect: {failed: [V-post.object.outputs-2]}
+  - id: scores-have-the-rows-of-the-boxes
+    note: "boxes has 300 rows, and scores has 100 rows."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        outputs:
+          - {name: boxes, dtype: {fp32: float32}, shape: [-1, 300, 4], semantic: boxes}
+          - {name: scores, dtype: {fp32: float32}, shape: [-1, 100], semantic: scores}
+        object:
+          classes: [person]
+          decode:
+            selection: nms
+            scores_output: scores
+            nms: {iou_threshold: 0.5, score_threshold: 0.1}
+    expect: {failed: [V-post.object.outputs-3]}

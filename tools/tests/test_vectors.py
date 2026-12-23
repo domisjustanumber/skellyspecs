@@ -209,6 +209,9 @@ FILE_TOLERANCE = {
     "common.input": 1e-4,
     "common.identity": 0,  # data-only validator cases
     "common.license": 0,  # data-only validator cases
+    "post.object.outputs": 0,  # data-only validator cases
+    "post.keypoint.schema": 0,  # data-only validator cases
+    "post.keypoint.bottom_up": 0,  # data-only validator cases
     # Pipeline glue nodes (ADR-3SF2 item 4): the box geometry, and the filters, which run in float64.
     "node.boxes_from_points": 1e-6,
     "node.hold_boxes": 1e-6,
@@ -1194,7 +1197,7 @@ def test_anchor(
 
 
 def test_letterbox_cases_cover_both_pad_positions_and_roundings() -> None:
-    cases = cases_of("pre.resize.letterbox")
+    cases = [param.values[0] for param in forward_params("pre.resize.letterbox")]
     assert {c["params"]["pad_position"] for c in cases} == {"center", "top_left"}
     assert {c["params"]["rounding"] for c in cases} == {"half_even", "half_up"}
 
@@ -1229,6 +1232,13 @@ def test_normalize_anchors_come_from_the_published_imagenet_statistics() -> None
         expected_bgr = (np.array([b, g, r]) / 255 - mean[::-1]) / std[::-1]
         assert rgb["expect"]["values"][index] == pytest.approx(expected_rgb, abs=1e-5)
         assert bgr["expect"]["values"][index] == pytest.approx(expected_bgr, abs=1e-5)
+
+
+def test_the_normalize_reference_gives_the_failed_rules_of_each_validator_case() -> None:
+    reference = mv.load_reference("pre.normalize", reference_of("pre.normalize"))
+    for case in cases_of("pre.normalize"):
+        if case.get("function") == "none":
+            assert reference.check_rules(case["input"]["sidecar"]["input"]) == case["expect"]["failed"], case["id"]
 
 
 def test_normalize_channel_order_follows_color_format() -> None:
@@ -1289,7 +1299,7 @@ def test_nms_result_obeys_the_rules(case: dict[str, Any]) -> None:
                 assert _iou(boxes[rows[i]], boxes[rows[j]]) <= params["iou_threshold"]
 
 
-@pytest.mark.parametrize("case", case_params("post.object.selection.top_k"))
+@pytest.mark.parametrize("case", forward_params("post.object.selection.top_k"))
 def test_top_k_result_obeys_the_rules(case: dict[str, Any]) -> None:
     params, expect = case["params"], case["expect"]
     scores = expect["scores"]
@@ -1305,8 +1315,8 @@ def test_top_k_result_obeys_the_rules(case: dict[str, Any]) -> None:
 @pytest.mark.parametrize(
     "case",
     forward_params("post.object.selection.nms")
-    + case_params("post.object.selection.top_k")
-    + case_params("post.object.selection.none"),
+    + forward_params("post.object.selection.top_k")
+    + forward_params("post.object.selection.none"),
 )
 def test_box_key_follows_resize(case: dict[str, Any]) -> None:
     """Each selection case gives `boxes_xyxy` and `boxes_space`.
@@ -1318,7 +1328,7 @@ def test_box_key_follows_resize(case: dict[str, Any]) -> None:
     assert expect["boxes_space"] == ("source" if "resize" in case["params"] else "model_input")
 
 
-@pytest.mark.parametrize("case", case_params("post.object.selection.none"))
+@pytest.mark.parametrize("case", forward_params("post.object.selection.none"))
 def test_none_result_obeys_the_rules(case: dict[str, Any]) -> None:
     params, expect = case["params"], case["expect"]
     rows = expect["kept_rows"]

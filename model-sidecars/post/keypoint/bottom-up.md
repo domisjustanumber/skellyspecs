@@ -13,7 +13,7 @@ external_impl: []
 tests:
   - skellytracker/tests/sidecar/test_model_validation.py
   - skellytracker/tests/model_spec/test_model_validation.py
-vectors: null
+vectors: vectors/post.keypoint.bottom_up.yaml
 status: {spec: stable, validate: implemented, decode: missing}
 ---
 

@@ -61,6 +61,19 @@ cases:
       boxes_space: model_input
     verified_against:
       - skellytracker/core/detectors/processing/post/object_selection_nms.py::decode_nms
+  - id: iou-sorts-swapped-corners
+    note: "row 1 is the box [1, 1, 11, 11] with its two corners swapped. The host sorts the
+      corners first, so the IoU with row 0 is 81 / 119, and row 1 is suppressed"
+    params: {classes: [person], iou_threshold: 0.5, score_threshold: 0.05, min_score: 0}
+    input: {boxes: [[0, 0, 10, 10], [11, 11, 1, 1], [20, 20, 30, 30]], scores: [0.9, 0.8, 0.7]}
+    expect:
+      kept_rows: [0, 2]
+      scores: [0.9, 0.7]
+      class_indices: [0, 0]
+      boxes_xyxy: [[0, 0, 10, 10], [20, 20, 30, 30]]
+      boxes_space: model_input
+    verified_against:
+      - skellytracker/core/detectors/processing/post/object_selection_nms.py::decode_nms
   - id: iou-above-threshold-is-suppressed
     note: "IoU 0.5 > 0.25: row 1 is suppressed"
     params: {classes: [person], iou_threshold: 0.25, score_threshold: 0.05, min_score: 0}

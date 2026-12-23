@@ -140,3 +140,23 @@ cases:
       class_indices: [0]
       boxes_xyxy: [[50, 50, 70, 70]]
       boxes_space: source
+  - id: top-k-has-no-nms
+    note: "a top_k decode does not run NMS, so the nms block has no effect. The sidecar shows
+      only its outputs and object blocks. The case checks only the rules of this section."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        outputs:
+          - {name: boxes, dtype: {fp32: float32}, shape: [-1, -1, 4], semantic: boxes}
+          - {name: logits, dtype: {fp32: float32}, shape: [-1, -1, 2], semantic: class_logits}
+        object:
+          classes: [person, car]
+          decode:
+            selection: top_k
+            class_logits_output: logits
+            top_k: 100
+            nms: {iou_threshold: 0.5, score_threshold: 0.1}
+    expect: {failed: [V-post.object.selection.top_k-1]}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar

@@ -1,0 +1,38 @@
+# tools/make_vectors.py writes `expect`. Edit the other keys, then run it.
+# Hosts ignore `checks`. The names are the self-checks of the generator.
+section: post.keypoint.bottom_up
+notes:
+  - "Normative text: model-sidecars/post/keypoint/bottom-up.md."
+  - "Each case is a data-only validator case (`function: none`): `input.sidecar` is the
+    sidecar, and `expect.failed` lists the rules of this section that it fails. A
+    sidecar shows only the blocks that these rules read."
+tolerance: 0
+unverified: "No implementation has the rule yet. The case comes from the section text only."
+cases:
+  - id: bottom-up-has-no-top-k
+    note: "top_k can select one detection row for more than one class. A bottom-up model has
+      one keypoint row for each detection row."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: [object_detector, keypoint_detector]
+        outputs:
+          - {name: boxes, dtype: {fp32: float32}, shape: [-1, 300, 4], semantic: boxes}
+          - {name: logits, dtype: {fp32: float32}, shape: [-1, 300, 2], semantic: class_logits}
+          - name: poses
+            dtype: {fp32: float32}
+            shape: [-1, 300, 2, 3]
+            semantic: instance_keypoints
+            keypoint_axis: 2
+        object:
+          classes: [person, dog]
+          decode: {selection: top_k, class_logits_output: logits, top_k: 100}
+        keypoint:
+          estimator_type: bottom_up
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate}
+    expect: {failed: [V-post.keypoint.bottom_up-3]}

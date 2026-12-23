@@ -17,7 +17,7 @@ tests:
   - skellytracker/tests/model_spec/test_model_validation.py
   - skellytracker/tests/model_spec/test_loader.py
   - skellytracker/tests/processing/test_postprocess.py
-vectors: null
+vectors: vectors/post.keypoint.schema.yaml
 status: {spec: stable, validate: implemented, load: implemented}
 ---
 

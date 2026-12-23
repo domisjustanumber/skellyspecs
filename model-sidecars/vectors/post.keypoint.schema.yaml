@@ -1,0 +1,110 @@
+# tools/make_vectors.py writes `expect`. Edit the other keys, then run it.
+# Hosts ignore `checks`. The names are the self-checks of the generator.
+section: post.keypoint.schema
+notes:
+  - "Normative text: model-sidecars/post/keypoint/schema.md."
+  - "Each case is a data-only validator case (`function: none`): `input.sidecar` is the
+    sidecar, and `expect.failed` lists the rules of this section that it fails. A
+    sidecar shows only the blocks that these rules read."
+tolerance: 0
+verified_against:
+  - skellytracker/core/model_spec/rules.py::check_sidecar
+cases:
+  - id: edge-names-an-unknown-point
+    note: "an edge names right_eye. point_names and derived_points do not have it."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+        keypoint:
+          estimator_type: top_down
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, right_eye]]}]
+          decode: {method: coordinate}
+    expect: {failed: [V-post.keypoint.schema-5]}
+  - id: weights-sum-to-one
+    note: "the weights of a derived point sum to 0.9."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+        keypoint:
+          estimator_type: top_down
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          derived_points: {center: {nose: 0.5, left_eye: 0.4}}
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate}
+    expect: {failed: [V-post.keypoint.schema-6]}
+  - id: simcc-has-one-output-for-each-axis
+    note: "a simcc decoder has a simcc_x output and no simcc_y output."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs: [{name: x, dtype: {fp32: float32}, shape: [-1, 2, 384], semantic: simcc_x}]
+        keypoint:
+          estimator_type: top_down
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: simcc}
+    expect: {failed: [V-post.keypoint.schema-7]}
+  - id: keypoint-count-equals-the-point-names
+    note: "keypoint_count is 3, and point_names has 2 names."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+            keypoint_count: 3
+        keypoint:
+          estimator_type: top_down
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate}
+    expect: {failed: [V-post.keypoint.schema-8]}
+  - id: depth-unit-is-required-for-3d
+    note: "geometry is 3d, and depth_unit is absent."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+        keypoint:
+          estimator_type: top_down
+          geometry: "3d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate}
+    expect: {failed: [V-post.keypoint.schema-9]}

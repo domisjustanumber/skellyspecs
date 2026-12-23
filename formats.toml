@@ -46,8 +46,8 @@ rules = [
     "model-sidecars/post/**/*.md",
 ]
 rules_version = "2.0.0-alpha.1"
-rules_sha256 = "46c9a2c8901070c69526e726991c9656cb2960bb3d617f199f7a4c351668b481"
-rules_note = "Current facts in the guidance of the unprojection and the identity; no rule changed."
+rules_sha256 = "ccc9048e4777b39dafc001956266658f799fa7236dd428b850dc6b9e828f038b"
+rules_note = "Three sections name their new vector file; no rule changed."
 scan = [
     "model-sidecars/*.md",
     "model-sidecars/common/*.md",

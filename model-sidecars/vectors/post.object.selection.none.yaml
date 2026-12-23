@@ -21,8 +21,8 @@ notes:
     the same result in float32 and in float64."
 tolerance: 0.00001
 checks: [float32-stable]
-unverified: "No independent implementation has run these vectors yet. They come from the section
-  text only."
+unverified: "No independent implementation has run the decode cases yet. They come from the
+  section text only."
 cases:
   - id: threshold-is-strict
     note: "rows 0 and 3 have score == threshold: both are dropped"
@@ -257,3 +257,23 @@ cases:
       fields: [x1, y1, x2, y2, score, class_index]
       rows: [[0, 0, 8, 8, 0.875, 0], [10, 0, 18, 8, 0.75, 0]]
     expect: {kept_rows: [], scores: [], class_indices: [], boxes_xyxy: [], boxes_space: model_input}
+  - id: max-detections-equals-the-row-count
+    note: "the primary output has 300 rows, and max_detections is 100. The host does not cut
+      the rows. The sidecar shows only its outputs and object blocks. The case checks only
+      the rules of this section."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        outputs:
+          - name: dets
+            dtype: {fp32: float32}
+            shape: [-1, 300, 5]
+            semantic: packed_detections
+            fields: [x1, y1, x2, y2, score]
+        object:
+          classes: [person]
+          decode: {selection: none, score_field: score, max_detections: 100}
+    expect: {failed: [V-post.object.selection.none-1]}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar

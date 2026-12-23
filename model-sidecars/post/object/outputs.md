@@ -16,7 +16,7 @@ tests:
   - skellytracker/tests/test_yolox_detector.py
   - skellytracker/tests/model_spec/test_model_validation.py
   - skellytracker/tests/detectors/test_generic_detectors.py
-vectors: null
+vectors: vectors/post.object.outputs.yaml
 status: {spec: stable, validate: implemented, decode: implemented}
 ---
 

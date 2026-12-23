@@ -87,7 +87,8 @@ def resolve_class(model_class: int | None, params: dict[str, Any]) -> int | None
 
 
 def iou(a: list[float], b: list[float]) -> float:
-    """Intersection over union. The area is (x2 - x1) * (y2 - y1): nothing is added."""
+    """Intersection over union of two boxes with sorted corners. Nothing is added to a side."""
+    a, b = ([min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2)] for x1, y1, x2, y2 in (a, b))
     inter_w = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
     inter_h = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
     inter = inter_w * inter_h
