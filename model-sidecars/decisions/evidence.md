@@ -8,3 +8,4 @@ accepted entry uses, or that a later measurement replaces, is in [historical.md]
 
 | # | Decision | Status |
 |---|----------|--------|
+| [2FDJ](entries/2FDJ-rfdetr-antialias-in-training-and-its-effect.md) | RF-DETR: training very probably used an antialiased resize; antialias in the host gives at most +0.37 AP; no spec change | evidence |
