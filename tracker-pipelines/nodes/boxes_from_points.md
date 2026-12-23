@@ -161,7 +161,9 @@ place of `keypoint_bbox` in a pipeline, but it does not reproduce `keypoint_bbox
 - The box of step 8 does not depend on the origin of the pixel frame. An implementation can
   subtract a point near the box before the rotation, for better float precision.
 - A box around one point, or around points on one line, has a width or a height of 0. The node
-  gives that box. It does not refuse it.
+  gives that box. It does not refuse it. When a top-down `onnx_model` node cannot cut a crop from such a
+  box, it gives a row that is not present
+  ([Node: ONNX model](onnx_model.md#behaviour); [ADR-2P5T](../decisions/entries/2P5T-a-box-with-no-valid-crop-gives-a-row-that-is-not-present.md)).
 - The floors of step 10 follow skellytracker/core/temporal_processing/bbox_policy.py
   (`BBoxPolicy.predict_bbox`): the floor from the previous crop (`min_shrink_ratio_per_frame`), the
   floor from the last box of the detector (`min_detected_bbox_ratio`) and the pixel floor
