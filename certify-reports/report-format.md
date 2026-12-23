@@ -924,7 +924,8 @@ The results of an item:
   with `cancelled`, `interrupted` or `over-budget` when no check of the camera model ran because the
   run stopped or its time limit was used up. The codes have the meaning of
   [5.3](#53-common-reason-codes). When more than one of them applies, use the first one in the order
-  `interrupted`, `cancelled`, `over-budget`. When a check of the camera model ran, the item has
+  `interrupted`, `cancelled`, `over-budget`. Use one of them also when another unit of the model is
+  `busy`, because the run was not complete. When a check of the camera model ran, the item has
   another result, for example `partial`. Only a `camera` item can have these reasons, because only a
   camera model must have an item ([ADR-TGN3](decisions/entries/TGN3-format-1-13-0-alpha-4-camera-not-reached-privacy-forms-and-nvidia-versions.md)).
 

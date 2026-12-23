@@ -146,8 +146,8 @@ rules = [
     "certify-reports/failure-facts.toml",
 ]
 rules_version = "1.13.0-alpha.4"
-rules_sha256 = "e12a7177d05414f00903286d6dd8da83fb39cde57a2ea16ac8673bde9688a046"
-rules_note = ""
+rules_sha256 = "63dc59259ff3750cc56a870558e11422e55ac008bdda2fc146d83a22fad1b93d"
+rules_note = "No package wrote 1.13.0-alpha.4 yet: the order of the skip reasons also covers busy (ADR-TGN3)."
 scan = ["certify-reports/*.md"]
 
 [[format.version]]

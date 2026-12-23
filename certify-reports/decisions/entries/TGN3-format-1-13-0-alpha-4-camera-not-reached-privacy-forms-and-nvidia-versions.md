@@ -17,7 +17,7 @@ Accepted 2026-12-23 (user: the approval of the changes of the skellyspecs review
 1. A `camera` summary item is `skipped` with `cancelled`, `interrupted` or `over-budget` when no check
    of the camera model ran because the run stopped or its time limit was used up
    ([3.7](../../report-format.md#37-summary)). Choice: only a `camera` item can have these reasons, the
-   order is `interrupted`, `cancelled`, `over-budget`, and the Markdown shows `skipped (cancelled)`,
+   order is `interrupted`, `cancelled`, `over-budget`, each before `busy`, and the Markdown shows `skipped (cancelled)`,
    `skipped (interrupted)` and `skipped (time limit)` ([4.2](../../report-format.md#42-layout)).
 2. A summary item is `fail` when a check of it failed, and the failure is fatal for the item or no
    check of the item passed. The package names its fatal failures (choice).
