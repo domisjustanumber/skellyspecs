@@ -24,7 +24,8 @@ SIDECAR has none. It never changes an existing one.
 ``--write`` edits text. It inserts or updates only the ``sha256`` entries (in block mappings and in
 flow mappings) and the ``source`` block. It keeps every other byte, with the comments, the quotes,
 the order and the blank lines. It never loads the YAML and writes it out again. It changes no file
-when it reports an error.
+when it reports an error, also when a file cannot be written. After the edits it reads the new text
+again. It refuses a form for which an edit puts a hash in the wrong place, for example an alias of a path.
 
 ``--check`` verifies every ``$ref`` hash against the exact bytes of the target file,
 before any parsing. It verifies an ONNX hash only when the ONNX file is present in the folder of
@@ -35,7 +36,10 @@ valid only in a file under ``model-sidecars/examples/``. The exit status is 1 wh
 ``skellytracker``. An exporter can run them from a read-only worktree with its own Python.
 
 ``--root`` is the sidecar root. Every target must stay inside it. The default is the parent of the
-nearest ``detectors`` folder above SIDECAR, or the folder of SIDECAR when there is none.
+nearest ``detectors`` folder above SIDECAR, or the folder of SIDECAR when there is none. Each path
+and each ``filename`` is relative, has ``/`` and has the case of the file name, on each system.
+
+The tool does not read an artifact map or an artifact that a ``$ref`` replaces. It reports it as an error.
 
 The tool does not resolve a sidecar. The package resolver
 ``skellytracker/core/model_spec/resolution.py`` resolves a tree and checks its ``$ref`` hashes.
@@ -46,10 +50,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import yaml
 
@@ -120,6 +125,20 @@ def _format_problems(data: bytes) -> list[str]:
             "the file has CRLF line endings; sidecars and fragments must have LF line endings"
         )
     return problems
+
+
+def _is_portable(name: str) -> bool:
+    """Return True for a relative path with `/`: it has the same meaning on each system."""
+    return "\\" not in name and not PureWindowsPath(name).anchor
+
+
+def _has_exact_case(folder: Path, name: str) -> bool:
+    """Return True when each part of `name` has the case of the file system. Windows ignores the case."""
+    for part in name.split("/"):
+        if part not in ("", ".", "..") and part not in os.listdir(folder):
+            return False
+        folder /= part
+    return True
 
 
 def _yaml_scalar(value: str) -> str:
@@ -212,6 +231,10 @@ def _walk(node: yaml.Node | None, scan: _Scan, seen: set[int]) -> None:
             and isinstance(value, yaml.MappingNode)
         )
         if is_artifact_map:
+            for holder in (value, *(artifact for _, artifact in value.value)):
+                if isinstance(holder, yaml.MappingNode) and "$ref" in _key_map(holder):
+                    message = "cannot find the artifacts behind a `$ref`; write `precision_artifacts` and each artifact in this file"
+                    scan.problems.append((holder.start_mark.line + 1, message))
             for _, artifact in value.value:
                 _add_artifact(artifact, scan)
         _walk(value, scan, seen)
@@ -373,14 +396,12 @@ class _Run:
             return
         edits: list[_Edit] = []
         chain = (*stack, path)
-        for reference in scan.references:
-            self._reference(path, text, reference, chain, edits)
-        for artifact in scan.artifacts:
-            self._artifact(path, text, artifact, edits)
+        hashes = [self._reference(path, text, reference, chain, edits) for reference in scan.references]
+        hashes += [self._artifact(path, text, artifact, edits) for artifact in scan.artifacts]
         if self.write and self.source is not None and path == self.top:
             self._source(path, text, scan, edits)
         if edits:
-            self._commit(path, text, data, edits)
+            self._commit(path, text, data, edits, hashes)
 
     def _bad_bytes(self, path: Path, data: bytes) -> bool:
         """Report a file with bad bytes. Return True when the walk must not read the file."""
@@ -395,12 +416,20 @@ class _Run:
                 self.error(path, None, message)
         return self.write and bool(problems)
 
-    def _commit(self, path: Path, text: str, data: bytes, edits: list[_Edit]) -> None:
+    def _commit(self, path: Path, text: str, data: bytes, edits: list[_Edit], hashes: list[str | None]) -> None:
+        """Keep the new text when each item of its scan has its hash of `hashes` (None: no hash is known)."""
         try:
             new_text = _apply(text, edits)
-            yaml.compose(new_text, Loader=yaml.SafeLoader)
-        except (ValueError, yaml.YAMLError) as exc:
-            self.error(path, None, f"the edits do not give valid YAML: {exc}")
+        except ValueError as exc:
+            self.error(path, None, f"cannot edit the file: {exc}")
+            return
+        new = _scan(new_text)
+        for _, message in new.problems:
+            self.error(path, None, f"the edits do not give valid YAML: {message}")
+        found = [getattr(item.sha_node, "value", None) for item in (*new.references, *new.artifacts)]
+        if len(found) != len(hashes) or any(h not in (None, f) for h, f in zip(hashes, found, strict=False)):
+            message = "the edits do not put each hash in its place; write each path and each hash as a one-line value with no alias"
+            self.error(path, None, message)
             return
         new_data = new_text.encode("utf-8")
         if new_data != data:
@@ -415,7 +444,11 @@ class _Run:
         ref: _Reference,
         chain: tuple[Path, ...],
         edits: list[_Edit],
-    ) -> None:
+    ) -> str | None:
+        """Check or write one `$ref`. Return the hash of its target, or None after an error."""
+        if not _is_portable(ref.target):
+            self.error(path, ref.line, f"`$ref` target {ref.target} must be a relative path with `/`")
+            return None
         try:
             target = (path.parent / ref.target).resolve()
         except (OSError, ValueError):
@@ -424,26 +457,27 @@ class _Run:
                 ref.line,
                 f"`$ref` target {ref.target!r} is not a valid path",
             )
-            return
+            return None
         if not target.is_relative_to(self.root):
             self.error(
                 path, ref.line, f"`$ref` target {ref.target} is outside the root"
             )
-            return
-        if not target.is_file():
+            return None
+        if not target.is_file() or not _has_exact_case(path.parent, ref.target):
             self.error(
                 path, ref.line, f"`$ref` target {ref.target} does not exist"
             )
-            return
+            return None
         if target in chain:
             cycle = " -> ".join(self.label(p) for p in (*chain, target))
             self.error(path, ref.line, f"cycle in the composition: {cycle}")
-            return
+            return None
         digest = sha256_bytes(self.visit(target, chain))
         if self.write:
             self._write_reference(path, text, ref, digest, edits)
         else:
             self._check_reference(path, ref, digest)
+        return digest
 
     def _check_reference(self, path: Path, ref: _Reference, digest: str) -> None:
         if ref.sha_node is None:
@@ -488,21 +522,25 @@ class _Run:
 
     def _artifact(
         self, path: Path, text: str, art: _Artifact, edits: list[_Edit]
-    ) -> None:
+    ) -> str | None:
+        """Check or write one artifact. Return the hash that it must have, or None when no hash is known."""
         name = Path(art.filename)
-        if name.is_absolute() or ".." in name.parts or not art.filename:
+        if not _is_portable(art.filename) or ".." in name.parts or not art.filename:
             self.error(
                 path,
                 art.line,
                 f"artifact filename {art.filename!r} leaves the sidecar folder",
             )
-            return
+            return None
         onnx = self.top.parent / name  # the leaf model folder, not the folder of `path`
+        if onnx.is_file() and not _has_exact_case(self.top.parent, art.filename):
+            self.error(path, art.line, f"artifact {art.filename} does not have the case of the file name")
+            return None
         digest = sha256_file(onnx) if onnx.is_file() else None
         if self.write:
-            self._write_artifact(path, text, art, digest, edits)
-        else:
-            self._check_artifact(path, art, digest)
+            return self._write_artifact(path, text, art, digest, edits)
+        self._check_artifact(path, art, digest)
+        return digest
 
     def _check_artifact(self, path: Path, art: _Artifact, digest: str | None) -> None:
         if art.sha_node is None:
@@ -534,10 +572,10 @@ class _Run:
         art: _Artifact,
         digest: str | None,
         edits: list[_Edit],
-    ) -> None:
+    ) -> str | None:
         if digest is None:
             if art.sha_node is not None or not self.placeholder:
-                return
+                return None
             digest = PLACEHOLDER
         if art.sha_node is None:
             edits.append(
@@ -545,6 +583,7 @@ class _Run:
             )
         else:
             self._replace(path, art.sha_node, digest, edits)
+        return digest
 
     # ---- source --------------------------------------------------------------------------
 
@@ -565,7 +604,7 @@ class _Run:
         pad = " " * first_key.start_mark.column
         block = f"{pad}source:\n{pad}  name: {_yaml_scalar(name)}\n{pad}  version: {_yaml_scalar(version)}"
         anchor = keys.get("schema_version")
-        if anchor is not None:
+        if isinstance(anchor, yaml.ScalarNode) and anchor.style not in ("|", ">"):
             at = _line_end(text, anchor.end_mark.index)
             edits.append(_Edit(at, at, "\n" + block))
         else:
@@ -619,9 +658,29 @@ def write(
     if run.errors:
         raise SidecarRefsError(run.errors)
     changed = [p for p in run.order if run.final[p] != run.original[p]]
-    for changed_path in changed:
-        changed_path.write_bytes(run.final[changed_path])
+    _write_files(changed, run)
     return changed
+
+
+def _write_files(changed: list[Path], run: _Run) -> None:
+    """Replace each changed file, or raise `SidecarRefsError` and leave each file as it was."""
+    temporary = {path: path.with_name(path.name + ".sidecar_refs.tmp") for path in changed}
+    replaced: list[Path] = []
+    path = run.top
+    try:
+        for path in changed:
+            path.open("r+b").close()  # a replace ignores a read-only file on Linux
+            temporary[path].write_bytes(run.final[path])
+        for path in changed:
+            os.replace(temporary[path], path)
+            replaced.append(path)
+    except OSError as exc:
+        for done in replaced:
+            done.write_bytes(run.original[done])
+        raise SidecarRefsError([f"{run.label(path)}: cannot write the file: {exc.strerror}"]) from exc
+    finally:
+        for file in temporary.values():
+            file.unlink(missing_ok=True)
 
 
 def _root(path: Path, root: Path | None) -> Path:

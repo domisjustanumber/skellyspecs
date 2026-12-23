@@ -721,6 +721,95 @@ def test_write_changes_no_file_when_there_is_an_error(root: Path) -> None:
     assert snapshot(root) == before
 
 
+POINTS_REF = "../../shared/points.yaml"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"a: {{$ref: &p {POINTS_REF}}}\nb: {{$ref: *p}}\n",
+        f"a:\n  $ref: &p {POINTS_REF}\nb:\n  $ref: *p\n",
+        f"a:\n  $ref: >-\n    {POINTS_REF}\n\nb:\n  c: 1\n",
+        "precision_artifacts:\n  fp32: {filename: &f m.onnx}\n  fp16: {filename: *f}\n",
+        f'a: {{$ref: {POINTS_REF}, sha256: &h "{sha(POINTS.encode())}"}}\nb: {{$ref: ../../shared/copy.yaml, sha256: *h}}\n',
+    ],
+    ids=["alias-flow", "alias-block", "folded-path", "alias-filename", "alias-hash"],
+)
+def test_write_refuses_a_form_that_puts_a_hash_in_the_wrong_place(root: Path, text: str) -> None:
+    put(root, {
+        "detectors/shared/copy.yaml": "- a copy\n",
+        SIDECAR_REL: "model_id: m\n" + text,
+    })
+    before = snapshot(root)
+    with pytest.raises(SidecarRefsError, match="the edits do not put each hash in its place"):
+        write(sidecar_of(root), root, placeholder=True)
+    assert snapshot(root) == before
+
+
+def test_write_fills_in_a_mapping_that_an_alias_repeats(root: Path) -> None:
+    put(root, {SIDECAR_REL: f"model_id: m\na: &r {{$ref: {POINTS_REF}}}\nb: *r\n"})
+    write(sidecar_of(root), root)
+    assert check(sidecar_of(root), root) == []
+
+
+@pytest.mark.parametrize("artifacts", ["{$ref: ../../shared/arts.yaml}", "{fp32: {$ref: ../../shared/arts.yaml}}"])
+def test_a_ref_in_place_of_an_artifact_is_an_error(root: Path, artifacts: str) -> None:
+    put(root, {
+        "detectors/shared/arts.yaml": "filename: a.onnx\n",
+        SIDECAR_REL: f"model_id: m\nx: {{precision_artifacts: {artifacts}}}\n",
+    })
+    assert ["cannot find the artifacts" in e for e in check(sidecar_of(root), root)] == [True]
+
+
+@pytest.mark.parametrize(
+    ("target", "message"),
+    [
+        ("..\\..\\shared\\points.yaml", "must be a relative path with `/`"),
+        ("C:/x/points.yaml", "must be a relative path with `/`"),
+        ("/x/points.yaml", "must be a relative path with `/`"),
+        ("../../Shared/points.yaml", "does not exist"),
+        ("../../shared/Points.yaml", "does not exist"),
+    ],
+)
+def test_a_target_that_fails_on_another_system_is_an_error(root: Path, target: str, message: str) -> None:
+    put(root, {SIDECAR_REL: f"model_id: m\nx: {{$ref: '{target}'}}\n"})
+    errors = check(sidecar_of(root), root)
+    assert len(errors) == 1 and message in errors[0], errors
+
+
+@pytest.mark.parametrize("name", ["sub\\a.onnx", "C:a.onnx", "/a.onnx", "A.onnx"])
+def test_an_artifact_filename_that_fails_on_another_system_is_an_error(root: Path, name: str) -> None:
+    put(root, {
+        "detectors/object_detectors/m/a.onnx": b"x",
+        SIDECAR_REL: f"model_id: m\nprecision_artifacts: {{fp32: {{filename: '{name}', sha256: '{sha(b'x')}'}}}}\n",
+    })
+    errors = check(sidecar_of(root), root)
+    if name == "A.onnx" and not (sidecar_of(root).parent / name).exists():
+        assert errors == []  # a system that keeps the case apart: the ONNX file is absent
+    else:
+        assert len(errors) == 1 and name in errors[0].replace("\\\\", "\\"), errors
+
+
+def test_a_failed_write_changes_no_file(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    before = snapshot(root)
+    sidecar_of(root).chmod(0o444)
+    with pytest.raises(SidecarRefsError, match="m.yaml: cannot write the file"):
+        write(sidecar_of(root), root)
+    assert snapshot(root) == before
+    sidecar_of(root).chmod(0o644)
+    real = sidecar_refs.os.replace
+
+    def fail_on_the_sidecar(source: Path, target: Path) -> None:
+        if target == sidecar_of(root).resolve():
+            raise PermissionError(13, "in use")
+        real(source, target)
+
+    monkeypatch.setattr(sidecar_refs.os, "replace", fail_on_the_sidecar)
+    with pytest.raises(SidecarRefsError, match="m.yaml: cannot write the file"):
+        write(sidecar_of(root), root)  # the fragment `outer.yaml` was already in place
+    assert snapshot(root) == before
+
+
 # --------------------------------------------------------------------------------------------
 # --source
 # --------------------------------------------------------------------------------------------
@@ -766,6 +855,14 @@ def test_source_goes_before_the_first_key_when_there_is_no_schema_version(
         read(root)
         == "---\n# note\nsource:\n  name: x\n  version: 1.2.3\nmodel_id: m\nrole: [keypoint_detector]\n"
     )
+
+
+def test_source_goes_before_the_first_key_when_schema_version_is_a_block_scalar(root: Path) -> None:
+    put(root, {SIDECAR_REL: "schema_version: >-\n  1\nkeypoint:\n  x: 1\n"})
+    write(sidecar_of(root), root, source=("x", "1.2.3"))
+    assert yaml.safe_load(read(root)) == {
+        "source": {"name": "x", "version": "1.2.3"}, "schema_version": "1", "keypoint": {"x": 1},
+    }
 
 
 def test_source_is_added_to_the_named_sidecar_only(root: Path) -> None:
