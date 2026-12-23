@@ -155,9 +155,9 @@ cases:
     params: {format: wholebody}
     input:
       body:
-        point_names: [left_hand/left_hand_root, left_hand/left_thumb1]
-        xy: [[[90, 110], [85, 120]]]
-        score: [[0.5, 0.5]]
+        point_names: [body/nose, left_hand/left_hand_root, left_hand/left_thumb1]
+        xy: [[[10, 10], [90, 110], [85, 120]]]
+        score: [[0.9, 0.5, 0.5]]
         instance_score: [0.8]
         present: [true]
         track_ids: [-1]
@@ -172,19 +172,21 @@ cases:
         track_ids: [-1]
         instance_source: person
         geometry: "2d"
-      body_names: [left_hand/left_hand_root, left_hand/left_thumb1]
+      body_names: [body/nose, left_hand/left_hand_root, left_hand/left_thumb1]
       left_hand_names: [hand/root, hand/thumb1]
       canonical:
         left_hand/left_hand_root: wrist
         left_hand/left_thumb1: thumb_cmc
         hand/root: wrist
         hand/thumb1: thumb_cmc
-      layout: [{name: left_hand, points: [left_hand_root, left_thumb1]}]
+      layout:
+        - {name: body, points: [nose]}
+        - {name: left_hand, points: [left_hand_root, left_thumb1]}
     expect:
       keypoints:
-        point_names: [left_hand/left_hand_root, left_hand/left_thumb1]
-        xy: [[[95, 105], [.nan, .nan]]]
-        score: [[0.7, 0]]
+        point_names: [body/nose, left_hand/left_hand_root, left_hand/left_thumb1]
+        xy: [[[10, 10], [95, 105], [.nan, .nan]]]
+        score: [[0.9, 0.7, 0]]
         instance_score: [0.8]
         present: [true]
         track_ids: [-1]
@@ -404,3 +406,9 @@ cases:
     params: {format: wholebody, map: {body/nose: right_hand/root}}
     input: {body: null, body_names: [body/nose], layout: [{name: body, points: [nose]}]}
     expect: {error: V-node.merge-9}
+  - id: v-node-merge-10-a-body-with-no-group-body
+    note: "a hand model is connected to body, so the output would have a body with no source"
+    checks: [refused]
+    params: {format: wholebody}
+    input: {body: null, body_names: [hand/root], layout: [{name: body, points: [nose]}]}
+    expect: {error: V-node.merge-10}

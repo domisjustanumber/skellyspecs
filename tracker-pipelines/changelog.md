@@ -63,6 +63,7 @@ the lines is the form of the [sidecar changelog](../model-sidecars/changelog.md#
 | 53 | File, timing | The new optional key `name` gives the name of the pipeline for people. A host shows `pipeline_id` when it is empty. `pipeline_sha256` does not hash it. A file with `name` writes `"2.0.0-alpha.2"`. | user decision of 2026-12-22 ([ADR-MKQ7](decisions/entries/MKQ7-pipeline-display-name.md)) | [File](file.md#fields) |
 | 54 | `smooth_keypoints`, graph | The speed limit `max_velocity` compares the input point with the input position of its last detection, not with the filtered estimate. The time is still the time since the last detection. An output point that is NaN has the score 0 and the `raw_score` 0. Only a detected point has a z; a held point has z NaN. A held row keeps the `side` of its last present input row. No pipeline file changes. | user decision of 2026-12-23 ([ADR-C8W9](decisions/entries/C8W9-smooth-keypoints-speed-limit-from-the-last-accepted-position.md)) | [Node: smooth keypoints](nodes/smooth_keypoints.md#behaviour) |
 | 55 | `onnx_model`, `boxes_from_points`, graph | A top-down `onnx_model` node does not run its model for a box with no valid crop: a value is not finite, or the crop has no width or no height after the aspect step. The keypoint row is a padding row, and the run continues. No pipeline file changes. | user decision of 2026-12-23 ([ADR-2P5T](decisions/entries/2P5T-a-box-with-no-valid-crop-gives-a-row-that-is-not-present.md)) | [Node: ONNX model](nodes/onnx_model.md#behaviour) |
+| 56 | `merge` | New rule `V-node.merge-10`: the connected `body` must have a group `body`. The host checks it at load. | user decision of 2026-12-23 ([ADR-26NH](decisions/entries/26NH-the-body-input-of-merge-must-have-a-group-body.md)) | [Node: merge](nodes/merge.md#validation-rules) |
 
 ## Revisions
 
@@ -143,3 +144,4 @@ Each version heading has these lines:
 - Pre-release 2.0.0-alpha.2: row 53.
 - Row 54: `c3f91052b14a9ad266f6c08b2332e83d57f8a4091cdf40020ccfb9e8b6e0ec81`.
 - Row 55: `c3f91052b14a9ad266f6c08b2332e83d57f8a4091cdf40020ccfb9e8b6e0ec81`.
+- Row 56: `5cdf37bf612f4ed0050515c361391ed299eaa17444d8901ed9e26de0597a4fd3`.

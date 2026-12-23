@@ -31,7 +31,7 @@ A `merge` node joins the parts `left_hand`, `right_hand` and `face` to `body`, r
 | `keypoints` | output | `keypoints` |
 <!-- /node-table:ports -->
 
-- `body` is required. `left_hand`, `right_hand` and `face` are optional parts. Each input is a `keypoints` port.
+- `body` is required, and it must have a group `body` (`V-node.merge-10`). `left_hand`, `right_hand` and `face` are optional parts. Each input is a `keypoints` port.
 - `format` gives the layout of groups of the output:
 
   | `format` | Groups, in column order | Points of a group with no source |
@@ -66,6 +66,7 @@ A `merge` node joins the parts `left_hand`, `right_hand` and `face` to `body`, r
 - [ ] `V-node.merge-7` All inputs must have one instance source and one `geometry`. The host checks this at load.
 - [ ] `V-node.merge-8` The landmark schema of `left_hand` and `right_hand` must be a schema with one group `hand`, and the landmark schema of `face` a schema with one group `face`. A part with a null `landmark_schema` is not refused: the load gives the warning `merge_part_without_landmark_schema` ([Running](../running.md#behaviour) item 8). The host checks this at load.
 - [ ] `V-node.merge-9` Each value of `map` must be a part point `<part>/<point>` of a connected part, and each key must be a point name of the output. The reference model checks that the group of each value is `left_hand`, `right_hand` or `face`. The host checks the other names at load.
+- [ ] `V-node.merge-10` The connected `body` must have a group `body`. The host checks this at load ([ADR-26NH](../decisions/entries/26NH-the-body-input-of-merge-must-have-a-group-body.md)).
 
 The IDs `V-node.merge-1` to `V-node.merge-5` are the rules of [`assign_keypoints`](assign_keypoints.md#validation-rules) of the first form. They are not used again.
 

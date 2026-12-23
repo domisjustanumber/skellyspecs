@@ -133,7 +133,7 @@ A pipeline file and its run are valid when all of the following rules hold.
 - [First-of node](nodes/first_of.md#validation-rules): `V-node.first_of-1`, `V-node.first_of-2`
 - [Assign keypoints node](nodes/assign_keypoints.md#validation-rules): `V-node.assign_keypoints-1` to `V-node.assign_keypoints-5`. They are the rules `V-node.merge-1` to `V-node.merge-5` of the first form, with no change.
 - [Associate node](nodes/associate.md#validation-rules): `V-node.associate-1` to `V-node.associate-3`
-- [Merge node](nodes/merge.md#validation-rules): `V-node.merge-6` to `V-node.merge-9`. The IDs `V-node.merge-1` to `V-node.merge-5` are not used again.
+- [Merge node](nodes/merge.md#validation-rules): `V-node.merge-6` to `V-node.merge-10`. The IDs `V-node.merge-1` to `V-node.merge-5` are not used again.
 - [Flag-when node](nodes/flag_when.md#validation-rules): `V-node.flag_when-1`, `V-node.flag_when-2`
 - The node type `concat` and its rules `V-node.concat-1` to `V-node.concat-3` are removed. The IDs are not used again.
 - [Smooth keypoints node](nodes/smooth_keypoints.md#validation-rules): `V-node.smooth_keypoints-3`. The rules `V-node.smooth_keypoints-1` and `V-node.smooth_keypoints-2` are removed, and their IDs are not used again.

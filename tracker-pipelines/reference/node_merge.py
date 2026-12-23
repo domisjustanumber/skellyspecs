@@ -54,6 +54,8 @@ def output_names(params: dict[str, Any], input: dict[str, Any], parts: dict[str,
     body_groups: dict[str, list[str]] = {}
     for point in input["body_names"]:
         body_groups.setdefault(group(point), []).append(point)
+    if "body" not in body_groups:
+        raise ValueError(f"V-node.merge-10: the input body has no group body, only {sorted(body_groups)}")
     names: list[str] = []
     for item in input["layout"]:
         if item["name"] in body_groups:
