@@ -1,6 +1,15 @@
 # TGN3 — Format 1.13.0-alpha.4: a camera that the run did not reach, more privacy forms and the NVIDIA versions of Linux
 
-**Status:** accepted, 2026-12-23 (user: the approval of the changes of the skellyspecs review, findings
+**Status:** absorbed into [report-format.md 3.1](../../report-format.md#31-fields),
+[3.3](../../report-format.md#33-host),
+[3.6](../../report-format.md#36-example-skellytracker),
+[3.7](../../report-format.md#37-summary),
+[3.10](../../report-format.md#310-the-os-key),
+[4.2](../../report-format.md#42-layout),
+[6](../../report-format.md#6-privacy-rules),
+[8](../../report-format.md#8-versioning-of-the-format),
+[failure-text.md 4](../../failure-text.md#4-placeholders), 2026-12-23 (direct commit).
+Accepted 2026-12-23 (user: the approval of the changes of the skellyspecs review, findings
 4, 16, 17 and 18; the points marked "choice" are choices of the agent).
 
 ## Decision
