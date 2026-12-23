@@ -23,6 +23,7 @@ These entries are `accepted`.
 | [P3HY](entries/P3HY-one-semver-format-version-and-no-inner-versions.md) | One SemVer `format_version` for the take folder from `formats.toml`; `alpha.N` from the draft counter; no inner versions | accepted |
 | [WD0P](entries/WD0P-a-lock-that-shows-that-a-take-is-recorded.md) | `.recording.lock`: each writer process of a recording holds a shared lock; a repair needs the exclusive lock | accepted |
 | [DJK6](entries/DJK6-corrections-for-crashed-files-times-and-reasons.md) | Crashed files with no block or fragment, a damaged finished sidecar, no tail repair, the counter restart, and the order of the reason codes | accepted |
+| [S9WV](entries/S9WV-stored-transforms-euler-order-and-undefined-cases.md) | The Euler order, the stored transforms of a run, and one result for each of seven undefined cases | accepted |
 
 ### Proposed
 

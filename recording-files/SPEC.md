@@ -766,7 +766,7 @@ The manifest `recording_manifest.json` links the files of the take
 | `recording_name` | `<rec>` |
 | `purpose` | `"motion_capture"` or `"calibration"` |
 | `state` | `"recording"` while the capture writer records, `"finished"` after it ends the take or after a repair (SFF-793). It has no other value. |
-| `cameras` | An array, in order of `group_position`. Each item: `camera_key`, `camera_label`, `group_position`, `video` (path of the camera file), `timing` (path of its CSV), `calibration_camera` (the name of its camera table in the calibration TOML, or null) |
+| `cameras` | An array, in order of `group_position`. Each item: `camera_key`, `camera_label`, `group_position`, `video` (path of the camera file), `timing` (path of its CSV), `calibration_camera` (the name of its camera table in the calibration TOML, or null when the take has no calibration or the TOML has no table for the camera) |
 | `audio` | null, or an object with `audio` (path of the audio file) and `timing` (path of its CSV) |
 | `calibration` | null, or an object with `calibration_uuid`, `file` (`<rec>_camera_calibration.toml`) and `sha256` (64 lowercase hexadecimal characters of the SHA-256 of the file) |
 | `files` | An array of the other files of the take, in order of `path`. Each item: `path`, `role`, `owner` (`skellycam`, `freemocap` or `blender_addon`), `sha256` (a SHA-256 or null, SFF-723) |
@@ -1818,7 +1818,7 @@ Camera table keys:
 | `translation` | t (3 floats), in millimetres |
 | `world_orientation` | Rᵀ (3 × 3), camera to world |
 | `world_position` | −Rᵀt (3 floats), in millimetres |
-| `controls_at_calibration` | A table of the control values of the camera when the calibration take was recorded, with the names of SFF-802 |
+| `controls_at_calibration` | A table of the control values of the camera when the calibration take was recorded, with the names of SFF-802. TOML has no null, so a writer leaves out a control whose value is null. |
 
 **SFF-806** (writer) A calibration TOML has the `[metadata]` table first, then one table for
 each camera, in order of `index`. The key of a camera table is its `camera_label`. The file has no
@@ -1838,7 +1838,9 @@ axis. freemocap changes a point (X, Y, Z) of the world of each calibration TOML 
 (x, y, z) of `calibrated_world` (section 16) with one fixed axis map: x = −Y, y = X and z = Z. The
 map is the same for an aligned and an unaligned TOML. The names "forward, left, up" for +X, +Y and
 +Z of the TOML world are the labels of that map. They describe the room only after an alignment
-([ADR-ATW0](decisions/entries/ATW0-spec-v2-details-part-6.md)).
+([ADR-ATW0](decisions/entries/ATW0-spec-v2-details-part-6.md)). A run can move its points and its cameras
+again after this map: parts/parquet-descriptor.md, "Reference frames", gives the two steps
+([ADR-S9WV](decisions/entries/S9WV-stored-transforms-euler-order-and-undefined-cases.md)).
 
 **SFF-810** (writer) A new calibration gets a new `calibration_uuid`. A writer that changes the
 geometry of a calibration (an alignment or a transform) writes a new `calibration_uuid` and adds the
@@ -2078,7 +2080,9 @@ each differ by 1e-6 or less; and the pose relative to the camera with `index` 0 
 less in each value of the rotation matrix and in each value of the translation in millimetres. A
 rigid change of the world does not change a relative pose. So an alignment by `person` or `charuco`
 gives no `calibration_mismatch`
-([ADR-ATW0](decisions/entries/ATW0-spec-v2-details-part-6.md)).
+([ADR-ATW0](decisions/entries/ATW0-spec-v2-details-part-6.md)). When the take has no calibration TOML that a
+reader can read, the reader uses the stored geometry, makes no comparison and gives no
+`calibration_mismatch` ([ADR-S9WV](decisions/entries/S9WV-stored-transforms-euler-order-and-undefined-cases.md)).
 
 **SFF-838** (writer) freemocap writes the Parquet whole (SFF-786), while it holds
 `.processing.lock`, then writes the processing info JSON (section 14), then updates the manifest.
@@ -2571,7 +2575,7 @@ matched rows (v1.0.25 to v1.8.2 when no row matches), and `ambiguous` is true. I
 | V1e–V1h' | v1.3.1 to v1.7.4 | `recording_parameters.json` has `tracking_parameters_model` and `run_reprojection_error_filtering`; `mediapipe_skeleton_3d.npy` or `mediapipe_2dData_*`; a body CSV whose first column is `body_nose_x` |
 | V1f–V1h' | v1.5.0 to v1.7.4 | as V1e–V1h', and `<name>_by_frame.csv` |
 | V1g–V1h' | v1.6.0 to v1.7.4 | as V1f–V1h', and a TOML whose `cam_0` rotation is 0 |
-| V1h–V1h' | v1.7.0 to v1.7.4 | as V1g–V1h', and a TOML with `world_position`, `groundplane_calibration` or a board `name` |
+| V1h–V1h' | v1.7.0 to v1.7.4 | as V1g–V1h', and a TOML with `world_position`, `groundplane_calibration`, or a `charuco_board_object` whose text holds `name=` |
 | V1h' | v1.7.4 | as V1h–V1h', and a `reprojection_error` column in `<name>_by_frame.csv` |
 | V1i | v1.8.0 to v1.8.2 | `recording_parameters.json` has `use_triangulate_outlier_rejection` |
 
@@ -2639,8 +2643,8 @@ null. `<key>` is a key of `camera_configs`, and `<i>` is an index of the summary
 to the `privacy` list when it writes the manifest.
 
 **SFF-883** (reader) The reader result has `may_contain_private_data` = true when the
-`privacy` list has one or more items or `media_shows_people` is true. When the manifest is missing, it
-is true when the take has a camera file, an audio file or a Parquet.
+`privacy` list has one or more items or `media_shows_people` is true. When the manifest is missing or
+`invalid`, it is true when the take has a camera file, an audio file or a Parquet.
 
 **SFF-884** (writer, reader) No file of the take folder uses a format whose loading runs code,
 for example Python pickle. A NPY or NPZ file holds no object array. A reader never runs the content of
@@ -2713,7 +2717,7 @@ line end ([ADR-W389](decisions/entries/W389-format-rules-from-the-golden-convent
   the manifest names a path that does not exist. In a rebuild, the list holds only the files that
   the reader finds. The item of the journal also has three integer members: `records` (the number of
   good records), `rejected_records` and `torn_bytes` (SFF-843). Each of the three is null when the
-  journal is `not_checked` (SFF-892);
+  journal is `not_checked` (SFF-892), `missing`, `invalid` or `unsupported_version`;
 - each item of `links`: `check` (a name of SFF-872), `state` (`ok`, `mismatch` or `not_checked`)
   and `detail`. `detail` is null in the canonical result. A reader can give a text outside the
   result. `links` holds each check of SFF-872 one time, in the order of that table;

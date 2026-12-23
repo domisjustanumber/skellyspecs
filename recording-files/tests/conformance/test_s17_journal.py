@@ -74,7 +74,8 @@ def test_sft_757_damaged_journals(reader, variant, golden_or_skip, name):
     item = checks.folder_file(checks.the_take(checks.read(reader, folder)), "_realtime_journal.bin")
     if state is not None:
         assert (item["state"], item["reason"]) == (state, reason)
-    if counts is None:  # a journal that the reader refuses: SFT-757 gives no counts for it
+    if counts is None:  # a journal that the reader refuses
+        assert {item[member] for member in checks.JOURNAL_MEMBERS} == {None}
         return
     assert checks.journal_counts(scan) | counts == checks.journal_counts(scan), "the scan of the test gives the counts of the Pass text"
     assert {member: item[member] for member in checks.JOURNAL_MEMBERS} == checks.journal_counts(scan)

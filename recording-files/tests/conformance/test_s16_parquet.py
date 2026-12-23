@@ -7,6 +7,7 @@ golden folders. They need no implementation.
 from __future__ import annotations
 
 import json
+import math
 import shutil
 
 import checks_folder as checks
@@ -160,14 +161,45 @@ def _change_fx(toml, np):
     checks.camera_tables(toml)[0]["matrix"][0][0] += 1e-3
 
 
+TURN, SHIFT = [0.4, -0.7, 0.9], [-480.0, 35.0, 60.0]  # a pose of camera 1 with a turn about each axis
+
+
+def _turn_camera_1(toml, np):
+    camera = checks.camera_tables(toml)[1]
+    camera["rotation"], camera["translation"] = TURN, SHIFT
+
+
+def _turn_camera_1_and_the_world(toml, np):
+    _turn_camera_1(toml, np)
+    _rigid_change(toml, np)
+
+
+def _turn_stored_camera_1(described) -> None:
+    """Give camera 1 of each stored geometry the pose of `_turn_camera_1`."""
+    half = math.hypot(*TURN) / 2
+    turned = checks.rotation_matrix(TURN).T
+    cameras = [camera for run in described["runs"].values() for group in run["camera_geometry"].values() for camera in group if camera["index"] == 1]
+    assert cameras
+    for camera in cameras:
+        camera["extrinsics"] = {
+            "quaternion_wxyz": [math.cos(half), *(math.sin(half) * part / (2 * half) for part in TURN)], "translation": SHIFT,
+        }  # fmt: skip
+        camera["world_orientation"], camera["world_position"] = turned.tolist(), (-turned @ SHIFT).tolist()
+
+
 @pytest.mark.parametrize(
-    ("change", "mismatch"),
-    [(_move_camera_0, True), (_rigid_change, False), (_change_fx, True)],
-    ids=["camera_0_moved_10_mm", "rigid_change_of_the_world", "fx_differs_by_1e-3"],
-)
-def test_sft_754_geometry_against_the_toml(reader, variant, change, mismatch):
+    ("change", "stored", "mismatch"),
+    [
+        (_move_camera_0, None, True), (_rigid_change, None, False), (_change_fx, None, True),
+        (_turn_camera_1_and_the_world, _turn_stored_camera_1, False), (_turn_camera_1, None, True),
+    ],
+    ids=["camera_0_moved_10_mm", "rigid_change_of_the_world", "fx_differs_by_1e-3", "camera_1_turned", "camera_1_turned_in_the_toml_only"],
+)  # fmt: skip
+def test_sft_754_geometry_against_the_toml(reader, variant, change, stored, mismatch):
     """SFT-754 Reader: geometry against the TOML. Checks: SFF-837."""
     folder = variant("G03")
+    if stored is not None:
+        checks.rewrite_parquet(folder, stored)
     checks.change_calibration(folder, change)
     take = checks.the_take(checks.read(reader, folder))
     assert ("calibration_mismatch" in take["warnings"]) == mismatch

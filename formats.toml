@@ -120,8 +120,8 @@ rules = [
     "recording-files/parts/*.md",
 ]
 rules_version = "2.0.0-alpha.1"
-rules_sha256 = "27da16ca3725cc2b0625a89b368812bd917c4a78489eb7bbb04fd0885888594a"
-rules_note = "SFF-710: an internal draft change does not change N. SFF-910 gives a media file with no block or fragment, and the entry gives the other corrections (ADR-DJK6)."
+rules_sha256 = "0c5713292d0bd8500083b3f3b6c73e7a5f53711d0dba77a65d68c1153f9e9ca7"
+rules_note = "SFF-710: an internal draft change does not change N. The entry gives the stored transforms, the Euler order and seven undefined cases (ADR-S9WV)."
 scan = [
     "recording-files/README.md",
     "recording-files/SPEC.md",

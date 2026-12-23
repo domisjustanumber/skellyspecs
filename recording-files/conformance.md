@@ -1064,13 +1064,14 @@ with the inventory in `export_inventories`.
 
 **SFT-738** (external: freemocap) Writer: the calibration TOML
 Checks: SFF-806, SFF-807, SFF-808, SFF-809
-Golden part: G14.
+Golden part: G14; a copy of G14, changed at test time, with a wrong `world_position`: the check of the
+test finds it.
 Input: freemocap calibration of G14, with and without a ground-plane alignment; freemocap processing
 with each of the two TOML files.
 Pass: the file parses as TOML 1.0.0, with `[metadata]` first and one table for each camera, keyed by
 label, in order of `index`. Each key of section 15 is present, with the alignment keys only when
 `aligned` is true. Camera 0 has zero rotation and translation when not aligned. `world_orientation`
-is the transpose of the rotation matrix. For each of the two TOML files, a point (X, Y, Z) that is
+is the transpose of the rotation matrix R, and `world_position` is −Rᵀt. For each of the two TOML files, a point (X, Y, Z) that is
 triangulated in the TOML world is the point (−Y, X, Z) of `calibrated_world`.
 
 **SFT-739** (external: freemocap) Writer: calibration identity, copies and the library
@@ -1267,9 +1268,13 @@ OpenCV corner ID in decimal. No other file holds them.
 **SFT-754** Reader: geometry against the TOML
 Checks: SFF-837
 Input: G3 with a TOML whose camera 0 is moved 10 mm; G3 with a TOML after a rigid change of the
-world (an alignment); G3 with a TOML whose `fx` differs by 1e-3.
-Pass: for the first and the third input, the run uses its stored geometry, and the take has the
-warning `calibration_mismatch`. The rigid change of the world gives no `calibration_mismatch`.
+world (an alignment); G3 with a TOML whose `fx` differs by 1e-3; G3 whose camera 1 has a rotation about
+the three axes in the TOML and in each stored geometry, with a rigid change of the world in the TOML;
+G3 with this rotation only in the TOML.
+Pass: for the first, the third and the last input, the run uses its stored geometry, and the take has the
+warning `calibration_mismatch`. The rigid change of the world gives no `calibration_mismatch`, also
+with the turned camera in the two files. A reader that reads the quaternion in another order, or that
+transposes a rotation, fails this input.
 
 **SFT-755** (external: freemocap) Writer: Parquet publication
 Checks: SFF-838
@@ -1307,7 +1312,8 @@ the first 2 bytes of `magic` and has no torn tail has `torn_bytes` 2. This is a 
 `full` only. The
 state is `damaged`, with the
 reason `crc_mismatch`. Each of the two copies is `unfinished`. The journal with the `float64`
-channel and the journal with the `TIMESTAMPS` channel are `invalid` with the reason `bad_schema`.
+channel and the journal with the `TIMESTAMPS` channel are `invalid` with the reason `bad_schema`, and
+their three integer members are null.
 
 **SFT-758** (external: freemocap, user) Writer: the journal after the fold
 Checks: SFF-793, SFF-845
@@ -1404,8 +1410,9 @@ has the label `cam<N>` and is linked by label, with
 **SFT-764** Reader: legacy recognition
 Checks: SFF-875, SFF-876, SFF-877, SFF-878, SFF-879
 Input: G15; copies of G15, changed at test time: the case `v1i` with
-`use_triangulate_outlier_rejection` moved into a nested object of `recording_parameters.json`, and
-the case `v0_0_x` with the files of the case `v1a` added.
+`use_triangulate_outlier_rejection` moved into a nested object of `recording_parameters.json`,
+the case `v0_0_x` with the files of the case `v1a` added, and the case `v1g_v1h` with a
+`charuco_board_object` in its TOML whose text holds `name=`, and with one whose text does not.
 Pass: each folder has `folder_state` `legacy`, and the family, the release range, `ambiguous`,
 `eras` and the
 warnings of the committed result. A folder whose matched rows are in one chain has the range of its
@@ -1422,7 +1429,8 @@ family `unknown`, with `release_range` null, `ambiguous` false and empty `eras` 
 subfolders. To recognise the folder, the reader reads only the root, `synchronized_videos/` and the
 subfolders that SFF-875 names
 ([ADR-FB8P](decisions/entries/FB8P-refused-pairs-rotation-member-invalid-files-audio-records-legacy-subfolders.md) item 5). The copy of `v1i` with the nested key has the result of `v1i`. The copy of `v0_0_x`
-with the files of `v1a` has the family `v1` ([ADR-XR63](decisions/entries/XR63-reader-rules-of-the-golden-review.md) item 1).
+with the files of `v1a` has the family `v1` ([ADR-XR63](decisions/entries/XR63-reader-rules-of-the-golden-review.md) item 1). The board text with `name=` gives the release range of
+`v1h`, and the text without it gives the range of `v1g_v1h`.
 
 **SFT-765** Reader: calibration lookup in v1 folders
 Checks: SFF-880
@@ -1436,17 +1444,18 @@ Pass: `legacy.calibration` has the state `present` and the path of the TOML in t
 **SFT-766** Writer and reader: the privacy list
 Checks: SFF-881, SFF-882, SFF-883
 Input: G3 with a user camera name, a device serial and an `os_device_id`; G7; G1 with its camera
-pairs deleted.
+pairs deleted; G1 with a manifest that is not JSON.
 Pass: the manifest `privacy` list has exactly the fields of the table of SFF-881 that exist and are
 not null, sorted, and `media_shows_people`
-true. The reader result has `may_contain_private_data` true, also with no manifest, and also for the
-take with only an audio file.
+true. The reader result has `may_contain_private_data` true, also with no manifest or with an
+`invalid` one, and also for the take with only an audio file.
 
 **SFT-767** Reader: no code in files
-Checks: SFF-884
+Checks: SFF-884, SFF-887
 Input: G16; copies of G16, changed at test time, with these files in the manifest: an NPZ file
 with one member with an object `descr` and one other member that is not an NPY file; a file with
-the suffix `.npz` that is not a ZIP file; an NPZ file with a `.npy` member with no NPY header; an
+the suffix `.npz` that is not a ZIP file; an NPZ file with a `.npy` member with no NPY header; an NPZ
+file with such a member and a member with an object `descr`; an
 NPY file with no NPY header; a copy of G16 in a temporary folder whose pickle the test makes at run
 time. That pickle creates a marker file when a program loads it. The committed pickle of G16 stays
 harmless ([ADR-2MQE](decisions/entries/2MQE-tests-prerelease-serial-and-exports.md) item 1).
@@ -1455,7 +1464,7 @@ Pass: the reader does not load the pickle or the object array. The pickle is in 
 item is `invalid` with
 `code_in_file`. For an NPZ file, the reader reads the ZIP directory and only the NPY header of each
 member whose name ends in `.npy`. The NPZ file with the object `descr` is `invalid` with
-`code_in_file`. The file that is not a ZIP file, the NPZ file with the member with no NPY header
+`code_in_file`, also when it has a member with no NPY header (SFF-887). The file that is not a ZIP file, the NPZ file with the member with no NPY header
 and the NPY file with no NPY header are `invalid` with `bad_schema`. The checks of the NPY and NPZ
 files are tests of the scope `full` only: for the scope `player`, each of these items is
 `not_checked`. No code from the files runs: the marker file is not created.

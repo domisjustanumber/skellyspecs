@@ -571,6 +571,9 @@ def calibration_toml_faults(path: Path) -> list[str]:
             faults.append(f"[{key}]: camera 0 does not have zero rotation and translation")
         if not np.allclose(np.array(table["world_orientation"]), rotation_matrix(table["rotation"]).T, rtol=0, atol=1e-9):
             faults.append(f"[{key}]: world_orientation is not the transpose of the rotation matrix")
+        position = -rotation_matrix(table["rotation"]).T @ np.array(table["translation"])
+        if not np.allclose(np.array(table["world_position"]), position, rtol=0, atol=1e-6):
+            faults.append(f"[{key}]: world_position is not -R^T t")
     return faults
 
 

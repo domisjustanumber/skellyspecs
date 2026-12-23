@@ -153,6 +153,14 @@ def test_sft_738_golden_part(golden_or_skip):
         assert checks.calibration_toml_faults(toml) == [], toml.name
 
 
+def test_sft_738_golden_part_changed_position(variant):
+    """SFT-738, golden part: the check finds a `world_position` that does not agree with the pose. Checks: SFF-808."""
+    toml = checks.one(variant("G14", "calibration_take"), "*_camera_calibration.toml")
+    data = toml.read_text(encoding="utf-8")
+    toml.write_text(data.replace("world_position = [", "world_position = [1", 1), encoding="utf-8")
+    assert [fault for fault in checks.calibration_toml_faults(toml) if "world_position" in fault]
+
+
 @pytest.mark.external("freemocap")
 def test_sft_739_calibration_identity_copies_library():
     """SFT-739 (external: freemocap) Writer: calibration identity, copies and the library. Checks: SFF-810 to SFF-813."""

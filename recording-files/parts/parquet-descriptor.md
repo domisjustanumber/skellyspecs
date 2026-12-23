@@ -186,6 +186,9 @@ Units: `rad`, `px`, `1` (no unit), `s`, `mm`.
 | `DERIVED_POINTS` | `model:<id>` | spatial reference | `center_of_mass` | `x`, `y`, `z` | `biomechanics` |
 | `MODEL_SCALE`, `SEGMENT_SCALES`, `SEGMENT_LENGTHS` | `model:<id>` | fit reference | | | `scale_fit`; static only, derived from the fit on read |
 
+`OVERLAY_REPROJECTIONS` is a kind of the live overlay only. No writer of version 2.0.0 stores a channel
+of this kind, so the table has no row for it ([ADR-S9WV](../decisions/entries/S9WV-stored-transforms-euler-order-and-undefined-cases.md)).
+
 ## `StaticChannel` (closed)
 
 `channel` (a `Channel`) and `values` (a map of name to a map of component to a float). The names and
@@ -202,6 +205,17 @@ components are those of the channel. Static channels have no rows.
 | `camera:<camera_label>:image` | `{camera_key, calibration_camera, width, height}` (closed; **v2**: `camera_key` in place of `camera_id`, and `calibration_camera`, the name of the camera table of the TOML, in place of `calibration_camera_id`). `width` and `height` are the size of the stored JPEG. |
 | `calibrated_world`, `camera_plane` | `{name, basis, units, alignment, additional_transform}`. `basis` is `blender_x_right_y_forward_z_up`. SPEC.md SFF-809 gives the axis map from the world of the calibration TOML to `calibrated_world`. `units` is `px` for `camera_plane` and `mm` for `calibrated_world`. `alignment` is null or `{outcome, rotation_wxyz, translation_mm, anchor_segment}`, with `outcome` one of `preserved_reference`, `disabled`, `foot_support`, `body_reference`, `insufficient_evidence`. `additional_transform` is null or `{matrix}`: 16 floats, row-major, a rigid transform with the bottom row [0, 0, 0, 1]. |
 | `<model_id>:segment_parents` | `{parents, root_reference}`: rotations relative to the parent segment; a root uses the named world frame |
+
+`alignment` and `additional_transform` are rigid transforms p' = R p + t of a point p, as a column
+vector, in millimetres and in the axes of `basis`. R of `alignment` is the rotation of
+`rotation_wxyz` (scalar first), and t is `translation_mm`. R and t of `additional_transform` are the
+first 3 rows of `matrix`. freemocap applies `alignment` first, then `additional_transform`, after the
+axis map of SFF-809. Null means that freemocap did not do this step. The `alignment` of the outcomes
+`preserved_reference`, `disabled` and `insufficient_evidence` is the identity.
+
+The stored 3D points and the stored camera geometry already include the two steps. So a reader
+applies neither of them again. The two members tell how the frame relates to the world of the
+calibration TOML ([ADR-S9WV](../decisions/entries/S9WV-stored-transforms-euler-order-and-undefined-cases.md)).
 
 ## Processing
 
@@ -382,7 +396,7 @@ value". freemocap refuses the text `RIGHT_HANDED`.
 
 | Member | Type | Rule |
 |---|---|---|
-| `sequence` | text | 3 letters, each `x`, `y` or `z`. Two adjacent letters are different |
+| `sequence` | text | 3 letters, each `x`, `y` or `z`. Two adjacent letters are different. The sequence is intrinsic, in the order of the letters: `zyx` turns about z, then about the new y, then about the new x. The rotation of the child relative to its parent is q_z · q_y · q_x ([ADR-S9WV](../decisions/entries/S9WV-stored-transforms-euler-order-and-undefined-cases.md)) |
 | `angle_names` | 3 texts | Each is different. One name for each letter of `sequence`, in order |
 | `zero_offsets` | 3 floats | Radians. freemocap adds them after the decomposition. Default [0.0, 0.0, 0.0] |
 
@@ -644,7 +658,12 @@ segment `tip` has an `observation_frame`. The other segments omit it.
 
 ## `CameraModel` (closed)
 
-The camera geometry is in the world of the calibration TOML ([ADR-XR63](../decisions/entries/XR63-reader-rules-of-the-golden-review.md) item 8).
+The camera geometry has the axes of the world of the calibration TOML (SPEC.md SFF-809)
+([ADR-XR63](../decisions/entries/XR63-reader-rules-of-the-golden-review.md) item 8). It includes the
+`alignment` and the `additional_transform` of the run, so its world is the world of the TOML only when
+the two are null or the identity. To project a stored 3D point (x, y, z) of `calibrated_world` with
+it, a reader first uses the inverse axis map: X = y, Y = −x and Z = z. The two steps do not change the
+pose of one camera relative to another (SFF-837) ([ADR-S9WV](../decisions/entries/S9WV-stored-transforms-euler-order-and-undefined-cases.md)).
 
 | Member | Type | Rule |
 |---|---|---|

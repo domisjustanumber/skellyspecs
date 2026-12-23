@@ -24,9 +24,21 @@ the result.
   review, and has not seen these tests: SFT-782
   ([ADR-WD0P](entries/WD0P-a-lock-that-shows-that-a-take-is-recorded.md)); SFT-783, SFT-784, SFT-785 and
   the new parts of SFT-726, SFT-729 and SFT-730
-  ([ADR-DJK6](entries/DJK6-corrections-for-crashed-files-times-and-reasons.md)).
+  ([ADR-DJK6](entries/DJK6-corrections-for-crashed-files-times-and-reasons.md)); the new parts of
+  SFT-738, SFT-754, SFT-757, SFT-764, SFT-766 and SFT-767
+  ([ADR-S9WV](entries/S9WV-stored-transforms-euler-order-and-undefined-cases.md)).
+- **The geometry check of SFF-837 when a camera has no partner.** No rule gives the result when the
+  TOML has no table for a camera of a run, when a run has no camera with `index` 0, or when a
+  `camera_key` is 0 and thus links no camera
+  ([ADR-S9WV](entries/S9WV-stored-transforms-euler-order-and-undefined-cases.md)).
 - **The lock of the recording (SFF-909).** skellycam and freemocap do not take it yet. `flock` on Linux
   and macOS did not run ([ADR-WD0P](entries/WD0P-a-lock-that-shows-that-a-take-is-recorded.md)).
+- **Code changes of the review of 2026-12-23 (a list for the user; not applied).** skellycam: a new fit
+  segment at a lower source frame number, the superscript device names, `bad_metadata` of each row
+  before `bad_time`, and SFF-910 in its reader and its repair
+  ([ADR-DJK6](entries/DJK6-corrections-for-crashed-files-times-and-reasons.md)). freemocap: no null in
+  `controls_at_calibration` and no stored `OVERLAY_REPROJECTIONS`
+  ([ADR-S9WV](entries/S9WV-stored-transforms-euler-order-and-undefined-cases.md)).
 - **The full repair (stage 2).** A new test and a golden case for the repair of a take that holds a
   calibration TOML or a Parquet. The manifest summary of the repair takes values from them
   (SFF-728). The user reviews them at the gate 2 review of stage 2

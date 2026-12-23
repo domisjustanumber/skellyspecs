@@ -44,6 +44,15 @@ def test_sft_764_legacy_recognition(reader, golden_or_skip, case):
     assert [item["name"] for item in result["other_files"]] == sorted(names, key=str.encode)
 
 
+@pytest.mark.parametrize(("member", "case"), [("name='7x5 Charuco', ", "v1h"), ("", "v1g_v1h")], ids=["name", "no_name"])
+def test_sft_764_board_name(reader, variant, member, case):
+    """SFT-764 Reader: the board text of the TOML with a `name` (from v1.7.0) and with no `name`. Checks: SFF-878."""
+    folder = variant("G15", "v1g_v1h")
+    with checks.one(folder, "*_camera_calibration.toml").open("ab") as toml:
+        toml.write(f"\n[metadata]\ncharuco_board_object = \"CharucoBoardDefinition({member}number_of_squares_width=7)\"\n".encode())
+    assert checks.read(reader, folder)["legacy"]["release_range"] == ONE_CHAIN[case]
+
+
 @pytest.mark.parametrize("case", ["exact_name", "one_toml", "two_tomls", "no_toml"])
 def test_sft_765_calibration_lookup_in_v1_folders(reader, variant, case):
     """SFT-765 Reader: calibration lookup in v1 folders. Checks: SFF-880.

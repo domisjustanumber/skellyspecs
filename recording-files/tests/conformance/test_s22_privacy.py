@@ -32,13 +32,16 @@ def test_sft_766_writer_part(writer, tmp_path):
     assert checks.privacy_faults(tmp_path / "take") == []
 
 
-@pytest.mark.parametrize("case", ["g3", "g7_no_manifest", "g1_audio_only"])
+@pytest.mark.parametrize("case", ["g3", "g7_no_manifest", "g1_audio_only", "g1_bad_manifest"])
 def test_sft_766_may_contain_private_data(reader, variant, golden_or_skip, case):
     """SFT-766 Reader: `may_contain_private_data`. Checks: SFF-883."""
     if case == "g3":
         folder = golden_or_skip("G03")
     elif case == "g7_no_manifest":
         folder = golden_or_skip("G07", "no_manifest")
+    elif case == "g1_bad_manifest":  # a manifest that is not JSON
+        folder = variant("G01")
+        (folder / "recording_manifest.json").write_bytes(b"{")
     else:  # G1 with its camera pairs deleted
         folder = variant("G01")
         for camera in checks.manifest(folder)["cameras"]:
@@ -79,6 +82,7 @@ def _code_files(canary: Path) -> dict[str, tuple[bytes, str]]:
         "exports/object_member.npz": (_npz({"a.values.npy": _npy("|O", bomb), "recording_info.json": b"{}"}), "code_in_file"),
         "exports/not_a_zip.npz": (b"this file is not a ZIP file\n", "bad_schema"),
         "exports/member_with_no_header.npz": (_npz({"a.values.npy": b"no NPY header"}), "bad_schema"),
+        "exports/two_faults.npz": (_npz({"a.npy": b"no NPY header", "b.values.npy": _npy("|O", bomb)}), "code_in_file"),
         "exports/npy/no_header.npy": (b"no NPY header", "bad_schema"),
     }  # fmt: skip
 
@@ -107,7 +111,7 @@ def test_sft_767_no_code_in_files(reader, variant, tmp_path, scope):
     pickles = [item for item in result["other_files"] if item["name"].endswith(".pkl")]
     assert len(pickles) == 2 and all((item["state"], item["reason"]) == ("invalid", "code_in_file") for item in pickles)
     arrays = [item for item in take["folder_files"] if item["path"].endswith((".npy", ".npz"))]
-    assert len(arrays) == len(files) + 1, "the NPY of G16 and the four files of the test"
+    assert len(arrays) == len(files) + 1, "the NPY of G16 and the files of the test"
     for item in arrays:
         reason = files[item["path"]][1] if item["path"] in files else "code_in_file"  # the NPY of G16 has an object `descr`
         want = ("invalid", reason) if scope == "full" else ("not_checked", None)
