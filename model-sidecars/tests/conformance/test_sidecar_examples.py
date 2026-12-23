@@ -6,19 +6,23 @@ raises for a sidecar that breaks a rule. The other tests read the resolved examp
 
 import functools
 import re
+import tomllib
 from pathlib import Path
 from typing import Any
 
 import pytest
 import sidecar_refs
-from sidecar_examples import EXAMPLES_ROOT, example_key, example_paths, unknown_keys
+from sidecar_examples import EXAMPLES_ROOT, REPO_ROOT, example_key, example_paths, unknown_keys
+
+FORMATS = tomllib.loads((REPO_ROOT / "formats.toml").read_text(encoding="utf-8"))["format"]
+CURRENT = next(fmt["current"] for fmt in FORMATS if fmt["id"] == "model-sidecars")
 
 
 @pytest.mark.parametrize("path", example_paths(), ids=example_key)
 def test_example_resolves(adapter: Any, path: Path) -> None:
     resolved = adapter.resolve_sidecar(path, EXAMPLES_ROOT)
     assert resolved["model_id"] == path.stem
-    assert resolved["schema_version"] == "2.0.0"
+    assert resolved["schema_version"] == CURRENT
 
 
 @pytest.mark.parametrize("path", example_paths(), ids=example_key)
