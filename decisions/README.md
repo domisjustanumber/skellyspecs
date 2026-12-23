@@ -41,6 +41,8 @@ These entries are `accepted`.
 | [T2EZ](entries/T2EZ-kit-1-0-0-skills-in-agents-skills-and-the-skipped-units.md) | Kit 1.0.0-alpha.0: skills in `.agents/skills/`, 19 skipped units, `release.py` stays; changes items 1 and 2 of P8EE | accepted |
 | [7MDK](entries/7MDK-exporters-read-and-install-from-github.md) | An exporter reads the specs and installs skellytracker from GitHub at a commit, with no local checkout; supersedes 7JSR | accepted |
 | [S0TT](entries/S0TT-spec-changes-and-models-come-as-issues-and-prs.md) | Spec changes come as issues and PRs, models as PRs to skellytracker; no hand-over folder, no section owner; supersedes 2QFX and K9X5 | accepted |
+| [GWF3](entries/GWF3-one-conformance-process-for-each-implementer.md) | One conformance process: shared suites here; an adapter, pins, format declarations and expected results in each repository | accepted |
+| [S79X](entries/S79X-ci-approval-until-the-first-merged-pr.md) | The CI of an outside PR waits for the maintainer only until its author has a merged commit or PR in that repository; changes S0TT item 8 | accepted |
 
 ### Proposed
 
@@ -49,7 +51,6 @@ These entries wait for a decision of the user. Section is the section or area of
 
 | # | Decision | Section | Status |
 |---|----------|---------|--------|
-| [GWF3](entries/GWF3-one-conformance-process-for-each-implementer.md) | One conformance process: shared suites here; an adapter, pins, format declarations and expected results in each repository | none | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).

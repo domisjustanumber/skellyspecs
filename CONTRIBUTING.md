@@ -23,6 +23,7 @@ A correction of a typo or a link needs no issue. Open a PR for it.
    - the step for [Rule files](README.md#file-format-versions-normative).
 
    Run `uv run --group golden --group specs pytest`. It must pass. Write `Closes #<issue>` in the PR text.
+   CI waits for the maintainer until you have one merged PR in the repository.
 4. **The merge is the acceptance.** Only the maintainer merges.
 5. **The programs follow.** A program moves its pin to the merged commit and changes its code in the same
    PR ([Change what the code writes](implementer-guide.md#change-what-the-code-writes)). A model or a

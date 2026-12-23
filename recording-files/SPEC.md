@@ -3068,7 +3068,7 @@ until t reaches the next T_k. The reader does not close or shorten the gap.
 
 ### Section 8, continued: the kind of the sample time
 
-Status: **waits for gate 1** ([ADR-8G5Y](decisions/entries/8G5Y-the-kind-of-the-sample-time-in-the-row-flags.md)). SFF-907 and SFF-908 belong to section 8 and have the draft
+Status: **gate 1 approved on 2026-12-23, draft form until gate 2** ([ADR-8G5Y](decisions/entries/8G5Y-the-kind-of-the-sample-time-in-the-row-flags.md)). SFF-907 and SFF-908 belong to section 8 and have the draft
 form of section 2. SFF-755 and SFF-756 apply with no change until gate 2: a writer writes 0 to bits 5
 and 6. At gate 2, these texts change in the same commit:
 

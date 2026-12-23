@@ -1,8 +1,6 @@
 # GWF3 — One conformance process for each repository that implements a spec
 
-**Status:** proposed, 2026-12-23 (the user approved the direction: shared suites in skellyspecs, an
-adapter in each repository, no import of skellyspecs, a pin for each format and the declarations; an
-agent chose the other details).
+**Status:** accepted, 2026-12-23 (user; an agent chose the details, and the user accepted them).
 
 ## Decision
 

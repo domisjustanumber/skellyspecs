@@ -1688,7 +1688,7 @@ T_k. In (b), it gives frame 5 for each t from T_5 to T_6 − 1, a span of about 
 
 ### The kind of the sample time (section 8, continued)
 
-These tests wait for gate 1 ([ADR-8G5Y](decisions/entries/8G5Y-the-kind-of-the-sample-time-in-the-row-flags.md)). At gate 2, `TakeWriter.write_frame` of the test
+Gate 1 of these tests closed on 2026-12-23. They have the draft form until gate 2 ([ADR-8G5Y](decisions/entries/8G5Y-the-kind-of-the-sample-time-in-the-row-flags.md)). At gate 2, `TakeWriter.write_frame` of the test
 adapter gets one more argument for the kind of `sample_ns`: camera, driver or unknown.
 
 **Draft SFT-780** Writer: the kind of the sample time

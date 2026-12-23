@@ -33,11 +33,9 @@ The pipeline spec never defines model processing. An `onnx_model` node only refe
 6. Run `pack --dry-run` ([Pack a version](../model-sidecars/model-addition-workflow/hand-over.md#pack-a-version)).
    [Pipeline bundles](../model-sidecars/model-addition-workflow/hand-over.md#pipeline-bundles)
    gives the rules of the file.
-7. Open a PR that adds the file. Give the content of `pipeline.md` in the PR text.
-   - Before stage 1.10 of the implementation plan (`specs/sidecar-implementation-plan.md` of
-     skellytracker), the place is `tracker-pipelines/examples/` of `skellyspecs`. Add its entry to
-     `tracker-pipelines/inventory.yaml`.
-   - After stage 1.10, the place is `skellytracker/core/model_zoo/pipelines/` of skellytracker.
+7. Open a PR to `skellytracker` that adds the file in `skellytracker/core/model_zoo/pipelines/`. Its base
+   is the branch that [Submit a model](../model-sidecars/model-addition-workflow/submit-your-work.md#submit-a-model)
+   gives. Give the content of `pipeline.md` in the PR text.
 
 ## Change a node type
 
