@@ -267,6 +267,11 @@ def parse_front_matter(text: str, where: str = "<text>") -> tuple[dict[str, Any]
     return data, text[match.end() :]
 
 
+def normalized_heading(text: str) -> str:
+    """Return a heading as the citations compare it: lowercase and without backticks."""
+    return text.replace("`", "").strip().lower()
+
+
 @dataclass(frozen=True)
 class SectionMapRow:
     """One row of the section map in `model-sidecars/README.md`."""

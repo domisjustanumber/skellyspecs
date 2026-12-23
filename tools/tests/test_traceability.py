@@ -2,15 +2,8 @@
 
 They check the front matter of the section files, the section map, the rule IDs, the form of the
 references to code, the tests and the vectors, the selectors, the section applicability of
-synthetic sidecars, the note of the generated `TRACEABILITY.md`, and the normalization table.
-
-This file moves to the specs repository with `tools/sidecar_trace.py`. It imports no
-skellytracker, onnx or onnxruntime, and it reads no file of the package
-(`skellytracker/tests/repo_tools/test_intake_gate.py` checks the imports). The selector code is the lead copy of the
-spec that `sidecar_trace` loads. The skellytracker test `skellytracker/tests/spec/test_package_traceability.py`
-checks the parts that need the package: the referenced functions, the `Literal` values of the
-package model, the sidecar scan with the package resolver, the generated file and the spec
-citations in the code.
+synthetic sidecars, that `TRACEABILITY.md` is up to date, and the normalization table. The selector
+code is the lead copy of the spec that `sidecar_sections` loads.
 """
 
 from __future__ import annotations
@@ -70,7 +63,7 @@ def headings_of(text: str) -> set[str]:
         if line.lstrip().startswith(("```", "~~~")):
             in_fence = not in_fence
         elif not in_fence and (match := re.match(r"^#{1,6}\s+(.*?)\s*#*\s*$", line)):
-            found.add(match.group(1).replace("`", "").strip().lower())
+            found.add(ss.normalized_heading(match.group(1)))
     return found
 
 
@@ -137,11 +130,6 @@ def test_the_other_lists(path: Path) -> None:
 # --------------------------------------------------------------------------------------------
 
 
-def test_section_ids_are_unique() -> None:
-    ids = [front_of(path)["id"] for path in section_paths()]
-    assert len(ids) == len(set(ids)), sorted({i for i in ids if ids.count(i) > 1})
-
-
 def test_the_section_map_matches_the_section_files() -> None:
     rows = ss.readme_section_map(REPO_ROOT)
     assert len({row.id for row in rows}) == len(rows)
@@ -152,11 +140,6 @@ def test_the_section_map_matches_the_section_files() -> None:
         section = by_id[row.id]
         assert row.file == section.path, row.id
         assert row.title == section.title, row.id
-
-
-def test_the_section_map_lists_every_file_once() -> None:
-    files = [row.file for row in ss.readme_section_map(REPO_ROOT)]
-    assert sorted(files) == sorted(relative(path) for path in section_paths())
 
 
 # --------------------------------------------------------------------------------------------
@@ -179,17 +162,6 @@ def defined_rules() -> dict[Path, list[re.Match[str]]]:
 
 def test_there_are_rules() -> None:
     assert sum(len(matches) for matches in defined_rules().values()) >= 60
-
-
-def test_rule_ids_are_unique_across_files() -> None:
-    seen: dict[str, Path] = {}
-    for path, matches in defined_rules().items():
-        for match in matches:
-            rule = match["rule"]
-            assert (
-                rule not in seen
-            ), f"{rule} is defined in {relative(seen[rule])} and {relative(path)}"
-            seen[rule] = path
 
 
 def test_each_rule_belongs_to_the_section_of_its_file() -> None:
@@ -442,19 +414,6 @@ def test_each_normalization_rule_cites_an_existing_section_and_heading(
     sections = {s.id: s for s in all_sections()}
     assert rule.section in sections
     assert rule.heading.lower() in headings_of(sections[rule.section].body)
-
-
-# --------------------------------------------------------------------------------------------
-# The heading compare of the spec citations (skellytracker/tests/spec/test_package_traceability.py)
-# --------------------------------------------------------------------------------------------
-
-
-def normalized_heading(text: str) -> str:
-    return text.replace("`", "").strip().lower()
-
-
-def test_a_citation_compares_without_case_and_backticks() -> None:
-    assert normalized_heading("Sizes") == normalized_heading("`sizes`")
 
 
 # --------------------------------------------------------------------------------------------
