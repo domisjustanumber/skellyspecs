@@ -79,7 +79,7 @@ When a node has a session on each of two or more GPUs, the times of the node are
 
 1. `instrumentation.timing_spans` selects the spans. The run parameter timing off turns each span off. The run parameter of the destination gives where the events go (skellytracker ADR-Q59W item 1; skellytracker ADR-9PDQ item 3).
 2. A node that does not run gives no event. A warm-up pass gives no event (skellytracker ADR-Q59W item 2).
-3. The first line of a JSONL file is a header, one for each run and process. Each other line is an event or a header. When a session changes during a run, the run writes a new header line. A header applies to the events after it, until the next header (skellytracker ADR-Q59W item 3).
+3. The first line of a JSONL file is a header, one for each run and process. Each other line is an event or a header. When a session changes during a run, the run writes a new header line. After a `set_params` call that the run accepts ([Running](running.md#behaviour) item 11), the run writes a new header line before the next event, because the config of the run and its `pipeline_sha256` can be new ([ADR-NS7J](decisions/entries/NS7J-set-params-with-the-timing-header-and-the-taps.md)). A header applies to the events after it, until the next header (skellytracker ADR-Q59W item 3).
 4. Derived values come from helpers outside the hot path. The events do not hold them (skellytracker ADR-Q59W item 4):
    - `task_id` is `{frame_index}:{camera_id}:{node_id}:{span}`, one for each item of `images`.
    - `duration_ms` is (`end_ns` − `start_ns`) / 1e6.
