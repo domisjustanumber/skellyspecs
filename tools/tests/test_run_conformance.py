@@ -93,6 +93,7 @@ def test_no_checkout_is_a_skip_on_a_developer_system_and_a_failure_in_ci(project
 def test_each_suite_loads_with_the_modules_of_tools(module: str) -> None:
     """A rename in `tools/` must not break a suite: no repository runs the suites before it moves its pin."""
     pytest.importorskip("yaml")
+    pytest.importorskip("numpy")  # the job spec-tools has it, and doc-checks does not
     command = [sys.executable, "-m", "pytest", f"{module}/tests/conformance", "--collect-only", "-q", "-p", "no:cacheprovider"]
     done = subprocess.run(command, cwd=rc.SPECS, capture_output=True, text=True, check=False)  # noqa: S603
     assert done.returncode == 0, done.stdout[-3000:] + done.stderr
