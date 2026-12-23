@@ -43,8 +43,11 @@ task. Delete an item when its work is done. The PR that closes an item records t
     ([ADR-F067](../model-sidecars/decisions/entries/F067-simcc-score-map.md)).
 - **The intake with GitHub issues and PRs** ([ADR-S0TT](entries/S0TT-spec-changes-and-models-come-as-issues-and-prs.md)).
   - skellytracker: a `permissions` block and SHA pins in each workflow.
-  - Later stages: CI checks the files of a model PR, then CI runs the model. The decision whether CI can run
-    an ONNX file of a contributor is open.
+  - Later stages: CI checks the files of a model PR, then CI runs the model. Until the skellytracker 2.0.0
+    pre-release, CI runs no ONNX file of a contributor, and the maintainer runs each model by hand (user, 2026-12-23).
+    Decide again after some model PRs.
+  - At the release of 2.0.0, make the format checks required on GitHub in each repository, with no bypass for
+    an administrator (user, 2026-12-23). Until then, sessions push to `main` of `skellyspecs` directly.
   - After the first model PR is merged, remove `list`, `verify`, `record` and the real `pack` from
     `tools/intake_bundle.py`. `pack --dry-run` stays.
 - **skellytracker after [ADR-7MDK](entries/7MDK-exporters-read-and-install-from-github.md)**. Its
