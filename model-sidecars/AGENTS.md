@@ -54,7 +54,7 @@ root log (skellytracker ADR-GN3D).
   is the lead copy of the sidecar normalizer. A skellytracker test keeps the package copy equal to it
   ([ADR-YYP7](../decisions/entries/YYP7-skellyspecs-one-repository-for-the-specs.md) item 8).
 - The spec tools are in the root `tools/`. Run `uv run --group specs pytest tools/tests` for their
-  tests. `intake_bundle.py` and the `fill` command of `make_vectors.py` need `--root`: the path
+  tests. `intake_bundle.py`, `old_bundles.py` and the `fill` command of `make_vectors.py` need `--root`: the path
   `intakes/` in a clone of skellytracker.
 - `TRACEABILITY.md` is made in skellytracker, by its trace entry point. The matrix needs the sidecar
   resolver of the package. Do not edit the file by hand.

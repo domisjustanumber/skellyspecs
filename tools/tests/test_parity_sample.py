@@ -4,16 +4,16 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import intake_bundle as ib
 import make_parity_sample as mps
 import numpy as np
+import parity_check
 import yaml
 
 
 def test_the_tracked_sample_passes_the_parity_check_and_equals_a_new_build(tmp_path: Path) -> None:
     mps.build(tmp_path)
-    assert ib.parity_problems(tmp_path, yaml) == []
-    assert ib.parity_problems(mps.SAMPLE_DIR, yaml) == []
+    assert parity_check.parity_problems(tmp_path) == []
+    assert parity_check.parity_problems(mps.SAMPLE_DIR) == []
     new = yaml.safe_load((tmp_path / "parity.yaml").read_text(encoding="utf-8"))
     tracked = yaml.safe_load((mps.SAMPLE_DIR / "parity.yaml").read_text(encoding="utf-8"))
     # The time in a zip member changes the bytes of the array file, so compare the arrays.

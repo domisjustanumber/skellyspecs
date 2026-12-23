@@ -72,7 +72,7 @@ proposed section ID.
 ## Imports of other sections
 
 - Use only NumPy, OpenCV, the standard-library modules of `REFERENCE_STDLIB` in
-  [`tools/intake_bundle.py`](../../tools/intake_bundle.py) and the reference modules of other
+  [`tools/reference_check.py`](../../tools/reference_check.py) and the reference modules of other
   sections (skellytracker ADR-8DSW;
   skellytracker ADR-AD33). To use one more
   standard-library module, ask for it in your proposal. A change of `REFERENCE_STDLIB` is a
@@ -80,7 +80,7 @@ proposed section ID.
 - Do not read or write a file. Do not use the network, a process, the environment or the
   interpreter. For example, do not call `np.load`, `np.save`, `cv2.imread` or `cv2.imwrite`
   (skellytracker ADR-AD33).
-- Do not use a name of `FORBIDDEN_NAMES` in `tools/intake_bundle.py`, for example `open`, `eval`,
+- Do not use a name of `FORBIDDEN_NAMES` in `tools/reference_check.py`, for example `open`, `eval`,
   `exec`, `compile`, `__import__`, `breakpoint`, `globals`, `locals`, `vars`, `__builtins__` or
   `get_type_hints`. Do not call `input`. Give the name of a `getattr`, `setattr`, `delattr`,
   `operator.attrgetter` or `operator.methodcaller` only as a string literal
@@ -101,7 +101,7 @@ proposed section ID.
   - a name that starts with `load`, `save`, `read`, `write`, `dump`, `imread` or `imwrite`, in
     upper or lower case, and a name that contains `_load` or `_save`;
   - the names of `FORBIDDEN_NAMES`, `SYSTEM_NAMES` and `FILE_NAMES`, and the OpenCV names of
-    `CV2_FILE_PREFIX` in `tools/intake_bundle.py`, for example `os`, `sys`, `environ`, `testing`
+    `CV2_FILE_PREFIX` in `tools/reference_check.py`, for example `os`, `sys`, `environ`, `testing`
     and `dnn`.
 - Import a section module only when its section is in the spec or in the manifest `sections` of your
   bundle. A file in a `reference/` folder must be

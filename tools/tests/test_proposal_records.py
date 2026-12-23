@@ -14,6 +14,7 @@ from pathlib import Path
 import intake_bundle as ib
 import pytest
 import yaml
+from reference_check import module_names, reference_problems
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PROPOSALS = REPO_ROOT / "model-sidecars" / "proposals"
@@ -26,6 +27,13 @@ def test_each_record_folder_has_a_manifest() -> None:
     folders = {p.name for p in PROPOSALS.iterdir() if p.is_dir()}
     without = {f for f in folders if not (PROPOSALS / f / "manifest.yaml").is_file()}
     assert without == set()
+
+
+def test_each_record_folder_has_exactly_one_entry() -> None:
+    """ADR-ZXD7, item 3: the entry `<id>-<slug>.md` gives the state of the record `proposals/<slug>/`."""
+    entries = PROPOSALS.parent / "decisions" / "entries"
+    slugs = [p.name for p in PROPOSALS.iterdir() if p.is_dir()]
+    assert {slug for slug in slugs if len(list(entries.glob(f"????-{slug}.md"))) != 1} == set()
 
 
 @pytest.mark.parametrize("manifest_path", MANIFESTS, ids=lambda p: p.parent.relative_to(PROPOSALS).as_posix())
@@ -48,17 +56,17 @@ def test_record_files_match_their_manifest(manifest_path: Path) -> None:
 
 
 def record_vector_problems(proposals: Path) -> list[str]:
-    """Run the static check and the vector form check of `verify` on each record file.
+    """Run the static check and the vector form check on each record file.
 
     A record is untrusted input: the check reads each reference module as text and never runs it
     (ADR-AD33). A contribution record in `<slug>/contributions/<contributor>/` also uses the
     reference and part 2.4 of its owner record `<slug>/`.
     """
-    sections = ib.module_names([ib.read_manifest(m.parent) for m in proposals.rglob("manifest.yaml")])
+    sections = module_names([json.loads(m.read_text(encoding="utf-8")) for m in proposals.rglob("manifest.yaml")])
     found = [
         f"{path.relative_to(proposals).as_posix()}: {p}"
         for path in sorted(proposals.rglob("reference/*.py"))
-        for p in ib.reference_problems(path, sections)[0]
+        for p in reference_problems(path, sections)[0]
     ]
     for path in sorted(proposals.rglob("vectors/*.yaml")):
         folders = list(dict.fromkeys([path.parent.parent, proposals / path.relative_to(proposals).parts[0]]))

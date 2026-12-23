@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -31,6 +32,14 @@ _UniqueKeyLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
 def unique_yaml(text: str) -> Any:
     """Load YAML safely and refuse a duplicate key (V-pipeline.file-5)."""
     return yaml.load(text, Loader=_UniqueKeyLoader)  # noqa: S506 - a SafeLoader subclass
+
+
+def read_yaml(folder: Path, rel: str) -> tuple[Any, str | None]:
+    """Return (data, None), or (None, finding) for a file that YAML (or JSON) cannot read."""
+    try:
+        return yaml.safe_load((folder / rel).read_text(encoding="utf-8")), None
+    except (yaml.YAMLError, ValueError):
+        return None, f"{rel}: not valid YAML/JSON"
 
 
 def clean(value: Any, *, digits: int | None = None) -> Any:

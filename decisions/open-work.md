@@ -27,7 +27,7 @@ task. Delete an item when its work is done. The PR that closes an item records t
   - Two waivers of the first test run of the guide wait for the skellytracker 2.0.0 pre-release:
     the gate on the reference files `parity/`, and the fp16 runs on the GPU EPs
     ([ADR-MHY1](entries/MHY1-the-exporter-guide-leaves-draft.md)).
-- **The bundle tool `tools/intake_bundle.py`** (taken from the open work of skellytracker on
+- **The bundle tools `tools/intake_bundle.py` and `tools/old_bundles.py`** (taken from the open work of skellytracker on
   2026-12-09, because the tool is in this repository).
   - Drift and vector-hash noise. The drift finding needs a section fingerprint: the section body
     without its front matter and without the text under "Implementer guidance" and "Authoring
@@ -48,8 +48,9 @@ task. Delete an item when its work is done. The PR that closes an item records t
     Decide again after some model PRs.
   - At the release of 2.0.0, make the format checks required on GitHub in each repository, with no bypass for
     an administrator (user, 2026-12-23). Until then, sessions push to `main` of `skellyspecs` directly.
-  - After the first model PR is merged, remove `list`, `verify`, `record` and the real `pack` from
-    `tools/intake_bundle.py`. `pack --dry-run` stays.
+  - After the first model PR is merged, delete `tools/old_bundles.py` and `tools/tests/test_old_bundles.py`.
+    The gate of skellytracker must first stop its use of that file. `pack --dry-run` of
+    `tools/intake_bundle.py` stays.
 - **skellytracker after [ADR-7MDK](entries/7MDK-exporters-read-and-install-from-github.md)**. Its
   `AGENTS.md` still gives the command lines and the rule for the checkout `../freemocap/skellytracker`.
   Its entry ADR-G682 item 3 gives the path source. skellytracker changes them in its own task, and it

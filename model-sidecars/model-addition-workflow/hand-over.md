@@ -248,7 +248,7 @@ A `pipeline` bundle holds one pipeline file of the [pipeline spec](../../tracker
 
 ## Pack a version
 
-`pack --dry-run` is the local check of a bundle. It copies the payload to a temporary folder, checks it and
+`pack --dry-run` is the local check of a bundle. It reads the files in your payload folder, and it
 writes nothing.
 
 1. Write the payload in a folder of your repo. You choose the folder.
@@ -265,10 +265,10 @@ writes nothing.
    `--root` gives the start of the `external` paths: the folder above it. The folder `intakes/` does not
    have to exist.
 4. Correct each finding, and run the check again. It checks the keys and the values of the fields file, the
-   text form, private data (it reads `.private-terms` of both clones), `plans/` paths, the links with
+   text form (UTF-8 with no BOM, LF line ends), private data (it reads `.private-terms` of both clones), `plans/` paths, the links with
    their `#anchor`, ONNX files, compiled files, each reference module as text, the vector files, the
-   payload schemas, the external files with their SHA-256, the publish rule and the dynamic check.
-5. Continue with [Submit your work](submit-your-work.md). Do not run `pack` without `--dry-run`.
+   payload schemas, that each external file exists, the publish rule and the dynamic check.
+5. Continue with [Submit your work](submit-your-work.md).
 
 A link of a `.md` file must resolve from `model-sidecars/proposals/<slug>/`
 (skellytracker ADR-730P). To quote a new heading, write its name as text, or quote the new text in a

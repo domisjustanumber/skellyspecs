@@ -70,10 +70,8 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-import yaml
-
-import intake_bundle
 import sidecar_trace
+import yaml
 from plain_data import EXACT_INT_LIMIT, ROUND_DIGITS, clean
 from vector_form import (
     CASE_KEYS,
@@ -83,6 +81,7 @@ from vector_form import (
     agrees,
     defect,
     file_problems,
+    same_case,
 )
 from vector_formulas import (  # noqa: F401 - `formula_module` finds a module by its name
     post_object_decode,
@@ -417,6 +416,14 @@ def rule_ids() -> frozenset[str]:
     )
 
 
+PART_2_4 = re.compile(r"^### 2\.4\b.*?(?=^#{1,3} |\Z)", re.MULTILINE | re.DOTALL)
+
+
+def proposal_rules(text: str) -> set[str]:
+    """Return each rule ID in part 2.4 of the text of a `proposal.md`."""
+    return set(re.findall(r"`(V-[a-z][a-z0-9_.]*[a-z0-9]-\d+)`", "".join(PART_2_4.findall(text))))
+
+
 def run_file(
     data: dict[str, Any],
     folder: Path = REFERENCE_DIR,
@@ -521,7 +528,7 @@ def fill(path: Path, reference: Path, root: Path) -> list[str]:
     proposal = reference.parent / "proposal.md"
     if proposal.is_file():
         text = proposal.read_text(encoding="utf-8", errors="replace")
-        rules.update(intake_bundle.RULE_ID.findall("".join(intake_bundle.PART_2_4.findall(text))))
+        rules |= proposal_rules(text)
     sys.path.append(str(landed))  # a bundle module can import a landed module
     try:
         out = run_file(data, folder, rules=rules, cross_check=False)
@@ -644,7 +651,7 @@ def land(
                     cases.append(case)
                 cases[index[case["id"]]] = case
                 incoming.add(case["id"])
-            elif not intake_bundle._same_case(case, cases[index[case["id"]]], current["tolerance"]):
+            elif not same_case(case, cases[index[case["id"]]], current["tolerance"]):
                 found.append(f"{files[n].name}: the case {case['id']} differs from the case with its id")
     if found:
         return found

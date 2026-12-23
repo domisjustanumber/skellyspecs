@@ -15,7 +15,7 @@ functions that make such a call:
   `SKELLYSPECS_ADAPTER` names, and the other Parquet readers of the dependency group
   `conformance`. An implementation runs these tests against its own adapter.
 
-`reference_problems` of `tools/intake_bundle.py` reads a reference module with `ast` only. It makes
+`tools/reference_check.py` reads a reference module with `ast` only. It makes
 no such call. A new call needs a review, and then a new item in the list.
 """
 

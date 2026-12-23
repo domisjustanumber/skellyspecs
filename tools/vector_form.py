@@ -321,6 +321,15 @@ def agrees(
     return True
 
 
+def same_case(mine: dict, theirs: dict, tolerance: object) -> bool:
+    """A contribution case agrees with the case of its id: `expect` within the tolerance, `verified_against` aside (ADR-8DSW, item 5)."""
+    def rest(case: dict) -> dict:
+        return {k: v for k, v in case.items() if k not in ("expect", "verified_against")}
+
+    atol = tolerance if isinstance(tolerance, (int, float)) and not isinstance(tolerance, bool) else 0.0
+    return rest(mine) == rest(theirs) and agrees(mine.get("expect"), theirs.get("expect"), theirs, atol)
+
+
 def _agrees(a: Any, b: Any, atol: float, period: float | None) -> bool:
     if isinstance(a, dict) and isinstance(b, dict):
         return a.keys() == b.keys() and all(_agrees(a[k], b[k], atol, period) for k in a)

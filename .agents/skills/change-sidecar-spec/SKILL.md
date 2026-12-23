@@ -300,7 +300,7 @@ after the approval of the run, and in each local checkout of the branch. So do t
    [Imports of other sections](../../../model-sidecars/model-addition-workflow/reference-implementations.md#imports-of-other-sections).
 3. Find each access to the file system, the network, processes, the environment or the
    interpreter. Also find code that hides a name or makes code from text. The static check of
-   `tools/intake_bundle.py` does not find all of them.
+   `tools/reference_check.py` does not find all of them.
 4. Show the result to the user: each file, each finding, each access and the SHA of the head commit. Ask the
    user to approve the run. If you are not sure that the code is safe, stop.
 
