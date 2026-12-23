@@ -224,6 +224,36 @@ def test_verify_finds_an_unknown_spec_commit_and_no_spec_findings_once_finished(
     assert ib.verify("proposal-box-clamp@ultralytics-exporter", root) == []
 
 
+def test_changed_sections_names_each_section_that_changed_since_the_commit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"):  # a git hook sets them to this repository
+        monkeypatch.delenv(name, raising=False)
+
+    def git(*arguments: str) -> str:
+        identity = ["-c", "user.name=t", "-c", "user.email=info@freemocap.org", "-c", "core.autocrlf=false"]
+        command = ["git", "-C", str(tmp_path), *identity, *arguments]
+        return subprocess.run(command, capture_output=True, text=True, check=True).stdout.strip()  # noqa: S603
+
+    ids = {"model-sidecars/pre/resize.md": "pre.resize", "model-sidecars/post/object/nms.md": "post.object.nms",
+           "model-sidecars/common/same.md": "common.same", "tracker-pipelines/nodes/gate.md": "node.gate",
+           "model-sidecars/README.md": "readme", "tracker-pipelines/README.md": "readme"}
+    for rel, section in ids.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(f"---\nid: {section}\n---\n", encoding="utf-8")
+    git("init", "--quiet")
+    git("add", ".")
+    git("commit", "--quiet", "--no-verify", "-m", "one")
+    old = git("rev-parse", "HEAD")
+    assert ib.changed_sections(old, tmp_path) == []
+    for rel in ids:
+        if "same" not in rel:
+            (tmp_path / rel).write_text((tmp_path / rel).read_text(encoding="utf-8") + "New.\n", encoding="utf-8")
+    git("commit", "--quiet", "--no-verify", "-a", "-m", "two")
+    assert ib.changed_sections(old, tmp_path) == ["node.gate", "post.object.nms", "pre.resize"]
+    assert ib.changed_sections("0" * 40, tmp_path) is None
+
+
 def test_a_new_version_of_a_closed_model_bundle_is_submitted_again(tmp_path: Path, root: Path) -> None:
     source = payload(tmp_path, {"intake.md": "text\n"})
     ib.pack(source, model_fields(), root, cwd=tmp_path)

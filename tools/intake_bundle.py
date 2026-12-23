@@ -1188,7 +1188,7 @@ def changed_sections(spec_commit: str, repo: Path = REPO_ROOT) -> list[str] | No
     for rel in result.stdout.splitlines():
         parts = rel.split("/")
         folders = SECTION_FOLDERS if rel.startswith(f"{SPEC}/") else ("nodes",)
-        if len(parts) < 4 or parts[2] not in folders or not rel.endswith(".md"):
+        if parts[1] not in folders or not rel.endswith(".md"):
             continue
         path = repo / rel
         if not path.is_file():
