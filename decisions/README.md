@@ -43,6 +43,7 @@ These entries are `accepted`.
 | [S0TT](entries/S0TT-spec-changes-and-models-come-as-issues-and-prs.md) | Spec changes come as issues and PRs, models as PRs to skellytracker; no hand-over folder, no section owner; supersedes 2QFX and K9X5 | accepted |
 | [GWF3](entries/GWF3-one-conformance-process-for-each-implementer.md) | One conformance process: shared suites here; an adapter, pins, format declarations and expected results in each repository | accepted |
 | [S79X](entries/S79X-ci-approval-until-the-first-merged-pr.md) | The CI of an outside PR waits for the maintainer only until its author has a merged commit or PR in that repository; changes S0TT item 8 | accepted |
+| [J4HZ](entries/J4HZ-smaller-spec-tools-after-the-code-review.md) | Smaller spec tools: a short token tool, a dry run that checks in place, old bundle commands in one file, a stricter hash tool; changes 71ZK item 8 | accepted |
 
 ### Proposed
 
