@@ -87,6 +87,19 @@ cases:
         - [[250, 100, 500, 80, 0]]
         - [[429.611039, 100, 140.777923, 80, 0]]
         - [[576.768374, 100, 10.901762, 80, 0]]
+  - id: one-euro-corners-exchange-in-y
+    note: "the case one-euro-corners-exchange with x and y exchanged: the node exchanges the
+      estimates of y1 and y2, so the height is not negative"
+    params: {filter: {method: one_euro, min_cutoff: 0.5, beta: 0.02, d_cutoff: 1}}
+    input:
+      running_mode: video
+      timestamps_ms: [0, 33.333333, 66.666667]
+      frames: [[[100, 250, 80, 500, 0]], [[100, 450, 80, 100, 0]], [[100, 601, 80, 2, 0]]]
+    expect:
+      boxes:
+        - [[100, 250, 80, 500, 0]]
+        - [[100, 429.611039, 80, 140.777923, 0]]
+        - [[100, 576.768374, 80, 10.901762, 0]]
   - id: reset-after-ms-is-a-param-of-the-node
     note: "frame 1 comes 101 ms after frame 0, more than reset_after_ms 100, so the filter
       starts again and the input passes"
@@ -96,6 +109,15 @@ cases:
       timestamps_ms: [0, 101]
       frames: [[[100, 100, 50, 80, 0]], [[200, 100, 50, 80, 0.5]]]
     expect: {boxes: [[[100, 100, 50, 80, 0]], [[200, 100, 50, 80, 0.5]]]}
+  - id: refused-timestamp-not-increasing
+    note: "frame 2 has the timestamp of frame 1. The rule is the one of smooth_keypoints"
+    checks: [refused]
+    params: {}
+    input:
+      running_mode: live
+      timestamps_ms: [0, 40, 40]
+      frames: [[[100, 100, 50, 80, 0]], [[110, 100, 50, 80, 0]], [[120, 100, 50, 80, 0]]]
+    expect: {error: V-node.smooth_keypoints-3}
   - id: refused-flat-param
     note: "no rule: V-pipeline.graph-7 refuses min_cutoff outside the group `filter`"
     checks: [refused]

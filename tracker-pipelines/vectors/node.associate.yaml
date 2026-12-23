@@ -153,6 +153,103 @@ cases:
           present: [true]
           side: [1]
     expect: {track_ids: [[0], [1], [0]], side: [[1], [1], [1]]}
+  - id: the-prediction-stops-after-predict-max-gap-ms
+    note: "the hand moves at 0.25 px/ms. At 540 ms, the gap of 500 ms is equal to
+      predict_max_gap_ms, so the prediction puts the track on the hand. At 1041 ms, the
+      gap is 501 ms: there is no prediction, the cost at the distance 125 is 0.8125, more
+      than 0.8, and the hand gets a new id"
+    params: {}
+    input:
+      running_mode: live
+      timestamps_ms: [0, 40, 540, 1041]
+      sided: true
+      frames:
+        - xy: [[[10, 30], [40, 30], [40, 60], [10, 60]]]
+          score: [[1, 1, 1, 1]]
+          present: [true]
+          side: [1]
+        - xy: [[[20, 30], [50, 30], [50, 60], [20, 60]]]
+          score: [[1, 1, 1, 1]]
+          present: [true]
+          side: [1]
+        - xy: [[[145, 30], [175, 30], [175, 60], [145, 60]]]
+          score: [[1, 1, 1, 1]]
+          present: [true]
+          side: [1]
+        - xy: [[[270, 30], [300, 30], [300, 60], [270, 60]]]
+          score: [[1, 1, 1, 1]]
+          present: [true]
+          side: [1]
+    expect: {track_ids: [[0], [0], [0], [1]], side: [[1], [1], [1], [1]]}
+  - id: the-velocity-is-0-after-a-gap-longer-than-predict-max-gap-ms
+    note: "the hand matches at 501 ms with the distance 60, but the velocity is 0 after that
+      gap. At 1001 ms, the hand is 70 pixels back, with the cost 0.675. A prediction with
+      the velocity of the gap would give a cost of more than 0.8"
+    params: {}
+    input:
+      running_mode: live
+      timestamps_ms: [0, 501, 1001]
+      sided: true
+      frames:
+        - xy: [[[100, 30], [130, 30], [130, 60], [100, 60]]]
+          score: [[1, 1, 1, 1]]
+          present: [true]
+          side: [1]
+        - xy: [[[160, 30], [190, 30], [190, 60], [160, 60]]]
+          score: [[1, 1, 1, 1]]
+          present: [true]
+          side: [1]
+        - xy: [[[90, 30], [120, 30], [120, 60], [90, 60]]]
+          score: [[1, 1, 1, 1]]
+          present: [true]
+          side: [1]
+    expect: {track_ids: [[0], [0], [0]], side: [[1], [1], [1]]}
+  - id: the-velocity-is-the-median-of-the-points
+    note: "at 40 ms, one point of four moves by 200 pixels, so the median move is 0 and the
+      mean move is 50. At 200 ms, the hand did not move again. The median gives the cost
+      0. A mean would move the track by 200 pixels and give a new id"
+    params: {iou_weight: 0, keypoint_weight: 1}
+    input:
+      running_mode: live
+      timestamps_ms: [0, 40, 200]
+      sided: true
+      frames:
+        - xy: [[[10, 30], [40, 30], [40, 60], [10, 60]]]
+          score: [[1, 1, 1, 1]]
+          present: [true]
+          side: [1]
+        - xy: [[[210, 30], [40, 30], [40, 60], [10, 60]]]
+          score: [[1, 1, 1, 1]]
+          present: [true]
+          side: [1]
+        - xy: [[[210, 30], [40, 30], [40, 60], [10, 60]]]
+          score: [[1, 1, 1, 1]]
+          present: [true]
+          side: [1]
+    expect: {track_ids: [[0], [0], [0]], side: [[1], [1], [1]]}
+  - id: a-pair-with-no-shared-point-has-the-box-cost
+    note: "no point has a score of 0.3 or more on two frames in sequence. On frame 1, the box
+      is the same, so the cost is 0. On frame 2, the box moves by 10 pixels: the IoU is
+      0.5, so the cost is 0.5, more than max_match_cost 0.4, and the hand gets a new id"
+    params: {max_match_cost: 0.4}
+    input:
+      running_mode: live
+      timestamps_ms: [0, 33, 66]
+      sided: true
+      frames:
+        - xy: [[[10, 30], [40, 30], [40, 60], [10, 60]]]
+          score: [[1, 1, 0.1, 0.1]]
+          present: [true]
+          side: [1]
+        - xy: [[[10, 30], [40, 30], [40, 60], [10, 60]]]
+          score: [[0.1, 0.1, 1, 1]]
+          present: [true]
+          side: [1]
+        - xy: [[[20, 30], [50, 30], [50, 60], [20, 60]]]
+          score: [[1, 1, 0.1, 0.1]]
+          present: [true]
+          side: [1]
+    expect: {track_ids: [[0], [0], [1]], side: [[1], [1], [1]]}
   - id: the-side-vote-and-its-tie
     note: "side_vote_frames is 3. The labels of the hand are right, left, left, left. After
       frame 1 the kept list is [right, left]: a tie, and the oldest side right wins. After

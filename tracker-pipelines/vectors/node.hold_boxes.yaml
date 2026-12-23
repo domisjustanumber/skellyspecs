@@ -37,6 +37,14 @@ cases:
       previous: [[100, 100, 50, 50, 0.6806784082777885], [100, 100, 50, 50, 0.7155849933176751]]
       current: [[100, 100, 50, 50, 0], [100, 100, 50, 50, 0]]
     expect: {boxes: [[100, 100, 50, 50, 0.680678], [100, 100, 50, 50, 0]]}
+  - id: rotation-difference-across-180-degrees
+    note: "the rotations 179 and -179 degrees differ by 2 degrees, not by 358, so the previous
+      box stays"
+    params: {}
+    input:
+      previous: [[100, 100, 50, 50, 3.12413936106985]]
+      current: [[100, 100, 50, 50, -3.12413936106985]]
+    expect: {boxes: [[100, 100, 50, 50, 3.124139]]}
   - id: offset-in-the-rotated-frame
     note: "the current box turns by 90 degrees, so its x axis is the image y axis: row 0 moves
       15 along the image x axis, that is 15 along the box y axis (more than 0.2 x 50); row
@@ -86,6 +94,16 @@ cases:
     params: {max_rotation_deg: 15, max_offset: 0.1, max_size_change: 0.3, keypoint_margin: -0.2}
     input: {previous: [[107, 100, 50, 50, 0]], current: [[100, 100, 50, 50, 0]]}
     expect: {boxes: [[100, 100, 50, 50, 0]]}
+  - id: a-value-equal-to-its-limit-passes
+    note: "each value is equal to its limit: the rotation difference is 0, the offsets are 0.25
+      x 50 = 12.5, the size changes are 0.5 x 50 = 25, and the point is at half of the
+      half size, 12.5"
+    params: {max_rotation_deg: 0, max_offset: 0.25, max_size_change: 0.5, keypoint_margin: -0.5}
+    input:
+      previous: [[112.5, 112.5, 75, 75, 0]]
+      current: [[100, 100, 50, 50, 0]]
+      previous_keypoints: {xy: [[[112.5, 112.5]]], present: [true]}
+    expect: {boxes: [[112.5, 112.5, 75, 75, 0]]}
   - id: positive-margin-grows-the-box
     note: "the half size is (1 + 0.5) x 25 = 37.5, so a point at u = 30 is inside"
     params: {keypoint_margin: 0.5}

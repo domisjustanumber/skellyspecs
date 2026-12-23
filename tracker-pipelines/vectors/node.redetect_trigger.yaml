@@ -154,6 +154,24 @@ cases:
         - {frame_index: 0, previous_keypoints: null, previous_boxes: null}
         - {frame_index: 0, previous_keypoints: null, previous_boxes: null}
     expect: {triggered: [true, true]}
+  - id: a-point-on-the-edge-of-the-box-is-inside
+    note: "the box is from 10 to 30 in x and in y. frame 1: each point is on an edge or on a
+      corner, so each point is inside. frame 2: the part of the points inside is 0.5,
+      equal to the threshold, so the check passes"
+    params:
+      max_frames_without_redetect: 100
+      fitness_checks: [{check: keypoints_within_bbox_ratio}]
+    input:
+      running_mode: video
+      frames:
+        - {frame_index: 0, previous_keypoints: null, previous_boxes: null}
+        - frame_index: 1
+          previous_keypoints: [[[30, 20, 0.9], [20, 30, 0.9], [10, 10, 0.9], [30, 30, 0.9]]]
+          previous_boxes: [[20, 20, 20, 20, 0]]
+        - frame_index: 2
+          previous_keypoints: [[[20, 20, 0.9], [40, 20, 0.9]]]
+          previous_boxes: [[20, 20, 20, 20, 0]]
+    expect: {triggered: [true, false, false]}
   - id: refused-field-of-another-check
     note: "no rule: V-pipeline.graph-7 refuses the field. expand_ratio is a field of
       bbox_area_collapse"
