@@ -46,8 +46,8 @@ rules = [
     "model-sidecars/post/**/*.md",
 ]
 rules_version = "2.0.0-alpha.1"
-rules_sha256 = "1746b43f08945163edb53ca431da5209753daa1f518e542f4b00bde21e122966"
-rules_note = "A note in the guidance of the resize filter on the training of RF-DETR; no rule changed (ADR-2FDJ)."
+rules_sha256 = "c3168767d7b650d10fa8bcac4b324e3cbe8f1051cf478dbd7e61452a070f7145"
+rules_note = "Row 58. No program release wrote 2.0.0-alpha.1 yet, so N does not change (ADR-GAE1)."
 scan = [
     "model-sidecars/*.md",
     "model-sidecars/common/*.md",

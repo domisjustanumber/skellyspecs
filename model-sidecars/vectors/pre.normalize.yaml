@@ -182,6 +182,49 @@ cases:
     expect: {failed: [V-pre.normalize-1]}
     verified_against:
       - skellytracker/core/model_spec/rules.py::check_sidecar
+  - id: custom-std-is-above-zero
+    note: "one std is 0. The division gives infinite or NaN pixels. The sidecar shows only its
+      input block. The case checks only the rules of this section."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        input:
+          name: input
+          dtype: {fp32: float32}
+          color_format: rgb
+          normalization: {mode: custom, mean: [0, 0, 0], std: [1, 0, 1]}
+    expect: {failed: [V-pre.normalize-1]}
+  - id: custom-mean-is-finite
+    note: "one mean is NaN. The sidecar shows only its input block. The case checks only the
+      rules of this section."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        input:
+          name: input
+          dtype: {fp32: float32}
+          color_format: rgb
+          normalization: {mode: custom, mean: [0, .nan, 0]}
+    expect: {failed: [V-pre.normalize-1]}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar
+  - id: custom-scale-is-finite
+    note: "scale is infinite. The sidecar shows only its input block. The case checks only the
+      rules of this section."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        input:
+          name: input
+          dtype: {fp32: float32}
+          color_format: rgb
+          normalization: {mode: custom, scale: .inf}
+    expect: {failed: [V-pre.normalize-1]}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: normalization-is-required
     note: "input.normalization is absent, and there is no default. The sidecar shows only its
       input block. The case checks only the rules of this section."

@@ -66,6 +66,7 @@ Selection steps: [Selection: none](../object/selection-none.md#behaviour), [Sele
 
 - [ ] `V-post.keypoint.bottom_up-1` An `instance_keypoints` output must declare `keypoint_axis: 2`. Its instance axis must equal the row axis of the primary detection output.
 - [ ] `V-post.keypoint.bottom_up-2` If `packed_keypoints` is present, it must be on a `packed_detections` output. A sidecar with packed keypoints must have both roles, `estimator_type: bottom_up` and `keypoint.decode.method: coordinate`. `offset` must equal `len(fields)`. `components` must be a list of unique values from `x`, `y`, `z` and `score`. The list must contain `x` and `y`. It must contain `z` if and only if `keypoint.geometry: 3d`. When the last dimension is concrete, `offset + len(point_names) * len(components)` must equal `shape[-1]`. `keypoint.decode.coordinate_space` must not be present when `packed_keypoints` is present. The packed keypoints use `object.decode.box_space` (skellytracker ADR-90CE).
+- [ ] `V-post.keypoint.bottom_up-3` A sidecar with `keypoint.estimator_type: bottom_up` must not have `object.decode.selection: top_k`. Only `none` and `nms` are valid ([ADR-GAE1](../../decisions/entries/GAE1-seven-corrections-of-the-sidecar-spec.md)).
 
 See also [Keypoint schema](schema.md#validation-rules), [Coordinate decode](decode-coordinate.md#validation-rules) and [Object outputs](../object/outputs.md#validation-rules).
 

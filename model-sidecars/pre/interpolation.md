@@ -34,7 +34,7 @@ status: {spec: stable, validate: implemented, forward: implemented}
 
 ## Behaviour
 
-**The host does not antialias resizes.** Every interpolation value below names the plain OpenCV filter of `cv2.resize` or `cv2.warpAffine`. [Pixel centres](#pixel-centres) gives the call of each method. These filters have no support that adapts when the host downscales an image. If a host uses another library, it must reproduce that behaviour and the pixel centres of the call, within the [resize limit](#resize-limit). For example, torchvision with `antialias=False` reproduces `cv2.resize`. PIL `BILINEAR` does not.
+**The host does not antialias resizes.** Every interpolation value below names the plain OpenCV filter of `cv2.resize` or `cv2.warpAffine`. [Pixel centres](#pixel-centres) gives the call of each method. The support of `linear`, `cubic` and `nearest` does not adapt when the host downscales an image. The support of `area` adapts: in a downscale, it takes the weighted mean of the source area that the destination pixel covers. If a host uses another library, it must reproduce that behaviour and the pixel centres of the call, within the [resize limit](#resize-limit). For example, torchvision with `antialias=False` reproduces `cv2.resize`. PIL `BILINEAR` does not.
 
 **Interpolation values:**
 
@@ -54,7 +54,7 @@ Each resize method that resizes the image uses the pixel-centre convention of on
 | `letterbox`, `stretch` | `cv2.resize` | A position on the image plane. Pixel `i` covers `[i, i + 1)`. | `i + 0.5` |
 | `fit`, `affine_crop` | `cv2.warpAffine` | A pixel index. The destination pixel `(x, y)` samples the source at `M^-1 · (x, y, 1)`. | `i` |
 
-`cv2.resize` samples at half-pixel centres for `linear`, `cubic` and `area`. With `cv2.resize`, `nearest` (`cv2.INTER_NEAREST`) takes one source pixel for each destination pixel. This is not a half-pixel rule. The output of the OpenCV call gives that source pixel. `floor(x * src_n / dst_n)` gives a different pixel at some sizes ([ADR-KV0Q](../decisions/entries/KV0Q-four-corrections-of-the-sidecar-spec.md)). The coordinate convention of the table does not change.
+`cv2.resize` samples at half-pixel centres for `linear` and `cubic`. `area` does not sample at half-pixel centres. With `cv2.resize`, `nearest` (`cv2.INTER_NEAREST`) takes one source pixel for each destination pixel. This is not a half-pixel rule. The output of the OpenCV call gives that source pixel. `floor(x * src_n / dst_n)` gives a different pixel at some sizes ([ADR-KV0Q](../decisions/entries/KV0Q-four-corrections-of-the-sidecar-spec.md)). The coordinate convention of the table does not change.
 
 The model-input coordinates of [Unprojection](../post/unprojection.md#behaviour) use the convention of the method. The Inverse of each method maps them back in the same convention. No step adds or removes a `0.5` offset.
 
@@ -75,7 +75,7 @@ The host computes the geometry in float64: the scale, the scaled sizes, the offs
 
 ### Resize limit
 
-A host can implement the resize step with code other than the OpenCV call of [Pixel centres](#pixel-centres), for example with ONNX nodes on a GPU. The reference result is the output of that OpenCV call. The call gets the same host frame, the same `interpolation`, the same `compute_dtype`, the same geometry and the same pad value or border value as the host. The result of the resize step is the image that the [normalization](normalization.md#behaviour) takes: the canvas with its pad for `letterbox`, the resized image for `stretch`, and the output of the warp with its border for `fit` and `affine_crop`.
+A host can implement the resize step with code other than the OpenCV call of [Pixel centres](#pixel-centres), for example with ONNX nodes on a GPU. The reference result is the output of that call in OpenCV 5.0.0 ([ADR-GAE1](../decisions/entries/GAE1-seven-corrections-of-the-sidecar-spec.md)). The call gets the same host frame, the same `interpolation`, the same `compute_dtype`, the same geometry and the same pad value or border value as the host. The result of the resize step is the image that the [normalization](normalization.md#behaviour) takes: the canvas with its pad for `letterbox`, the resized image for `stretch`, and the output of the warp with its border for `fit` and `affine_crop`.
 
 Each implementation of the resize step must agree with the reference result within the resize limit:
 

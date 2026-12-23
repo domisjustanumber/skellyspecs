@@ -33,6 +33,7 @@ The arithmetic is in float32, with the float32 value of each constant, in the or
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -62,20 +63,21 @@ IMAGENET_STD_RGB = (58.395, 57.12, 57.375)
 
 
 def is_number(value: Any) -> bool:
-    """Return True for an int or a float that is not a bool."""
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
+    """Return True for a finite int or float that is not a bool."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
 def custom_parameters(normalization: Mapping[str, Any]) -> tuple[float, tuple[float, ...], tuple[float, ...]]:
     """Check a custom normalization object and return scale, mean and std.
 
     pre.normalize, rule V-pre.normalize-1: the object holds only mode, scale, mean and std. The
-    mode must be custom. If scale is present, it must be a positive number. If mean or std is
-    present, it must have 3 numbers. Behaviour, the custom row: each key other than mode is
+    mode must be custom. If scale is present, it must be a finite number above 0. If mean or std is
+    present, it must have 3 finite numbers. Each number of std must be above 0. Behaviour, the custom row: each key other than mode is
     optional. The defaults are scale 1, mean [0, 0, 0] and std [1, 1, 1].
 
     Source: the custom check of OpenMMLab-Exporter onnx_runtime/preprocess.py at
-    7bc72b45137faa4b211d05a38f58812ffae5a109.
+    7bc72b45137faa4b211d05a38f58812ffae5a109. The finite check and the check of std come from the
+    section text (ADR-GAE1).
     """
     if normalization.get("mode") != "custom":
         raise ValueError(f"{RULE_NORMALIZATION}: a normalization object must have mode custom: {normalization!r}")
@@ -84,14 +86,16 @@ def custom_parameters(normalization: Mapping[str, Any]) -> tuple[float, tuple[fl
         raise ValueError(f"{RULE_NORMALIZATION}: unknown keys of a custom normalization: {unknown}")
     scale = normalization.get("scale", CUSTOM_DEFAULTS["scale"])
     if not is_number(scale) or not scale > 0:
-        raise ValueError(f"{RULE_NORMALIZATION}: the custom scale must be a positive number: {scale!r}")
+        raise ValueError(f"{RULE_NORMALIZATION}: the custom scale must be a finite number above 0: {scale!r}")
     stats = []
     for key in ("mean", "std"):
         values = normalization.get(key, CUSTOM_DEFAULTS[key])
         if isinstance(values, (str, bytes)) or not isinstance(values, Sequence) or len(values) != 3:
             raise ValueError(f"{RULE_NORMALIZATION}: the custom {key} must have 3 numbers: {values!r}")
         if not all(is_number(value) for value in values):
-            raise ValueError(f"{RULE_NORMALIZATION}: the custom {key} must have 3 numbers: {values!r}")
+            raise ValueError(f"{RULE_NORMALIZATION}: the custom {key} must have 3 finite numbers: {values!r}")
+        if key == "std" and not all(value > 0 for value in values):
+            raise ValueError(f"{RULE_NORMALIZATION}: each number of the custom std must be above 0: {values!r}")
         stats.append(tuple(float(value) for value in values))
     return float(scale), stats[0], stats[1]
 

@@ -195,8 +195,8 @@ Source: the upstream inference pipeline and the code of each transform.
 - Write the upstream order of all steps in row T12. The spec normalizes after the resize. If the
   upstream order is different, write the difference in row T12.
 - The resizes of the spec are not antialiased. Check the upstream resize call.
-- `cv2.resize` uses half-pixel centres for `linear`, `cubic` and `area`. `cv2.INTER_NEAREST` takes
-  the source pixel `floor(x * src_n / dst_n)`. `cv2.warpAffine` puts the pixel centres at integer
+- `cv2.resize` uses half-pixel centres for `linear` and `cubic`, and not for `area` and `nearest`.
+  `cv2.warpAffine` puts the pixel centres at integer
   coordinates. The spec uses `cv2.resize` for `letterbox` and `stretch`, and `cv2.warpAffine` for
   `fit` and `affine_crop`. The inverse uses the same convention (the heading "Pixel centres"
   of `pre.resize.interpolation`; skellytracker ADR-G79P). Check that the upstream uses the same

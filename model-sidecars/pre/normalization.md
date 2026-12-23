@@ -103,7 +103,7 @@ The values of `normalization_by_precision` must be named mode strings only. A `c
 
 ## Validation rules
 
-- [ ] `V-pre.normalize-1` `input.normalization` must be present (skellytracker ADR-0QKK). It must be a valid mode: `none`, `unit_float`, `imagenet` or a `custom` object. A `custom` object must have `mode: custom`. It must hold only the keys `mode`, `scale`, `mean` and `std`. If `mean` or `std` is present, it must have length 3. If `scale` is present, it must be positive. `input.color_format` must be present (skellytracker ADR-90CE).
+- [ ] `V-pre.normalize-1` `input.normalization` must be present (skellytracker ADR-0QKK). It must be a valid mode: `none`, `unit_float`, `imagenet` or a `custom` object. A `custom` object must have `mode: custom`. It must hold only the keys `mode`, `scale`, `mean` and `std`. If `mean` or `std` is present, it must be a list of 3 finite numbers. Each number of `std` must be above 0. If `scale` is present, it must be a finite number above 0. `input.color_format` must be present (skellytracker ADR-90CE).
 - [ ] `V-pre.normalize-2` The keys of `normalization_by_precision` must be precision keys ([V-common.sizes_and_artifacts-6](../common/sizes-and-artifacts.md#validation-rules)). Its values must be valid mode strings. A value must not be a `custom` object.
 - [ ] `V-pre.normalize-3` If the `input.dtype` entry of a precision is `uint8`, the resolved normalization of that precision must be `none`. Then `input.resize.compute_dtype` must be absent or `uint8`. The other modes and a `float32` resize give fractional values, and the cast of a fractional value to `uint8` is not defined ([ADR-XH1J](../decisions/entries/XH1J-normalize-input-dtype.md)).
 

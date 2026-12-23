@@ -46,12 +46,22 @@ Score comparisons and tie-breaking: [Selection behaviour](decode.md#selection-be
 1. Resolve the scores. Drop each candidate with `score <= nms.score_threshold`.
 2. Do shared step 2 (box conversion) of [Selection behaviour](decode.md#selection-behaviour). Do not unproject the boxes yet.
 3. Resolve the class indices from `class_field`. Do shared step 1 (class filter).
-4. Run hard NMS at `nms.iou_threshold` in model-input coordinates. Run it for each class, unless `class_agnostic: true`.
+4. Run hard NMS at `nms.iou_threshold` in model-input coordinates, with the [IoU](#iou) below. Run it for each class, unless `class_agnostic: true`.
 5. Sort the survivors by score in descending order. Keep the first `nms.post_nms_top_k` survivors if that field is set.
 6. Do the shared steps 3 to 5 (unprojection, clamp and size filter).
 7. Do shared step 6 (score threshold).
 
 These decode steps correspond one-to-one to the standard ONNX `NonMaxSuppression` operator. The operator takes scores as `[B, C, Q]`. It suppresses boxes for each class when IoU is greater than `iou_threshold`. It drops candidates at or below `score_threshold`. Its box-area convention does not add `1` to pixel widths or heights.
+
+### IoU
+
+The two corners of a box can be any two opposite corners. Thus the host first sorts the two `x` values and the two `y` values of each box, so that `x1 <= x2` and `y1 <= y2`. For the boxes `a` and `b`:
+
+- `area = (x2 - x1) * (y2 - y1)` for each box.
+- `i_w = max(0, min(a.x2, b.x2) - max(a.x1, b.x1))` and `i_h = max(0, min(a.y2, b.y2) - max(a.y1, b.y1))`.
+- `IoU = i_w * i_h / (area_a + area_b - i_w * i_h)`. If `i_w * i_h` is 0, the IoU is 0.
+
+The host computes the IoU in float64 and compares it with `iou_threshold` in float64. An IoU equal to `iou_threshold` does not suppress ([ADR-GAE1](../../decisions/entries/GAE1-seven-corrections-of-the-sidecar-spec.md)).
 
 Keypoint rows of a model with both roles: [Bottom-up decode](../keypoint/bottom-up.md#bottom-up-decode).
 

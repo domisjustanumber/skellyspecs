@@ -49,7 +49,7 @@ Additional fields on detection output tensors:
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `fields` | array | conditional | The ordered field names for each detection row (for example `[x1, y1, x2, y2, score, class_index]`). Required for `semantic: packed_detections`. Must not be present for the other detection semantics. If `packed_keypoints` is present, its length must equal `packed_keypoints.offset`. Otherwise, its length must equal the last tensor dimension. |
+| `fields` | array | conditional | The ordered field names for each detection row (for example `[x1, y1, x2, y2, score, class_index]`). Required for `semantic: packed_detections`. Must not be present for the other detection semantics. If `packed_keypoints` is present, its length must equal `packed_keypoints.offset`. Otherwise, when the last tensor dimension is concrete, its length must equal that dimension. When that dimension is `-1`, there is no length check. |
 | `class_axis` | int | no | For `class_logits` only: the axis that holds the class dimension. The default is `-1`. A negative value follows Python/ONNX indexing. It must not be the batch axis. |
 | `packed_keypoints` | object | no | For a `packed_detections` output only, in one-stage models that can estimate pose. See [`packed_keypoints`](../keypoint/bottom-up.md#packed_keypoints-bottom-up-packed-rows). |
 
@@ -58,7 +58,7 @@ Additional fields on detection output tensors:
 ### Object (`object_detector`)
 
 - [ ] `V-post.object.outputs-1` The sidecar must declare `object.decode` and exactly one primary detection output (`packed_detections` or `boxes`). It must declare at most one `scores` output and at most one `class_logits` output.
-- [ ] `V-post.object.outputs-2` A `packed_detections` output must declare `fields`. When `shape[-1]` is concrete and `packed_keypoints` is absent, `len(fields) == shape[-1]` must be true. In all other cases, `len(fields) == packed_keypoints.offset` must be true. `fields` must be absent on every other semantic.
+- [ ] `V-post.object.outputs-2` A `packed_detections` output must declare `fields`. If `packed_keypoints` is present, `len(fields) == packed_keypoints.offset` must be true. Otherwise, when `shape[-1]` is concrete, `len(fields) == shape[-1]` must be true. Otherwise, there is no length check. `fields` must be absent on every other semantic.
 - [ ] `V-post.object.outputs-3` The last dimension of a `boxes` output must be `4`. The shape of `scores` must equal the primary shape without its last dimension. The non-class axes of `class_logits` must equal the outer axes of `boxes`. If `class_axis` is present, it must be a valid non-batch axis. The class dimension must be concrete.
 - [ ] `V-post.object.outputs-4` The dtypes of `scores`, `class_logits`, `boxes` and `packed_detections` must be float types.
 
