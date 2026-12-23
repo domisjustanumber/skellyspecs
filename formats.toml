@@ -84,8 +84,8 @@ rules = [
     "tracker-pipelines/nodes/*.md",
 ]
 rules_version = "2.0.0-alpha.2"
-rules_sha256 = "094fe5c23ad77256f719518336fa34dbd19b5f68168d5f437c8f71c2ebc64e72"
-rules_note = ""
+rules_sha256 = "6b730dc35ae92ec2dfa1419edf487811994436cc1fbac062ae3f6be40bad3dbc"
+rules_note = "No program release wrote a file of 2.0.0-alpha.2 yet, so the version stays. The speed limit of smooth_keypoints is from the last accepted input position (ADR-C8W9)."
 scan = [
     "tracker-pipelines/*.md",
     "tracker-pipelines/nodes/*.md",

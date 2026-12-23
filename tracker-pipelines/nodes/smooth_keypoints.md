@@ -56,10 +56,10 @@ stateful (skellytracker ADR-ZYS9 item 5).
   `measurement_noise` in px². `max_gap_ms` and `reset_after_ms` are in milliseconds.
 - The defaults of the method `kalman` are the frame-unit defaults of today at 30 fps: 1 px² and
   0.1 (px/frame)² per frame give 30 px²/s and 2700 (px/s)²/s.
-- The output `keypoints` has the names, the rows and the shapes of the input. The node changes only
-  x and y. The score and the `raw_score` of each point pass through unchanged (skellytracker ADR-PX6Z). For a `3d` input, z also passes through unchanged. An output row is present when it
-  has a point whose x and y are not NaN. Step 10 gives the `instance_score` and the `track_ids` of
-  each row.
+- The output `keypoints` has the names, the rows and the shapes of the input. The node filters only
+  x and y. An output row is present when it has a point whose x and y are not NaN. Step 10 gives the
+  `instance_score`, the `track_ids` and the `side` of each row. Step 11 gives the score, the
+  `raw_score` and the z of each point.
 
 ## Behaviour
 
@@ -89,22 +89,25 @@ stateful (skellytracker ADR-ZYS9 item 5).
    - the one-euro derivative `d = 0` and the Kalman velocity `v = 0`, for each axis;
    - `cov = cov_init = diag(10 · measurement_noise, 9000)` for each axis. The velocity variance
      9000 (px/s)² is a constant: 10 (px/frame)² at 30 fps;
-   - `t_detected = t` when the point is valid, else empty. `t_detected` is the time of the last
-     detection of the point.
+   - `t_detected = t` and `(x_detected, y_detected) = (x, y)` when the point is valid, else empty.
+     `t_detected` is the time of the last detection of the point. `(x_detected, y_detected)` is the
+     input position of that detection, before the filter.
 
    The row also keeps `t_valid = t`, the time of the last frame on which the input row had a valid
    point, or the time of the frame that made the state.
 6. **Next frames.** For each point of a row with a state:
    1. `has_est` is true when `est` is not NaN.
    2. `detected` is true when the point is valid. When `detected` and `has_est` are true and
-      `max_velocity` is set, the node refuses a point that moves too far since its last detection:
+      `max_velocity` is set, the node refuses a point that moves too far since its last detection
+      ([ADR-C8W9](../decisions/entries/C8W9-smooth-keypoints-speed-limit-from-the-last-accepted-position.md)):
 
       ```text
-      distance = sqrt((x - est_x)² + (y - est_y)²)
+      distance = sqrt((x - x_detected)² + (y - y_detected)²)
       detected = distance <= max_velocity · (t - t_detected) / 1000
       ```
 
-   3. When `detected`, `t_detected = t`.
+   3. When `detected`, `t_detected = t` and `(x_detected, y_detected) = (x, y)`. A refused point
+      changes none of these values.
    4. `hold` is true when the point is not `detected`, `has_est` is true, `max_gap_ms` is set and
       `t - t_detected <= max_gap_ms`.
    5. The filter of step 7 or step 8 gives the output point and the new state.
@@ -169,12 +172,19 @@ stateful (skellytracker ADR-ZYS9 item 5).
     (skellytracker ADR-ZYS9 item 1).
     When output row `i` is not present, it has the padding values of
     [Outputs](../outputs.md#fields). When output row `i` is present and input row `i` is present,
-    the `instance_score` and the `track_ids` of output row `i` come from input row `i`. A held point
+    the `instance_score`, the `track_ids` and the `side` of output row `i` come from input row `i`. A held point
     (step 6.4) can make output row `i` present when input row `i` is not present. The node then
-    holds the row: it keeps the `instance_score` and the `track_ids` of the last frame on which
-    input row `i` was present, or the padding values when input row `i` was never present. The
+    holds the row: it keeps the `instance_score`, the `track_ids` and the `side` of the last frame on
+    which input row `i` was present, or the padding values when input row `i` was never present. The
     values do not decay
-    (skellytracker ADR-97X9 item 2).
+    (skellytracker ADR-97X9 item 2; [ADR-C8W9](../decisions/entries/C8W9-smooth-keypoints-speed-limit-from-the-last-accepted-position.md)).
+11. **Points.** The node does not filter the score, the `raw_score` or the z of a point ([ADR-C8W9](../decisions/entries/C8W9-smooth-keypoints-speed-limit-from-the-last-accepted-position.md)):
+    - The score and the `raw_score` of an output point whose x and y are not NaN are those of the
+      input point. A held point thus has the score 0 when the input point is missing, and the score
+      of the refused point when step 6.2 refused it.
+    - An output point with x and y NaN has the score 0 and the `raw_score` 0.
+    - For a `3d` input, the z of a `detected` point, and of a valid point on the first frame of a row
+      (step 5), is the z of the input. Each other point has z NaN, also a held point.
 
 ## Validation rules
 
@@ -189,9 +199,10 @@ stateful (skellytracker ADR-ZYS9 item 5).
   (`_dt_from_context`) always gives `dt = 1.0`. At 1000 ms per frame, the time-unit params have the
   numbers of the frame-unit params, and most cases of the vector file use this rate. The notes of
   the vector file give the comparison.
-- Today the velocity test compares the distance with `max_velocity` for each frame. This section
-  compares it with `max_velocity` times the time since the last detection. The two are the same at
-  1000 ms per frame for a point that was detected on the frame before.
+- Today the velocity test compares the distance from the filtered estimate with `max_velocity` for
+  each frame. This section compares the distance from the last accepted input position with
+  `max_velocity` times the time since the last detection. The filtered estimate is behind a point that
+  moves. A test from the estimate thus refuses a point that moves at a constant speed below the limit.
 - Today's reset policy counts misses, with a back-off (`max_consecutive_misses`,
   `backoff_multiplier`, `max_backoff_misses`), and calls `reset_temporal_state()` of a detector
   (skellytracker/core/tracker/detection_stage.py (`DetectionStage._apply_reset_policy`)), to free a
@@ -201,9 +212,9 @@ stateful (skellytracker ADR-ZYS9 item 5).
   ([ADR-6JWJ](../decisions/entries/6JWJ-mediapipe-video-landmarker-does-not-stick.md)).
 - The one-euro derivative `d` keeps its value while a point is missing, and also when the point
   starts again without a reset. Today's code does the same.
-- A held point keeps the score and the `raw_score` of the input, which are 0 for a missing point
-  ([Decoded keypoints](../../model-sidecars/post/keypoint/schema.md#decoded-keypoints)). Today's code
-  does the same. A node that filters on the score drops a held point.
+- The score and the `raw_score` of a missing input point are 0
+  ([Decoded keypoints](../../model-sidecars/post/keypoint/schema.md#decoded-keypoints)). A node that
+  filters on the score thus drops a point that is held because its input is missing.
 - On the first frame of a row, the output is the input. The velocity test does not apply.
 
 ## Authoring guidance
@@ -211,8 +222,10 @@ stateful (skellytracker ADR-ZYS9 item 5).
 - At 30 fps with the default cutoff of 1 Hz, `alpha(1, 1/30) ≈ 0.17`, so the smoothing is strong.
   A smaller `min_cutoff` gives more smoothing and more lag. A larger `beta` gives less lag when a
   point moves fast.
-- The params do not depend on the frame rate. The same file gives the same filter at 30 fps and at
-  60 fps, and in `live` with dropped frames.
+- The params do not depend on the frame rate. The same file gives nearly the same filter at 30 fps
+  and at 60 fps, and in `live` with dropped frames. The first detected point after a hold is an
+  exception for the method `one_euro`: step 7 uses the `dt` of one frame, not the time of the gap. At
+  a higher frame rate, that output point is thus nearer to the held point.
 - Use `max_velocity` together with `max_gap_ms`. Then a refused point holds its last estimate and
   does not become NaN.
 - With the method `kalman`, a held point moves on with its velocity. With `one_euro`, it stays at

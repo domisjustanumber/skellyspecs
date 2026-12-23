@@ -6,11 +6,12 @@ notes:
   - "A case is one sequence. `frames` holds one item for each frame. An item is a list of
     instance rows, and a row is a list of points [x, y]. `.nan` is a missing value. A
     null item is an empty input. `keypoints` holds one output item for each input item.
-    The score and z of a point pass through unchanged, so the cases leave them out. A
-    case can give the row values `present`, `instance_score` and `track_ids`: one item
-    for each frame, null for an empty input, else one value for each row. The result
-    then holds `instance_score` and `track_ids`, one item for each output item (step
-    10)."
+    A case can give `present` with the row values `instance_score`, `track_ids` and
+    `side`: one item for each frame, null for an empty input, else one value for each
+    row. A case can also give the point values `score`, `raw_score` and `z`: one item
+    for each frame, null for an empty input, else one list for each row with one value
+    for each point. The result then holds each of these row values (step 10) and point
+    values (step 11) that the case gives, one item for each output item."
   - "`params` holds the params that the file writes. The other params take their defaults."
   - "dt is (timestamp_ms - previous timestamp_ms) / 1000, in seconds. A `video` case
     gives `fps` and no `timestamps_ms`: timestamp_ms = frame_index x 1000 / fps, as the
@@ -109,7 +110,8 @@ cases:
   - id: held-row-keeps-the-values-of-the-last-present-row
     note: "input row 0 is not present at 2000 ms and the input is empty at 3000 ms; the held
       point keeps the output row present, with the values of 1000 ms; at 4000 ms the hold
-      ends, so the row has the padding values. The track ids are from an `associate` node"
+      ends, so the row has the padding values. The track ids are from an `associate` node.
+      The side is that of a right hand"
     params: {max_gap_ms: 2000}
     input:
       running_mode: video
@@ -118,6 +120,7 @@ cases:
       present: [[true], [true], [false], null, [false]]
       instance_score: [[0.8], [0.9], [0], null, [0]]
       track_ids: [[7], [7], [-1], null, [-1]]
+      side: [[1], [1], [-1], null, [-1]]
     expect:
       keypoints:
         - [[[0, 0]]]
@@ -127,6 +130,7 @@ cases:
         - [[[.nan, .nan]]]
       instance_score: [[0.8], [0.9], [0.9], [0.9], [0]]
       track_ids: [[7], [7], [7], [7], [-1]]
+      side: [[1], [1], [1], [1], [-1]]
   - id: refused-point-gives-a-padding-row
     note: "input row 0 is present at 1000 ms, but max_velocity refuses its only point and there
       is no hold, so the output row is not present and has the padding values (step 10)"
@@ -168,14 +172,100 @@ cases:
         - [[[.nan, .nan]]]
   - id: velocity-rejection
     note: "the jump of 90 pixels in 1 s is more than max_velocity 15 px/s, so the point is
-      held; the next point is 11.37 pixels from the estimate, 2 s after the last
-      detection, so it passes (15 x 2 = 30)"
+      held; the next point is 10 pixels from the last accepted input position (10, 0), 2 s
+      after the last detection, so it passes (15 x 2 = 30)"
     params: {max_gap_ms: 1000, max_velocity: 15}
     input:
       running_mode: video
       fps: 1
       frames: [[[[0, 0]]], [[[10, 0]]], [[[100, 0]]], [[[20, 0]]]]
     expect: {keypoints: [[[[0, 0]]], [[[8.626974, 0]]], [[[8.626974, 0]]], [[[18.438454, 0]]]]}
+  - id: a-steady-point-below-the-speed-limit-passes
+    note: "the point moves at 500 px/s, half of max_velocity, at 30 fps. Each step is 16.67
+      pixels from the last accepted input position, and the limit for one frame is 33.33
+      pixels. The estimate falls more than 33.33 pixels behind, but the test does not use
+      it"
+    params: {max_velocity: 1000}
+    input:
+      running_mode: video
+      fps: 30
+      frames:
+        - [[[0, 0]]]
+        - [[[16.666667, 0]]]
+        - [[[33.333333, 0]]]
+        - [[[50, 0]]]
+        - [[[66.666667, 0]]]
+        - [[[83.333333, 0]]]
+        - [[[100, 0]]]
+        - [[[116.666667, 0]]]
+    expect:
+      keypoints:
+        - [[[0, 0]]]
+        - [[[2.886179, 0]]]
+        - [[[8.158734, 0]]]
+        - [[[15.404416, 0]]]
+        - [[[24.281537, 0]]]
+        - [[[34.507579, 0]]]
+        - [[[45.848949, 0]]]
+        - [[[58.112504, 0]]]
+  - id: the-speed-limit-uses-the-time-since-the-last-detection
+    note: "max_velocity 15 px/s. At 3000 ms, the point is 25 pixels from (10, 0), 2 s after the
+      last detection, so it passes (15 x 2 = 30). The node refuses the point at 4000 ms.
+      At 5000 ms, the point is 25 pixels from (35, 0), again 2 s after the last detection,
+      and it passes: a refused point changes neither the position nor the time"
+    params: {max_gap_ms: 2000, max_velocity: 15}
+    input:
+      running_mode: video
+      fps: 1
+      frames: [[[[0, 0]]], [[[10, 0]]], [[[.nan, .nan]]], [[[35, 0]]], [[[100, 0]]], [[[60, 0]]]]
+    expect:
+      keypoints:
+        - [[[0, 0]]]
+        - [[[8.626974, 0]]]
+        - [[[8.626974, 0]]]
+        - [[[31.378916, 0]]]
+        - [[[31.378916, 0]]]
+        - [[[56.070252, 0]]]
+  - id: point-values-of-a-refused-point-and-a-held-point
+    note: "a 3d case. max_velocity refuses each jump of 90 pixels. At 1000 ms, both points are
+      held: point 0 is refused, so it has the score of the input, and point 1 is missing,
+      so it has the score 0. Both have z NaN. At 2000 ms, point 0 is refused with no hold,
+      so it is NaN with the score 0, and point 1 is detected again. The input is empty at
+      3000 ms: point 1 is held"
+    params: {max_gap_ms: 1000, max_velocity: 15}
+    input:
+      running_mode: video
+      fps: 1
+      frames: [[[[0, 0], [50, 0]]], [[[90, 0], [.nan, .nan]]], [[[90, 0], [50, 0]]], null]
+      score: [[[0.9, 0.8]], [[0.7, 0]], [[0.6, 0.5]], null]
+      raw_score: [[[9, 8]], [[7, 0]], [[6, 5]], null]
+      z: [[[1, 2]], [[3, .nan]], [[4, 5]], null]
+    expect:
+      keypoints:
+        - [[[0, 0], [50, 0]]]
+        - [[[0, 0], [50, 0]]]
+        - [[[.nan, .nan], [50, 0]]]
+        - [[[.nan, .nan], [50, 0]]]
+      score: [[[0.9, 0.8]], [[0.7, 0]], [[0, 0.5]], [[0, 0]]]
+      raw_score: [[[9, 8]], [[7, 0]], [[0, 5]], [[0, 0]]]
+      z: [[[1, 2]], [[.nan, .nan]], [[.nan, 5]], [[.nan, .nan]]]
+  - id: kalman-restart-after-a-gap
+    note: "with no hold, the missing point is NaN and the filter forgets it: the point at 4000
+      ms starts again with the velocity 0 and the initial covariance, so the output at
+      5000 ms is that of a second frame"
+    params: {filter: {method: kalman}}
+    input:
+      running_mode: video
+      fps: 1
+      frames: [[[[0, 0]]], [[[10, 0]]], [[[20, 0]]], [[[.nan, .nan]]], [[[50, 0]]], [[[60, 0]]]]
+    expect:
+      keypoints:
+        - [[[0, 0]]]
+        - [[[9.989059, 0]]]
+        - [[[19.999436, 0]]]
+        - [[[.nan, .nan]]]
+        - [[[50, 0]]]
+        - [[[59.989059, 0]]]
   - id: reset-after-ms
     note: "the row has no valid point for 2000 ms at 3000 ms and at 6000 ms, so the state of
       the row is cleared and the hold ends; at 7000 ms the row starts again from the input"

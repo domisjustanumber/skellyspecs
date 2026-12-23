@@ -13,9 +13,13 @@ Note:
 
 A case is one sequence of frames. Each frame is a list of instance rows, and each row is a list of
 points [x, y]. NaN is a missing value. A frame that is null is an empty input. The node runs on it
-with each point missing, after the first frame that is not null. A case can also give the row
-values `present`, `instance_score` and `track_ids`: one item for each frame, null for an empty
-input, else one value for each row.
+with each point missing, after the first frame that is not null. A case can also give these values,
+with one item for each frame, null for an empty input:
+
+- `present` with row values of `ROW_PADDING`: one value for each row;
+- point values of `POINT_MISSING`: one list for each row, with one value for each point.
+
+The result holds the row values and the point values that the case gives.
 """
 
 from __future__ import annotations
@@ -36,7 +40,9 @@ INITIAL_VELOCITY_VARIANCE = 9000.0
 DEFAULT_FPS = 30.0
 RUNNING_MODES = ("image", "video", "live")
 # The row values of a case, and their values on a padding row (pipeline.outputs).
-ROW_PADDING = {"instance_score": 0.0, "track_ids": -1}
+ROW_PADDING = {"instance_score": 0.0, "track_ids": -1, "side": -1}
+# The point values of a case, and their values on a missing point (pipeline.outputs).
+POINT_MISSING = {"score": 0.0, "raw_score": 0.0, "z": math.nan}
 
 
 def resolve(params: dict[str, Any]) -> dict[str, Any]:
@@ -78,6 +84,7 @@ def new_point(xy: list[float], t: float, p: dict[str, Any]) -> dict[str, Any]:
         "v": [0.0, 0.0],
         "cov": [initial_cov(p), initial_cov(p)] if p["method"] == "kalman" else None,
         "t_detected": t if ok else None,
+        "xy_detected": [xy[0], xy[1]] if ok else None,
     }
 
 
@@ -110,17 +117,20 @@ def kalman_update(pred: float, v: float, cov: list[list[float]], z: float, p: di
 
 
 def step_point(s: dict[str, Any], xy: list[float], t: float, dt: float, p: dict[str, Any]) -> list[float]:
-    """Filter one point of a row that has a state. Change s and return [x, y] (node.smooth_keypoints, step 6)."""
+    """Filter one point of a row that has a state. Change s and return [x, y] (node.smooth_keypoints, step 6).
+
+    The point is `detected` when `s["t_detected"]` is `t` after the call.
+    """
     x, y = xy
     has_est = not math.isnan(s["pos"][0])
     detected = valid(xy)
-    if detected and has_est and p["max_velocity"] is not None and s["t_detected"] is not None:
-        distance = math.sqrt((x - s["pos"][0]) ** 2 + (y - s["pos"][1]) ** 2)
+    if detected and has_est and p["max_velocity"] is not None:
+        distance = math.sqrt((x - s["xy_detected"][0]) ** 2 + (y - s["xy_detected"][1]) ** 2)
         detected = distance <= p["max_velocity"] * (t - s["t_detected"]) / 1000.0
     if detected:
-        s["t_detected"] = t
+        s["t_detected"], s["xy_detected"] = t, [x, y]
     gap = p["max_gap_ms"]
-    hold = not detected and has_est and gap is not None and s["t_detected"] is not None and t - s["t_detected"] <= gap
+    hold = not detected and has_est and gap is not None and t - s["t_detected"] <= gap
     if p["method"] == "one_euro":
         if detected and has_est:
             out = []
@@ -174,62 +184,68 @@ def timestamps(input: dict[str, Any]) -> list[float]:
     return stamps
 
 
+def point_value(key: str, given: float, xy: list[float], detected: bool) -> float:
+    """A point value of the output point xy (node.smooth_keypoints, step 11)."""
+    keeps = detected if key == "z" else valid(xy)
+    return given if keeps else POINT_MISSING[key]
+
+
 def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
     """Smooth a sequence of keypoint frames (node.smooth_keypoints, Behaviour).
 
     input holds running_mode, frames, and timestamps_ms (live) or timestamps_ms or fps (video). It
-    can also hold present, instance_score and track_ids. The result holds keypoints, one output
-    frame for each input frame. With present, it also holds instance_score and track_ids (step 10):
-    the values of a present input row, the values of the last present input row for a held row,
-    else the padding values.
+    can also hold present with the row values, and the point values. The result holds keypoints, one
+    output frame for each input frame, and each row value and point value of input. A row value
+    (step 10) is the value of a present input row, the value of the last present input row for a held
+    row, else the padding value. Step 11 gives the point values.
     """
     p = resolve(params)
     if input["running_mode"] not in RUNNING_MODES:
         raise ValueError(f"unknown running_mode {input['running_mode']!r}")
-    with_rows = "present" in input
+    row_keys = [key for key in ROW_PADDING if key in input]
+    point_keys = [key for key in POINT_MISSING if key in input]
     if input["running_mode"] == "image":
-        return {"keypoints": input["frames"], **({key: input[key] for key in ROW_PADDING} if with_rows else {})}
+        return {"keypoints": input["frames"], **{key: input[key] for key in (*row_keys, *point_keys)}}
     rows: dict[int, Any] = {}
     last_present: dict[int, dict[str, Any]] = {}
     shape: list[int] = []
     last_t: float | None = None
     output = []
-    out_rows: dict[str, list[Any]] = {key: [] for key in ROW_PADDING}
+    values: dict[str, list[Any]] = {key: [] for key in (*row_keys, *point_keys)}
     for k, (frame, t) in enumerate(zip(input["frames"], timestamps(input))):  # noqa: B905 (the lengths are equal)
         if frame is None and not shape:
-            output.append(None)
-            for values in out_rows.values():
-                values.append(None)
+            for items in (output, *values.values()):
+                items.append(None)
             continue
-        present = input["present"][k] if with_rows and frame is not None else None
+        empty = frame is None
         dt = math.nan if last_t is None else (t - last_t) / 1000.0
         last_t = t
-        if frame is None:
+        if empty:
             frame = [[[math.nan, math.nan] for _ in range(shape[1])] for _ in range(shape[0])]
         shape = [len(frame), len(frame[0])]
         out_frame = []
-        frame_rows: dict[str, list[Any]] = {key: [] for key in ROW_PADDING}
+        for items in values.values():
+            items.append([])
         for i, row in enumerate(frame):
             if rows.get(i) is None:
                 rows[i] = {"points": [new_point(xy, t, p) for xy in row], "t_valid": t}
                 out_frame.append([list(xy) for xy in row])
             else:
                 out_frame.append([step_point(s, xy, t, dt, p) for s, xy in zip(rows[i]["points"], row)])  # noqa: B905
-            if present is not None and present[i]:
-                last_present[i] = {key: input[key][k][i] for key in ROW_PADDING}
-            if not any(valid(xy) for xy in out_frame[-1]):
-                values = ROW_PADDING  # the output row is not present (step 10)
-            elif present is not None and present[i]:
-                values = last_present[i]
-            else:
-                values = last_present.get(i, ROW_PADDING)  # a held row (step 10)
-            for key in ROW_PADDING:
-                frame_rows[key].append(values[key])
+            if row_keys and not empty and input["present"][k][i]:
+                last_present[i] = {key: input[key][k][i] for key in row_keys}
+            # Step 10: the values of the last present input row, also for a held row. An output row with no point is padding.
+            given = last_present.get(i, ROW_PADDING) if any(valid(xy) for xy in out_frame[-1]) else ROW_PADDING
+            for key in row_keys:
+                values[key][-1].append(given[key])
+            for key in point_keys:
+                values[key][-1].append([
+                    point_value(key, POINT_MISSING[key] if empty else input[key][k][i][j], xy, s["t_detected"] == t)
+                    for j, (s, xy) in enumerate(zip(rows[i]["points"], out_frame[-1]))  # noqa: B905
+                ])
             if any(valid(xy) for xy in row):
                 rows[i]["t_valid"] = t
             elif p["reset_after_ms"] is not None and t - rows[i]["t_valid"] >= p["reset_after_ms"]:
                 rows[i] = None
         output.append(out_frame)
-        for key in ROW_PADDING:
-            out_rows[key].append(frame_rows[key])
-    return {"keypoints": output, **(out_rows if with_rows else {})}
+    return {"keypoints": output, **values}
