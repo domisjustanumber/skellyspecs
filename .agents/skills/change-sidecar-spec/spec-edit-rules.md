@@ -250,10 +250,9 @@ it.
 Do these checks for each reworded section file
 (skellytracker ADR-8DSW):
 
-1. Run `uv run python tools/check_ste_tokens.py --rev <REV> <FILE>`. It lists each change of the
-   multiset of inline-code tokens, numbers, code blocks and the field, type and default cells of the
-   tables. The reviewing session must approve each difference. Put the approved differences in an
-   `--allow` file.
+1. Run `uv run python tools/check_ste_tokens.py <REV> <FILE>`. It lists each fixed token whose count
+   changed, for example a number, a code span, a link, a rule ID or a table row. Its exit status is
+   1 when the list is not empty. The reviewing session must approve each change of the list.
 2. Get a claims list from two agents in new contexts. Neither agent is the rewriter. Each agent lists
    the normative claims of the old text: requirements, defaults, conditions, enums, algorithm steps
    and exceptions. The claims list is the union of the two lists. Each validation rule with an ID is
@@ -266,7 +265,7 @@ Do these checks for each reworded section file
    answers questions with exact answers from the vectors. Each answer must be correct. Rewrite the
    unclear text that causes a wrong answer. Ask the old text the same questions. Its wrong answers are
    clarity defects that the rewrite must correct.
-5. Put the claims tables, the approved token differences and the probe results in the PR body.
+5. Put the claims tables, the approved list of step 1 and the probe results in the PR body.
 
 Reword after the split and the tools, with one commit for each batch of sections. A lint for sentence
 length and passive voice gives advice only. Do not reword the existing changelog rows, the YAML of
