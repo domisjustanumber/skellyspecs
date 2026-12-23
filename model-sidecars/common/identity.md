@@ -78,7 +78,7 @@ No exporter evidence yet.
 
 skellytracker (skellytracker ADR-0016):
 
-- The catalog key of a sidecar is `<model_id>@<source.name>`, for example `rtmw-wholebody@openmmlab-exporter`. Do not use `model_id` alone as the key. Two sources can write the same `model_id`. (skellytracker `skellytracker/core/detectors/catalog.py` (`_read_sidecar`); skellytracker ADR-0016)
+- The catalog key of a sidecar is `<model_id>@<source.name>`, for example `rtmw-wholebody133@openmmlab-exporter`. Do not use `model_id` alone as the key. Two sources can write the same `model_id`. (skellytracker `skellytracker/core/detectors/catalog.py` (`_read_sidecar`); skellytracker ADR-0016)
 - The catalog can find more than one version of one key. [Selection](../format/file-layout.md#selection) gives the sidecar that a reference uses. The catalog lists the other versions as superseded. (skellytracker `skellytracker/core/detectors/catalog.py` (`scan_sidecar_roots`, `_version_order`); skellytracker ADR-0016; [ADR-5HS0](../../decisions/entries/5HS0-channels-and-sidecar-selection.md))
 - A config can pin a version with `<key>==<version>`. The package code has no channels yet: without a pin, it takes the newest version of all sidecar roots. Stage 2.6 of the skellytracker implementation plan adds the channels. (skellytracker `skellytracker/core/detectors/catalog.py` (`split_key`, `_select`); skellytracker ADR-0016; skellytracker ADR-T0C1)
 - Two sidecars can have the same key and the same `source.version`, but different file bytes. Then that catalog entry is unavailable. The reason names the paths of the two files. (skellytracker `skellytracker/core/detectors/catalog.py` (`scan_sidecar_roots`); skellytracker ADR-0016)

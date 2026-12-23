@@ -46,8 +46,8 @@ rules = [
     "model-sidecars/post/**/*.md",
 ]
 rules_version = "2.0.0-alpha.1"
-rules_sha256 = "c3168767d7b650d10fa8bcac4b324e3cbe8f1051cf478dbd7e61452a070f7145"
-rules_note = "Row 58. No program release wrote 2.0.0-alpha.1 yet, so N does not change (ADR-GAE1)."
+rules_sha256 = "46c9a2c8901070c69526e726991c9656cb2960bb3d617f199f7a4c351668b481"
+rules_note = "Current facts in the guidance of the unprojection and the identity; no rule changed."
 scan = [
     "model-sidecars/*.md",
     "model-sidecars/common/*.md",
