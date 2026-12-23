@@ -70,11 +70,9 @@ def family(folder: Path) -> str:
         re.fullmatch(r"Camera_\d{3}\.mp4", p.name) and (media / "timestamps" / f"{p.stem}_binary.npy").is_file()
         for p in media.glob("*.mp4")
     )
-    if v0_0_x or v0_1_0:  # SFF-876
-        return "pre_v1"
-    if any(media.glob("*_synchronized.mp4")) or any(media.glob("timestamps/*_synchronized_binary.npy")):  # SFF-877
-        return "v1"
-    return "unknown"
+    if any(media.glob("*_synchronized.mp4")) or any(media.glob("timestamps/*_synchronized_binary.npy")):
+        return "v1"  # SFF-877: also with a signal of `pre_v1`
+    return "pre_v1" if v0_0_x or v0_1_0 else "unknown"  # SFF-876
 
 
 def calibration(folder: Path) -> dict:
@@ -163,6 +161,15 @@ def v1_legacy(rows: list[tuple[str, str, str, int]], found: dict) -> dict:
         ),
         "calibration": found,
     }
+
+
+def test_v1_wins_against_pre_v1(tmp_path):
+    (tmp_path / "SyncedVideos").mkdir()
+    (tmp_path / "sessionSettings.txt").touch()
+    assert family(tmp_path) == "pre_v1"
+    (tmp_path / "synchronized_videos").mkdir()
+    (tmp_path / "synchronized_videos" / "Camera_000_synchronized.mp4").touch()
+    assert family(tmp_path) == "v1"  # SFF-877
 
 
 def test_g15_has_each_case_of_the_spec():
