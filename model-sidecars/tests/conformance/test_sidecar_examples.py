@@ -2,6 +2,8 @@
 
 `resolve_sidecar(path, root)` gives the composed sidecar as plain data. `load_sidecar(path, root)`
 raises for a sidecar that breaks a rule. The other tests read the resolved example.
+`tools/tests/test_sidecar_trace.py` also runs this file with `tools/sidecar_resolve.py` as the adapter,
+so this repository checks each example. Only the test of `load_sidecar` then skips.
 """
 
 import functools

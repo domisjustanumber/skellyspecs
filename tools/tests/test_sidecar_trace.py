@@ -10,6 +10,7 @@ the same small repositories (`make_repo`, `make_git_repo`).
 from __future__ import annotations
 
 import ast
+import hashlib
 import os
 import re
 import shutil
@@ -27,6 +28,8 @@ import sidecar_impact as si
 import sidecar_matrix as sm
 import sidecar_sections as ss
 import sidecar_trace as st
+from sidecar_examples import example_paths
+from sidecar_resolve import resolve_sidecar
 
 TRACE_MODULES = ("sidecar_trace", "sidecar_sections", "sidecar_matrix", "sidecar_impact", "sidecar_compare")
 
@@ -409,6 +412,64 @@ def test_symbol_text_sees_a_change_of_a_body_or_a_decorator() -> None:
     assert si.symbol_text(undecorated, "Thing.prop") != si.symbol_text(
         SOURCE, "Thing.prop"
     )
+
+
+# --------------------------------------------------------------------------------------------
+# The resolver (`tools/sidecar_resolve.py`)
+# --------------------------------------------------------------------------------------------
+
+
+def sha256(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def ref(target: str, content: str) -> str:
+    return f'{{$ref: {target}, sha256: "{sha256(content)}"}}'
+
+
+def test_the_resolver_replaces_each_directive_relative_to_its_file(tmp_path: Path) -> None:
+    inner = "[a, b]\n"
+    fragment = f"- names: {ref('../inner.yaml', inner)}\n"
+    write(tmp_path, "shared/inner.yaml", inner)
+    write(tmp_path, "shared/deep/fragment.yaml", fragment)
+    write(tmp_path, "m/m.yaml", f"model_id: m\nx: {ref('../shared/deep/fragment.yaml', fragment)}\n")
+    assert resolve_sidecar(tmp_path / "m/m.yaml", tmp_path) == {"model_id": "m", "x": [{"names": ["a", "b"]}]}
+
+
+@pytest.mark.parametrize(
+    ("text", "problem"),
+    [
+        ("x: {$ref: f.yaml}\n", "composition-1"),
+        (f"x: {{$ref: f.yaml, sha256: '{sha256('1')}', other: 1}}\n", "composition-1"),
+        (f"x: {ref('missing.yaml', '1')}\n", "composition-1: the target does not exist"),
+        (f"x: {ref('m.yaml', '1')}\n", "composition-1: cycle"),
+        ("x: {$ref: f.yaml, sha256: 12}\n", "composition-2"),
+        (f"x: {ref('f.yaml', '2')}\n", "composition-2: `sha256` does not match"),
+        (f"x: {ref('crlf.yaml', 'a: 1\r\n')}\n", "crlf.yaml: V-format.composition-3"),
+        ("\ufeffx: 1\n", "composition-3"),
+        (f"x: {ref('../out.yaml', '1')}\n", "composition-4"),
+        ("x: 1\nx: 2\n", "duplicate key"),
+    ],
+)
+def test_the_resolver_refuses_a_broken_rule(tmp_path: Path, text: str, problem: str) -> None:
+    write(tmp_path, "root/m.yaml", text)
+    write(tmp_path, "root/f.yaml", "1")
+    write(tmp_path, "root/crlf.yaml", "a: 1\r\n")
+    write(tmp_path, "out.yaml", "1")
+    with pytest.raises(ValueError, match=re.escape(problem)) as error:
+        resolve_sidecar(tmp_path / "root/m.yaml", tmp_path / "root")
+    assert "root" in str(error.value)
+
+
+def test_the_examples_pass_the_conformance_suite_with_the_resolver() -> None:
+    """Only the check of the loader of an implementation skips, one time for each example."""
+    env = {**os.environ, "SKELLYSPECS_ADAPTER": "sidecar_resolve"}
+    suite = "model-sidecars/tests/conformance/test_sidecar_examples.py"
+    command = [sys.executable, "-m", "pytest", suite, "-q", "-rs", "-p", "no:cacheprovider"]
+    done = subprocess.run(command, cwd=ss.REPO_ROOT, env=env, capture_output=True, text=True, check=False)  # noqa: S603
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert f"{len(example_paths())} skipped" in done.stdout
+    assert done.stdout.count("sidecar_resolve has no ") == done.stdout.count("sidecar_resolve has no load_sidecar") == 1
 
 
 # --------------------------------------------------------------------------------------------
