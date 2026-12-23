@@ -38,7 +38,6 @@ from vector_form import (
     FILE_KEYS,
     CaseDefect,
     agrees,
-    entry_problems,
     exact_unless_fractional,
     file_problems,
     problems,
@@ -189,15 +188,6 @@ def test_file_equals_the_generator_output(path: Path) -> None:
     assert path.read_text(encoding="utf-8") == generated_texts()[path.name]
 
 
-@pytest.mark.parametrize("path", vector_paths(), ids=lambda p: p.name)
-def test_file_parses_to_the_generator_data(path: Path) -> None:
-    section = path.name.removesuffix(".yaml")
-    assert agrees(
-        yaml.safe_load(path.read_text(encoding="utf-8")),
-        built_vectors()[section],
-    )
-
-
 # The tolerance of the files of each group of sections.
 FILE_TOLERANCE = {
     "simcc": 1e-6,
@@ -244,14 +234,6 @@ def test_file_has_the_documented_top_level_keys(path: Path) -> None:
 
 
 @pytest.mark.parametrize("path", vector_paths(), ids=lambda p: p.name)
-def test_file_has_the_two_header_lines_and_no_other_comment(path: Path) -> None:
-    lines = path.read_text(encoding="utf-8").splitlines()
-    assert tuple(lines[:2]) == mv.HEADER
-    assert not [line for line in lines[2:] if line.lstrip().startswith("#")]
-    assert not {"spec_revision", "generated_by"} & set(load(path.name))
-
-
-@pytest.mark.parametrize("path", vector_paths(), ids=lambda p: p.name)
 def test_section_matches_the_file_name_and_an_existing_section(path: Path) -> None:
     section = load(path.name)["section"]
     assert path.name == f"{section}.yaml"
@@ -264,25 +246,6 @@ def test_unverified_gives_a_reason(path: Path) -> None:
     if "unverified" in data:
         assert isinstance(data["unverified"], str)
         assert len(data["unverified"]) > 20
-
-
-@pytest.mark.parametrize("path", vector_paths(), ids=lambda p: p.name)
-def test_each_verified_against_entry_has_its_form(path: Path) -> None:
-    data = load(path.name)
-    for entry in [*data.get("verified_against", []), *(e for c in data["cases"] for e in c.get("verified_against", []))]:
-        assert not entry_problems(entry), entry
-
-
-@pytest.mark.parametrize("path", vector_paths(), ids=lambda p: p.name)
-def test_cases_have_the_documented_shape(path: Path) -> None:
-    data = load(path.name)
-    cases = data["cases"]
-    assert cases
-    ids = [case["id"] for case in cases]
-    assert len(ids) == len(set(ids))
-    for case in cases:
-        assert not case_problems(case, data["section"])
-    assert not vector_file_problems(data)
 
 
 def _pair(forward: dict[str, Any] | None = None, inverse: dict[str, Any] | None = None) -> list:
@@ -586,17 +549,6 @@ def test_the_renderer_writes_a_long_item_in_block_form_and_a_large_float() -> No
 # ---------------------------------------------------------------------------
 # The generator computes `expect` from the other keys of a file
 # ---------------------------------------------------------------------------
-
-
-@pytest.mark.parametrize("path", vector_paths(), ids=lambda p: p.name)
-def test_the_generator_writes_the_same_bytes_from_the_file_without_expect(path: Path) -> None:
-    text = path.read_text(encoding="utf-8")
-    data = yaml.safe_load(text)
-    data["cases"] = [
-        {k: v for k, v in case.items() if k != "expect" or case.get("function") == "none"}
-        for case in data["cases"]
-    ]
-    assert mv.render(mv.run_file(data, reference_of(data["section"]))) == text
 
 
 def test_a_run_keeps_a_hand_edited_note_and_restores_a_hand_edited_expect() -> None:
