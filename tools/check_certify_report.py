@@ -6,7 +6,7 @@ the reports of each package.
 
 It checks these sections of the format: the fields and their forms (3.1 to 3.5), the summary items
 (3.7), the notices (3.8), the test media (3.9), the OS key (3.10), the reason codes (5.2, 5.3), the
-failure facts with their types (5.9, `failure-facts.toml`), the privacy rules 1 to 7, 9 and 10
+failure facts with their types (5.9, `failure-facts.toml`), the privacy rules 1 to 7, 9, 10 and 21
 (6), and the evidence that the package fields decide (7.1). The version of the schema is `current` of
 `formats.toml`.
 
@@ -18,9 +18,11 @@ Standard library only.
 
 from __future__ import annotations
 
+import math
 import re
 import tomllib
 from collections.abc import Collection, Iterator
+from datetime import datetime
 from typing import Any
 
 from check_certify_templates import FAILURE_FACTS_FILE, MODULE, load_failure_facts
@@ -30,6 +32,7 @@ RESULTS = {"pass", "fail", "not-run", "record-only"}
 ITEM_RESULTS = {"pass", "fail", "record-only", "partial", "skipped"}
 GROUPS = {"ep", "gpu-jpeg", "codec", "camera", "usb-controller", "platform", "benchmark", "component"}
 SKIP_REASONS = {"busy", "reviewed", "declined"}
+GROUP_SKIP_REASONS = {"component": {"not-installed"}, "camera": {"cancelled", "interrupted", "over-budget"}}
 PROVED = {"git", "record", "manifest"}
 TREE_CHECKS = PROVED | {"build-file", "none"}
 OBJECT_LISTS = ("checks", "sections", "summary", "cleanup", "notices", "test_media", "answers")
@@ -53,7 +56,7 @@ CONTROLLER = re.compile(r"[0-9a-f]{4}:[0-9a-f]{4}|Apple[A-Za-z0-9]{1,40}")
 MODE = re.compile(r"\d{1,5}x\d{1,5}@\d{1,3}(\.\d{1,3})?/[A-Za-z0-9 ]{4}")
 OS_KEY = re.compile(r"[a-z0-9][a-z0-9._-]{0,31}-[a-z0-9][a-z0-9._]{0,31}-(x86_64|arm64)")
 DRIVERS = {
-    "nvidia": re.compile(r"\d{3}\.\d{2}(\.\d{2})?"),
+    "nvidia": re.compile(r"\d{3}\.\d{1,3}(\.\d{1,2})?"),
     "wddm": re.compile(r"\d{1,5}(\.\d{1,5}){3}"),
     "rocm": re.compile(r"\d{1,3}\.\d{1,3}(\.\d{1,3})?"),
     "mesa": re.compile(r"\d{1,3}\.\d{1,3}(\.\d{1,3})?"),
@@ -70,18 +73,35 @@ CAMERA_SOURCES = {
     "gige-vision": "GigE Vision camera",
 }
 
-# Section 6. The number is the number of the rule.
+# Section 6. The number is the number of the rule. `_SEP` is a path separator, also URL-encoded.
+_SEP = r"(?:[\\/]|%2[Ff]|%5[Cc])"
+_START, _END = r"(?<![0-9A-Za-z])", r"(?![0-9A-Za-z])"
 PRIVATE_TEXT = {
-    1: re.compile(r"(?:\b[A-Za-z]:[\\/]|\\\\[^\\\s]|/(?:home|Users|root)/|~[\\/])"),
-    3: re.compile(r"\b(?:[0-9a-fA-F]{4}:)?[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.[0-7]\b"),
-    4: re.compile(r"\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b"),
-    5: re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),
+    1: re.compile(
+        "|".join(
+            (
+                rf"{_START}[A-Za-z](?::|%3[Aa]){_SEP}",  # a drive
+                r"\\\\[^\\\s]",  # a network share
+                r"(?<![0-9A-Za-z:/])//[^/\s]+/[^/\s]",  # a network share with `/`, not the address of a web page
+                rf"{_SEP}(?:home|[Uu]sers|root|media){_SEP}",
+                r"/dev/[a-z0-9]+/by-",  # a device link, whose name can hold a serial number
+                r"~(?:[A-Za-z_][0-9A-Za-z_.-]*)?[\\/]",
+            )
+        )
+    ),
+    3: re.compile(rf"{_START}(?:[0-9a-fA-F]{{4}}:)?[0-9a-fA-F]{{2}}:[0-9a-fA-F]{{2}}\.[0-7]{_END}"),
+    4: re.compile(rf"{_START}(?:[0-9A-Fa-f]{{2}}[:-]){{5}}[0-9A-Fa-f]{{2}}{_END}"),
+    5: re.compile(r"[^\s@]@(?:[^\W_]|[.-])+\.[^\W\d_]{2,}"),
     10: re.compile(r"Traceback \(most recent call last\)"),
+    21: re.compile(
+        rf"{_START}(?:(?:[0-9A-Fa-f]{{1,4}}:){{7}}[0-9A-Fa-f]{{1,4}}{_END}"
+        r"|(?:[23][0-9A-Fa-f]{3}|[Ff][CcDd][0-9A-Fa-f]{2}|[Ff][Ee][89ABab][0-9A-Fa-f])(?::[0-9A-Fa-f]{1,4}){0,6}::)"
+    ),
 }
-PRIVATE_KEYS = {
-    *("hostname", "host_name", "node", "user", "username", "user_name", "email", "serial", "serial_number"),
-    *("uuid", "mac", "mac_address", "bus_id", "pci_bus_id", "luid", "ip", "ip_address"),
-}
+# Rule 2 compares a key in lower case, with no `_`, `-` and space.
+PRIVATE_KEYS = {"hostname", "node", "user", "username", "email", "uuid", "mac", "macaddress"}
+PRIVATE_KEYS |= {"busid", "pcibusid", "luid", "ip", "ipaddress"}
+SERIAL_KEYS = ("serial", "serialnumber", "serialno")
 MEDIA = (
     *(".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp", ".mp4", ".avi", ".mkv", ".mov", ".webm"),
     *(".wav", ".mp3", ".flac"),
@@ -90,6 +110,13 @@ MEDIA = (
 
 def _is(pattern: re.Pattern[str], value: Any) -> bool:
     return isinstance(value, str) and pattern.fullmatch(value) is not None
+
+
+def _is_time(value: str) -> bool:
+    try:
+        return _is(UTC, value) and datetime.fromisoformat(value) is not None
+    except ValueError:
+        return False
 
 
 def _text(value: Any, most: int, least: int = 1) -> bool:
@@ -197,7 +224,7 @@ def _host(host: dict[str, Any]) -> Iterator[str]:
     disk = host.get("recording_disk")
     if disk is not None:
         speed = disk.get("write_mib_s") if isinstance(disk, dict) else None
-        if not isinstance(disk, dict) or set(disk) != {"kind", "write_mib_s"} or str(disk["kind"]) not in DISK_KINDS:
+        if not isinstance(disk, dict) or set(disk) - {"kind", "write_mib_s"} or str(disk.get("kind")) not in DISK_KINDS:
             yield f"host.recording_disk {disk!r}"
         elif speed is not None and not (_count(speed) and speed % 10 == 0):
             yield f"host.recording_disk.write_mib_s {speed!r}"
@@ -342,7 +369,7 @@ def _summary(report: dict[str, Any], checks: list[dict[str, Any]]) -> Iterator[s
         result, reason = item.get("result"), item.get("reason")
         if result not in ITEM_RESULTS:
             yield f"{where}: result {result!r}"
-        allowed = SKIP_REASONS | ({"not-installed"} if group == "component" else set())
+        allowed = SKIP_REASONS | GROUP_SKIP_REASONS.get(group, set())
         if (result == "skipped" and reason not in allowed) or (result != "skipped" and reason is not None):
             yield f"{where}: {result} with the reason {reason!r}"
         if "gate" in item and item["gate"] not in names:
@@ -373,23 +400,27 @@ def _lists(report: dict[str, Any], codes: Collection[str]) -> Iterator[str]:
             yield f"test_media[{index}]: source {item.get('source')!r}"
 
 
-def _private(value: Any, where: str, media_name: bool = False) -> Iterator[str]:
+def _values(value: Any, where: str, media_name: bool = False) -> Iterator[str]:
+    """The rules of each key and each value of the report: the privacy rules, and no number that JSON does not have."""
     if isinstance(value, dict):
         for key, item in value.items():
-            if key.lower() in PRIVATE_KEYS:
+            plain = re.sub("[_ -]", "", key).lower()
+            if plain in PRIVATE_KEYS or plain.endswith(SERIAL_KEYS):
                 yield f"{where}: the key {key!r} (privacy rule 2)"
-            yield from _private(key, where)
+            yield from _values(key, where)
             exempt = key == "name" and re.fullmatch(r"report\.test_media\[\d+\]", where) is not None
-            yield from _private(item, f"{where}.{key}", exempt)
+            yield from _values(item, f"{where}.{key}", exempt)
     elif isinstance(value, list):
         for index, item in enumerate(value):
-            yield from _private(item, f"{where}[{index}]")
+            yield from _values(item, f"{where}[{index}]")
     elif isinstance(value, str):
         yield from (f"{where}: privacy rule {rule}" for rule, pattern in PRIVATE_TEXT.items() if pattern.search(value))
         if len(value) > 2000:
             yield f"{where}: more than 2000 characters (privacy rule 6)"
         if value.lower().endswith(MEDIA) and not media_name:
             yield f"{where}: the name of a media file (privacy rule 7)"
+    elif isinstance(value, float) and not math.isfinite(value):
+        yield f"{where}: the number {value} is not finite"
 
 
 def _evidence(report: dict[str, Any], checks: list[dict[str, Any]]) -> Iterator[str]:
@@ -409,8 +440,9 @@ def _evidence(report: dict[str, Any], checks: list[dict[str, Any]]) -> Iterator[
         "dependency-modified": any(
             item.get("tree_modified") is not False or item.get("tree_check") not in PROVED for item in dependencies
         ),
-        "cancelled": any(check.get("reason") == "cancelled" for check in checks),
     }
+    rows = [*checks, *report.get("summary", [])]
+    due |= {code: any(row.get("reason") == code for row in rows) for code in ("cancelled", "interrupted")}
     yield from (f"evidence.reasons has no {reason}" for reason, needed in due.items() if needed and reason not in reasons)
 
 
@@ -449,7 +481,7 @@ def report_problems(report: Any, codes: Collection[str]) -> list[str]:
         problems.append("id is not a version 4 UUID in lower case")
     if report["kind"] not in ("quick", "full"):
         problems.append(f"kind {report['kind']!r}")
-    if not _is(UTC, report["created_utc"]):
+    if not _is_time(report["created_utc"]):
         problems.append(f"created_utc {report['created_utc']!r}")
     if "seconds" in report and not _number(report["seconds"]):
         problems.append(f"seconds {report['seconds']!r}")
@@ -464,4 +496,4 @@ def report_problems(report: Any, codes: Collection[str]) -> list[str]:
     names = [(row.get("section"), row.get("name")) for row in checks]
     problems += [f"check {name!r} is in the report more than one time" for name in {n for n in names if names.count(n) > 1}]
     problems += [*_sections(report, checks, known), *_summary(report, checks), *_lists(report, known)]
-    return [*problems, *_evidence(report, checks), *_private(report, "report")]
+    return [*problems, *_evidence(report, checks), *_values(report, "report")]

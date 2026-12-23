@@ -1,6 +1,6 @@
 # Report format
 
-**Status:** draft. Format version 1.13.0-alpha.3. skellyspecs gives the version in
+**Status:** draft. Format version 1.13.0-alpha.4. skellyspecs gives the version in
 [`formats.toml`](../formats.toml) ([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
 
 This document is the contract between the freemocap packages, the freemocap app and skellycertify,
@@ -415,11 +415,11 @@ outside the data of each package.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
-| `schema` | string | yes | `skellycertify.report/1.12.0` ([section 8](#8-versioning-of-the-format)). |
+| `schema` | string | yes | `skellycertify.report/`, then the version of this format that the package writes ([section 8](#8-versioning-of-the-format)). |
 | `id` | string | no | A version 4 UUID in the lower-case form with hyphens (36 characters), for example `3f2b8c1e-9a4d-4e7b-b6a1-0c5d2e8f7a90`. The package gives it when it saves the report. It is unique in a report file. It holds no time and no data of the system. A version 1 UUID is forbidden, because it holds the MAC address. A report that was not saved can have no `id`. |
 | `package` | object | yes | See [3.2](#32-package). |
 | `kind` | string | yes | `quick`, `full` or `passive` ([7.2](#72-kinds-of-evidence)). `passive` is reserved for a record that the package gathers from normal use ([7.3](#73-the-passive-record-reserved)). Its fields are not yet defined. A writer must not write `passive` in this version. |
-| `created_utc` | string | yes | The start of the run, `YYYY-MM-DDTHH:MM:SSZ`. The relay accepts only the current UTC year, the year before and the year after. |
+| `created_utc` | string | yes | The start of the run, `YYYY-MM-DDTHH:MM:SSZ`: a date and a time that exist. The relay accepts only the current UTC year, the year before and the year after. |
 | `seconds` | number | no | The length of the whole run of the package in seconds, a number of 0 or more, for example `271.4`. A writer that does not know the length writes no `seconds`. The relay refuses another form, also `null` ([ADR-2EXP](decisions/entries/2EXP-format-1-10-0.md)). |
 | `host` | object | yes | Hardware and software facts. See [3.3](#33-host). |
 | `checks` | list | yes | Each check of the run. See [3.4](#34-check). |
@@ -433,6 +433,8 @@ outside the data of each package.
 | `evidence` | object | yes | `valid` (boolean) and `reasons` (list of reason codes). See [section 7](#7-evidence-validity). |
 
 A reader must ignore a field that it does not know.
+
+Each number of a report is finite. JSON has no `NaN` and no `Infinity`.
 
 ### 3.2 `package`
 
@@ -479,7 +481,7 @@ writes `null`. This does not apply to `name` and `id` of a GPU.
 | `cpu.name` | The model name of the CPU. |
 | `memory_bytes` | The total memory in bytes. |
 | `gpus` | A list. Each item has `vendor`, `name`, `id` (the PCI vendor id and device id in lower-case hex, for example `10de:2484`), `driver_version`, `vram_bytes` (the dedicated memory of the GPU in bytes) and `shared_memory_bytes` (the shared system memory that the GPU can use, in bytes, for example `SharedSystemMemory` of DXGI on Windows; `null` when the OS gives no value). From 1.13.0, an item can also have `driver_stack` (see "Driver of a GPU" below). |
-| `recording_disk` | From 1.13.0. An object or `null`: the disk of the recording folder. `kind` is `nvme`, `ssd`, `hdd`, `usb`, `network` or `unknown`. `write_mib_s` is the measured write speed in MiB/s, rounded to a multiple of 10: an integer of 0 or more, or `null`. It holds no model, no serial number, no path and no free space. skellycam writes it ([ADR-E4S8](decisions/entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md), [ADR-26W6](decisions/entries/26W6-format-1-13-0-apple-silicon-usb-controller-recording-disk-and-crash-exit-code.md)). |
+| `recording_disk` | From 1.13.0. An object or `null`: the disk of the recording folder. `kind` is `nvme`, `ssd`, `hdd`, `usb`, `network` or `unknown`. `write_mib_s` is the measured write speed in MiB/s, rounded to a multiple of 10: an integer of 0 or more, or `null`. It can be absent. The object holds no model, no serial number, no path and no free space. skellycam writes it ([ADR-E4S8](decisions/entries/E4S8-format-1-13-0-platform-codec-usb-controller-and-host-fields.md), [ADR-26W6](decisions/entries/26W6-format-1-13-0-apple-silicon-usb-controller-recording-disk-and-crash-exit-code.md)). |
 
 **Memory in whole MiB.** A writer writes `memory_bytes`, `vram_bytes` and `shared_memory_bytes` in
 bytes, rounded down to a whole MiB: a multiple of 1,048,576. For example, 68388003840 bytes
@@ -493,7 +495,7 @@ and a failure description can name the driver ([ADR-E4S8](decisions/entries/E4S8
 
 | `driver_stack` | `driver_version` | Pattern of `driver_version` | Text of the driver |
 |---|---|---|---|
-| `nvidia` | The NVIDIA driver version, on each OS. On Windows it is not the four-part version of Windows. | `^\d{3}\.\d{2}(\.\d{2})?$` | `NVIDIA driver 591.44` |
+| `nvidia` | The NVIDIA driver version, on each OS. On Windows it is not the four-part version of Windows. A Linux driver can have three parts, for example `535.104.05`, or two, for example `570.169` ([ADR-TGN3](decisions/entries/TGN3-format-1-13-0-alpha-4-camera-not-reached-privacy-forms-and-nvidia-versions.md)). | `^\d{3}\.\d{1,3}(\.\d{1,2})?$` | `NVIDIA driver 591.44` |
 | `wddm` | The Windows driver version of an AMD, Intel or Qualcomm GPU on Windows. | `^\d{1,5}(\.\d{1,5}){3}$` | `Windows driver 32.0.15.6094` |
 | `rocm` | The ROCm version of an AMD GPU on Linux, when ROCm is installed. | `^\d{1,3}\.\d{1,3}(\.\d{1,3})?$` | `ROCm 6.4.1` |
 | `mesa` | The Mesa version of an AMD or Intel GPU on Linux, when no compute stack of this table is installed. | `^\d{1,3}\.\d{1,3}(\.\d{1,3})?$` | `Mesa 24.2.8` |
@@ -504,8 +506,9 @@ and a failure description can name the driver ([ADR-E4S8](decisions/entries/E4S8
   stack. The relay refuses another form.
 - An item with no `driver_stack`, or with `null`, keeps the rule of the older versions:
   `driver_version` is a string or `null`.
-- A version of four parts obeys rule 20 of [section 6](#6-privacy-rules) in a line for a person.
-  So a description prints `Windows driver 32 0 15 6094`.
+- Rule 20 of [section 6](#6-privacy-rules) applies to a version in a line for a person. So a
+  description prints `Windows driver 32.0.15.6094`, because 6094 cannot be a part of an IPv4 address.
+  It prints `Windows driver 2 1 0 5` for the version `2.1.0.5`.
 
 The fields have these forms. The relay refuses another form.
 
@@ -520,7 +523,8 @@ The fields have these forms. The relay refuses another form.
   table "Driver of a GPU".
 - `os.key` is absent, `null` or a key of the pattern of [3.10](#310-the-os-key). `os.distro` is
   absent, `null` or a string of the pattern of a reason code ([5.2](#52-reason-codes)).
-- `recording_disk` is absent, `null` or an object with only the keys `kind` and `write_mib_s`.
+- `recording_disk` is absent, `null` or an object with the key `kind` and the optional key
+  `write_mib_s`. It has no other key.
 - A reader shows nothing for a `null` value.
 
 ### 3.4 Check
@@ -636,8 +640,9 @@ reviewed. A pair that has a reviewed pass does not run. It gets an `ep` item `sk
   `gpu_decode.baseline_422` or `preprocess_graph.yolox_person`. The JPEG certification has 66 names
   today. A target has only the names that it can have. A name whose result cannot differ between
   two targets of one run is in the report one time ([5.8](#58-what-a-check-writes) rules 1 and 2).
-  The result is `pass`, `fail`, `not-run` or `record-only`. The reason keeps the code of the JPEG
-  module, with underscores, for example `ep_not_present` or `over_limit`. A report of `directml`
+  The result is `pass`, `fail`, `not-run` or `record-only`. The reason is the code of the JPEG
+  module with `-` for each `_`, for example `ep-not-present` or `over-limit`
+  ([5.2](#52-reason-codes)). Before 1.13.0, the code has underscores. A report of `directml`
   has no `gpu_decode` name, because DirectML has no GPU JPEG decode.
 - `preprocess_graph_amd_ep.frame_upload` and `preprocess_graph_amd_ep.output_binding_forms` run
   only on a dedicated GPU ([5.8](#58-what-a-check-writes) rule 8). So `directml` on an integrated
@@ -833,7 +838,7 @@ person ([4.2](#42-layout)). It is not the `summary` of a section ([3.5](#35-sect
 | `codec`, `direction`, `implementation` | Only for `codec`, from 1.13.0. See "Codec" below. |
 | `capacity` | Only for `usb-controller`, from 1.13.0. See "USB controller" below. |
 | `result` | Not for `benchmark`. `pass`, `fail`, `record-only`, `partial` or `skipped`. |
-| `reason` | Not for `benchmark`. For `skipped`: `busy`, `reviewed` or `declined`, and for a `component` item also `not-installed`. For each other result: absent or `null`. |
+| `reason` | Not for `benchmark`. For `skipped`: `busy`, `reviewed` or `declined`. A `component` item can also have `not-installed`. From 1.13.0-alpha.4, a `camera` item can also have `cancelled`, `interrupted` or `over-budget`. For each other result: absent or `null`. |
 | `gate` | Optional. Only for `ep`, `gpu-jpeg`, `codec`, `camera`, `usb-controller`, `platform` and `component`. The `name` of one roll-up check ([3.4](#34-check)) of the same module report, for example `046d-085c:gate` for a camera. It matches the pattern of a check name. The relay refuses another form. The package names it. [7.2](#72-kinds-of-evidence) tells what it gives ([ADR-T191](decisions/entries/T191-gate-of-a-summary-item.md)). |
 | `stage` | Only for `benchmark`. A short fixed name of the package for the measured stage. At most 80 characters. |
 | `ms_per_frame`, `fps` | Only for `benchmark`. Two numbers, each 0 or more: the time in milliseconds to process one frame set, and the frame sets for each second. `fps` is 1000 / `ms_per_frame`. |
@@ -900,6 +905,9 @@ one. freemocap gives it. Its evidence key is the OS key ([7.5](#75-evidence-of-a
 
 The results of an item:
 
+- `fail`: a check of the item failed, and the failure is fatal for the item or no check of the item
+  passed. The package names in its documentation the failures that are fatal. "USB controller" above
+  gives the rule of a `usb-controller` item ([ADR-TGN3](decisions/entries/TGN3-format-1-13-0-alpha-4-camera-not-reached-privacy-forms-and-nvidia-versions.md)).
 - `partial`: some checks of the item passed. Other checks could not run, or failed in a way that
   is not fatal. Each group can use it.
 - `skipped`: the package did not test the item. The reason `busy` tells that another program holds
@@ -912,6 +920,13 @@ The results of an item:
   `declined`. When a check of the item ran, the
   item does not have `declined`
   ([ADR-T3BD](decisions/entries/T3BD-format-1-9-0-skipped-reason-declined.md)).
+- `skipped` of a camera that the run did not reach. From 1.13.0-alpha.4, a `camera` item is `skipped`
+  with `cancelled`, `interrupted` or `over-budget` when no check of the camera model ran because the
+  run stopped or its time limit was used up. The codes have the meaning of
+  [5.3](#53-common-reason-codes). When more than one of them applies, use the first one in the order
+  `interrupted`, `cancelled`, `over-budget`. When a check of the camera model ran, the item has
+  another result, for example `partial`. Only a `camera` item can have these reasons, because only a
+  camera model must have an item ([ADR-TGN3](decisions/entries/TGN3-format-1-13-0-alpha-4-camera-not-reached-privacy-forms-and-nvidia-versions.md)).
 
 A `benchmark` item has no `result` and no `reason`. The details of the measurement stay in
 `checks`.
@@ -996,7 +1011,9 @@ give the same key ([ADR-E4S8](decisions/entries/E4S8-format-1-13-0-platform-code
   `10`.
 - macOS: `<id>` is `macos`. `<version>` is the major version, for example `15`.
 - Linux: `<id>` is the `ID` of `/etc/os-release`. `<version>` is its `VERSION_ID`, with each `-`
-  replaced by `_`, or `rolling` when the file has no `VERSION_ID`, for example on Arch Linux.
+  replaced by `_`, or `rolling` when the file has no `VERSION_ID`, for example on Arch Linux. For the
+  `ID` `opensuse-tumbleweed`, `<version>` is always `rolling`, because its `VERSION_ID` is the date
+  of a snapshot ([ADR-TGN3](decisions/entries/TGN3-format-1-13-0-alpha-4-camera-not-reached-privacy-forms-and-nvidia-versions.md)).
 - `<arch>` is `x86_64` for `x86_64`, `AMD64`, `amd64` and `x64`. It is `arm64` for `arm64`,
   `ARM64` and `aarch64`. For another architecture, the key is `null`.
 - The feature release and the build stay out of the key, for example `24H2` or `15.2`. `os.label`
@@ -1014,7 +1031,7 @@ One report file holds one JSON object:
 
 | Field | Meaning |
 |---|---|
-| `schema` | `skellycertify.report/1.12.0`. |
+| `schema` | `skellycertify.report/`, then the version of this format that the writer of the file implements ([section 8](#8-versioning-of-the-format)). |
 | `app` | `name`, `version` (SemVer) and `commit` of the app, or `null` for a report of one package that ran alone. |
 | `modules` | A list of module reports. The list holds at least one module report. A package can give more than one module report, for example one for each run. Each module report is independent ([7.1](#71-validity)). |
 | `note` | The one free-text note of the person, or `null`. At most 2000 characters. It must be a clean note (rule 18 of [section 6](#6-privacy-rules)). |
@@ -1163,12 +1180,15 @@ the relay, accepts each layout of valid JSON
 ([ADR-2EXP](decisions/entries/2EXP-format-1-10-0.md)).
 
 The Markdown shows a result as `pass`, `fail`, `record`, `partial`, `skipped (busy)`,
-`skipped (already reviewed)`, `skipped (not installed)` or `skipped (declined)`. Part 8 also shows
+`skipped (already reviewed)`, `skipped (not installed)`, `skipped (declined)`, `skipped (cancelled)`,
+`skipped (interrupted)` or `skipped (time limit)`. Part 8 also shows
 `not run`, the display of `not-run`. `record` is the display of `record-only`. `skipped (busy)` is
 the display of `skipped` with the reason `busy`. `skipped (already reviewed)` is the display of
 `skipped` with the reason `reviewed`. `skipped (not installed)` is the display of `skipped` with
 the reason `not-installed`. `skipped (declined)` is the display of `skipped` with the reason
-`declined`. A writer prints the summary items. It does not compute them.
+`declined`. `skipped (cancelled)`, `skipped (interrupted)` and `skipped (time limit)` are the display
+of `skipped` with the reasons `cancelled`, `interrupted` and `over-budget`. A writer prints the
+summary items. It does not compute them.
 The relay shows the same summary in the issue. It builds it from the JSON block and not from the
 Markdown.
 
@@ -1238,7 +1258,7 @@ Checks that did not pass:
 
 | Package | Module | Reason |
 |---|---|---|
-| skellycam | Logitech C922 | The camera did not set the frame rate in time. |
+| skellycam | Logitech C922 | The check took longer than its time limit. |
 | skellycam | Logitech C922 | The time limit of the run ended before this check. |
 
 Note of the person:
@@ -1249,17 +1269,17 @@ Note of the person:
 
 ```json
 {
- "schema": "skellycertify.report/1.12.0",
+ "schema": "skellycertify.report/1.13.0-alpha.4",
  "app": {"name": "freemocap", "version": "2.0.0", "commit": "89abcdef0123456789abcdef0123456789abcdef"},
  "modules": [
-  {"schema": "skellycertify.report/1.12.0", "package": {"name": "skellytracker", "...": "..."},
+  {"schema": "skellycertify.report/1.13.0-alpha.4", "package": {"name": "skellytracker", "...": "..."},
    "summary": [
     {"group": "ep", "name": "CUDA", "device": "10de:2484", "result": "skipped", "reason": "reviewed"},
     {"group": "ep", "name": "DirectML", "device": "10de:2484", "result": "pass"},
     {"group": "ep", "name": "CPU", "device": null, "result": "record-only"},
     {"group": "component", "name": "MediaPipe", "device": null, "result": "skipped", "reason": "reviewed"}
    ]},
-  {"schema": "skellycertify.report/1.12.0", "package": {"name": "skellycam", "...": "..."},
+  {"schema": "skellycertify.report/1.13.0-alpha.4", "package": {"name": "skellycam", "...": "..."},
    "summary": [
     {"group": "camera", "name": "Logitech C922", "device": "046d:085c", "result": "partial"},
     {"group": "camera", "name": "Razer Kiyo Pro", "device": "1532:0e05", "result": "skipped", "reason": "busy"}
@@ -1316,13 +1336,13 @@ This format owns these codes. Each package must use them with this meaning.
 | `raised` | check, section | From 1.13.0. The check caught an error that has no code of the package. The facts `error`, and `errno` or `hresult` when the error has a number, tell which error ([5.8](#58-what-a-check-writes) rule 3). |
 | `bad-output` | check, section | The child process gave output that is not a result. |
 | `hung-at-exit` | check `exit` | The child process did not end after its result. The package stopped it. |
-| `cancelled` | check, `evidence.reasons` | The caller set `cancel`. |
+| `cancelled` | check, `camera` item ([3.7](#37-summary)), `evidence.reasons` | The caller set `cancel`. |
 | `gpu-busy` | check, `evidence.reasons` | The package refused the run because a pipeline holds the GPU. |
 | `cameras-busy` | check, `evidence.reasons` | The package refused the run because it cannot get the cameras. |
-| `interrupted` | check, `evidence.reasons` | The app or the process of the package ended before the run ended. The report was written later from the stages that finished. |
+| `interrupted` | check, `camera` item, `evidence.reasons` | The app or the process of the package ended before the run ended. The report was written later from the stages that finished. |
 | `not-selected` | check, section | The person or the caller did not select the check. |
 | `not-built` | check, section | The check does not exist in this version of the package yet. |
-| `over-budget` | check | The check did not run because the time limit of the level was used up. Its result is `not-run`. |
+| `over-budget` | check, `camera` item | The check did not run because the time limit of the level was used up. Its result is `not-run`. |
 | `no-version` | `evidence.reasons` | `package.version` is not a SemVer version. |
 | `no-commit` | `evidence.reasons` | `package.commit` is `null` or not 40 hex digits. |
 | `modified-tree` | `evidence.reasons` | `package.tree_modified` is not `false`. |
@@ -1620,15 +1640,26 @@ JSON object, and each line of the Markdown.
 The writer (the package or the app) must make these statements true. The reviewer checks them
 again (skellycertify `review.md`).
 
-1. No string matches the path pattern
-   `(?:\b[A-Za-z]:[\\/]|\\\\[^\\\s]|/(?:home|Users|root)/|~[\\/])`.
-2. No object key is one of these names, in upper case, lower case or a mix (for example
-   `Hostname`): `hostname`, `host_name`, `node`, `user`, `username`, `user_name`,
-   `email`, `serial`, `serial_number`, `uuid`, `mac`, `mac_address`, `bus_id`, `pci_bus_id`, `luid`,
-   `ip`, `ip_address`.
-3. No string matches a PCI bus address, `\b(?:[0-9a-fA-F]{4}:)?[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.[0-7]\b`.
-4. No string matches a MAC address, `\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b`.
-5. No string holds an email address.
+1. No string matches one of these path patterns ([ADR-TGN3](decisions/entries/TGN3-format-1-13-0-alpha-4-camera-not-reached-privacy-forms-and-nvidia-versions.md)). `SEP` is
+   `(?:[\\/]|%2[Ff]|%5[Cc])`: a separator of a path, also in URL-encoded form.
+   - A drive: `(?<![0-9A-Za-z])[A-Za-z](?::|%3[Aa])SEP`.
+   - A network share: `\\\\[^\\\s]` or `(?<![0-9A-Za-z:/])//[^/\s]+/[^/\s]`. The second pattern does
+     not match the address of a web page.
+   - A folder of a user or a removable disk: `SEP(?:home|[Uu]sers|root|media)SEP`.
+   - A device link of Linux, whose name can hold a serial number: `/dev/[a-z0-9]+/by-`.
+   - A home folder: `~(?:[A-Za-z_][0-9A-Za-z_.-]*)?[\\/]`.
+2. No object key is a private name. Compare the key in lower case, with each `_`, `-` and space
+   removed. The private names are `hostname`, `node`, `user`, `username`, `email`, `uuid`, `mac`,
+   `macaddress`, `busid`, `pcibusid`, `luid`, `ip`, `ipaddress`, and each key that ends with `serial`,
+   `serialnumber` or `serialno`. So `Hostname`, `host_name`, `serialNumber` and `usb_serial` are
+   refused.
+3. No string matches a PCI bus address,
+   `(?<![0-9A-Za-z])(?:[0-9a-fA-F]{4}:)?[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.[0-7](?![0-9A-Za-z])`.
+4. No string matches a MAC address,
+   `(?<![0-9A-Za-z])(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}(?![0-9A-Za-z])`.
+5. No string holds an email address: a character that is not a space and not `@`, then `@`, then a
+   domain name. The domain name has letters and digits of each script, `.` and `-`, and it ends with
+   `.` and two or more letters.
 6. No string is longer than 2000 characters. A camera frame cannot fit in such a string.
 7. No string ends with the extension of an image, video or audio file, in upper case, lower case
    or a mix (for example `.JPG`): `.jpg`, `.jpeg`, `.png`,
@@ -1677,7 +1708,7 @@ These rules apply to the writer. A test of the writer can check them. A reviewer
          with a space. So no control character of the text direction stays.
        - It replaces each run of spaces with one space, and it removes the spaces at the start and
          at the end.
-       - It keeps at most 60 characters.
+       - It keeps at most 60 characters. Then it removes a space at the end.
     4. For a camera with no USB id: `Camera (no USB id)`.
     5. When source 3 gives no text, or when a rule of this section refuses the name of sources 1
        to 4: `Camera vvvv:pppp`, with the USB vendor id and the product id in lower-case hex, for
@@ -1706,16 +1737,25 @@ them again:
       holds no control character other than the line feed.
     - It holds no `://` and no `www.` (`www.` in upper case, lower case or a mix).
 
-    Before the app offers or sends the file, the app makes the note clean. It replaces each
-    character that the list above does not allow with a space. Then it removes each `://` and each
-    `www.`, again until none is left. The relay does not change a note. It refuses a report whose
-    note is not clean.
+    Before the app offers or sends the file, the app makes the note clean with these steps, in this
+    order ([ADR-TGN3](decisions/entries/TGN3-format-1-13-0-alpha-4-camera-not-reached-privacy-forms-and-nvidia-versions.md)):
+    - It replaces each match of rule 1, with the characters after it up to the next space or line
+      feed, with `path`.
+    - It replaces each match of rules 4 and 21, and each word that breaks rule 5, with `private`.
+    - It replaces each `.` of a match of rules 3 and 20, the `.` of a file extension of rule 7 at the
+      end of the note, and each `(` of the text of rule 10 with a space.
+    - It replaces each character that the list above does not allow with a space.
+    - It removes each `://` and each `www.`, again until none is left.
+
+    The app does the steps again until the note is clean and obeys rules 1, 3 to 7, 10, 20 and 21. For
+    example, `at 10:25.3` becomes `at 10:25 3`, and `clip.mp4` becomes `clip mp4`. The relay does not
+    change a note. It refuses a report whose note is not clean or breaks one of these rules.
 19. No object of the JSON object has the same key two times. A JSON parser keeps only one of the
     two values, so the other rules cannot check the other value.
 20. No line of the Markdown part and no line of `note` holds an IPv4 address,
     `\b(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\b`. This rule
     does not apply to the other values of the JSON object, because a driver or package version can
-    have four numeric parts, for example `32.0.101.6881`.
+    have four numeric parts, for example `2.1.0.5`.
 
     A real value can hold a part that matches this pattern, for example an OS label, the name of a
     CPU, a GPU or a camera, a version or a check name. In the Markdown part only, the writer prints
@@ -1723,6 +1763,12 @@ them again:
     `2 1 0 5`. It does this again until no match is left. The JSON block keeps the exact value.
     The relay prints each value in the issue in the same way
     ([ADR-VV80](decisions/entries/VV80-format-1-5-0.md)).
+21. No string holds an IPv6 address. "String" has the meaning of rules 1 to 11 ([ADR-TGN3](decisions/entries/TGN3-format-1-13-0-alpha-4-camera-not-reached-privacy-forms-and-nvidia-versions.md)). The pattern
+    finds an address with 8 groups,
+    `(?<![0-9A-Za-z])(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}(?![0-9A-Za-z])`, and a short address of
+    a global, a local or a link range,
+    `(?<![0-9A-Za-z])(?:[23][0-9A-Fa-f]{3}|[Ff][CcDd][0-9A-Fa-f]{2}|[Ff][Ee][89ABab][0-9A-Fa-f])(?::[0-9A-Fa-f]{1,4}){0,6}::`.
+    It does not match a USB id, a time or a name of C++ code.
 
 **Limit of these rules.** The rules stop accidents. They cannot stop a sender who wants to publish
 personal data of a person: a name, a phone number or a street address passes the rules. The
@@ -1907,6 +1953,23 @@ The text of a failure issue comes from the template files of [5.10](#510-failure
   that holds a device a fixed grace time ([2.5](#25-runtime-rules)).
 - The package documents the wait and the grace time. No field changes. A package that kills at once
   obeys the old and the new text.
+
+`1.13.0-alpha.4` changes these points of the pre-release ([ADR-TGN3](decisions/entries/TGN3-format-1-13-0-alpha-4-camera-not-reached-privacy-forms-and-nvidia-versions.md)):
+
+- A `camera` item can be `skipped` with `cancelled`, `interrupted` or `over-budget` when the run did
+  not reach the camera model. The text defines the result `fail` of an item ([3.7](#37-summary),
+  [4.2](#42-layout)).
+- The pattern of an NVIDIA driver version accepts the versions of Linux, for example `535.104.05`,
+  `570.169` and `570.133.07` ([3.3](#33-host)).
+- The privacy rules 1 to 5 refuse more forms of a path, a key, an address and an email address. Rule
+  21 refuses an IPv6 address ([section 6](#6-privacy-rules)).
+- The clean step of a note gives a note that obeys each privacy rule (rule 18). The filter of a
+  product text removes a space at the end after the cut (rule 16).
+- Each number is finite, `created_utc` is a real date and time, and `write_mib_s` can be absent
+  ([3.1](#31-fields), [3.3](#33-host)).
+- The OS key of openSUSE Tumbleweed has the version `rolling` ([3.10](#310-the-os-key)).
+- The reason of a JPEG check of skellytracker has `-`, not `_`, as [5.2](#52-reason-codes) says
+  ([3.6](#36-example-skellytracker)).
 
 #### 1.12.0
 

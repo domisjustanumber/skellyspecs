@@ -2,7 +2,7 @@
 #
 # The OS key is `<id>-<version>-<arch>` (report-format.md 3.10). `{os_name}` is the text of the id
 # below, with `{version}` replaced by the version part of the key. An id that is not in this table
-# gives `a Linux system`. A version `rolling` gives the text of `rolling` of the id.
+# gives `a Linux system`. A key that is `null` gives `this system`. A version `rolling` gives the text of `rolling` of the id.
 # The texts use only the characters of rule 18 of report-format.md section 6.
 
 [ids.windows]

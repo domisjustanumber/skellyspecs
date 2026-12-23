@@ -71,7 +71,7 @@ system wrote goes into a description.
 | `{item_name}` | The `name` of the summary item when it is in `names`. Else a fixed text of its group: `the camera vvvv:pppp`, `the GPU vvvv:dddd` or `this item`. | `names` of the template file |
 | `{other_item_name}` | The name of another item of the same group that passes on the same device, from `names`. | the failure state, `names` |
 | `{check_text}` | The text of the check in `checks`. Else the check name in its template form. | `checks` of the template file |
-| `{os_name}` | The text of the OS key in [`tables/os-names.toml`](tables/os-names.toml). | the OS key ([report-format.md 3.10](report-format.md#310-the-os-key)) |
+| `{os_name}` | The text of the OS key in [`tables/os-names.toml`](tables/os-names.toml). When the OS key is `null`, `this system` ([ADR-TGN3](decisions/entries/TGN3-format-1-13-0-alpha-4-camera-not-reached-privacy-forms-and-nvidia-versions.md)). | the OS key ([report-format.md 3.10](report-format.md#310-the-os-key)) |
 | `{gpu_name}` | The name of the PCI id of the GPU in [`tables/pci-names.toml`](tables/pci-names.toml). Else `GPU vvvv:dddd`. | `device` of the item |
 | `{controller_name}` | The name of the PCI id of the USB host controller in `tables/pci-names.toml`. Else `USB controller vvvv:dddd`. | `device` of a `usb-controller` item, or the fact `controller` |
 | `{failing_drivers}` | At most 3 drivers that fail, newest first, for example `ROCm 6.4.1`. | the failure state |
@@ -92,7 +92,8 @@ Each sentence obeys the writing rule of [`AGENTS.md`](../AGENTS.md): ASD-STE100 
 Technical English. The checker checks these statements. A person reviews each new or changed
 sentence in its pull request, because a script cannot check all of STE.
 
-1. A sentence ends with `.`. A value of a sentence key has one to three sentences.
+1. A sentence ends with `.`. A value of a sentence key has the count of sentences that
+   [section 3](#3-an-entry) gives for the key. The checker checks only the largest count, three.
 2. A sentence has at most 20 words. A placeholder counts as 3 words.
 3. A sentence holds only the placeholders of [section 4](#4-placeholders), each in `{` and `}`.
 4. A sentence uses only the characters of a clean note (rule 18 of

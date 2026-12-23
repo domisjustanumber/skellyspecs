@@ -140,13 +140,13 @@ value_prefix = "skellycertify.report/"
 files = ["the report file of a certify run (a Markdown file with a JSON block)"]
 writers = ["skellytracker", "skellycam", "freemocap"]
 readers = ["skellycertify (the relay)"]
-current = "1.13.0-alpha.3"
+current = "1.13.0-alpha.4"
 rules = [
     "certify-reports/report-format.md",
     "certify-reports/failure-facts.toml",
 ]
-rules_version = "1.13.0-alpha.3"
-rules_sha256 = "bea63059cf461c7fa86c96b5afec777c490d4a86d99fe1182b4dbff5cac18d04"
+rules_version = "1.13.0-alpha.4"
+rules_sha256 = "e12a7177d05414f00903286d6dd8da83fb39cde57a2ea16ac8673bde9688a046"
 rules_note = ""
 scan = ["certify-reports/*.md"]
 
@@ -231,8 +231,8 @@ rules = [
     "certify-reports/tables/banned-words.toml",
 ]
 rules_version = "1.0.0-alpha.2"
-rules_sha256 = "7474c89a845bb03ac4d82e70580e855a2be89f3b289ecbf5443c82f2a18e3032"
-rules_note = ""
+rules_sha256 = "bcb863c02e5bda7fcc131d70a7aab81a2cb594bcd513adc84d6cdbe6809ec80f"
+rules_note = "Text only: {os_name} of a null OS key, and the count of sentences follows section 3; no template file changes (ADR-TGN3)."
 scan = ["certify-reports/*.md", "certify-reports/common-templates.toml"]
 
 # The formats that skellyspecs has no spec for yet (ADR-3P3G). Each writes `1.0.0-alpha.1` when its
