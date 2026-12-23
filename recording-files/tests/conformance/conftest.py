@@ -93,11 +93,14 @@ def pytest_configure(config):
     config.addinivalue_line(
         "markers", "provisional(open_item): the test waits for an open item; it is skipped until then"
     )
+    config.addinivalue_line("markers", "no_adapter: the test uses no adapter; CI of skellyspecs runs it")
 
 
 def pytest_collection_modifyitems(items):
     for item in items:
         item.add_marker(f"stage{stage_of(item)}")
+        if not {"reader", "writer", "js_reader"} & set(item.fixturenames):
+            item.add_marker("no_adapter")
         mark = item.get_closest_marker("external")
         if mark is not None:
             reason = f"external: {mark.args[0]}; the repository of that program runs it"

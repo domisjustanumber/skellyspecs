@@ -34,6 +34,8 @@ reader or a writer fails with one line. A function that the adapter does not hav
 ([conformance.md, "The test adapter"](conformance.md#the-test-adapter)).
 Add `-m stage1a` to run only the tests with the mark `stage1a`. The other marks are `stage1b`,
 `stage2`, `stage3` and `stage4`. A mark is a label, not a build stage ([section 3](#3-project-rules)).
+Add `-m no_adapter` to run only the tests that use no adapter: the checks of the golden files. They must
+pass. CI runs them.
 Run `uv run --group golden python tools/make_golden.py --check` to check the golden files against a
 new run of the generator.
 
