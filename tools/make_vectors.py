@@ -70,7 +70,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-import sidecar_trace
+import sidecar_sections
 import yaml
 from plain_data import EXACT_INT_LIMIT, ROUND_DIGITS, clean
 from vector_form import (
@@ -401,18 +401,18 @@ def run_checks(
 
 def rule_ids() -> frozenset[str]:
     """Return every rule ID that a sidecar section file or a pipeline spec file defines."""
-    sections = sidecar_trace.load_sections()
+    sections = sidecar_sections.load_sections()
     pipeline = [
         path
         for path in PIPELINE_DIR.rglob("*.md")
         if path.relative_to(PIPELINE_DIR).parts[0] != "decisions"
     ]
     return frozenset(
-        rule for section in sections for rule in sidecar_trace.section_rules(section)
+        rule for section in sections for rule in sidecar_sections.section_rules(section)
     ) | frozenset(
         rule
         for path in pipeline
-        for rule in sidecar_trace.RULE_LINE.findall(path.read_text(encoding="utf-8"))
+        for rule in sidecar_sections.RULE_LINE.findall(path.read_text(encoding="utf-8"))
     )
 
 

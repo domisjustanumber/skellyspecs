@@ -5,17 +5,15 @@ The section files of ``model-sidecars/`` carry front matter. Its ``selectors`` s
 section applies to. Its ``implemented_by``, ``tests`` and ``vectors`` say what implements and checks
 the section. This tool joins that front matter with the sidecars that exist.
 
-Commands (through the trace entry point of the host; see "Host" below)::
+Commands::
 
-    matrix [--check]
-    impact GIT_RANGE
-    examples --exporters-root DIR
+    uv run --group specs python tools/sidecar_trace.py matrix [--check]
+    uv run --group specs python tools/sidecar_trace.py impact GIT_RANGE
+    uv run --group specs python tools/sidecar_trace.py examples --exporters-root DIR
 
-**Host.** This module imports no package of a host, for example skellytracker, onnx or
-onnxruntime. Each command resolves sidecars, so it needs the sidecar resolver of a host. The host
-gives it to ``main`` as ``resolve``, with its package sidecar root as ``package_root``. In
-skellytracker, ``skellytracker/tests/repo_tools/sidecar_trace_package.py`` is that entry point. ``main`` without ``resolve``
-stops with status 2. The functions that scan take the same two keyword arguments.
+This file holds the command line. ``sidecar_sections.py`` reads the section files, ``sidecar_matrix.py``
+scans the sidecars and makes the matrix, ``sidecar_impact.py`` and ``sidecar_compare.py`` hold the
+other two commands, and ``sidecar_resolve.py`` resolves each ``$ref``.
 
 ``matrix`` writes ``model-sidecars/TRACEABILITY.md``. With ``--check`` it writes nothing and exits
 with status 1 when the file is not up to date. Its Implementation status table also gives the
@@ -35,7 +33,7 @@ The tool reads the models from the working tree. It changes no file.
 
 ``examples`` compares each reference example with the exporter's copy
 (``DIR/<exporter>/<exporter_path>``, from ``model-sidecars/inventory.yaml``). It resolves ``$ref``
-on both sides with the resolver of the host and compares the parsed YAML, so comments
+on both sides and compares the parsed YAML, so comments
 and ``$ref`` fragments do not count. When the exporter's copy does not resolve, the tool compares
 it as written and says so. It prints to stdout only. CI does not run it: CI has no exporter
 checkouts.
@@ -47,26 +45,15 @@ section, as ``path::Symbol`` or ``missing``. A ``missing`` step is in the backlo
 Normalization and interpolation have no inverse, so they have no ``inverse`` step and no entry in
 the backlog for it.
 
-**Scan.** Two roots hold sidecars: the examples (``model-sidecars/examples/``, with that folder
-as the cache dir) and, when the host gives ``package_root``, the package sidecars
-(``<package_root>/detectors/``, with ``package_root`` as the cache dir). In skellytracker,
-``package_root`` is ``skellytracker/core/model_zoo``. The tool does not scan the old package
-sidecars. They are deleted and replaced, not migrated (ADR-AMJ8). It does not read
-``<package_root>/landmark_schemas/``: a schema file is not a sidecar. A package
-sidecar with the key of an example must have the bytes of that example. The two files are then one
-model with the root ``example, package``, and its file is the example. Different bytes are an
-error that names the two files. A package sidecar with no example has the root ``package`` and
-must hold ``source.name``. A YAML file is a sidecar when its top level has ``schema_version`` and
-a ``model_id`` equal to its file name without the extension. The tool skips every other YAML file.
-It resolves each sidecar with the resolver of the host, which must check each ``$ref``
-hash. In skellytracker, the resolver is ``resolve_sidecar_composition`` of
-``skellytracker/core/model_spec/resolution.py``. The key
-of a sidecar is ``<model_id>@<source>``: ``source.name`` when the sidecar has it, else the
-``source`` of the example in ``inventory.yaml``. Every example holds
-``source.name`` now, and no inventory entry has a ``source``, so the examples of this repo do not
-use the last fallback. The tool keeps it for an example without ``source``. Then the tool
-normalizes the resolved sidecar with ``sidecar_normalize`` and matches the section selectors
-against it. ``sidecar_normalize`` is the lead copy
+**Scan.** The tool scans ``model-sidecars/examples/``, with that folder as the sidecar root. It does not
+read the sidecars that a package ships. A YAML file is a sidecar when its top level has
+``schema_version`` and a ``model_id`` equal to its file name without the extension. The tool skips
+every other YAML file. It resolves each sidecar and checks the hash of each ``$ref``. The key of a
+sidecar is ``<model_id>@<source>``: ``source.name`` when the sidecar has it, else the ``source`` of
+the example in ``inventory.yaml``. Every example holds ``source.name`` now, and no inventory entry
+has a ``source``, so the examples of this repo do not use the last fallback. The tool keeps it for an
+example without ``source``. Then the tool normalizes the resolved sidecar with ``sidecar_normalize``
+and matches the section selectors against it. ``sidecar_normalize`` is the lead copy
 ``model-sidecars/reference/sidecar_normalize.py``, which the tool loads by its path.
 
 The tool resolves and matches. It does not validate sidecars.
@@ -80,26 +67,14 @@ from pathlib import Path
 
 from sidecar_compare import compare_examples, format_examples
 from sidecar_impact import format_impact, impact
-from sidecar_matrix import Resolver, traceability_is_current, write_traceability
+from sidecar_matrix import traceability_is_current, write_traceability
 from sidecar_sections import REPO_ROOT, TraceError
-from sidecar_sections import RULE_LINE, load_sections, section_rules  # noqa: F401 - make_vectors.py reads them here
 
 
-def main(
-    argv: list[str] | None = None,
-    *,
-    resolve: Resolver | None = None,
-    package_root: Path | str | None = None,
-    prog: str = "sidecar_trace.py",
-) -> int:
-    """Run one command. Each command needs `resolve`, the sidecar resolver of the host.
-
-    This module imports no host package, so it has no resolver of its own. The entry point of the
-    host passes `resolve`, `package_root` (see `_scan_roots`) and its own `prog`. Without
-    `resolve`, each command stops with status 2.
-    """
+def main(argv: list[str] | None = None) -> int:
+    """Run one command."""
     parser = argparse.ArgumentParser(
-        prog=prog,
+        prog="sidecar_trace.py",
         description="Trace the sections of the sidecar spec to models, code, tests and vectors.",
     )
     commands = parser.add_subparsers(dest="command", required=True)
@@ -116,36 +91,27 @@ def main(
     )
     examples.add_argument("--exporters-root", type=Path, required=True, metavar="DIR")
     args = parser.parse_args(argv)
-    if resolve is None:
-        print(
-            f"error: {args.command} needs the sidecar resolver of a host; "
-            "run it through the trace entry point of the host repository",
-            file=sys.stderr,
-        )
-        return 2
-    host = {"resolve": resolve, "package_root": package_root}
-
     try:
         if args.command == "matrix":
             if args.check:
-                if traceability_is_current(**host):
+                if traceability_is_current():
                     print("TRACEABILITY.md is current")
                     return 0
                 print(
-                    f"TRACEABILITY.md is not current; run: python tools/{prog} matrix",
+                    "TRACEABILITY.md is not current; run: uv run --group specs python tools/sidecar_trace.py matrix",
                     file=sys.stderr,
                 )
                 return 1
-            print(f"wrote {write_traceability(**host).relative_to(REPO_ROOT).as_posix()}")
+            print(f"wrote {write_traceability().relative_to(REPO_ROOT).as_posix()}")
             return 0
         if args.command == "impact":
-            changed, affected = impact(args.git_range, **host)
+            changed, affected = impact(args.git_range)
             print(format_impact(args.git_range, changed, affected), end="")
             return 0
         if not args.exporters_root.is_dir():
             print(f"not a folder: {args.exporters_root}", file=sys.stderr)
             return 2
-        print(format_examples(compare_examples(REPO_ROOT, args.exporters_root, resolve=resolve)), end="")
+        print(format_examples(compare_examples(REPO_ROOT, args.exporters_root)), end="")
         return 0
     except TraceError as exc:
         print(f"error: {exc}", file=sys.stderr)

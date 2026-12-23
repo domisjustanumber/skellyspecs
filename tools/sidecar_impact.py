@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from sidecar_matrix import Resolver, Sidecar, applicable_models, scan_sidecars
+from sidecar_matrix import Sidecar, applicable_models, scan_sidecars
 from sidecar_sections import (
     REPO_ROOT,
     SPEC_DIR_PARTS,
@@ -208,8 +208,6 @@ def _exporters_of(
     prefix = "model-sidecars/examples/"
     found = set()
     for sidecar in sidecars:
-        if not sidecar.path.startswith(prefix):
-            continue
         entry = inventory["examples"].get(sidecar.path.removeprefix(prefix))
         if entry:
             found.add(f"{entry['exporter']}: {entry['exporter_path']}")
@@ -220,13 +218,8 @@ def affected_sections(
     changed: Iterable[str],
     repo_root: Path = REPO_ROOT,
     code: Mapping[str, frozenset[str] | None] | None = None,
-    *,
-    resolve: Resolver,
-    package_root: Path | str | None = None,
 ) -> list[AffectedSection]:
     """Return the sections that the changed files reach, in section-map order.
-
-    `resolve` and `package_root` are those of `scan_sidecars`.
 
     A section is reached when its own file changed, when its vector file changed, or when a
     function that it names in `implemented_by` changed. `code` says which functions changed in
@@ -241,7 +234,7 @@ def affected_sections(
     changed = set(changed)
     code = code or {}
     sections = load_sections(repo_root)
-    sidecars = list(scan_sidecars(repo_root, resolve=resolve, package_root=package_root).sidecars)
+    sidecars = list(scan_sidecars(repo_root).sidecars)
     applicable = applicable_models(sections, sidecars)
     inventory = load_inventory(repo_root)
     base = "/".join(SPEC_DIR_PARTS)
@@ -289,20 +282,12 @@ def affected_sections(
     return result
 
 
-def impact(
-    git_range: str,
-    repo_root: Path = REPO_ROOT,
-    *,
-    resolve: Resolver,
-    package_root: Path | str | None = None,
-) -> tuple[list[str], list[AffectedSection]]:
+def impact(git_range: str, repo_root: Path = REPO_ROOT) -> tuple[list[str], list[AffectedSection]]:
     """Return the changed files of a git range and the sections that the change reaches."""
     entries = diff_entries(git_range, repo_root)
     changed = sorted({entry.path for entry in entries})
     code = changed_code(entries, load_sections(repo_root), repo_root)
-    return changed, affected_sections(
-        changed, repo_root, code, resolve=resolve, package_root=package_root
-    )
+    return changed, affected_sections(changed, repo_root, code)
 
 
 def format_impact(

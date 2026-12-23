@@ -56,5 +56,6 @@ root log (skellytracker ADR-GN3D).
 - The spec tools are in the root `tools/`. Run `uv run --group specs pytest tools/tests` for their
   tests. `intake_bundle.py`, `old_bundles.py` and the `fill` command of `make_vectors.py` need `--root`: the path
   `intakes/` in a clone of skellytracker.
-- `TRACEABILITY.md` is made in skellytracker, by its trace entry point. The matrix needs the sidecar
-  resolver of the package. Do not edit the file by hand.
+- Make `TRACEABILITY.md` with `uv run --group specs python tools/sidecar_trace.py matrix` in each commit that
+  changes a section file, a vector file, `inventory.yaml` or an example. A test fails when the file is not up to date.
+  Do not edit the file by hand ([ADR-6J86](../decisions/entries/6J86-the-trace-tool-and-the-example-checks-run-here.md)).

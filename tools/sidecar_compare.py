@@ -10,7 +10,7 @@ from typing import Any
 import yaml
 
 import sidecar_refs
-from sidecar_matrix import Resolver
+from sidecar_resolve import resolve_sidecar
 from sidecar_sections import load_inventory, spec_dir
 
 _SHOWN = 48
@@ -171,12 +171,7 @@ class ExampleReport:
     notes: tuple[str, ...] = ()  # how the comparison was made; not differences
 
 
-def _problem(exc: Exception) -> str:
-    """Return the error of the resolver in one line."""
-    return f"{type(exc).__name__}: {exc}"
-
-
-def _resolved_or_plain(path: Path, resolve: Resolver) -> tuple[Any, str | None]:
+def _resolved_or_plain(path: Path) -> tuple[Any, str | None]:
     """Resolve each `$ref` of an exporter's copy; else read it as it is.
 
     Return the data and, when the copy did not resolve, the reason. Raise `yaml.YAMLError` when
@@ -184,19 +179,17 @@ def _resolved_or_plain(path: Path, resolve: Resolver) -> tuple[Any, str | None]:
     else its own folder.
     """
     try:
-        return resolve(path, sidecar_refs.default_root(path)), None
-    except Exception as exc:  # the resolver raises its own error types
-        reason = _problem(exc)
+        return resolve_sidecar(path, sidecar_refs.default_root(path)), None
+    except (OSError, ValueError) as exc:
+        reason = str(exc)
     return yaml.safe_load(path.read_text(encoding="utf-8")), reason
 
 
-def compare_examples(
-    repo_root: Path, exporters_root: Path, *, resolve: Resolver
-) -> list[ExampleReport]:
+def compare_examples(repo_root: Path, exporters_root: Path) -> list[ExampleReport]:
     """Compare each example of the inventory with the exporter's copy.
 
-    Both sides are resolved first with `resolve`, the sidecar resolver of the host. So a fragment
-    that the example refers to with `$ref` equals the same values written in the exporter's copy.
+    Both sides are resolved first. So a fragment that the example refers to with `$ref` equals the
+    same values written in the exporter's copy.
     """
     repo_root, exporters_root = Path(repo_root), Path(exporters_root)
     examples_root = spec_dir(repo_root) / "examples"
@@ -212,19 +205,19 @@ def compare_examples(
             )
             continue
         try:
-            ours_data = resolve(examples_root / relative, examples_root)
-        except Exception as exc:  # the resolver raises its own error types
+            ours_data = resolve_sidecar(examples_root / relative, examples_root)
+        except (OSError, ValueError) as exc:
             reports.append(
                 ExampleReport(
                     relative,
                     shown,
                     "unavailable",
-                    (f"the example does not resolve: {_problem(exc)}",),
+                    (f"the example does not resolve: {exc}",),
                 )
             )
             continue
         try:
-            theirs_data, reason = _resolved_or_plain(theirs, resolve)
+            theirs_data, reason = _resolved_or_plain(theirs)
         except yaml.YAMLError as exc:
             reports.append(
                 ExampleReport(
