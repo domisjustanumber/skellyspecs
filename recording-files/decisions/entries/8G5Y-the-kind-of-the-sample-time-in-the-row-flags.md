@@ -1,7 +1,7 @@
 # 8G5Y — The kind of the sample time in the row flags
 
-**Status:** accepted, 2026-12-23 (user; this closes gate 1 of SFF-907, SFF-908, SFT-780 and SFT-781). It
-stays accepted until the user approves gate 2: the tests SFT-780 and SFT-781.
+**Status:** absorbed into [`SPEC.md#section-8-continued-the-kind-of-the-sample-time`](../../SPEC.md#section-8-continued-the-kind-of-the-sample-time), 2026-12-23 (on `main`; was accepted, 2026-12-23
+(user: gate 1 of SFF-907 and SFF-908, and gate 2 of SFT-780 and SFT-781)).
 
 ## Decision
 
