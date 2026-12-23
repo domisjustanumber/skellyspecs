@@ -32,6 +32,10 @@ GROUPS = {"ep", "gpu-jpeg", "codec", "camera", "usb-controller", "platform", "be
 SKIP_REASONS = {"busy", "reviewed", "declined"}
 PROVED = {"git", "record", "manifest"}
 TREE_CHECKS = PROVED | {"build-file", "none"}
+OBJECT_LISTS = ("checks", "sections", "summary", "cleanup", "notices", "test_media", "answers")
+# The fields of an item of these lists, of a GPU and of a dependency that never hold a list or an object.
+PLAIN_FIELDS = ("id", "name", "section", "result", "reason", "group", "device", "product", "source", "gate", "code")
+PLAIN_FIELDS += ("tree_check", "driver_stack")
 DISK_KINDS = {"nvme", "ssd", "hdd", "usb", "network", "unknown"}
 MIB = 2**20
 
@@ -153,7 +157,7 @@ def _package(package: dict[str, Any]) -> Iterator[str]:
             yield f"{where}.commit is not 40 lower-case hex digits"
         if not (item.get("tree_modified") is None or isinstance(item["tree_modified"], bool)):
             yield f"{where}.tree_modified"
-        if "tree_check" in item and item["tree_check"] not in TREE_CHECKS:
+        if "tree_check" in item and str(item["tree_check"]) not in TREE_CHECKS:
             yield f"{where}.tree_check {item['tree_check']!r}"
         if item.get("tree_rule") is not None and not _is(SHA256, item["tree_rule"]):
             yield f"{where}.tree_rule"
@@ -171,9 +175,8 @@ def _host(host: dict[str, Any]) -> Iterator[str]:
     if system.get("distro") is not None and not _is(CODE, system["distro"]):
         yield f"host.os.distro {system['distro']!r}"
     gpus = host.get("gpus") or []
-    if not isinstance(gpus, list) or len(gpus) > 16 or not all(isinstance(gpu, dict) for gpu in gpus):
-        yield "host.gpus is not a list of at most 16 objects"
-        return
+    if len(gpus) > 16:
+        yield "host.gpus has more than 16 items"
     memory = {"host.memory_bytes": host.get("memory_bytes")}
     for index, gpu in enumerate(gpus):
         where = f"host.gpus[{index}]"
@@ -194,7 +197,7 @@ def _host(host: dict[str, Any]) -> Iterator[str]:
     disk = host.get("recording_disk")
     if disk is not None:
         speed = disk.get("write_mib_s") if isinstance(disk, dict) else None
-        if not isinstance(disk, dict) or set(disk) != {"kind", "write_mib_s"} or disk["kind"] not in DISK_KINDS:
+        if not isinstance(disk, dict) or set(disk) != {"kind", "write_mib_s"} or str(disk["kind"]) not in DISK_KINDS:
             yield f"host.recording_disk {disk!r}"
         elif speed is not None and not (_count(speed) and speed % 10 == 0):
             yield f"host.recording_disk.write_mib_s {speed!r}"
@@ -236,10 +239,7 @@ def _result(row: dict[str, Any], where: str, codes: Collection[str]) -> Iterator
     yield from _facts(row, where)
 
 
-def _check(row: Any, where: str, codes: Collection[str]) -> Iterator[str]:
-    if not isinstance(row, dict):
-        yield f"{where} is not an object"
-        return
+def _check(row: dict[str, Any], where: str, codes: Collection[str]) -> Iterator[str]:
     where = f"{where} {row.get('name')!r}"
     if not _is(CHECK_NAME, row.get("name")):
         yield f"{where}: the name has not the form of a check name"
@@ -285,8 +285,8 @@ def _capacity(item: dict[str, Any], where: str) -> Iterator[str]:
     if item.get("name") != "USB controller" or not _is(CONTROLLER, item.get("device")):
         yield f"{where}: name or device of a USB controller"
     loads = item.get("capacity")
-    if not isinstance(loads, list) or len(loads) > 8:
-        yield f"{where}: capacity is not a list of at most 8 loads"
+    if not isinstance(loads, list) or len(loads) > 8 or not all(isinstance(load, dict) for load in loads):
+        yield f"{where}: capacity is not a list of at most 8 objects"
         return
     for load in loads:
         held = load.get("fps_held")
@@ -354,11 +354,10 @@ def _summary(report: dict[str, Any], checks: list[dict[str, Any]]) -> Iterator[s
 
 
 def _lists(report: dict[str, Any], codes: Collection[str]) -> Iterator[str]:
-    notices = report.get("notices", [])
-    if not isinstance(notices, list) or len(notices) > 50:
-        yield "notices is not a list of at most 50 items"
-        notices = []
-    for index, notice in enumerate(notices):
+    for name in ("notices", "test_media"):
+        if len(report.get(name, [])) > 50:
+            yield f"{name} has more than 50 items"
+    for index, notice in enumerate(report.get("notices", [])):
         values = notice.get("values", {})
         if notice.get("code") not in codes:
             yield f"notices[{index}]: {notice.get('code')!r} is not a code of the package"
@@ -366,11 +365,7 @@ def _lists(report: dict[str, Any], codes: Collection[str]) -> Iterator[str]:
             yield f"notices[{index}]: values is not an object of at most 8 keys"
         elif not all((_scalar(v) and not isinstance(v, bool | str | None)) or _text(v, 80, 0) for v in values.values()):
             yield f"notices[{index}]: a value is not a number or a short string"
-    media = report.get("test_media", [])
-    if not isinstance(media, list) or len(media) > 50:
-        yield "test_media is not a list of at most 50 items"
-        media = []
-    for index, item in enumerate(media):
+    for index, item in enumerate(report.get("test_media", [])):
         good = _text(item.get("name"), 120) and not re.search(r"[\\/]", item["name"])
         if not (good and _is(SHA256, item.get("sha256")) and _count(item.get("bytes"))):
             yield f"test_media[{index}]: name, sha256 or bytes"
@@ -410,7 +405,7 @@ def _evidence(report: dict[str, Any], checks: list[dict[str, Any]]) -> Iterator[
         "no-version": not _is(SEMVER, package.get("version")),
         "no-commit": not _is(SHA1, package.get("commit")),
         "modified-tree": package.get("tree_modified") is not False,
-        "tree-not-checked": package.get("tree_modified") is False and package.get("tree_check") not in PROVED,
+        "tree-not-checked": package.get("tree_modified") is False and str(package.get("tree_check")) not in PROVED,
         "dependency-modified": any(
             item.get("tree_modified") is not False or item.get("tree_check") not in PROVED for item in dependencies
         ),
@@ -429,9 +424,20 @@ def report_problems(report: Any, codes: Collection[str]) -> list[str]:
         for name, form in (forms | {"evidence": dict}).items()
         if not isinstance(report.get(name), form)
     ]
-    for name in ("sections", "summary", "cleanup", "answers"):
-        if name in report and not isinstance(report[name], list):
+    listed = {name: report.get(name, []) for name in OBJECT_LISTS}
+    for part, name in (("package", "dependencies"), ("host", "gpus")):
+        if isinstance(report.get(part), dict):
+            listed[f"{part}.{name}"] = report[part].get(name) or []
+    for name, items in listed.items():
+        if not isinstance(items, list):
             problems.append(f"{name} is not a list")
+            continue
+        for index, item in enumerate(items):
+            if not isinstance(item, dict):
+                problems.append(f"{name}[{index}] is not an object")
+                continue
+            nested = [key for key in PLAIN_FIELDS if isinstance(item.get(key), list | dict)]
+            problems += [f"{name}[{index}].{key} is a list or an object" for key in nested]
     if problems:
         return problems  # each check below reads these fields
 
@@ -452,9 +458,9 @@ def report_problems(report: Any, codes: Collection[str]) -> list[str]:
         problems += _check(row, f"checks[{index}]", known)
     for index, row in enumerate(report.get("cleanup") or []):
         problems += _check(row, f"cleanup[{index}]", known)
-        if isinstance(row, dict) and row.get("result") != "fail":
+        if row.get("result") != "fail":
             problems.append(f"cleanup[{index}] is not a step that failed")
-    checks = [row for row in report["checks"] if isinstance(row, dict)]
+    checks = report["checks"]
     names = [(row.get("section"), row.get("name")) for row in checks]
     problems += [f"check {name!r} is in the report more than one time" for name in {n for n in names if names.count(n) > 1}]
     problems += [*_sections(report, checks, known), *_summary(report, checks), *_lists(report, known)]

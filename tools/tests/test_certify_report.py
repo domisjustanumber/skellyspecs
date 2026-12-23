@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import copy
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -164,3 +164,35 @@ def test_a_broken_rule_gives_its_problem(change: Callable[[dict[str, Any]], None
     change(report)
     found = ccr.report_problems(report, CODES)
     assert (found == []) if problem is None else any(problem in text for text in found), found
+
+
+@pytest.mark.parametrize("place", ["checks", "cleanup", "sections", "summary", "notices", "test_media", "answers"])
+@pytest.mark.parametrize("item", ["text", None, []])
+def test_a_list_item_that_is_not_an_object_is_a_problem(place: str, item: Any) -> None:
+    report = copy.deepcopy(GOOD)
+    report[place] = [item]
+    assert ccr.report_problems(report, CODES) == [f"{place}[0] is not an object"]
+
+
+def _places(value: Any, path: tuple[Any, ...] = ()) -> Iterator[tuple[Any, ...]]:
+    items = value.items() if isinstance(value, dict) else enumerate(value) if isinstance(value, list) else ()
+    for key, item in items:
+        yield (*path, key)
+        yield from _places(item, (*path, key))
+
+
+@pytest.mark.parametrize("wrong", [None, 1, "x", [], {}, ["x"], [[]]])
+def test_a_wrong_type_in_any_place_raises_nothing(wrong: Any) -> None:
+    for path in _places(GOOD):
+        report = copy.deepcopy(GOOD)
+        _set(*path, wrong)(report)
+        ccr.report_problems(report, CODES)
+
+
+def test_a_dependency_or_a_load_that_is_not_an_object_is_a_problem() -> None:
+    report = copy.deepcopy(GOOD)
+    report["package"]["dependencies"] = ["other"]
+    assert ccr.report_problems(report, CODES) == ["package.dependencies[0] is not an object"]
+    report = copy.deepcopy(GOOD)
+    report["summary"][3]["capacity"] = ["load"]
+    assert any("capacity" in text for text in ccr.report_problems(report, CODES))
