@@ -14,7 +14,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from goldgen import common, g01, g03
+from goldgen import capture_cases, common, g01, g03
 from goldgen import folder_common as fc
 from goldgen.g07 import MANIFEST, link, load_json, replace_file, replace_json, write_results
 
@@ -63,7 +63,7 @@ def short_take(folder: Path, facts: dict) -> list[dict]:
     camera |= {"rows": camera["rows"][:SHORT_ROWS], "flash_positions": [p for p in camera["flash_positions"] if p < SHORT_ROWS]}
     with tempfile.TemporaryDirectory() as temporary:
         other = Path(temporary) / "take"
-        items = common.write_take(other, g01.TAKE, cameras, g01.audio())["files"]
+        items = capture_cases.finished_take(other, g01.TAKE, cameras, g01.audio())["files"]
         short, g3 = load_json(other / MANIFEST)["summary"], load_json(folder / MANIFEST)["summary"]
         assert all(short[k] == g3[k] for k in ("duration_s", "cameras")), "the manifest of G3 stays correct"
         for suffix in (".mkv", ".csv"):

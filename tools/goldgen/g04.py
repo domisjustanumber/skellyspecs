@@ -62,8 +62,7 @@ def cameras() -> list[dict]:
 
 
 def build(out: Path) -> None:
-    files, facts = capture_cases.finished_take(TAKE, cameras(), None)
-    capture_cases.write_files(out / "take", files)
+    facts = capture_cases.finished_take(out / "take", TAKE, cameras(), None)
     truth = {
         "corner_px": CORNER_PX,
         "cameras": [

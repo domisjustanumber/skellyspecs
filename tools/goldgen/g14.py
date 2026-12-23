@@ -65,8 +65,7 @@ def build(out: Path) -> None:
 
     # The calibration take: freemocap adds the TOML, the Parquet and the processing info JSON.
     folder = out / "calibration_take"
-    files, facts = capture_cases.finished_take(CALIBRATION, take_cameras, None)
-    capture_cases.write_files(folder, files)
+    facts = capture_cases.finished_take(folder, CALIBRATION, take_cameras, None)
     data = toml(facts["files"], take_cameras)
     run, rows, _ = g13.overlay_run(facts["files"], take_cameras, TRACKER, g03.BOARD, CORNERS, corner, {}, "posthoc", True)
     d = g13.descriptor(CALIBRATION, run)
@@ -79,8 +78,7 @@ def build(out: Path) -> None:
 
     # The motion-capture take: freemocap copies the TOML into it and updates the manifest (SFF-811).
     folder = out / "mocap_take"
-    files, facts = capture_cases.finished_take(MOCAP, take_cameras, None)
-    capture_cases.write_files(folder, files)
+    facts = capture_cases.finished_take(folder, MOCAP, take_cameras, None)
     toml_path = f"{MOCAP['rec']}_camera_calibration.toml"
     (folder / toml_path).write_bytes(data)
     manifest_path = folder / capture_cases.MANIFEST

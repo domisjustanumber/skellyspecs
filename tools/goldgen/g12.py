@@ -77,8 +77,7 @@ def audio() -> dict:
 
 
 def build(out: Path) -> None:
-    files, facts = capture_cases.finished_take(TAKE, cameras(), audio())
-    capture_cases.write_files(out / "take", files)
+    facts = capture_cases.finished_take(out / "take", TAKE, cameras(), audio())
     capture_cases.write_results(out, "take", facts)
 
     # The Parquet of SFT-748, beside the case: the capture TIMESTAMPS of camera 3, whose rows 6 and 7

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from goldgen import common
+from goldgen import capture_cases, common
 
 TAKE = {
     "rec": "g01_synthetic_take",
@@ -51,20 +51,6 @@ def _camera(index: int, t0_ns: int, period_ps: int, first_source: int, dropped: 
     }  # fmt: skip
 
 
-def _device(index: int, serial: str | None, os_device_id: str | None) -> dict:
-    return {
-        "model": f"Synthetic Camera Model {index}",
-        "os_name": f"Synthetic Camera {index}",
-        "vendor_id": "ffff",
-        "product_id": f"000{index + 1}",
-        "serial": serial,
-        "port_path": f"FAKE-PORT-{index}",
-        "os_device_id": os_device_id,
-        "backend": "media_foundation",
-        "os_index": index,
-    }
-
-
 def cameras() -> list[dict]:
     # Camera 0 has a usable serial (form 1 of SFF-752). Camera 1 has none, so its key has the port
     # form (form 2), although it also has an OS device identifier (form 3).
@@ -74,7 +60,7 @@ def cameras() -> list[dict]:
             camera_key=common.camera_key("ffff:0001:serial:FAKE-SERIAL-A"),
             user_name="Fake camera A",
             key_origin="computed",
-            device=_device(0, "FAKE-SERIAL-A", None),
+            device=capture_cases.fake_device(0, "FAKE-SERIAL-A", None),
             controls={"exposure_us": {"value": 4000, "auto": False}, "gain": {"value": 32, "auto": False}},
         ),
         _camera(
@@ -82,7 +68,7 @@ def cameras() -> list[dict]:
             camera_key=common.camera_key("ffff:0002:port:FAKE-PORT-1"),
             user_name=None,
             key_origin="computed",
-            device=_device(1, None, "FAKE-OS-DEVICE-1"),
+            device=capture_cases.fake_device(1, None, "FAKE-OS-DEVICE-1"),
             controls={"exposure_us": {"value": None, "auto": None}},
         ),
     ]  # fmt: skip
@@ -118,9 +104,9 @@ def build(out: Path) -> None:
     confirmed[1] |= {"camera_key": common.camera_key("ffff:0002:port:FAKE-PORT-9"), "key_origin": "confirmed_by_user"}
     for case, case_cameras in (("take", cameras()), ("confirmed_key", confirmed)):
         case_audio = audio()
-        facts = common.write_take(out / case, TAKE, case_cameras, case_audio)
+        facts = capture_cases.finished_take(out / case, TAKE, case_cameras, case_audio)
         for scope in ("full", "player"):
-            result = common.expected_result(facts, scope)
+            result = capture_cases.expected_result(facts, scope)
             (out / f"{case}.{scope}.json").write_bytes(common.canonical_json(result))
         truth = {
             "audio": {"name": facts["files"][-1]["name"], "click_samples": case_audio["click_samples"]},

@@ -12,7 +12,7 @@ import json
 import re
 from pathlib import Path
 
-from goldgen import common, g01
+from goldgen import capture_cases, common, g01
 from goldgen import folder_common as fc
 
 PART = Path(__file__).resolve().parents[2] / "recording-files" / "parts" / "parquet-descriptor.md"
@@ -276,7 +276,7 @@ def take_cameras() -> list[dict]:
 def write_case(folder: Path) -> tuple[dict, list[dict], dict]:
     """Write the take of G3 into `folder`. Return its facts, its cameras and its audio."""
     cameras, audio = take_cameras(), g01.audio()
-    facts = common.write_take(folder, g01.TAKE, cameras, audio)
+    facts = capture_cases.finished_take(folder, g01.TAKE, cameras, audio)
     files = facts["files"][: len(cameras)]
     toml = fc.calibration_toml(
         {

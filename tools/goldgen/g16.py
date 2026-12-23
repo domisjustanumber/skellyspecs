@@ -12,7 +12,7 @@ import json
 import pickle
 from pathlib import Path
 
-from goldgen import common, g01
+from goldgen import capture_cases, common, g01
 
 TAKE = g01.TAKE | {"rec": "g16_synthetic_take", "take_uuid": "00000000000040008000000000000016"}
 PICKLE = "harmless_plain_dict.pkl"
@@ -34,12 +34,12 @@ def npy_object_array() -> bytes:
 def build(out: Path) -> None:
     """Write the case `take` of G16 into `out`, with its two expected results."""
     case = out / "take"
-    facts = common.write_take(case, TAKE, g01.cameras(), g01.audio())
+    facts = capture_cases.finished_take(case, TAKE, g01.cameras(), g01.audio())
     (case / PICKLE).write_bytes(PICKLE_BYTES)
     (case / NPY).parent.mkdir(parents=True)
     (case / NPY).write_bytes(npy_object_array())
 
-    # `write_take` takes no other file, so the manifest gets the item of the NPY here (SFF-723).
+    # `finished_take` takes no other file, so the manifest gets the item of the NPY here (SFF-723).
     manifest_path = case / "recording_manifest.json"
     manifest = json.loads(manifest_path.read_bytes())
     manifest["files"].append({"path": NPY, "role": "export", "owner": "freemocap", "sha256": None})
@@ -47,7 +47,7 @@ def build(out: Path) -> None:
     manifest_path.write_bytes(common.file_json(manifest))
 
     for scope in ("full", "player"):
-        result = common.expected_result(facts, scope)
+        result = capture_cases.expected_result(facts, scope)
         npy_item = (
             {"path": NPY, "role": "export", "state": "invalid", "reason": "code_in_file", "warnings": []}  # SFF-884
             if scope == "full"

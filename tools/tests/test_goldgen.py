@@ -2,7 +2,7 @@
 
 The tests of the media files need the dependency group ``golden``. Each of them skips when PyAV or
 Pillow is absent. The cross-checks read the committed files with PyAV and Pillow. They do not use
-the code path that wrote the files, except `ebml_children`.
+the code path that wrote the files, except `ebml_children` and `complete_blocks`.
 """
 
 from __future__ import annotations
@@ -15,9 +15,9 @@ from fractions import Fraction
 from pathlib import Path
 
 import pytest
-from goldgen import common
+from goldgen import capture_cases, common
 
-from test_golden_files import G01_CASES, footer_values, read_sidecar, relative
+from test_golden_files import G01_CASES, LINK_CHECKS, footer_values, read_sidecar, relative
 
 # ---------------------------------------------------------------- common.py, standard library only
 
@@ -69,41 +69,40 @@ def test_small_helpers(tmp_path):
     )
 
 
-def test_expected_result_scopes():
-    facts = {"take_uuid": "u", "recording_name": "r", "files": [], "info_path": "r_info.json"}
-    states = {
-        scope: {link["check"]: link["state"] for link in common.expected_result(facts, scope)["takes"][0]["links"]}
+@pytest.mark.parametrize(("rows", "frames"), [([], "not_checked"), ([9], "not_checked"), ([9, 9], "ok"), ([9, 8], "mismatch")])
+def test_expected_result_scopes(rows, frames):
+    files = [{"kind": "camera", "state": "finished", "rows": n} for n in rows]
+    facts = {"take_uuid": "u", "recording_name": "r", "files": files, "info_path": "r_info.json"}
+    full, player = (
+        {link["check"]: link["state"] for link in capture_cases.expected_result(facts, scope)["takes"][0]["links"]}
         for scope in ("full", "player")
-    }
-    assert list(states["full"]) == list(common.LINK_CHECKS)
-    assert {c for c in states["full"] if states["full"][c] != states["player"][c]} == {"frames"}
+    )
+    assert list(full) == LINK_CHECKS and full["frames"] == frames  # SFF-872, SFF-754
+    assert player == full | {"frames": "not_checked"}  # SFF-892
 
 
 # ---------------------------------------------------------------- the media builders
 
 
-def test_mkv_holds_the_jpeg_bytes_unchanged(tmp_path):
+def test_mkv_holds_the_jpeg_bytes_unchanged():
     pytest.importorskip("av")
     pytest.importorskip("PIL")
     jpegs = [common.jpeg_frame(64, 48, p, 0, flash=p == 1) for p in range(3)]
     assert jpegs[0] == common.jpeg_frame(64, 48, 0, 0, flash=False) and len(set(jpegs)) == 3
-    common.build_mkv(tmp_path / "a.mkv", jpegs, Fraction(30, 1), 64, 48)
-    common.build_mkv(tmp_path / "b.mkv", jpegs, Fraction(30, 1), 64, 48)
-    data = (tmp_path / "a.mkv").read_bytes()
-    assert data == (tmp_path / "b.mkv").read_bytes()
-    assert [data[at : at + size] for at, size in common.mkv_payloads(data)] == jpegs
+    _, data = capture_cases.mux_mkv(jpegs, Fraction(30, 1), 64, 48)
+    assert data == capture_cases.mux_mkv(jpegs, Fraction(30, 1), 64, 48)[1]
+    assert [data[at : at + size] for at, size in capture_cases.complete_blocks(data)] == jpegs
 
 
-def test_mkv_default_duration_rounds_down(tmp_path):
+def test_mkv_default_duration_rounds_down():
     """SFF-736 at 30000/1001: FFmpeg rounds `DefaultDuration` down; the block timestamps are half up."""
     av = pytest.importorskip("av")
     pytest.importorskip("PIL")
     rate = Fraction(30000, 1001)
-    common.build_mkv(tmp_path / "a.mkv", [common.jpeg_frame(64, 48, p, 0, flash=False) for p in range(31)], rate, 64, 48)
-    data = (tmp_path / "a.mkv").read_bytes()
+    _, data = capture_cases.mux_mkv([common.jpeg_frame(64, 48, p, 0, flash=False) for p in range(31)], rate, 64, 48)
     at = data.index(b"\x23\xe3\x83") + 3  # the first DefaultDuration: the Tracks element is before each Cluster
     assert int.from_bytes(data[at + 1 : at + 1 + (data[at] & 0x7F)], "big") == 33_366_666 == 10**9 * 1001 // 30000
-    with av.open(str(tmp_path / "a.mkv")) as container:
+    with av.open(io.BytesIO(data)) as container:
         times = [packet.pts for packet in container.demux(container.streams[0]) if packet.size]
     assert times == [common.container_ms(k, rate) for k in range(31)] and times[15] == 501
 
@@ -173,7 +172,7 @@ def test_g01_camera_files(case):
         period_ns = 10**9 * rate.denominator // rate.numerator  # SFF-736: rounded down
         assert int.from_bytes(entry[DEFAULT_DURATION], "big") == period_ns
         assert PROJECTION not in dict(children(entry[VIDEO], 0, len(entry[VIDEO])))  # SFF-735
-        for at, size in common.mkv_payloads(data):
+        for at, size in capture_cases.complete_blocks(data):
             assert data[at - 4] == 0x81 and data[at - 1] == 0x80, "track 1, a keyframe, no lacing (SFF-733)"
 
 

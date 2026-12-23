@@ -52,7 +52,7 @@ CASES = {
 
 def build(out: Path) -> None:
     first = next(iter(CASES))
-    facts = common.write_take(out / first, g01.TAKE, g01.cameras(), g01.audio())
+    facts = capture_cases.finished_take(out / first, g01.TAKE, g01.cameras(), g01.audio())
     for case in list(CASES)[1:]:
         shutil.copytree(out / first, out / case)
     good = facts["files"][1]

@@ -2,8 +2,7 @@
 
 Each check reads the committed files and computes a value again from the text of the spec. Of the
 generator, the checks use only the walk `complete_blocks`, which they compare with the offsets of
-the CSV rows. `test_writer_gives_the_bytes_of_g1` runs the generator. The tests that decode media
-skip when PyAV or Pillow is absent.
+the CSV rows. The tests that decode media skip when PyAV or Pillow is absent.
 """
 
 from __future__ import annotations
@@ -108,19 +107,15 @@ def whole_blocks(media: bytes, rows: list[bytes]) -> int:
     return next((count for count, (first, n) in enumerate(fields) if first + n > held), len(rows))
 
 
-# ---------------------------------------------------------------- the generator against G1
+# ---------------------------------------------------------------- the warning `camera_gap`
 
 
-def test_writer_gives_the_bytes_of_g1():
-    pytest.importorskip("av")
-    pytest.importorskip("PIL")
-    from goldgen import capture_cases, common, g01
-
-    files, facts = capture_cases.finished_take(g01.TAKE, g01.cameras(), g01.audio())
-    assert files == files_of(G01_TAKE)
-    for scope in ("full", "player"):
-        result = common.canonical_json(capture_cases.expected_result(facts, scope))
-        assert result == (GOLDEN / "G01" / f"take.{scope}.json").read_bytes()
+@pytest.mark.parametrize(("path", "position"), [("G01/take", 1), ("G06/repaired", 0), ("G12/take", 0)])
+def test_camera_gap_warning(path, position):
+    """SFF-727: one warning of skellycam for the one camera of the take that has a gap."""
+    manifest = json.loads((GOLDEN / path / "recording_manifest.json").read_bytes())
+    key = manifest["cameras"][position]["camera_key"]
+    assert manifest["warnings"] == [{"code": "camera_gap", "source": "skellycam", "camera_key": key, "detail": None}]
 
 
 # ---------------------------------------------------------------- G2

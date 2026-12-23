@@ -104,21 +104,21 @@ def build(out: Path) -> None:
 
     # unknown_major_sidecar: the sidecar of camera 1 has 3.0.0-alpha.1.
     case = out / "unknown_major_sidecar"
-    facts = common.write_take(case, g01.TAKE, g01.cameras(), g01.audio())
+    facts = capture_cases.finished_take(case, g01.TAKE, g01.cameras(), g01.audio())
     _replace_once((case / facts["files"][1]["name"]).with_suffix(".csv"), f"# format_version={common.FORMAT_VERSION}\n".encode(), f"# format_version={UNKNOWN_MAJOR}\n".encode())
     files = [facts["files"][0], refused(facts["files"][1] | {"warnings": ["prerelease"]}), facts["files"][2]]
     capture_cases.write_results(out, case.name, facts | {"files": files})  # SFF-872: `frames` has one finished file
 
     # unknown_major_folder_file: the capture info JSON has 3.0.0-alpha.1.
     case = out / "unknown_major_folder_file"
-    facts = common.write_take(case, g01.TAKE, g01.cameras(), g01.audio())
+    facts = capture_cases.finished_take(case, g01.TAKE, g01.cameras(), g01.audio())
     info = _replace_once(case / facts["info_path"], f'"format_version": "{common.FORMAT_VERSION}"'.encode(), f'"format_version": "{UNKNOWN_MAJOR}"'.encode())
     manifest_path = case / capture_cases.MANIFEST
     manifest = json.loads(manifest_path.read_bytes())
     manifest["files"][0]["sha256"] = common.sha256_hex(info)
     manifest_path.write_bytes(common.file_json(manifest))
     for scope in ("full", "player"):
-        result = common.expected_result(facts, scope)
+        result = capture_cases.expected_result(facts, scope)
         result["takes"][0]["folder_files"][0] |= {"state": "unsupported_version", "reason": None}  # SFF-886
         (out / f"{case.name}.{scope}.json").write_bytes(common.canonical_json(result))
 
@@ -128,9 +128,9 @@ def build(out: Path) -> None:
     # prerelease_0: each file has `format_version` 2.0.0, with no pre-release tag, so no file has the warning
     # `prerelease` (SFF-891).
     with versions(RELEASED):
-        facts = common.write_take(out / "prerelease_0", g01.TAKE, g01.cameras(), g01.audio())
+        facts = capture_cases.finished_take(out / "prerelease_0", g01.TAKE, g01.cameras(), g01.audio())
     for scope in ("full", "player"):
-        result = common.expected_result(facts, scope)
+        result = capture_cases.expected_result(facts, scope)
         (take,) = result["takes"]
         for item in take["files"] + take["folder_files"]:
             item["warnings"] = [code for code in item["warnings"] if code != "prerelease"]

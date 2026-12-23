@@ -271,8 +271,7 @@ def write_case(folder: Path, journal_version: str | None = None, unknown_record:
     """Write the take of G13 into `folder`. Return the facts for `expected_result` and the truth."""
     rec = TAKE["rec"]
     take_cameras = cameras()
-    files, facts = capture_cases.finished_take(TAKE, take_cameras, None)
-    capture_cases.write_files(folder, files)
+    facts = capture_cases.finished_take(folder, TAKE, take_cameras, None)
     camera_files = facts["files"]
 
     folded: dict = {}  # filled by `journal` below, before `write_parquet` calls the value functions

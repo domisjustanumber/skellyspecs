@@ -1,7 +1,7 @@
 """Shared code of the golden generator for the folder files that freemocap writes (decision G21H item 4).
 
 It writes the calibration TOML (section 15), the tracking Parquet with its descriptor (section 16) and
-the processing info JSON (section 14), adds them to the manifest of a take of `common.write_take`,
+the processing info JSON (section 14), adds them to the manifest of a take of `capture_cases.finished_take`,
 and gives the expected reader result of that take. It is not the writer of an implementation: each file
 comes directly from the text of the spec.
 
@@ -15,7 +15,7 @@ import json
 import struct
 from pathlib import Path
 
-from goldgen import common
+from goldgen import capture_cases, common
 
 DESCRIPTOR_KEY = "freemocap.recording"  # SFF-817
 # The table of section 16 (SFF-816): the name, the Arrow type, and true when the column can hold a null.
@@ -212,7 +212,7 @@ def processing_info(descriptor: dict, parquet: bytes, selected_run_id: int) -> b
 
 
 def add_processing(folder: Path, facts: dict, toml: bytes, toml_facts: dict, descriptor: dict, write_rows) -> dict:
-    """Add the TOML, the Parquet and the processing info JSON to a take of `common.write_take`.
+    """Add the TOML, the Parquet and the processing info JSON to a take of `capture_cases.finished_take`.
 
     `toml_facts` holds `calibration_uuid` and `source_take_uuid` of the TOML. `write_rows(path)` writes
     the Parquet. The function updates the manifest as freemocap does (SFF-725, SFF-838) and returns
@@ -259,9 +259,9 @@ def add_processing(folder: Path, facts: dict, toml: bytes, toml_facts: dict, des
 def expected_result(facts: dict, scope: str) -> dict:
     """The reader result (SFF-885) of a take of `add_processing` whose files agree with each other.
 
-    recording-files/golden/G03_CHOICES.md gives the requirement of each member that `common.expected_result` does not give.
+    recording-files/golden/G03_CHOICES.md gives the requirement of each member that `capture_cases.expected_result` does not give.
     """
-    result = common.expected_result(facts, scope)
+    result = capture_cases.expected_result(facts, scope)
     (take,) = result["takes"]
     take["folder_files"] = [
         {"path": path, "role": role, "state": "present", "reason": None, "warnings": ["prerelease"]}

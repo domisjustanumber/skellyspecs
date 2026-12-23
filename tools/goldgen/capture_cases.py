@@ -1,9 +1,9 @@
-"""Shared code of the golden folders G2, G4, G5, G6, G11 and G12 (recording-files/SPEC.md Appendix A).
+"""Shared code of each golden folder with a capture-only take (recording-files/SPEC.md Appendix A).
 
-`common.write_take` writes only a finished take with mono audio and one fit segment for each file.
 This module makes each device pair in memory, with the bytes of its media file before and after the
 muxer closes it. So a folder module can also write the files of a crash, of a repair or of a fit
-vector. For the input of G1, `finished_take` gives the bytes of `common.write_take`: a test checks it.
+vector. `finished_take` writes a whole finished take. The media builders need the dependency group
+``golden``.
 
 Each expected reader result comes from the input of the generator and from the rules of SPEC.md
 section 23, not from a read of the files. recording-files/golden/CAPTURE_VECTORS_CHOICES.md gives the requirement of
@@ -19,7 +19,6 @@ from fractions import Fraction
 from pathlib import Path
 
 from goldgen import common
-from goldgen.g01 import _device
 
 GAP, ENCODE_SKIP, REPEAT, MISSING = 1, 4, 8, 16  # SFF-756
 VIDEO_COLUMNS = ["frame", "source_frame_number", "arrival_ns", "sample_ns", "flags", "byte_offset", "byte_size"]
@@ -30,10 +29,11 @@ MANIFEST = "recording_manifest.json"
 
 
 def mux_mkv(jpegs: list[bytes], rate: Fraction, width: int, height: int) -> tuple[bytes, bytes]:
-    """The bytes of a camera file before and after the muxer closes it. `common.build_mkv` gives the second."""
+    """The bytes of a camera file before and after the muxer closes it (section 6). No frame is encoded again."""
     import av
 
     sink = io.BytesIO()
+    # Without bitexact, FFmpeg writes a random SegmentUID and TrackUID.
     # flush_packets makes the muxer give each complete Cluster to the sink at once. It changes no byte.
     options = {"fflags": "+bitexact", "flush_packets": "1"}
     container = av.open(sink, "w", format="matroska", options=options)
@@ -206,6 +206,20 @@ def end_line(kind: str, rows: list[list]) -> str:
 # ---------------------------------------------------------------- synthetic cameras and device pairs
 
 
+def fake_device(index: int, serial: str | None, os_device_id: str | None) -> dict:
+    return {
+        "model": f"Synthetic Camera Model {index}",
+        "os_name": f"Synthetic Camera {index}",
+        "vendor_id": "ffff",
+        "product_id": f"000{index + 1}",
+        "serial": serial,
+        "port_path": f"FAKE-PORT-{index}",
+        "os_device_id": os_device_id,
+        "backend": "media_foundation",
+        "os_index": index,
+    }
+
+
 def camera(index: int, sources: list[int], lattice: list[tuple], *, rate=(30, 1), sample_ns=False, **members) -> dict:
     """A synthetic camera, in the form of `goldgen.g01`. Its frames are on the lines of `lattice`.
 
@@ -214,7 +228,7 @@ def camera(index: int, sources: list[int], lattice: list[tuple], *, rate=(30, 1)
     """
     letter = "ABCD"[index]
     serial = f"FAKE-SERIAL-{letter}" if index % 2 == 0 else None
-    device = _device(index, serial, None if serial else f"FAKE-OS-DEVICE-{index}")
+    device = fake_device(index, serial, None if serial else f"FAKE-OS-DEVICE-{index}")
     identity = f"serial:{serial}" if serial else f"port:{device['port_path']}"
     fitted = video_fitted([[p, source] for p, source in enumerate(sources)], lattice)
     assert rate[1] == 1
@@ -358,19 +372,46 @@ def item(
 
 
 def expected_result(facts: dict, scope: str, folder_warnings: tuple = ()) -> dict:
-    """`common.expected_result`, for a take whose files can have each state.
+    """The reader result (SFF-885) of a folder that holds one capture-only take, from its `take_facts`.
 
     In each take of this module, the files exist, the manifest is the manifest of the take and the take
-    keys agree. So only the row-count part of `frames` and the folder warnings differ from G1.
+    keys agree. recording-files/golden/README.md gives the requirement of each member.
     """
-    result = common.expected_result(facts, scope)
-    result["folder_warnings"] = sorted(folder_warnings)
+    # The take has no TOML, no Parquet and no journal. So only the row-count part of `frames` differs
+    # between the scopes (SFF-872, SFF-892). It needs two finished camera files.
     finished = [f["rows"] for f in facts["files"] if f["kind"] == "camera" and f["state"] == "finished"]
-    assert len(set(finished)) <= 1, "SFF-754"
-    if len(finished) < 2:  # SFF-872: the reader does not evaluate the part, and the take has no Parquet
-        frames = result["takes"][0]["links"][common.LINK_CHECKS.index("frames")]
-        frames["state"] = "not_checked"
-    return result
+    if scope == "player" or len(finished) < 2:
+        frames = "not_checked"
+    else:
+        frames = "ok" if len(set(finished)) == 1 else "mismatch"  # SFF-754
+    link_states = {
+        "take_uuid": "ok", "camera_key": "ok", "frames": frames, "dimensions": "not_checked", "rotation": "ok",
+        "files": "ok", "hashes": "not_checked", "calibration": "not_checked",
+    }  # fmt: skip
+    return {
+        "folder_state": "ok",
+        "folder_warnings": sorted(folder_warnings),
+        "takes": [
+            {
+                "take_uuid": facts["take_uuid"],
+                "recording_name": facts["recording_name"],
+                "state": "complete",
+                "manifest": "present",
+                "warnings": [],
+                "may_contain_private_data": True,
+                "files": facts["files"],
+                "folder_files": [
+                    {
+                        "path": facts["info_path"], "role": "capture_info", "state": "present",
+                        "reason": None, "warnings": ["prerelease"],
+                    }
+                ],  # fmt: skip
+                "links": [{"check": check, "state": state, "detail": None} for check, state in link_states.items()],
+            }
+        ],
+        "other_files": [],
+        "legacy": None,
+    }
 
 
 # ---------------------------------------------------------------- folder files and output
@@ -503,14 +544,14 @@ def take_facts(take: dict, items: list[dict]) -> dict:
     }  # fmt: skip
 
 
-def finished_take(take: dict, cameras: list[dict], audio: dict | None) -> tuple[dict, dict]:
-    """A finished capture-only take: its files as {path: bytes}, and the facts for `expected_result`."""
+def finished_take(folder: Path, take: dict, cameras: list[dict], audio: dict | None) -> dict:
+    """Write a finished capture-only take into `folder`. Return the facts for `expected_result`."""
     pairs = device_pairs(take, cameras, audio)
     files = folder_files(take, cameras, pairs, audio, [len(pair["rows"]) for pair in pairs])
     for pair in pairs:
         files |= {pair["name"]: pair["after"], pair["timing"]: finished_sidecar(pair)}
-    items = [item(pair, "finished", len(pair["rows"]), pair["segments"]) for pair in pairs]
-    return files, take_facts(take, items)
+    write_files(folder, files)
+    return take_facts(take, [item(pair, "finished", len(pair["rows"]), pair["segments"]) for pair in pairs])
 
 
 def write_files(folder: Path, files: dict) -> None:

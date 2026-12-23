@@ -20,8 +20,7 @@ def build(out: Path) -> None:
     pcm[0::2], pcm[1::2] = left, array.array("h", [sample // 2 for sample in left])
     audio |= {"channels": 2, "pcm": pcm.tobytes(), "config": audio["config"] | {"device_channels": 2}}
     cameras = g01.cameras()
-    files, facts = capture_cases.finished_take(g01.TAKE, cameras, audio)
-    capture_cases.write_files(out / "take", files)
+    facts = capture_cases.finished_take(out / "take", g01.TAKE, cameras, audio)
     truth = {
         "audio": {"name": facts["files"][-1]["name"], "click_samples": audio["click_samples"], "peaks": [24000, 12000]},
         "cameras": [
