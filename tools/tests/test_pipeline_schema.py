@@ -7,8 +7,8 @@ check two things:
 - the tool on small fixtures in `tmp_path`: it writes the files, `--check` then passes, a stale
   table fails, and a node file without markers fails;
 - this repository: the committed schema and tables are current. Each param has a `description`,
-  `set_during_run` (a bool) and `source` (a string). The `section` of each node class is `node.<type>`, and
-  the front matter `id` of `nodes/<type>.md` is that section. Each port type is a known port
+  `set_during_run` (a bool) and `source` (a string). The front matter `id` of `nodes/<type>.md` is
+  `node.<type>`. Each port type is a known port
   type. Each `tracker-pipelines/examples/*.pipeline.yaml` passes `PipelineConfig.model_validate`.
   The structural checks refuse a small config for each newer rule (point-name prefixes, list
   inputs, `any` types, outputs and taps with no `@prev` or frame port, an output key that is not
@@ -34,7 +34,7 @@ import sidecar_trace as st
 PORT_TYPES = {"image", "boxes", "keypoints", "flag"}
 
 FIXTURE_MODEL = '''
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import BaseModel, Field
 
@@ -49,19 +49,18 @@ class GateParams(BaseModel):
     )
 
 
-class Gate:
-    type = "gate"
-    section = "node.gate"
-    Params = GateParams
-    inputs = {"value": ("boxes", "keypoints")}
-    outputs = {"value": ("boxes", "keypoints")}
+class GateNode(BaseModel):
+    type: Literal["gate"]
+    params: GateParams
+    input_ports: ClassVar = {"value": ("boxes", "keypoints")}
+    output_ports: ClassVar = {"value": ("boxes", "keypoints")}
 
 
 class PipelineConfig(BaseModel):
     schema_version: str
 
 
-NODE_TYPES = (Gate,)
+NODE_TYPES = (GateNode,)
 '''
 
 NODE_FILE = (
@@ -154,9 +153,9 @@ def test_the_committed_schema_and_tables_are_current() -> None:
 @needs_model
 def test_each_param_has_a_description_live_and_source() -> None:
     for node in mps.load_model().NODE_TYPES:
-        for name, field in node.Params.model_fields.items():
+        for name, field in node.model_fields["params"].annotation.model_fields.items():
             extra = field.json_schema_extra
-            where = f"{node.type}.{name}"
+            where = f"{mps.type_name(node)}.{name}"
             assert field.description, f"{where}: no description"
             assert isinstance(extra, dict), f"{where}: no json_schema_extra"
             assert isinstance(extra.get("set_during_run"), bool), f"{where}: set_during_run must be a bool"
@@ -164,14 +163,14 @@ def test_each_param_has_a_description_live_and_source() -> None:
 
 
 @needs_model
-def test_each_node_class_names_its_section_file_and_known_port_types() -> None:
+def test_each_node_class_has_a_section_file_and_known_port_types() -> None:
     for node in mps.load_model().NODE_TYPES:
-        assert node.section == f"node.{node.type}"
-        path = mps.PIPELINE_DIR / "nodes" / f"{node.type}.md"
+        name = mps.type_name(node)
+        path = mps.PIPELINE_DIR / "nodes" / f"{name}.md"
         assert path.is_file(), f"no node file {path.name}"
         front, _ = st.parse_front_matter(path.read_text(encoding="utf-8"), path.name)
-        assert front.get("id") == node.section, f"{path.name}: the id must be {node.section}"
-        assert {kind for kinds in (*node.inputs.values(), *node.outputs.values()) for kind in kinds} <= PORT_TYPES, node.type
+        assert front.get("id") == f"node.{name}", f"{path.name}: the id must be node.{name}"
+        assert {kind for kinds in (*node.input_ports.values(), *node.output_ports.values()) for kind in kinds} <= PORT_TYPES, name
 
 
 EXAMPLES = sorted((mps.PIPELINE_DIR / "examples").glob("*.pipeline.yaml"))
@@ -381,7 +380,7 @@ def test_a_resolved_form_has_only_the_params_that_apply() -> None:
 def test_the_params_table_names_the_params_of_a_group() -> None:
     """A group param has one row for each param of each method, and the shared `method` has one row."""
     model = mps.load_model()
-    lines = mps.params_table(model.SmoothKeypoints).splitlines()[2:]
+    lines = mps.params_table(model.SmoothKeypointsNode).splitlines()[2:]
     names = [line.split("`")[1] for line in lines]
     assert names == ["filter", "filter.method", "filter.min_cutoff", "filter.beta", "filter.d_cutoff", "filter.process_noise_pos",
                      "filter.process_noise_vel", "filter.measurement_noise", "max_gap_ms", "max_velocity", "reset_after_ms"]

@@ -84,7 +84,7 @@ rules = [
     "tracker-pipelines/nodes/*.md",
 ]
 rules_version = "2.0.0-alpha.2"
-rules_sha256 = "0ec04caa3f647019b73d0686095d01ab17e2a01a1048fc56bedfe583f8d69a33"
+rules_sha256 = "240c267e49b85329b55f773fbc3d5c013f55627abf10fefb58c904806eceb5b0"
 rules_note = "No program release wrote a file of 2.0.0-alpha.2 yet, so the version stays. Changes of the review of 2026-12-23: ADR-C8W9, ADR-2P5T, ADR-26NH, ADR-1YZ5."
 scan = [
     "tracker-pipelines/*.md",

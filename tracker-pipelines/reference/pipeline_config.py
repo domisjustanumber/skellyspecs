@@ -11,8 +11,10 @@ in a package. It holds:
   a union of nested models with the discriminator ``method``. Each field has a description, and
   ``json_schema_extra`` with ``set_during_run`` (``PipelineRun.set_params`` can change the value
   during a run) and ``source`` (where the default comes from);
-- one node class for each node type in ``NODE_TYPES``, with ``type``, ``section``, ``Params``,
-  ``inputs`` and ``outputs`` (port name to port type) and ``timing_spans``;
+- one node class for each node type in ``NODE_TYPES``: the model of the node in a file, with
+  ``input_ports`` and ``output_ports`` (port name to port types), ``timing_spans``, its point names
+  and its own checks. The graph checks only loop over the nodes. A new node type needs its params model,
+  its node class and its name in ``_Nodes``;
 - ``PipelineConfig``, the model of one pipeline file, with the structural load checks of the
   pipeline spec. Each check raises ``ValueError`` with a message that starts with its rule ID.
 
@@ -25,7 +27,8 @@ from __future__ import annotations
 
 import math
 import re
-from typing import Annotated, Any, ClassVar, Literal
+from collections.abc import Callable
+from typing import Annotated, Any, ClassVar, Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, SerializerFunctionWrapHandler, model_serializer, model_validator
 
@@ -53,8 +56,6 @@ OUTPUT_TYPES = {"wholebody": "keypoints", "holistic": "keypoints", "hands": "key
 VARIADIC = "*"
 # The optional inputs of `merge`: each part joins `body` and gives the group of its name (ADR-9HTX item 11).
 MERGE_PARTS = ("left_hand", "right_hand", "face")
-# The inputs whose box a node passes to its output with its rotation (V-pipeline.outputs-5).
-PASSES_BOXES = {"gate": ("value",), "first_of": (VARIADIC,), "hold_boxes": ("previous", "current"), "smooth_boxes": ("boxes",)}
 # The tolerance of the weight sum of a weighted derived point (sidecar spec, post.keypoint.schema).
 WEIGHT_SUM_TOLERANCE = 1e-6
 
@@ -568,166 +569,46 @@ class RedetectTriggerParams(Strict):
 # Node types
 # ---------------------------------------------------------------------------------------------
 
-
-class NodeType:
-    """The fixed facts of one node type."""
-
-    type: ClassVar[str]
-    section: ClassVar[str]
-    Params: ClassVar[type[BaseModel]]
-    # Port name -> the port types that an input accepts, or that an output can give.
-    inputs: ClassVar[dict[str, tuple[str, ...]]]
-    outputs: ClassVar[dict[str, tuple[str, ...]]]
-    required_inputs: ClassVar[tuple[str, ...]] = ()
-    # The inputs that give an output with more than one port type its type (pipeline.graph, Behaviour item 4).
-    any_from: ClassVar[tuple[str, ...]] = ()
-    timing_spans: ClassVar[tuple[str, ...]] = ("run",)
-
-
-class OnnxModel(NodeType):
-    type = "onnx_model"
-    section = "node.onnx_model"
-    Params = OnnxModelParams
-    # `boxes` is for a top-down keypoint model only; the role of the sidecar decides the ports that it uses.
-    # `run_if` is optional: when it is false, the node does not run (V-node.onnx_model-6).
-    inputs = {"image": ("image",), "boxes": ("boxes",), "run_if": ("flag",)}
-    outputs = {"boxes": ("boxes",), "keypoints": ("keypoints",)}
-    required_inputs = ("image",)
-    timing_spans = ("preprocess", "inference", "postprocess")
-
-
-class MediapipeTasks(NodeType):
-    type = "mediapipe_tasks"
-    section = "node.mediapipe_tasks"
-    Params = MediapipeTasksParams
-    # `run_if` is optional, and not for the variant `holistic` (V-node.mediapipe_tasks-3).
-    inputs = {"image": ("image",), "run_if": ("flag",)}
-    outputs = {"keypoints": ("keypoints",)}
-    required_inputs = ("image",)
-
-
-class BoxesFromPoints(NodeType):
-    type = "boxes_from_points"
-    section = "node.boxes_from_points"
-    Params = BoxesFromPointsParams
-    # `previous_boxes` and `reference_boxes` are optional: they give the sizes of two size floors.
-    inputs = {"keypoints": ("keypoints",), "previous_boxes": ("boxes",), "reference_boxes": ("boxes",)}
-    outputs = {"boxes": ("boxes",)}
-    required_inputs = ("keypoints",)
-
-
-class HoldBoxes(NodeType):
-    type = "hold_boxes"
-    section = "node.hold_boxes"
-    Params = HoldBoxesParams
-    inputs = {"previous": ("boxes",), "current": ("boxes",), "previous_keypoints": ("keypoints",)}
-    outputs = {"boxes": ("boxes",)}
-    required_inputs = ("previous", "current")
-
-
-class Gate(NodeType):
-    type = "gate"
-    section = "node.gate"
-    Params = GateParams
-    inputs = {"value": INSTANCE_TYPES, "condition": (*INSTANCE_TYPES, "flag")}
-    outputs = {"value": INSTANCE_TYPES}
-    required_inputs = ("value", "condition")
-    any_from = ("value",)
-
-
-class FirstOf(NodeType):
-    type = "first_of"
-    section = "node.first_of"
-    Params = NoParams
-    inputs = {VARIADIC: INSTANCE_TYPES}
-    outputs = {"value": INSTANCE_TYPES}
-    any_from = (VARIADIC,)
-
-
-class AssignKeypoints(NodeType):
-    type = "assign_keypoints"
-    section = "node.assign_keypoints"
-    Params = AssignKeypointsParams
-    inputs = {"target": ("keypoints",), "source": ("keypoints",)}
-    outputs = {"keypoints": ("keypoints",)}
-    required_inputs = ("target", "source")
-
-
-class Associate(NodeType):
-    type = "associate"
-    section = "node.associate"
-    Params = AssociateParams
-    # The input can have `I` > 1: the node is not in the list of V-pipeline.graph-11.
-    inputs = {"keypoints": ("keypoints",)}
-    outputs = {"keypoints": ("keypoints",)}
-    required_inputs = ("keypoints",)
-
-
-class Merge(NodeType):
-    type = "merge"
-    section = "node.merge"
-    Params = MergeParams
-    # `body` is required. Each part is optional and joins `body` row for row (ADR-9HTX item 11).
-    inputs = {"body": ("keypoints",), **dict.fromkeys(MERGE_PARTS, ("keypoints",))}
-    outputs = {"keypoints": ("keypoints",)}
-    required_inputs = ("body",)
-
-
-class FlagWhen(NodeType):
-    type = "flag_when"
-    section = "node.flag_when"
-    Params = FlagWhenParams
-    # The node runs on each frame: an empty `value` does not stop it. The output is true or false.
-    inputs = {"value": INSTANCE_TYPES}
-    outputs = {"flag": ("flag",)}
-    required_inputs = ("value",)
-
-
-class SmoothKeypoints(NodeType):
-    type = "smooth_keypoints"
-    section = "node.smooth_keypoints"
-    Params = SmoothKeypointsParams
-    inputs = {"keypoints": ("keypoints",)}
-    outputs = {"keypoints": ("keypoints",)}
-    required_inputs = ("keypoints",)
-
-
-class SmoothBoxes(NodeType):
-    type = "smooth_boxes"
-    section = "node.smooth_boxes"
-    Params = SmoothBoxesParams
-    inputs = {"boxes": ("boxes",)}
-    outputs = {"boxes": ("boxes",)}
-    required_inputs = ("boxes",)
-
-
-class RedetectTrigger(NodeType):
-    type = "redetect_trigger"
-    section = "node.redetect_trigger"
-    Params = RedetectTriggerParams
-    # The output is true when a new detection is needed, else false. Both inputs are optional, so the node runs on each frame.
-    inputs = {"previous_keypoints": ("keypoints",), "previous_boxes": ("boxes",)}
-    outputs = {"redetect": ("flag",)}
-
-
-NODE_TYPES: tuple[type[NodeType], ...] = (
-    OnnxModel, MediapipeTasks, BoxesFromPoints, HoldBoxes, Gate, FirstOf, AssignKeypoints, Associate, Merge, FlagWhen, SmoothKeypoints, SmoothBoxes,
-    RedetectTrigger,
-)
-BY_TYPE: dict[str, type[NodeType]] = {node.type: node for node in NODE_TYPES}
-
-
-# ---------------------------------------------------------------------------------------------
-# Node configs and the pipeline file
-# ---------------------------------------------------------------------------------------------
+# Gives the port type of a port reference, or None (`_ref_type`).
+TypeOf = Callable[[str], str | None]
 
 
 class NodeBase(Strict):
+    """One node of a file, with the fixed facts and the own checks of its node type.
+
+    A node class has comments and no docstring, because Pydantic writes a docstring to the schema.
+    """
+
     id: str = Field(description="The node id. `pipeline` and `frame` are reserved.", pattern=NAME)
     description: str = Field("", description="Text for people about the node. It can have more than one line.")
     inputs: dict[str, str] = Field(
         default_factory=dict, description="Input name to `<node>.<port>`, with an optional `@prev`."
     )
+
+    # Port name -> the port types that an input accepts, or that an output can give.
+    input_ports: ClassVar[dict[str, tuple[str, ...]]]
+    output_ports: ClassVar[dict[str, tuple[str, ...]]]
+    required_inputs: ClassVar[tuple[str, ...]] = ()
+    # The inputs that give an output with more than one port type its type (pipeline.graph, Behaviour item 4).
+    any_from: ClassVar[tuple[str, ...]] = ()
+    # The inputs whose box the node passes to its output with its rotation (V-pipeline.outputs-5).
+    passes_boxes: ClassVar[tuple[str, ...]] = ()
+    timing_spans: ClassVar[tuple[str, ...]] = ("run",)
+
+    def input_items(self) -> list[tuple[str, str]]:
+        """Return the (input name, reference) pairs of the node."""
+        return list(self.inputs.items())
+
+    def point_names(self) -> list[str]:
+        """Return each name in the params that must be a point name of an input (V-pipeline.graph-8)."""
+        return []
+
+    def makes_rotated_box(self) -> bool:
+        """Return True when the node can make a box with a rotation (V-pipeline.outputs-5)."""
+        return False
+
+    def check(self, type_of: TypeOf) -> None:
+        """Raise when the node breaks a rule of its own node type that needs its inputs."""
 
 
 class VariadicNodeBase(NodeBase):
@@ -737,77 +618,191 @@ class VariadicNodeBase(NodeBase):
         json_schema_extra={"minItems": 1},
     )
 
+    def input_items(self) -> list[tuple[str, str]]:
+        return [(VARIADIC, ref) for ref in self.inputs]
+
+
+def _check_run_if(node: NodeBase, rule: str, type_of: TypeOf) -> None:
+    """Check that the optional input `run_if` of an inference node names a flag port."""
+    given = type_of(node.inputs["run_if"]) if "run_if" in node.inputs else None
+    if given is not None and given != "flag":
+        raise ValueError(f"{rule}: {node.id}: run_if must name a flag port, but {node.inputs['run_if']!r} gives {given}")
+
 
 class OnnxModelNode(NodeBase):
     type: Literal["onnx_model"]
     params: OnnxModelParams
+    # `boxes` is for a top-down keypoint model only; the role of the sidecar decides the ports that it uses.
+    # `run_if` is optional: when it is false, the node does not run (V-node.onnx_model-6).
+    input_ports = {"image": ("image",), "boxes": ("boxes",), "run_if": ("flag",)}
+    output_ports = {"boxes": ("boxes",), "keypoints": ("keypoints",)}
+    required_inputs = ("image",)
+    timing_spans = ("preprocess", "inference", "postprocess")
+
+    def check(self, type_of: TypeOf) -> None:
+        _check_run_if(self, "V-node.onnx_model-6", type_of)
 
 
 class MediapipeTasksNode(NodeBase):
     type: Literal["mediapipe_tasks"]
     params: MediapipeTasksParams
+    # `run_if` is optional, and not for the variant `holistic` (V-node.mediapipe_tasks-3).
+    input_ports = {"image": ("image",), "run_if": ("flag",)}
+    output_ports = {"keypoints": ("keypoints",)}
+    required_inputs = ("image",)
+
+    def check(self, type_of: TypeOf) -> None:
+        if self.params.variant == "holistic" and "run_if" in self.inputs:
+            raise ValueError(f"V-node.mediapipe_tasks-3: {self.id}: the variant holistic takes no run_if")
+        _check_run_if(self, "V-node.mediapipe_tasks-3", type_of)
 
 
 class BoxesFromPointsNode(NodeBase):
     type: Literal["boxes_from_points"]
     params: BoxesFromPointsParams = Field(default_factory=BoxesFromPointsParams)
+    # `previous_boxes` and `reference_boxes` are optional: they give the sizes of two size floors.
+    input_ports = {"keypoints": ("keypoints",), "previous_boxes": ("boxes",), "reference_boxes": ("boxes",)}
+    output_ports = {"boxes": ("boxes",)}
+    required_inputs = ("keypoints",)
+
+    def point_names(self) -> list[str]:
+        params = self.params
+        names = [name for entry in params.points or [] for name in ([entry] if isinstance(entry, str) else entry)]
+        names += [name for name in (params.alignment_start, params.alignment_end) if name is not None]
+        sources = [name for derivation in params.derived_points.values() for name in derivation_sources(derivation)]
+        return [name for name in names if name not in params.derived_points] + sources
+
+    def makes_rotated_box(self) -> bool:
+        return self.params.target_rotation_deg is not None
+
+    def check(self, type_of: TypeOf) -> None:
+        for name, port in (("min_previous_ratio", "previous_boxes"), ("min_reference_ratio", "reference_boxes")):
+            if getattr(self.params, name) is not None and port not in self.inputs:
+                raise ValueError(f"V-node.boxes_from_points-6: {self.id}: {name} needs the input {port}")
 
 
 class HoldBoxesNode(NodeBase):
     type: Literal["hold_boxes"]
     params: HoldBoxesParams = Field(default_factory=HoldBoxesParams)
+    input_ports = {"previous": ("boxes",), "current": ("boxes",), "previous_keypoints": ("keypoints",)}
+    output_ports = {"boxes": ("boxes",)}
+    required_inputs = ("previous", "current")
+    passes_boxes = ("previous", "current")
 
 
 class GateNode(NodeBase):
     type: Literal["gate"]
     params: GateParams
+    input_ports = {"value": INSTANCE_TYPES, "condition": (*INSTANCE_TYPES, "flag")}
+    output_ports = {"value": INSTANCE_TYPES}
+    required_inputs = ("value", "condition")
+    any_from = ("value",)
+    passes_boxes = ("value",)
+
+    def point_names(self) -> list[str]:
+        return self.params.points or []
 
 
 class FirstOfNode(VariadicNodeBase):
     type: Literal["first_of"]
     params: NoParams = Field(default_factory=NoParams)
+    input_ports = {VARIADIC: INSTANCE_TYPES}
+    output_ports = {"value": INSTANCE_TYPES}
+    any_from = (VARIADIC,)
+    passes_boxes = (VARIADIC,)
+
+    def check(self, type_of: TypeOf) -> None:
+        # Each item counts, also an `@prev` item. V-pipeline.graph-3 refuses an item that is not an instance port.
+        types = {type_of(ref) for ref in self.inputs} & set(INSTANCE_TYPES)
+        if len(types) > 1:
+            raise ValueError(f"V-node.first_of-1: {self.id}: the inputs have the port types {sorted(types)}")
 
 
 class AssignKeypointsNode(NodeBase):
     type: Literal["assign_keypoints"]
     params: AssignKeypointsParams
+    input_ports = {"target": ("keypoints",), "source": ("keypoints",)}
+    output_ports = {"keypoints": ("keypoints",)}
+    required_inputs = ("target", "source")
+
+    def point_names(self) -> list[str]:
+        return [*self.params.slots.values(), self.params.source_anchor, *self.params.map]
 
 
 class AssociateNode(NodeBase):
     type: Literal["associate"]
     params: AssociateParams = Field(default_factory=AssociateParams)
+    # The input can have `I` > 1: the node is not in the list of V-pipeline.graph-11.
+    input_ports = {"keypoints": ("keypoints",)}
+    output_ports = {"keypoints": ("keypoints",)}
+    required_inputs = ("keypoints",)
 
 
 class MergeNode(NodeBase):
     type: Literal["merge"]
     params: MergeParams
+    # `body` is required. Each part is optional and joins `body` row for row (ADR-9HTX item 11).
+    input_ports = {"body": ("keypoints",), **dict.fromkeys(MERGE_PARTS, ("keypoints",))}
+    output_ports = {"keypoints": ("keypoints",)}
+    required_inputs = ("body",)
+
+    def point_names(self) -> list[str]:
+        return list(self.params.map)
 
 
 class FlagWhenNode(NodeBase):
     type: Literal["flag_when"]
     params: FlagWhenParams
+    # The node runs on each frame: an empty `value` does not stop it. The output is true or false.
+    input_ports = {"value": INSTANCE_TYPES}
+    output_ports = {"flag": ("flag",)}
+    required_inputs = ("value",)
+
+    def point_names(self) -> list[str]:
+        return self.params.points or []
 
 
 class SmoothKeypointsNode(NodeBase):
     type: Literal["smooth_keypoints"]
     params: SmoothKeypointsParams = Field(default_factory=SmoothKeypointsParams)
+    input_ports = {"keypoints": ("keypoints",)}
+    output_ports = {"keypoints": ("keypoints",)}
+    required_inputs = ("keypoints",)
 
 
 class SmoothBoxesNode(NodeBase):
     type: Literal["smooth_boxes"]
     params: SmoothBoxesParams = Field(default_factory=SmoothBoxesParams)
+    input_ports = {"boxes": ("boxes",)}
+    output_ports = {"boxes": ("boxes",)}
+    required_inputs = ("boxes",)
+    passes_boxes = ("boxes",)
 
 
 class RedetectTriggerNode(NodeBase):
     type: Literal["redetect_trigger"]
     params: RedetectTriggerParams
+    # The output is true when a new detection is needed, else false. Both inputs are optional, so the node runs on each frame.
+    input_ports = {"previous_keypoints": ("keypoints",), "previous_boxes": ("boxes",)}
+    output_ports = {"redetect": ("flag",)}
+
+    def check(self, type_of: TypeOf) -> None:
+        if "previous_boxes" not in self.inputs and any(check.check == "box_missing" for check in self.params.fitness_checks):
+            raise ValueError(f"V-node.redetect_trigger-2: {self.id}: the check box_missing needs the input previous_boxes")
 
 
-NodeConfig = Annotated[
+# Each node type, one time. `make_pipeline_schema.py` reads NODE_TYPES.
+_Nodes = (
     OnnxModelNode | MediapipeTasksNode | BoxesFromPointsNode | HoldBoxesNode | GateNode | FirstOfNode
-    | AssignKeypointsNode | AssociateNode | MergeNode | FlagWhenNode | SmoothKeypointsNode | SmoothBoxesNode | RedetectTriggerNode,
-    Field(discriminator="type"),
-]
+    | AssignKeypointsNode | AssociateNode | MergeNode | FlagWhenNode | SmoothKeypointsNode | SmoothBoxesNode | RedetectTriggerNode
+)
+NODE_TYPES: tuple[type[NodeBase], ...] = get_args(_Nodes)
+NodeConfig = Annotated[_Nodes, Field(discriminator="type")]
+
+
+# ---------------------------------------------------------------------------------------------
+# The pipeline file
+# ---------------------------------------------------------------------------------------------
 
 
 class Tap(Strict):
@@ -855,13 +850,6 @@ class PipelineConfig(Strict):
         return self
 
 
-def input_items(node: Any) -> list[tuple[str, str]]:
-    """Return (input name, port reference) of each input. A variadic input has the name `*`."""
-    if isinstance(node.inputs, list):
-        return [(VARIADIC, ref) for ref in node.inputs]
-    return list(node.inputs.items())
-
-
 def _port(ref: str, nodes: dict[str, Any], rule: str, *, graph_input: bool = True) -> tuple[str, str, bool]:
     """Return the node id, the port and the `@prev` flag of `ref`, or raise.
 
@@ -879,7 +867,7 @@ def _port(ref: str, nodes: dict[str, Any], rule: str, *, graph_input: bool = Tru
         return node_id, port, prev
     if node_id not in nodes:
         raise ValueError(f"{rule}: {ref!r} names no node")
-    if port not in BY_TYPE[nodes[node_id].type].outputs:
+    if port not in nodes[node_id].output_ports:
         raise ValueError(f"{rule}: {ref!r} names no output port of a {nodes[node_id].type} node")
     return node_id, port, prev
 
@@ -897,7 +885,7 @@ def _ref_type(ref: str, nodes: dict[str, Any]) -> str | None:
     node_id, port = match["node"], match["port"]
     if node_id == FRAME:
         return FRAME_PORTS[port]
-    kinds = BY_TYPE[nodes[node_id].type].outputs[port]
+    kinds = nodes[node_id].output_ports[port]
     if len(kinds) == 1:
         return kinds[0]
     types = {_ref_type(ref, nodes) for ref in _type_refs(nodes[node_id])} - {None}
@@ -906,8 +894,7 @@ def _ref_type(ref: str, nodes: dict[str, Any]) -> str | None:
 
 def _type_refs(node: Any) -> list[str]:
     """Return the inputs that give the output of `node` its type: the `any_from` inputs that are not `@prev`."""
-    names = BY_TYPE[node.type].any_from
-    return [ref for name, ref in input_items(node) if name in names and not ref.endswith("@prev")]
+    return [ref for name, ref in node.input_items() if name in node.any_from and not ref.endswith("@prev")]
 
 
 def check_structure(config: PipelineConfig) -> None:
@@ -921,39 +908,33 @@ def check_structure(config: PipelineConfig) -> None:
         nodes[node.id] = node
     edges: dict[str, set[str]] = {node_id: set() for node_id in nodes}
     for node in config.nodes:
-        kind = BY_TYPE[node.type]
-        for name, ref in input_items(node):
-            expected = kind.inputs.get(name)
-            if expected is None:
+        for name, ref in node.input_items():
+            if name not in node.input_ports:
                 raise ValueError(f"V-pipeline.graph-5: {node.id}: a {node.type} node has no input {name!r}")
             source_id, _, prev = _port(ref, nodes, "V-pipeline.graph-2")
             if not prev and source_id != FRAME:
                 edges[node.id].add(source_id)
-        missing = [name for name in kind.required_inputs if name not in node.inputs]
-        if VARIADIC in kind.inputs and not node.inputs:
+        missing = [name for name in node.required_inputs if name not in node.inputs]
+        if VARIADIC in node.input_ports and not node.inputs:
             missing = [VARIADIC]
         if missing:
             raise ValueError(f"V-pipeline.graph-6: {node.id}: missing input {missing[0]!r}")
     _check_acyclic(edges)
     for node in config.nodes:
-        kind = BY_TYPE[node.type]
-        if "run_if" in kind.inputs:
-            _check_run_if(node, nodes)
-        for name, ref in input_items(node):
-            accepted, given = kind.inputs[name], _ref_type(ref, nodes)
+        for name in node.point_names():
+            if POINT_NAME.match(name) is None:
+                raise ValueError(f"V-pipeline.graph-8: {node.id}: the point name {name!r} is not `<group>/<point>`")
+        node.check(lambda ref: _ref_type(ref, nodes))
+        for name, ref in node.input_items():
+            accepted, given = node.input_ports[name], _ref_type(ref, nodes)
             if given is None:
                 continue  # V-pipeline.graph-9 or V-node.first_of-1 refuses the node that gives this port
             if ref.endswith("@prev") and given not in INSTANCE_TYPES:
                 raise ValueError(f"V-pipeline.graph-12: {node.id}.{name}: {ref!r} has the type {given}; `@prev` names only a boxes or a keypoints port")
             if given not in accepted:
                 raise ValueError(f"V-pipeline.graph-3: {node.id}.{name} takes {' or '.join(accepted)}, but {ref!r} gives {given}")
-        if kind.any_from and not _type_refs(node):
+        if node.any_from and not _type_refs(node):
             raise ValueError(f"V-pipeline.graph-9: {node.id}: each input that gives the output its type is `@prev`")
-        # V-node.first_of-1 compares each item, also an `@prev` item.
-        if node.type == "first_of" and len(types := {_ref_type(ref, nodes) for _, ref in input_items(node)} - {None}) > 1:
-            raise ValueError(f"V-node.first_of-1: {node.id}: the inputs have the port types {sorted(types)}")
-    _check_point_names(config)
-    _check_optional_inputs(config)
     for name, ref in config.outputs.items():
         if name not in OUTPUT_TYPES:
             raise ValueError(f"V-pipeline.outputs-1: the output key {name!r} is not one of {list(OUTPUT_TYPES)}")
@@ -967,7 +948,7 @@ def check_structure(config: PipelineConfig) -> None:
         node_id, _, span_name = span.partition(".")
         if (node_id, span_name) in ((RESERVED_NODE_ID, "run"), (FRAME, "decode"), (FRAME, "upload")):
             continue
-        if node_id not in nodes or span_name not in BY_TYPE[nodes[node_id].type].timing_spans:
+        if node_id not in nodes or span_name not in nodes[node_id].timing_spans:
             raise ValueError(f"V-pipeline.timing-1: {span!r} names no timing span")
     tap_names: set[str] = set()
     for tap in config.instrumentation.taps:
@@ -975,19 +956,6 @@ def check_structure(config: PipelineConfig) -> None:
             raise ValueError(f"V-pipeline.taps-1: the tap name {tap.name!r} is not unique")
         tap_names.add(tap.name)
         _port(tap.port, nodes, "V-pipeline.taps-1", graph_input=False)
-
-
-def _check_run_if(node: Any, nodes: dict[str, Any]) -> None:
-    """Check the input `run_if` of an inference node (V-node.onnx_model-6, V-node.mediapipe_tasks-3)."""
-    ref = node.inputs.get("run_if")
-    if ref is None:
-        return
-    rule = "V-node.onnx_model-6" if node.type == "onnx_model" else "V-node.mediapipe_tasks-3"
-    if node.type == "mediapipe_tasks" and node.params.variant == "holistic":
-        raise ValueError(f"{rule}: {node.id}: the variant holistic takes no run_if")
-    given = _ref_type(ref, nodes)
-    if given is not None and given != "flag":
-        raise ValueError(f"{rule}: {node.id}: run_if must name a flag port, but {ref!r} gives {given}")
 
 
 def _check_upright(ref: str, nodes: dict[str, Any]) -> None:
@@ -1003,50 +971,9 @@ def _check_upright(ref: str, nodes: dict[str, Any]) -> None:
             continue
         seen.add(node_id)
         node = nodes[node_id]
-        if node.type == "boxes_from_points" and node.params.target_rotation_deg is not None:
+        if node.makes_rotated_box():
             raise ValueError(f"V-pipeline.outputs-5: the output boxes can hold a rotated box of the node {node_id} (target_rotation_deg)")
-        todo += [item for name, item in input_items(node) if name in PASSES_BOXES.get(node.type, ())]
-
-
-def _check_point_names(config: PipelineConfig) -> None:
-    """Check that each point name of a param is `<group>/<point>` (V-pipeline.graph-8).
-
-    The host checks at load that each name is a point of the input port, because the groups come
-    from the sidecars and the registry.
-    """
-    for node in config.nodes:
-        local: set[str] = set()
-        if node.type == "boxes_from_points":
-            params = node.params
-            local = set(params.derived_points)
-            names = [name for entry in params.points or [] for name in ([entry] if isinstance(entry, str) else entry)]
-            names += [name for name in (params.alignment_start, params.alignment_end) if name is not None]
-            sources = [name for derivation in params.derived_points.values() for name in derivation_sources(derivation)]
-            names = [name for name in names if name not in local] + sources
-        elif node.type == "assign_keypoints":
-            names = [*node.params.slots.values(), node.params.source_anchor, *node.params.map]
-        elif node.type == "merge":
-            names = list(node.params.map)
-        elif node.type in ("gate", "flag_when"):
-            names = node.params.points or []
-        else:
-            continue
-        for name in names:
-            if POINT_NAME.match(name) is None:
-                raise ValueError(f"V-pipeline.graph-8: {node.id}: the point name {name!r} is not `<group>/<point>`")
-
-
-def _check_optional_inputs(config: PipelineConfig) -> None:
-    """Check the optional inputs that a param or a check needs (V-node.boxes_from_points-6, V-node.redetect_trigger-2)."""
-    for node in config.nodes:
-        if node.type == "boxes_from_points":
-            for name, port in (("min_previous_ratio", "previous_boxes"), ("min_reference_ratio", "reference_boxes")):
-                if getattr(node.params, name) is not None and port not in node.inputs:
-                    raise ValueError(f"V-node.boxes_from_points-6: {node.id}: {name} needs the input {port}")
-        elif node.type == "redetect_trigger":
-            checks = {check.check for check in node.params.fitness_checks}
-            if "box_missing" in checks and "previous_boxes" not in node.inputs:
-                raise ValueError(f"V-node.redetect_trigger-2: {node.id}: the check box_missing needs the input previous_boxes")
+        todo += [item for name, item in node.input_items() if name in node.passes_boxes]
 
 
 def _check_acyclic(edges: dict[str, set[str]]) -> None:

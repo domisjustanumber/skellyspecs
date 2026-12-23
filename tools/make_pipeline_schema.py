@@ -4,11 +4,12 @@ The Pydantic reference model is `tracker-pipelines/reference/pipeline_config.py`
 The tool loads it by its path, with `make_vectors.load_reference`. The model must export:
 
 - `PipelineConfig`, a Pydantic model. `PipelineConfig.model_json_schema()` is the schema.
-- `NODE_TYPES`, a tuple of classes. Each class has the class attributes `type` (for example
-  `boxes_from_points`), `section` (`node.<type>`), `Params` (a Pydantic model), `inputs` and
-  `outputs` (port name -> the tuple of the port types that the port accepts or gives).
+- `NODE_TYPES`, a tuple of Pydantic models, one for each node type. Its field `type` is a `Literal`
+  with one name (for example `boxes_from_points`), and its field `params` is the params model. Its class
+  attributes `input_ports` and `output_ports` map each port name to the tuple of the port types that
+  the port accepts or gives.
 
-Each field of `Params` has a `description`, and a `json_schema_extra` with `set_during_run` (a bool) and
+Each field of a params model has a `description`, and a `json_schema_extra` with `set_during_run` (a bool) and
 `source` (a string). A field with no default is required.
 
 The tool writes these files:
@@ -74,6 +75,11 @@ def schema_text(model: ModuleType) -> str:
     return json.dumps(model.PipelineConfig.model_json_schema(), indent=2, sort_keys=True) + "\n"
 
 
+def type_name(node: type[BaseModel]) -> str:
+    """Return the name of the node type of a node class."""
+    return get_args(node.model_fields["type"].annotation)[0]
+
+
 def _cell(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
@@ -103,9 +109,9 @@ def _rows(fields: dict[str, Any], prefix: str = "") -> list[tuple[str, Any, list
     return rows
 
 
-def params_table(node: type) -> str:
+def params_table(node: type[BaseModel]) -> str:
     """Return the params table of a node class."""
-    fields = node.Params.model_fields
+    fields = node.model_fields["params"].annotation.model_fields
     if not fields:
         return "This node has no parameters."
     lines = [
@@ -139,15 +145,15 @@ def params_table(node: type) -> str:
     return "\n".join(lines)
 
 
-def ports_table(node: type) -> str:
+def ports_table(node: type[BaseModel]) -> str:
     """Return the ports table of a node class: the inputs, then the outputs."""
     lines = ["| Port | Direction | Type |", "|---|---|---|"]
-    for direction, ports in (("input", node.inputs), ("output", node.outputs)):
+    for direction, ports in (("input", node.input_ports), ("output", node.output_ports)):
         lines += [f"| `{port}` | {direction} | {', '.join(f'`{kind}`' for kind in kinds)} |" for port, kinds in ports.items()]
     return "\n".join(lines)
 
 
-def replace_tables(text: str, node: type, where: str) -> str:
+def replace_tables(text: str, node: type[BaseModel], where: str) -> str:
     """Return `text` with the params table and the ports table of `node` between their markers.
 
     Raise `ValueError` that names `where` when a marker pair is missing.
@@ -170,10 +176,10 @@ def expected(model: ModuleType, base: Path = PIPELINE_DIR) -> dict[Path, str]:
     """
     texts = {base / "pipeline.schema.json": schema_text(model)}
     for node in model.NODE_TYPES:
-        path = base / "nodes" / f"{node.type}.md"
+        path = base / "nodes" / f"{type_name(node)}.md"
         where = path.relative_to(base).as_posix()
         if not path.is_file():
-            raise ValueError(f"{where}: the node file of the node type {node.type} does not exist")
+            raise ValueError(f"{where}: the node file of the node type {type_name(node)} does not exist")
         texts[path] = replace_tables(path.read_text(encoding="utf-8"), node, where)
     return texts
 
