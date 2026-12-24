@@ -3087,6 +3087,37 @@ difference between two values of `sample_ns` as the time between two frames only
 have the same known kind
 ([ADR-8G5Y](decisions/entries/8G5Y-the-kind-of-the-sample-time-in-the-row-flags.md) item 2).
 
+### Section 16, continued: the frames on which a tracker stage did not run
+
+Status: **waits for gate 1** ([ADR-SF95](decisions/entries/SF95-frames-with-no-detection-and-board-detection-mode.md)). SFF-909, SFF-910 and SFF-911 belong to section 16 and have the
+draft form of section 2. SFF-831 and row rule 7 of parts/parquet-descriptor.md apply with no change
+until gate 2. At gate 2, these texts change in the same commit:
+
+- SFF-831 links to SFF-909.
+- Row rule 7 of parts/parquet-descriptor.md: all three components are null on a frame on which the
+  tracker stage of the point did not run, in each kind of run. A frame that a realtime run skipped is
+  one case.
+- The row `effective_settings` of `StageProvenance` in parts/parquet-descriptor.md links to SFF-910.
+
+**Draft SFF-909** (writer) When a tracker stage did not run on a frame, each of its points has `x`,
+`y` and `visibility` null on that frame, in each kind of run. A tracker stage did not run on a frame
+when its detection did not start for that frame. For the points of a board, this includes a frame on
+which the writer looked for a board and did not yet know which board is in view. A tracker stage that
+ran on a frame and did not detect a point writes `x` and `y` null and `visibility` 0 for that point
+(SFF-831).
+
+**Draft SFF-910** (writer) The `effective_settings` of the processing stage `observations` can hold
+the member `board_detection`: an object with the member `mode`. `mode` is `in_view` or `every_frame`.
+`in_view`: the writer did not check each frame for a board. It checked each frame while a board was in
+view, and some frames at other times. `every_frame`: the writer checked each frame. Settings with no
+`board_detection` mean `every_frame`. A writer can add other members to `board_detection`. This spec
+does not give them.
+
+**Draft SFF-911** (reader) A reader does not refuse a file, and gives no warning, because a point has
+`x`, `y` and `visibility` null (SFF-909), or because of `board_detection` or of a member of it that
+the reader does not know (SFF-910). A reader that does not use the difference handles a point of
+SFF-909 as a point that the tracker did not detect.
+
 ## Appendix A. Golden folders
 
 Gate 2 makes these folders. Each is committed with its SHA-256 sums and the script that made it,

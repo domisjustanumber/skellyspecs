@@ -1708,3 +1708,19 @@ Input: four copies of G1, changed at test time, with a correct CRC in each chang
 camera 0 with a `sample_ns` has bit 5; bit 6; both bits; bit 5 and bit 6 in turn.
 Pass: each file has the state and the warnings that it has in G1. The rule for a difference between two
 times is for the tests of each program that uses such a difference (external: skellycam, freemocap).
+
+### The frames on which a tracker stage did not run (section 16, continued)
+
+These tests wait for gate 1 ([ADR-SF95](decisions/entries/SF95-frames-with-no-detection-and-board-detection-mode.md)).
+
+**Draft SFT-782** Writer and reader: the frames with no detection, and the board detection mode
+Checks: SFF-909, SFF-910, SFF-911
+Input: five copies of the Parquet of G3, changed at test time. In each copy, the run is a posthoc run,
+and each point of one tracker stage has `x`, `y` and `visibility` null on 3 frames. The
+`effective_settings` of the stage `observations` hold: in copy 1, `board_detection` with `mode`
+`in_view` and one more member; in copy 2, `board_detection` with `mode` `every_frame`; in copy 3, no
+`board_detection`; in copy 4, `board_detection` with `mode` `sometimes`; in copy 5, `board_detection`
+that is a text.
+Pass: each row rule of parts/parquet-descriptor.md holds on each copy. The descriptor check gives no
+fault for copies 1, 2 and 3, and one fault each for copies 4 and 5. A reader, through its test
+adapter, gives for copies 1, 2 and 3 the state and the warnings that it gives for G3.

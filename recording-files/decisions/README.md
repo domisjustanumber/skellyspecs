@@ -29,6 +29,7 @@ These entries wait for a decision of the user. Section is the section or area of
 
 | # | Decision | Section | Status |
 |---|----------|---------|--------|
+| [SF95](entries/SF95-frames-with-no-detection-and-board-detection-mode.md) | A tracker stage that did not run on a frame writes its points as three nulls; `board_detection` gives the mode `in_view` or `every_frame` | none | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).
