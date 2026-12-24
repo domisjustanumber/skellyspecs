@@ -16,7 +16,8 @@ import pytest
 
 import checks
 import checks_capture
-import checks_folder
+import checks_media
+import checks_timing
 
 def _keys(node, found: set) -> set:
     if isinstance(node, dict):
@@ -49,7 +50,7 @@ def test_sft_725_clock_and_take_start(writer, reader, golden_or_skip, tmp_path, 
 
 
 def _check_clock(folder, clock: str) -> None:
-    sidecars = [checks_capture.read_sidecar(path) for path in checks.media_files(folder, ".csv")]
+    sidecars = [checks_timing.read_sidecar(path) for path in checks.media_files(folder, ".csv")]
     assert len(sidecars) == 3 and all(sidecar.header["clock"] == clock for sidecar in sidecars)
     starts = {(s.header["take_start_host_ns"], s.header["take_start_utc_ns"], s.header["utc_offset_min"]) for s in sidecars}
     assert len(starts) == 1, "each file has the same take start"
@@ -79,7 +80,7 @@ def test_sft_726_fit(writer, tmp_path):
     sidecars = checks.media_files(folder, ".csv")
     assert len(sidecars) == 3
     for path in sidecars:
-        checks_capture.check_fit(path)
+        checks_timing.check_fit(path)
 
 
 def test_sft_726_no_row(writer, tmp_path):
@@ -89,7 +90,7 @@ def test_sft_726_no_row(writer, tmp_path):
     sidecars = checks.media_files(folder, ".csv")
     assert len(sidecars) == 3
     for path in sidecars:
-        sidecar = checks_capture.check_sidecar_common(path)
+        sidecar = checks_timing.check_sidecar_common(path)
         assert sidecar.rows == [] and [line.split(" ")[1] for line in sidecar.footer] == ["end"]
 
 
@@ -100,16 +101,16 @@ def test_sft_726_counter_restart(writer, tmp_path):
     for position, number in enumerate(RESTART):
         take.write_frame(0, checks_capture.jpeg(position), take.take_start_host_ns + 33_333_333 * (position + 1), source_frame_number=number)
     take.close()
-    (sidecar,) = checks_capture.sidecars_by_position(folder)
-    checks_capture.check_fit(sidecar.path)
+    (sidecar,) = checks_timing.sidecars_by_position(folder)
+    checks_timing.check_fit(sidecar.path)
     assert 6 in [int(segment["pos_first"]) for segment in sidecar.lines("fit_segment")], "a segment starts at the lower number"
-    assert sidecar.integers("flags") == [0, 0, checks_capture.GAP, checks_capture.REPEAT, 0, 0, checks_capture.GAP, 0, 0]
+    assert sidecar.integers("flags") == [0, 0, checks_timing.GAP, checks_timing.REPEAT, 0, 0, checks_timing.GAP, 0, 0]
 
 
 def test_sft_726_check_on_golden(golden_or_skip):
     """SFT-726, the same check on the sidecars of G1. Checks: SFF-775, SFF-776, SFF-778."""
     for path in checks.media_files(golden_or_skip("G01"), ".csv"):
-        checks_capture.check_fit(path)
+        checks_timing.check_fit(path)
 
 
 @pytest.mark.parametrize("impl", checks.IMPLS)
@@ -139,12 +140,12 @@ def test_sft_728_player_time_and_frame_shown(reader, golden_or_skip, target):
     cameras = checks.cameras_of(checks.the_take(checks.read(reader, folder, records=True)))
     fitted_cameras = []
     for item in cameras:
-        sidecar = checks_capture.read_sidecar(checks.sidecar_path(folder, item["name"]))
+        sidecar = checks_timing.read_sidecar(checks.sidecar_path(folder, item["name"]))
         player = [record[4] for record in item["records"]]
         has_fit = sidecar.finished and bool(sidecar.lines("fit_segment"))
         fitted_cameras.append(has_fit)
         if has_fit:
-            assert player == checks_capture.video_fitted_ns(sidecar), "the player time is the fitted time"
+            assert player == checks_timing.video_fitted_ns(sidecar), "the player time is the fitted time"
             assert "missing_fit" not in item["warnings"]
         else:
             arrival = sidecar.integers("arrival_ns")[: len(player)]  # from the sidecar, not from the `records`
@@ -152,7 +153,7 @@ def test_sft_728_player_time_and_frame_shown(reader, golden_or_skip, target):
             assert "missing_fit" in item["warnings"]
         assert all(a <= b for a, b in zip(player, player[1:])), "the player time never decreases"
         equal = [k for k in range(len(player) - 1) if player[k] == player[k + 1]]
-        assert reader.camera_details(folder, item["name"])["strict_ns"] == checks_folder.strict_ns(player), "the times for freemocap strictly increase (SFF-782)"
+        assert reader.camera_details(folder, item["name"])["strict_ns"] == checks_timing.strict_ns(player), "the times for freemocap strictly increase (SFF-782)"
         if name == "G12" and item is cameras[3]:
             assert equal, "camera 3 of G12 has two rows with equal fitted times, and `records` hold the two equal times"
         # At each test time t, the frame shown is the last frame with a player time at or before t.
@@ -174,13 +175,13 @@ def test_sft_728_missing_rows(reader, golden_or_skip, case):
     """
     folder = golden_or_skip("G18", case)
     for item in checks.cameras_of(checks.the_take(checks.read(reader, folder, records=True))):
-        sidecar = checks_capture.read_sidecar(checks.sidecar_path(folder, item["name"]))
+        sidecar = checks_timing.read_sidecar(checks.sidecar_path(folder, item["name"]))
         player = [record[4] for record in item["records"]]
         arrival = sidecar.integers("arrival_ns")
         assert [p is None for p in player] == [a is None for a in arrival], "a row with no `arrival_ns` has no player time"
         timed = [p for p in player if p is not None]
-        assert reader.camera_details(folder, item["name"])["strict_ns"] == checks_folder.strict_ns(timed), "the strict times skip the rows with no time"
-        real = [(p, k) for k, p in enumerate(player) if p is not None and not sidecar.integers("flags")[k] & checks_capture.MISSING]
+        assert reader.camera_details(folder, item["name"])["strict_ns"] == checks_timing.strict_ns(timed), "the strict times skip the rows with no time"
+        real = [(p, k) for k, p in enumerate(player) if p is not None and not sidecar.integers("flags")[k] & checks_timing.MISSING]
         if not timed:  # a camera with no player time shows no frame (SFF-783)
             assert reader.position_at(folder, item["name"], 0) is None
             continue
@@ -192,10 +193,10 @@ def test_sft_728_missing_rows(reader, golden_or_skip, case):
             assert reader.position_at(folder, item["name"], t) == (real[shown][1] if shown >= 0 else None), f"t = {t}"
 
 
-def _audio_fit(folder, name: str) -> tuple[checks_capture.Sidecar, list[dict]]:
+def _audio_fit(folder, name: str) -> tuple[checks_timing.Sidecar, list[dict]]:
     """The sidecar of the audio file and the fit that a reader uses: the fit lines, else the fit of SFF-784."""
-    sidecar = checks_capture.read_sidecar(checks.sidecar_path(folder, name))
-    return sidecar, (checks_capture.audio_fit_of_lines(sidecar) if sidecar.finished else checks_capture.audio_fit_of_reader(sidecar))
+    sidecar = checks_timing.read_sidecar(checks.sidecar_path(folder, name))
+    return sidecar, (checks_timing.audio_fit_of_lines(sidecar) if sidecar.finished else checks_timing.audio_fit_of_reader(sidecar))
 
 
 # SFT-726: a gap at position 2, a repeat at position 3 and a restart at position 6.
@@ -245,11 +246,11 @@ def test_sft_729_audio_mapping_and_length(reader, js_reader, golden_or_skip, var
         item = checks.audio_of(checks.the_take(json.loads(checks.read_bytes(impl, reader, js_reader, folder))))
         assert len(item["records"]) == len(sidecar.rows)
         for block, first_sample, _, _, fitted_ns in item["records"]:
-            assert fitted_ns == checks_capture.audio_fitted_ns(segments, block, first_sample)
+            assert fitted_ns == checks_timing.audio_fitted_ns(segments, block, first_sample)
     elif vector == "one_row":
         folder = variant(*target.split("/"))
         path = checks.sidecar_path(folder, name)
-        sidecar = checks_capture.read_sidecar(path)
+        sidecar = checks_timing.read_sidecar(path)
         first_row_end = sidecar.data.index(sidecar.row_lines[0].encode()) + len(sidecar.row_lines[0]) + 1
         path.write_bytes(sidecar.data[:first_row_end])
         item = checks.audio_of(checks.the_take(checks.read(reader, folder, records=True)))
@@ -259,22 +260,22 @@ def test_sft_729_audio_mapping_and_length(reader, js_reader, golden_or_skip, var
     elif vector == "equal_first_samples":  # two rows, and the first has no sample
         folder = variant(*target.split("/"))
         path = checks.sidecar_path(folder, name)
-        checks_capture.set_row(path, 0, "n_samples", 0)
-        checks_capture.set_row(path, 1, "first_sample", 0)
-        sidecar = checks_capture.read_sidecar(path)
+        checks_timing.set_row(path, 0, "n_samples", 0)
+        checks_timing.set_row(path, 1, "first_sample", 0)
+        sidecar = checks_timing.read_sidecar(path)
         path.write_bytes(sidecar.data[: sidecar.data.index(sidecar.row_lines[2].encode())])
-        assert checks_capture.audio_fit_of_reader(checks_capture.read_sidecar(path)) == []
+        assert checks_timing.audio_fit_of_reader(checks_timing.read_sidecar(path)) == []
         assert list(reader.audio_details(folder, name)["fit_segments"]) == [], "the reader computes no fit"
     elif vector == "silence_row":
         changed = variant(*target.split("/"))
         path = checks.sidecar_path(changed, name)
-        rows = len(checks_capture.read_sidecar(path).rows)
+        rows = len(checks_timing.read_sidecar(path).rows)
         assert rows >= 3
-        checks_capture.set_row(path, rows // 2, "flags", checks_capture.SILENCE)
+        checks_timing.set_row(path, rows // 2, "flags", checks_timing.SILENCE)
         assert checks.audio_of(checks.the_take(checks.read(reader, changed)))["rows"] == rows == checks.audio_of(checks.the_take(checks.read(reader, folder)))["rows"]
         assert reader.audio_details(changed, name)["fit_segments"] == reader.audio_details(folder, name)["fit_segments"]
     else:
-        usable = checks_capture.audio_usable_samples(folder / name)
+        usable = checks_media.audio_usable_samples(folder / name)
         assert reader.audio_details(folder, name)["usable_samples"] == usable
         assert reader.sample_time_ns(folder, name, usable - 1) is not None
         assert reader.sample_time_ns(folder, name, usable) is None, "no audio is scheduled after the usable length"

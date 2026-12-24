@@ -12,7 +12,11 @@ import pytest
 
 import checks
 import checks_capture
-import checks_folder
+import checks_info
+import checks_journal
+import checks_media
+import checks_parquet
+import checks_timing
 
 def test_sft_700_text_integers_json_ids_crcs(writer, tmp_path):
     """SFT-700 Writer: text files, integers, JSON, IDs and CRCs.
@@ -22,9 +26,9 @@ def test_sft_700_text_integers_json_ids_crcs(writer, tmp_path):
     """
     folder = tmp_path / "take"
     sent = checks_capture.record_take(writer, folder, audio=checks_capture.microphone())
-    checks_capture.check_text_conventions(folder)
+    checks_info.check_text_conventions(folder)
     # Each row time is relative to the take start.
-    for index, sidecar in enumerate(checks_capture.sidecars_by_position(folder)):
+    for index, sidecar in enumerate(checks_timing.sidecars_by_position(folder)):
         assert sidecar.integers("arrival_ns") == sent["arrival_ns"][index]
         assert sidecar.integers("sample_ns") == [arrival - 4_000_000 for arrival in sent["arrival_ns"][index]]
 
@@ -32,7 +36,7 @@ def test_sft_700_text_integers_json_ids_crcs(writer, tmp_path):
 @pytest.mark.parametrize("name", ["G01", "G03"])
 def test_sft_700_check_on_golden(golden_or_skip, name):
     """SFT-700, the same check on the files of a golden folder. Checks: SFF-700 to SFF-705."""
-    checks_capture.check_text_conventions(golden_or_skip(name))
+    checks_info.check_text_conventions(golden_or_skip(name))
 
 
 @pytest.mark.parametrize(
@@ -61,20 +65,20 @@ def test_sft_702_64_bit_integers_in_javascript(reader, js_reader, variant, vecto
     folder = variant("G01")
     if vector == "take_start_near_2_62":
         for path in checks.media_files(folder, ".csv"):
-            checks_capture.set_header(path, "take_start_host_ns", 2**62 - 1_000_003)
+            checks_timing.set_header(path, "take_start_host_ns", 2**62 - 1_000_003)
         python = checks.read_bytes("player", reader, None, folder)
         assert js_reader(folder, records=True) == python, "the JS reader gives the same times as the Python reader"
         return
     if vector == "take_starts_differ_by_1_near_2_62":
         # 2^62 - 1 and 2^62 - 2 are the same float64, so a reader that parses the header with a float sees no disagreement.
         for index, path in enumerate(checks.media_files(folder, ".csv")):
-            checks_capture.set_header(path, "take_start_host_ns", 2**62 - 1 - (index > 0))
+            checks_timing.set_header(path, "take_start_host_ns", 2**62 - 1 - (index > 0))
         python = checks.read_bytes("player", reader, None, folder)
         assert "take_fact_mismatch" in checks.the_take(json.loads(python))["warnings"], "the two take starts differ by 1 ns (SFF-706, SFF-871)"
         assert js_reader(folder, records=True) == python, "the JS reader gives the same result as the Python reader"
         return
     changed = checks.load_json(folder / checks.MANIFEST)["cameras"][0]
-    checks_capture.set_row(folder / changed["timing"], 10, "arrival_ns", 2**53)
+    checks_timing.set_row(folder / changed["timing"], 10, "arrival_ns", 2**53)
     if vector == "row_time_2_53_python":
         result = checks.read(reader, folder, scope="player")
     else:
@@ -112,7 +116,7 @@ def test_sft_703_version_fields_and_rules(reader, writer, js_reader, golden_or_s
         folder = golden_or_skip("G01")
         for item in checks.the_take(checks.read(reader, folder))["files"]:
             details = (reader.camera_details if item["kind"] == "camera" else reader.audio_details)(folder, item["name"])
-            header = checks_capture.read_sidecar(checks.sidecar_path(folder, item["name"])).header
+            header = checks_timing.read_sidecar(checks.sidecar_path(folder, item["name"])).header
             found = (details["format_version"], details["writer"])
             assert found == (header["format_version"], header["writer"])
     elif vector == "unknown_major_sidecar":
@@ -173,9 +177,9 @@ def test_sft_703_check_on_golden(golden_or_skip, target):
 
 def test_sft_703_descriptor_and_journal_header_on_golden(golden_or_skip):
     """SFT-703, the Parquet descriptor of G3 and the journal header of G13 have the version and the writer (SFF-707, SFF-710)."""
-    descriptor = checks_folder.descriptor(checks.one(golden_or_skip("G03"), "*_data.parquet"))
+    descriptor = checks_parquet.descriptor(checks.one(golden_or_skip("G03"), "*_data.parquet"))
     golden_or_skip("G13")
-    header = checks_folder.journal_header(checks_folder.scan_journal(checks.one(golden_or_skip("G13"), "*_realtime_journal.bin").read_bytes()))
+    header = checks_journal.journal_header(checks_journal.scan_journal(checks.one(golden_or_skip("G13"), "*_realtime_journal.bin").read_bytes()))
     for name, value in (("the Parquet descriptor", descriptor), ("the journal header", header)):
         assert value.get("format_version") == checks.FORMAT_VERSION and value.get("writer"), name
         assert "format_prerelease" not in value and "schema_version" not in value, name  # ADR-P3HY
@@ -199,7 +203,7 @@ def test_sft_704_writer_string_and_container_version(reader, variant, vector):
     else:
         for path in checks.media_files(second, ".mkv"):
             data = bytearray(path.read_bytes())
-            at = checks_capture.parse_mkv(bytes(data)).doc_type_version_at
+            at = checks_media.parse_mkv(bytes(data)).doc_type_version_at
             assert data[at] == 4, "the golden camera file has DocTypeVersion 4"
             data[at] = 2
             path.write_bytes(data)

@@ -6,7 +6,8 @@ import shutil
 from pathlib import Path
 
 import checks
-import checks_capture
+import checks_media
+import checks_timing
 import pytest
 
 # SFF-850: Tables K.1 and K.2 of ITU-T T.81 at the IJG quality 90, in zigzag order as in a DQT segment.
@@ -63,11 +64,11 @@ def test_sft_742_golden_part(writer, golden, tmp_path, golden_case, run_id):
 
 
 def check_annotated(folder: Path, camera: dict, video: Path) -> None:
-    source, output = checks_capture.read_sidecar(folder / camera["timing"]), checks_capture.check_sidecar_common(video.with_suffix(".csv"))
+    source, output = checks_timing.read_sidecar(folder / camera["timing"]), checks_timing.check_sidecar_common(video.with_suffix(".csv"))
     assert output.header == source.header | {"format_version": checks.FORMAT_VERSION, "writer": output.header["writer"]}
     assert output.header["writer"].startswith("freemocap ") and output.footer == source.footer
     data, camera_data = video.read_bytes(), (folder / camera["video"]).read_bytes()
-    mkv, camera_mkv = checks_capture.parse_mkv(data), checks_capture.parse_mkv(camera_data)
+    mkv, camera_mkv = checks_media.parse_mkv(data), checks_media.parse_mkv(camera_data)
     assert len(mkv.tracks) == 1 and mkv.tracks[0]["codec"] == "V_MJPEG" and mkv.timestamp_scale == 1_000_000
     assert [block.timestamp for block in mkv.blocks] == [block.timestamp for block in camera_mkv.blocks]
     assert all(block.flags & 0x80 and not block.flags & 0x06 for block in mkv.blocks), "keyframes with no lacing (SFF-733)"
@@ -79,16 +80,16 @@ def check_annotated(folder: Path, camera: dict, video: Path) -> None:
     assert [(int(row["byte_offset"]), int(row["byte_size"])) for row in stored] == [(b.offset, b.size) for b in mkv.blocks]
     for index, (row, block, old) in enumerate(zip(stored, mkv.blocks, camera_mkv.blocks, strict=True)):
         payload = data[block.offset : block.offset + block.size]
-        if int(row["flags"]) & checks_capture.MISSING or index == len(stored) - 1:
+        if int(row["flags"]) & checks_timing.MISSING or index == len(stored) - 1:
             assert payload == camera_data[old.offset : old.offset + old.size], "the bytes of the camera file, unchanged"
         else:
-            assert quantization_tables(payload) == QUALITY_90 and checks_capture.exif_orientation(payload) is None
+            assert quantization_tables(payload) == QUALITY_90 and checks_media.exif_orientation(payload) is None
 
 
 def quantization_tables(jpeg: bytes) -> list[bytes]:
     """The 8-bit quantization tables of a JPEG, in order of their ID."""
     found = {}
-    for marker, start, end in checks_capture.jpeg_segments(jpeg):
+    for marker, start, end in checks_media.jpeg_segments(jpeg):
         at = start + 4
         while marker == 0xDB and at < end:
             assert jpeg[at] < 4, "an 8-bit table"

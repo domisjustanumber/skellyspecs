@@ -10,6 +10,8 @@ import pytest
 
 import checks
 import checks_capture
+import checks_media
+import checks_timing
 
 @pytest.mark.parametrize("channels", [1, 2], ids=["mono_as_g1", "stereo_as_g2"])
 def test_sft_715_common_csv_rules(writer, tmp_path, channels):
@@ -19,14 +21,14 @@ def test_sft_715_common_csv_rules(writer, tmp_path, channels):
     sidecars = checks.media_files(folder, ".csv")
     assert len(sidecars) == 3
     for path in sidecars:
-        checks_capture.check_sidecar_common(path)
+        checks_timing.check_sidecar_common(path)
 
 
 @pytest.mark.parametrize("name", ["G01", "G02"])
 def test_sft_715_check_on_golden(golden_or_skip, name):
     """SFT-715, the same check on the sidecars of G1 and G2. Checks: SFF-741 to SFF-745."""
     for path in checks.media_files(golden_or_skip(name), ".csv"):
-        checks_capture.check_sidecar_common(path)
+        checks_timing.check_sidecar_common(path)
 
 
 @pytest.mark.parametrize(
@@ -45,18 +47,18 @@ def test_sft_716_strict_reading(reader, golden_or_skip, variant, vector, case):
         path = video.with_suffix(".csv")
         data = path.read_bytes()
         path.write_bytes(data[: data.rindex(b"# end") + 8])  # in the middle of the `# end` line
-        sidecar = checks_capture.read_sidecar(path)
+        sidecar = checks_timing.read_sidecar(path)
         assert sidecar.torn == 8 and any(line.startswith("# fit ") for line in sidecar.footer)
         item = checks.cameras_of(checks.the_take(checks.read(reader, folder)))[0]
         assert item["state"] == "unfinished"
         assert item["rows"] == len(sidecar.rows) > 0, "no data row after the first footer line, and no footer line counts"
-        assert item["torn_bytes"] == checks_capture.torn_bytes_of_pair(video), "the bytes of the torn footer line are in `torn_bytes`"
+        assert item["torn_bytes"] == checks_media.torn_bytes_of_pair(video), "the bytes of the torn footer line are in `torn_bytes`"
         assert item["fit"] is False
         return
     folder = golden_or_skip("G05", case)
     index = {"no_end_line": 0, "torn_row": 1, "wrong_crc": 2}[vector]
     item = checks.cameras_of(checks.the_take(checks.read(reader, folder)))[index]
-    sidecar = checks_capture.read_sidecar(checks.sidecar_path(folder, item["name"]))
+    sidecar = checks_timing.read_sidecar(checks.sidecar_path(folder, item["name"]))
     assert not sidecar.finished
     if vector == "torn_row":
         assert sidecar.torn == 37, "the golden sidecar has a torn row of 37 bytes"
@@ -67,7 +69,7 @@ def test_sft_716_strict_reading(reader, golden_or_skip, variant, vector, case):
         assert item["rows"] == len(sidecar.rows), "the read stops at the row with the wrong CRC"
     else:
         assert item["state"] == "unfinished", "a sidecar with no `# end` line is `unfinished`"
-    assert item["torn_bytes"] == checks_capture.torn_bytes_of_pair(folder / item["name"])
+    assert item["torn_bytes"] == checks_media.torn_bytes_of_pair(folder / item["name"])
 
 
 VECTORS_717 = ["take", "confirmed_key", "converter", "encoder_failure", "equal_source_frame_number", "empty_source_frame_number", "reader_gap_warning"]
@@ -82,15 +84,15 @@ def test_sft_717_video_sidecar(writer, reader, golden_or_skip, tmp_path, vector)
     folder = tmp_path / "take"
     if vector == "reader_gap_warning":
         folder = golden_or_skip("G01")
-        gap_camera = checks_capture.sidecars_by_position(folder)[1]
-        assert any(flag & checks_capture.GAP for flag in gap_camera.integers("flags")), "the gap of G1 has the flag `gap`"
+        gap_camera = checks_timing.sidecars_by_position(folder)[1]
+        assert any(flag & checks_timing.GAP for flag in gap_camera.integers("flags")), "the gap of G1 has the flag `gap`"
         item = checks.cameras_of(checks.the_take(checks.read(reader, folder)))[1]
         assert "gap" in item["warnings"], "a reader gives that camera file the file warning `gap`"
     elif vector == "take":
         checks_capture.record_take(writer, folder, audio=checks_capture.microphone())
         videos = checks_capture.check_video_sidecars(folder)
         flags = videos[1].integers("flags")
-        assert flags[5] & checks_capture.GAP and flags[0] == 0, "the forced gap of camera 1 has the flag `gap`"
+        assert flags[5] & checks_timing.GAP and flags[0] == 0, "the forced gap of camera 1 has the flag `gap`"
     elif vector == "confirmed_key":
         remembered = "0123456789abcdef"
         cameras = [checks_capture.camera(0), checks_capture.camera(1, camera_key=remembered, key_origin="confirmed_by_user")]
@@ -120,13 +122,13 @@ def test_sft_717_video_sidecar(writer, reader, golden_or_skip, tmp_path, vector)
         (video,) = checks_capture.check_video_sidecars(folder)
         flags = video.integers("flags")
         if raw:
-            assert len(flags) == 4 and flags[2] & checks_capture.ENCODE_SKIP, "the row after the encoder failure has `encode_skip`"
+            assert len(flags) == 4 and flags[2] & checks_timing.ENCODE_SKIP, "the row after the encoder failure has `encode_skip`"
             assert int(video.lines("end")[0]["encode_skips"]) == 1
         elif empty:
             # Row 1 has no number, and row 2 follows it: `gap` is 0 in both, also with the jump from 1000 to 1005.
             assert video.rows[1]["source_frame_number"] == "" and flags[1:3] == [0, 0], "`gap` is 0 next to an empty number"
         else:
-            assert flags[2] & checks_capture.REPEAT and not flags[2] & checks_capture.GAP, "the flag `repeat` and not the flag `gap`"
+            assert flags[2] & checks_timing.REPEAT and not flags[2] & checks_timing.GAP, "the flag `repeat` and not the flag `gap`"
 
 
 @pytest.mark.parametrize("case", ["take", "confirmed_key"])
@@ -136,15 +138,15 @@ def test_sft_717_check_on_golden(golden_or_skip, case):
     videos = checks_capture.check_video_sidecars(folder)
     config = checks.load_json(checks.capture_info(folder))["camera_configs"][videos[1].header["camera_key"]]
     assert config["key_origin"] == ("computed" if case == "take" else "confirmed_by_user")
-    assert sum(1 for flag in videos[1].integers("flags") if flag & checks_capture.GAP) == 1
+    assert sum(1 for flag in videos[1].integers("flags") if flag & checks_timing.GAP) == 1
 
 
 @pytest.mark.provisional("the slot assembly of the skellycam plan and desk tests DT4 and DT7 (SFF-756)")
 def test_sft_717_filled_bit_provisional(writer, tmp_path):
     """SFT-717, the provisional check: the writer writes 0 to the bit `filled`. Checks: SFF-756."""
     checks_capture.record_take(writer, tmp_path / "take")
-    for sidecar in checks_capture.sidecars_by_position(tmp_path / "take"):
-        assert not any(flag & checks_capture.FILLED for flag in sidecar.integers("flags"))
+    for sidecar in checks_timing.sidecars_by_position(tmp_path / "take"):
+        assert not any(flag & checks_timing.FILLED for flag in sidecar.integers("flags"))
         assert sidecar.lines("end")[0]["filled"] == "0"
 
 
@@ -167,7 +169,7 @@ def test_sft_718_rate_rotation_and_label(reader, golden_or_skip, truth, case, re
     for camera in facts["cameras"]:
         rotation = reader.camera_details(folder, camera["name"])["display_rotation"]
         assert rotation == camera["display_rotation"]
-        stored = checks_capture.decode_jpeg(reader.read_frame(folder, camera["name"], 0))
+        stored = checks_media.decode_jpeg(reader.read_frame(folder, camera["name"], 0))
         # Image.rotate turns counter-clockwise, so the clockwise rotation is the negative angle.
         upright = stored.rotate(-rotation, expand=True, resample=image_module.Resampling.NEAREST)
         width, height = upright.size
@@ -192,16 +194,16 @@ def test_sft_719_rows_against_blocks(reader, variant, source):
     folder = variant(*source)
     video = checks.load_json(folder / checks.MANIFEST)["cameras"][0]["video"]
     path = checks.sidecar_path(folder, video)
-    sidecar = checks_capture.read_sidecar(path)
+    sidecar = checks_timing.read_sidecar(path)
     count, last = len(sidecar.rows), sidecar.rows[-1]
-    row = checks_capture.row_line(
+    row = checks_timing.row_line(
         [count, int(last["source_frame_number"]) + 1, int(last["arrival_ns"]) + 33_333_333, int(last["sample_ns"]) + 33_333_333,
          0, last["byte_offset"], last["byte_size"]]
     )  # fmt: skip
     footer = sidecar.data[sidecar.rows_end :].decode()
     footer = footer.replace(f"pos_last={count - 1}", f"pos_last={count}").replace(f"rows={count}", f"rows={count + 1}")
     path.write_bytes(sidecar.data[: sidecar.rows_end] + row.encode() + footer.encode())
-    assert len(checks_capture.check_sidecar_common(path).rows) == count + 1
+    assert len(checks_timing.check_sidecar_common(path).rows) == count + 1
     (item,) = [item for item in checks.the_take(checks.read(reader, folder))["files"] if item["name"] == video]
     assert (item["state"], item["reason"]) == ("invalid", "bad_metadata")
 
@@ -218,41 +220,41 @@ def test_sft_719_skipped_block_and_short_file(reader, variant, golden_or_skip, v
         folder = variant("G18")
         video = checks.load_json(folder / checks.MANIFEST)["cameras"][2]["video"]
         path = checks.sidecar_path(folder, video)
-        row7 = checks_capture.read_sidecar(path).rows[7]
+        row7 = checks_timing.read_sidecar(path).rows[7]
         if vector == "one_empty_byte_field":
-            checks_capture.set_row(path, 8, "byte_size", 100)
+            checks_timing.set_row(path, 8, "byte_size", 100)
         elif vector == "empty_without_missing":
-            checks_capture.set_row(path, 8, "flags", 0)
+            checks_timing.set_row(path, 8, "flags", 0)
         else:  # row 7 loses its byte fields, and row 8 points at block 7: the count stays equal
-            for column, value in (("flags", checks_capture.MISSING), ("byte_offset", ""), ("byte_size", "")):
-                checks_capture.set_row(path, 7, column, value)
+            for column, value in (("flags", checks_timing.MISSING), ("byte_offset", ""), ("byte_size", "")):
+                checks_timing.set_row(path, 7, column, value)
             for column in ("byte_offset", "byte_size"):
-                checks_capture.set_row(path, 8, column, row7[column])
+                checks_timing.set_row(path, 8, column, row7[column])
         (item,) = [item for item in checks.the_take(checks.read(reader, folder))["files"] if item["name"] == video]
         assert (item["state"], item["reason"]) == ("invalid", "bad_metadata")
         return
     if vector == "short_file":
         folder = golden_or_skip("G18")
         video = checks.load_json(folder / checks.MANIFEST)["cameras"][2]["video"]
-        rows = checks_capture.read_sidecar(checks.sidecar_path(folder, video)).rows
-        assert len(checks_capture.parse_mkv((folder / video).read_bytes()).blocks) == sum(1 for row in rows if row["byte_offset"]) < len(rows)
+        rows = checks_timing.read_sidecar(checks.sidecar_path(folder, video)).rows
+        assert len(checks_media.parse_mkv((folder / video).read_bytes()).blocks) == sum(1 for row in rows if row["byte_offset"]) < len(rows)
         (item,) = [item for item in checks.the_take(checks.read(reader, folder))["files"] if item["name"] == video]
         assert item["state"] == "repaired", "the rows with a `byte_offset` and the blocks are equal"
         return
     folder = variant("G01")
     video = checks.load_json(folder / checks.MANIFEST)["cameras"][0]["video"]
     path = checks.sidecar_path(folder, video)
-    sidecar = checks_capture.read_sidecar(path)
+    sidecar = checks_timing.read_sidecar(path)
     count = len(sidecar.rows)
     lines = []
     for k, row in enumerate(sidecar.rows[:5] + sidecar.rows[6:]):
-        flags = int(row["flags"]) | (checks_capture.GAP if k == 5 else 0)  # the source frame number jumps at row 5 (SFF-756)
-        lines.append(checks_capture.row_line([k, *(row[key] for key in checks_capture.VIDEO_COLUMNS[1:4]), flags, row["byte_offset"], row["byte_size"]]))
+        flags = int(row["flags"]) | (checks_timing.GAP if k == 5 else 0)  # the source frame number jumps at row 5 (SFF-756)
+        lines.append(checks_timing.row_line([k, *(row[key] for key in checks_timing.VIDEO_COLUMNS[1:4]), flags, row["byte_offset"], row["byte_size"]]))
     footer = sidecar.data[sidecar.rows_end :].decode()
     gaps = int(sidecar.lines("end")[0]["gaps"])
     footer = footer.replace(f"pos_last={count - 1}", f"pos_last={count - 2}").replace(f"rows={count} gaps={gaps}", f"rows={count - 1} gaps={gaps + 1}")
     path.write_bytes(sidecar.data[: sidecar.data.index(sidecar.row_lines[0].encode())] + "".join(lines).encode() + footer.encode())
-    assert len(checks_capture.check_sidecar_common(path).rows) == count - 1
+    assert len(checks_timing.check_sidecar_common(path).rows) == count - 1
     (item,) = [item for item in checks.the_take(checks.read(reader, folder))["files"] if item["name"] == video]
     assert (item["state"], item["reason"]) == ("invalid", "bad_metadata")
 
@@ -266,7 +268,7 @@ def test_sft_720_audio_file_and_sidecar(writer, tmp_path, channels):
     folder, events = tmp_path / "take", []
     checks_capture.record_take(writer, folder, audio=checks_capture.microphone(channels), trace=checks_capture.trace(events))
     (path,) = checks.media_files(folder, ".m4a")
-    mp4 = checks_capture.check_audio_pair(path)
+    mp4 = checks_media.check_audio_pair(path)
     assert mp4.channels == channels
     # The trace shows a flush after each packet that the muxer gives.
     audio_events = [event for event, name in events if name == f"{checks.MEDIA}/{path.name}" and event in ("write", "flush")]
@@ -280,7 +282,7 @@ def test_sft_720_check_on_golden(golden_or_skip, name):
     """SFT-720, the audio check on G1 and G2: the boxes, `dOps`, `mfra`, the rows and the counts. Checks: SFF-760 to SFF-770."""
     folder = golden_or_skip(name)
     (path,) = checks.media_files(folder, ".m4a")
-    assert checks_capture.check_audio_pair(path).channels == (1 if name == "G01" else 2)
+    assert checks_media.check_audio_pair(path).channels == (1 if name == "G01" else 2)
     assert checks.load_json(checks.capture_info(folder))["audio"]["device_name"].encode() not in path.with_suffix(".csv").read_bytes()
 
 
@@ -310,17 +312,17 @@ def test_sft_722_audio_gaps(writer, tmp_path, vector):
         )
     take.close()
     (path,) = checks.media_files(folder, ".m4a")
-    checks_capture.check_audio_pair(path)
-    sidecar = checks_capture.read_sidecar(path.with_suffix(".csv"))
+    checks_media.check_audio_pair(path)
+    sidecar = checks_timing.read_sidecar(path.with_suffix(".csv"))
     flags = sidecar.integers("flags")
     if vector == "input_overflow":
-        assert [k for k, flag in enumerate(flags) if flag & checks_capture.OVERFLOW] == [7], "the row of the input overflow has `overflow`"
+        assert [k for k, flag in enumerate(flags) if flag & checks_timing.OVERFLOW] == [7], "the row of the input overflow has `overflow`"
         return
-    (silent,) = [row for row, flag in zip(sidecar.rows, flags) if flag & checks_capture.SILENCE]
+    (silent,) = [row for row, flag in zip(sidecar.rows, flags) if flag & checks_timing.SILENCE]
     assert (int(silent["first_sample"]), int(silent["n_samples"])) == (48000, 4800), "the row of the drop has the flag `silence`"
-    (samples,) = checks_capture.decode_audio(path)
+    (samples,) = checks_media.decode_audio(path)
     assert max(abs(value) for value in samples[48000:52800]) < 0.02, "4,800 samples of silence at the drop"
-    onsets = checks_capture.click_onsets(samples)
+    onsets = checks_media.click_onsets(samples)
     assert len(onsets) == len(clicks) and all(abs(a - b) <= 2 for a, b in zip(onsets, clicks)), (
         "the click times of the decoded stream equal the device sample indexes"
     )
@@ -330,7 +332,7 @@ def test_sft_723_pre_skip_and_output_gain(reader, golden_or_skip, truth):
     """SFT-723 Reader: pre-skip and output gain. Checks: SFF-766."""
     folder = golden_or_skip("G01")
     name = truth("G01", "take")["audio"]["name"]
-    mp4 = checks_capture.parse_mp4((folder / name).read_bytes())
+    mp4 = checks_media.parse_mp4((folder / name).read_bytes())
     assert reader.audio_details(folder, name)["pre_skip"] == mp4.pre_skip, "`audio_details` gives the pre-skip of `dOps`"
     _check_decoded_clicks(folder, truth("G01", "take")["audio"])
 
@@ -338,11 +340,11 @@ def test_sft_723_pre_skip_and_output_gain(reader, golden_or_skip, truth):
 def _check_decoded_clicks(folder, facts: dict) -> None:
     """Decode with PyAV, which drops the pre-skip samples and applies no output gain. Compare the click offsets."""
     path = folder / facts["name"]
-    mp4 = checks_capture.parse_mp4(path.read_bytes())
-    (samples,) = checks_capture.decode_audio(path)
+    mp4 = checks_media.parse_mp4(path.read_bytes())
+    (samples,) = checks_media.decode_audio(path)
     # Decoded sample 0 is the first sample after the pre-skip: else each click is `pre_skip` samples late.
     assert mp4.output_gain == 0 and mp4.pre_skip > 2
-    onsets = checks_capture.click_onsets(samples)
+    onsets = checks_media.click_onsets(samples)
     assert len(onsets) == len(facts["click_samples"])
     assert all(abs(a - b) <= 2 for a, b in zip(onsets, facts["click_samples"])), "the click offsets equal the source"
 
@@ -357,7 +359,7 @@ def test_sft_724_audio_latency(reader, golden_or_skip, variant, truth):
     """SFT-724 (provisional) Reader: audio latency. Checks: SFF-771."""
     plain, changed = golden_or_skip("G01"), variant("G01")
     name = truth("G01", "take")["audio"]["name"]
-    checks_capture.set_header(checks.sidecar_path(changed, name), "audio_latency_ns", 5_000_000)
+    checks_timing.set_header(checks.sidecar_path(changed, name), "audio_latency_ns", 5_000_000)
     for sample in (0, 1, 4207, 100_000, 143_999):
         fitted = reader.sample_time_ns(plain, name, sample)
         assert reader.sample_time_ns(changed, name, sample, microphone=True) == fitted - 5_000_000

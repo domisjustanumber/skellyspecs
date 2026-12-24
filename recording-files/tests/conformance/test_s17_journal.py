@@ -8,7 +8,8 @@ from __future__ import annotations
 import json
 
 import checks
-import checks_folder
+import checks_journal
+import checks_result
 import pytest
 
 
@@ -20,27 +21,27 @@ def test_sft_756_journal_records():
 
 def test_sft_756_golden_part(golden_or_skip):
     """SFT-756, golden part: the good records of the journal of G13. Checks: SFF-839, SFF-840, SFF-841."""
-    assert checks_folder.journal_faults(golden_or_skip("G13")) == []
+    assert checks_journal.journal_faults(golden_or_skip("G13")) == []
 
 
 def _good_records(data: bytes, with_end: bool = False) -> list[bytes]:
     """The bytes of each good record of a journal, without the end record."""
-    good = checks_folder.scan_journal(data)["good"]
-    return [checks_folder.frame_record(kind, payload) for _, kind, payload in good if with_end or kind != checks_folder.END]
+    good = checks_journal.scan_journal(data)["good"]
+    return [checks_journal.frame_record(kind, payload) for _, kind, payload in good if with_end or kind != checks_journal.END]
 
 
 def _one_channel(data: bytes, **members) -> bytes:
     """The journal with a header that declares one channel, with changed members."""
-    offset, _, payload = checks_folder.scan_journal(data)["good"][0]
+    offset, _, payload = checks_journal.scan_journal(data)["good"][0]
     header = json.loads(payload)
     header["channels"] = [header["channels"][0] | members]
-    record = checks_folder.frame_record(checks_folder.HEADER, json.dumps(header, separators=(",", ":")).encode())
+    record = checks_journal.frame_record(checks_journal.HEADER, json.dumps(header, separators=(",", ":")).encode())
     return data[:offset] + record + data[offset + 13 + len(payload) :]
 
 
 def _cut_record() -> bytes:
     """The start of a record whose `length` goes past the end of the file: a cut record (SFF-843)."""
-    return checks_folder.MAGIC + (2**20).to_bytes(4, "little") + bytes([checks_folder.DATA]) + bytes(10)
+    return checks_journal.MAGIC + (2**20).to_bytes(4, "little") + bytes([checks_journal.DATA]) + bytes(10)
 
 
 # The name of each input, the journal bytes that it makes from the G13 journal, the state and the reason
@@ -71,15 +72,15 @@ def test_sft_757_damaged_journals(reader, variant, golden_or_skip, name):
     path = checks.one(folder, "*_realtime_journal.bin")
     data = make(path.read_bytes())
     path.write_bytes(data)
-    scan = checks_folder.scan_journal(data)
+    scan = checks_journal.scan_journal(data)
     item = checks.folder_file(checks.the_take(checks.read(reader, folder)), "_realtime_journal.bin")
     if state is not None:
         assert (item["state"], item["reason"]) == (state, reason)
     if counts is None:  # a journal that the reader refuses
-        assert {item[member] for member in checks_folder.JOURNAL_MEMBERS} == {None}
+        assert {item[member] for member in checks_result.JOURNAL_MEMBERS} == {None}
         return
-    assert checks_folder.journal_counts(scan) | counts == checks_folder.journal_counts(scan), "the scan of the test gives the counts of the Pass text"
-    assert {member: item[member] for member in checks_folder.JOURNAL_MEMBERS} == checks_folder.journal_counts(scan)
+    assert checks_journal.journal_counts(scan) | counts == checks_journal.journal_counts(scan), "the scan of the test gives the counts of the Pass text"
+    assert {member: item[member] for member in checks_result.JOURNAL_MEMBERS} == checks_journal.journal_counts(scan)
     if name == "g13":
         want = checks.folder_file(checks.the_take(checks.committed(golden_or_skip("G13"))), "_realtime_journal.bin")
         assert item == want, "the item has the three members of the committed result"
@@ -100,8 +101,8 @@ def test_sft_758_golden_part(golden_or_skip):
     the folded run of the Parquet.
     """
     folder = golden_or_skip("G13")
-    count, digest = checks_folder.journal_digest(folder)
-    assert count > 0 and (count, digest) == checks_folder.parquet_digest(folder)
+    count, digest = checks_journal.journal_digest(folder)
+    assert count > 0 and (count, digest) == checks_journal.parquet_digest(folder)
 
 
 @pytest.mark.provisional("the journal load test and the kill test DT11 (SFF-846)")

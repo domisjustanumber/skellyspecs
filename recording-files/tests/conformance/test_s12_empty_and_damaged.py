@@ -12,7 +12,8 @@ from pathlib import Path
 import pytest
 
 import checks
-import checks_capture
+import checks_media
+import checks_timing
 
 CAMERA, AUDIO = 0, 2  # the item in `files` of G1: cameras in order of `group_position`, then the audio
 ROWS = 3
@@ -37,7 +38,7 @@ def _set_recording(folder: Path) -> None:
 
 def _cut_sidecar(path: Path, rows: int) -> None:
     """Keep the first `rows` rows of a sidecar and no footer line."""
-    sidecar = checks_capture.read_sidecar(path)
+    sidecar = checks_timing.read_sidecar(path)
     path.write_bytes(sidecar.data[: sidecar.rows_end - sum(len(line) + 1 for line in sidecar.row_lines[rows:])])
 
 
@@ -45,9 +46,9 @@ def _header(media: Path) -> tuple[int, int]:
     """An offset in the middle of the header of a media file, and the end of the header (SFF-910)."""
     data = media.read_bytes()
     if media.suffix == ".mkv":
-        (tracks,) = [at for element_id, at, _, _ in checks_capture.ebml_elements(data) if element_id == checks_capture.TRACKS]
-        return tracks + 5, checks_capture.parse_mkv(data).header_end
-    (_, moov, end) = checks_capture.boxes(data, 0, len(data))[1]
+        (tracks,) = [at for element_id, at, _, _ in checks_media.ebml_elements(data) if element_id == checks_media.TRACKS]
+        return tracks + 5, checks_media.parse_mkv(data).header_end
+    (_, moov, end) = checks_media.boxes(data, 0, len(data))[1]
     return moov + 5, end
 
 
@@ -76,7 +77,7 @@ def test_sft_783_reader(reader, js_reader, variant, vector, impl):
     media, cut = _cut_take(folder, vector)
     item = _item(json.loads(checks.read_bytes(impl, reader, js_reader, folder)), media)
     assert (item["state"], item["reason"], item["rows"]) == ("unfinished", None, VECTORS[vector][1])
-    assert item["torn_bytes"] == media.stat().st_size - cut == checks_capture.torn_bytes_of_pair(media)
+    assert item["torn_bytes"] == media.stat().st_size - cut == checks_media.torn_bytes_of_pair(media)
     assert item["records"] == [] and item["fit"] is False and "missing_fit" in item["warnings"]
 
 
@@ -88,7 +89,7 @@ def test_sft_783_repair(writer, reader, variant, vector):
     before = {path.name: path.read_bytes() for path in (folder / checks.MEDIA).iterdir()}
     writer.repair_take(folder, writer=checks.REPAIR_WRITER)
     assert media.read_bytes() == before[media.name][:cut]
-    old, new = before[media.with_suffix(".csv").name], checks_capture.check_sidecar_common(media.with_suffix(".csv"))
+    old, new = before[media.with_suffix(".csv").name], checks_timing.check_sidecar_common(media.with_suffix(".csv"))
     assert new.rows == [] and old.startswith(new.data[: new.rows_end]), "no row has a block, so the repair keeps no row"
     assert [line.split(" ")[1] for line in new.footer] == ["repair", "end"], "no fit line for a sidecar with no row"
     (repair,) = new.lines("repair")
@@ -105,13 +106,13 @@ def test_sft_783_check_on_golden(golden_or_skip):
     """SFT-783, the camera file with no block in G18: its header ends at the end of the file. Checks: SFF-910."""
     folder = golden_or_skip("G18", "no_block")
     media = folder / checks.load_json(folder / checks.MANIFEST)["cameras"][1]["video"]
-    assert not checks_capture.parse_mkv(media.read_bytes()).blocks
-    assert checks_capture.media_complete_end(media) == media.stat().st_size
+    assert not checks_media.parse_mkv(media.read_bytes()).blocks
+    assert checks_media.media_complete_end(media) == media.stat().st_size
 
 
 def _flip_one_bit(path: Path) -> int:
     """Flip one bit in the middle row of a sidecar. Return the position of the row."""
-    sidecar = checks_capture.read_sidecar(path)
+    sidecar = checks_timing.read_sidecar(path)
     row = len(sidecar.rows) // 2
     data = bytearray(sidecar.data)
     data[data.index(b"\n" + sidecar.row_lines[row].encode() + b"\n") + 1] ^= 1
@@ -132,9 +133,9 @@ def test_sft_784_reader(reader, js_reader, variant, impl):
         assert item["fit"] is False and "missing_fit" in item["warnings"], "the reader does not use the fit lines"
         assert len(item["records"]) == row > 1
     assert all(record[4] == record[2] for record in files[CAMERA]["records"]), "the player time is the arrival time"
-    segments = checks_capture.audio_fit_of_reader(checks_capture.read_sidecar(checks.sidecar_path(folder, names[AUDIO])))
+    segments = checks_timing.audio_fit_of_reader(checks_timing.read_sidecar(checks.sidecar_path(folder, names[AUDIO])))
     assert [record[4] for record in files[AUDIO]["records"]] == [
-        checks_capture.audio_fitted_ns(segments, block, first) for block, first, *_ in files[AUDIO]["records"]
+        checks_timing.audio_fitted_ns(segments, block, first) for block, first, *_ in files[AUDIO]["records"]
     ], "the fit of SFF-784 from the rows before the wrong row"
 
 
@@ -149,5 +150,5 @@ def test_sft_784_repair(writer, variant):
     writer.repair_take(folder, writer=checks.REPAIR_WRITER)
     for path, data in before.items():
         assert path.stem == Path(names[1]).stem or path.read_bytes() == data, f"the repair does not change {path.name}"
-    repaired = checks_capture.read_sidecar(checks.sidecar_path(folder, names[1]))
+    repaired = checks_timing.read_sidecar(checks.sidecar_path(folder, names[1]))
     assert repaired.repaired and len(repaired.rows) == ROWS

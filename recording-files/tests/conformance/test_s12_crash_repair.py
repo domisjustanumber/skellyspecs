@@ -18,6 +18,9 @@ import pytest
 
 import checks
 import checks_capture
+import checks_info
+import checks_media
+import checks_timing
 
 HERE = Path(__file__).resolve().parent
 
@@ -219,20 +222,20 @@ def test_sft_732_unfinished_files(reader, golden_or_skip, target):
     take = checks.the_take(checks.read(reader, folder, records=True))
     assert take["files"]
     for item in take["files"]:
-        sidecar = checks_capture.read_sidecar(checks.sidecar_path(folder, item["name"]))
+        sidecar = checks_timing.read_sidecar(checks.sidecar_path(folder, item["name"]))
         if not target.startswith("G05"):
             assert sidecar.finished and item["torn_bytes"] == 0, "`torn_bytes` is 0 for a finished and for a repaired pair"
             continue
         assert item["state"] in ("unfinished", "damaged")
         assert item["rows"] == len(sidecar.rows), "the file reads to its last complete record"
-        assert item["torn_bytes"] == checks_capture.torn_bytes_of_pair(folder / item["name"])
+        assert item["torn_bytes"] == checks_media.torn_bytes_of_pair(folder / item["name"])
         if item["kind"] == "audio":  # SFF-792: only the blocks whose every sample is in a complete fragment
-            assert len(item["records"]) == checks_capture.audio_whole_blocks(folder / item["name"]) < item["rows"]
+            assert len(item["records"]) == checks_media.audio_whole_blocks(folder / item["name"]) < item["rows"]
     if target == "G05/audio_torn_fragment":
         audio = folder / checks.audio_of(take)["name"]
-        assert audio.stat().st_size > checks_capture.media_complete_end(audio), "the golden audio file has a torn fragment"
+        assert audio.stat().st_size > checks_media.media_complete_end(audio), "the golden audio file has a torn fragment"
         details = reader.audio_details(folder, checks.audio_of(take)["name"])
-        assert details["usable_samples"] == checks_capture.audio_usable_samples(audio), "the torn audio fragment is ignored"
+        assert details["usable_samples"] == checks_media.audio_usable_samples(audio), "the torn audio fragment is ignored"
 
 
 def _repair(writer, folder: Path, events: list | None = None) -> None:
@@ -283,13 +286,13 @@ def test_sft_733_repair(writer, reader, golden_or_skip, variant, vector):
         assert [item["state"] for item in take["files"]] == ["repaired"] * len(take["files"]), "the reader reports `repaired`"
         new = checks_capture.check_manifest(folder)  # the summary has the values of the repaired files
         assert new["state"] == "finished" and new["writer"] == checks.REPAIR_WRITER
-        for sidecar in checks_capture.sidecars_by_position(folder):
+        for sidecar in checks_timing.sidecars_by_position(folder):
             # `source` is the program that ran the repair (SFF-793): checks.REPAIR_WRITER is skellycam.
             gap = {"code": "camera_gap", "source": "skellycam", "camera_key": sidecar.header["camera_key"]}
             has = any(gap.items() <= item.items() for item in new["warnings"])
             assert has == (int(sidecar.lines("end")[0]["gaps"]) > 0), "`camera_gap` for a repaired video sidecar with gaps"
         assert all(item in new["warnings"] for item in old["warnings"])
-        same = [key for key in checks_capture.MANIFEST_MEMBERS if key not in ("state", "writer", "summary", "warnings")]
+        same = [key for key in checks_info.MANIFEST_MEMBERS if key not in ("state", "writer", "summary", "warnings")]
         assert {key: new[key] for key in same} == {key: old[key] for key in same}, "no other member changes"
         # The repair writes the manifest after the media files and the sidecars, while it holds the lock.
         # A media file or a sidecar may be changed by a rename: the Pass text does not forbid it.
@@ -310,7 +313,7 @@ def test_sft_733_repair(writer, reader, golden_or_skip, variant, vector):
         (folder / checks.MANIFEST).unlink()
         _repair(writer, folder)
         assert not (folder / checks.MANIFEST).exists(), "a copy of G5 with no manifest gets no manifest from the repair"
-        assert all(checks_capture.read_sidecar(path).repaired for path in checks.media_files(folder, ".csv"))
+        assert all(checks_timing.read_sidecar(path).repaired for path in checks.media_files(folder, ".csv"))
     elif vector == "interrupted_repair_reads":
         folder = golden_or_skip("G06", "interrupted_repair")
         take = checks.the_take(checks.read(reader, folder))
@@ -343,14 +346,14 @@ def test_sft_733_check_on_golden(golden_or_skip):
     assert checks_capture.check_manifest(repaired)["state"] == "finished"
     assert checks.load_json(interrupted / checks.MANIFEST)["state"] == "recording"
     for path in checks.media_files(interrupted, ".csv"):
-        assert not checks_capture.read_sidecar(path).finished, "each sidecar of the interrupted repair has no `# end` line last"
+        assert not checks_timing.read_sidecar(path).finished, "each sidecar of the interrupted repair has no `# end` line last"
     assert any(b"# repair " in path.read_bytes() for path in checks.media_files(interrupted, ".csv"))
     # A repair cuts every media file, then every sidecar, then writes the footer lines (ADR-E68K
     # item 3). The repair stopped in the footer lines, so each cut is done.
     for path in checks.media_files(interrupted, ".mkv") + checks.media_files(interrupted, ".m4a"):
         assert path.read_bytes() == (repaired / checks.MEDIA / path.name).read_bytes(), f"{path.name} is cut"
     for path in checks.media_files(interrupted, ".csv"):
-        cut, done = checks_capture.read_sidecar(path), checks_capture.read_sidecar(repaired / checks.MEDIA / path.name)
+        cut, done = checks_timing.read_sidecar(path), checks_timing.read_sidecar(repaired / checks.MEDIA / path.name)
         assert cut.data[: cut.rows_end] == done.data[: done.rows_end], f"{path.name} is cut"
 
 
@@ -366,10 +369,10 @@ def test_sft_733_camera_file_provisional(writer, golden_or_skip, variant, case):
     _repair(writer, folder)
     for path in checks.media_files(folder, ".mkv"):
         old, new = (original / checks.MEDIA / path.name).read_bytes(), path.read_bytes()
-        rows = len(checks_capture.read_sidecar(path.with_suffix(".csv")).rows)
-        blocks = checks_capture.parse_mkv(old).blocks
+        rows = len(checks_timing.read_sidecar(path.with_suffix(".csv")).rows)
+        blocks = checks_media.parse_mkv(old).blocks
         assert 0 < rows <= len(blocks) and new == old[: blocks[rows - 1].end], "the file is cut after the block of its last row"
-        assert len(checks_capture.parse_mkv(new).blocks) == rows
+        assert len(checks_media.parse_mkv(new).blocks) == rows
 
 
 def test_sft_733_missing_rows_with_no_block(writer, reader, variant, expected):
@@ -384,10 +387,10 @@ def test_sft_733_missing_rows_with_no_block(writer, reader, variant, expected):
     checks.write_json(folder / checks.MANIFEST, manifest)
     camera = manifest["cameras"][2]
     timing, video = folder / camera["timing"], folder / camera["video"]
-    sidecar, media = checks_capture.read_sidecar(timing), video.read_bytes()
+    sidecar, media = checks_timing.read_sidecar(timing), video.read_bytes()
     timing.write_bytes(sidecar.data[: sidecar.rows_end])
     _repair(writer, folder)
-    repaired = checks_capture.read_sidecar(timing)
+    repaired = checks_timing.read_sidecar(timing)
     assert repaired.repaired and repaired.row_lines == sidecar.row_lines, "the repair keeps each row"
     assert video.read_bytes() == media, "the repair changes no byte of the camera file"
     item = checks.cameras_of(checks.the_take(checks.read(reader, folder, records=True)))[2]
@@ -469,7 +472,7 @@ def test_sft_782_writer_and_repair(writer, tmp_path):
     assert (folder / checks.MANIFEST).read_bytes() == before, "the refused repair changes nothing"
     take.write_frame(0, checks_capture.jpeg(1), take.take_start_host_ns + 66_666_666, source_frame_number=1)
     take.close()
-    (sidecar,) = checks_capture.sidecars_by_position(folder)
+    (sidecar,) = checks_timing.sidecars_by_position(folder)
     assert sidecar.finished and not sidecar.repaired and len(sidecar.rows) == 2
     _hold_lock(lock)()
 

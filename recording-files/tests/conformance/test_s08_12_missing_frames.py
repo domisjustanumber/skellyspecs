@@ -13,6 +13,8 @@ import pytest
 
 import checks
 import checks_capture
+import checks_media
+import checks_timing
 
 FRAMES, ERROR_POSITION, LAST_FRAME = 8, 2, 4
 MISSING_ROWS = {ERROR_POSITION, *range(LAST_FRAME + 1, FRAMES)}  # of camera 1
@@ -43,24 +45,24 @@ def test_sft_771_missing_rows_and_placeholder(writer, tmp_path):
     take.close()
 
     videos = checks_capture.check_video_sidecars(folder)
-    layout = checks_capture.jpeg_frame(checks_capture.jpeg(0))[1:]
+    layout = checks_media.jpeg_frame(checks_capture.jpeg(0))[1:]
     for index, sidecar in enumerate(videos):
         data = sidecar.path.with_suffix(".mkv").read_bytes()
-        blocks = checks_capture.parse_mkv(data).blocks
+        blocks = checks_media.parse_mkv(data).blocks
         assert len(sidecar.rows) == len(blocks) == FRAMES
         missing = MISSING_ROWS if index == 1 else set()
         for position, (row, block) in enumerate(zip(sidecar.rows, blocks)):
             payload = data[block.offset : block.offset + block.size]
             assert (int(row["byte_offset"]), int(row["byte_size"])) == (block.offset, block.size)
-            assert bool(int(row["flags"]) & checks_capture.MISSING) == (position in missing), f"camera {index}, row {position}"
+            assert bool(int(row["flags"]) & checks_timing.MISSING) == (position in missing), f"camera {index}, row {position}"
             fields = [row[key] for key in ("source_frame_number", "arrival_ns", "sample_ns")]
             if position not in missing or position == ERROR_POSITION:
                 assert fields == [str(value) for value in sent[index][position][1:]], "the times of the frame stay"
             else:
                 assert fields == ["", "", ""], "the camera gave no frame: no source frame number and no times"
             if position in missing:
-                assert checks_capture.jpeg_frame(payload) == (0xC0, *layout), "a baseline JPEG with the size and the factors of the frames"
-                assert max(high for _, high in checks_capture.decode_jpeg(payload).getextrema()) <= 16, "the placeholder is black"
+                assert checks_media.jpeg_frame(payload) == (0xC0, *layout), "a baseline JPEG with the size and the factors of the frames"
+                assert max(high for _, high in checks_media.decode_jpeg(payload).getextrema()) <= 16, "the placeholder is black"
             else:
                 assert payload == sent[index][position][0], "the other blocks hold the bytes that the test sent"
         assert sidecar.lines("end")[0]["missing"] == str(len(missing))
@@ -74,7 +76,7 @@ def test_sft_771_missing_rows_and_placeholder(writer, tmp_path):
 def _g18_camera(folder, index: int):
     manifest = checks.load_json(folder / checks.MANIFEST)
     camera = manifest["cameras"][index]
-    return manifest, camera, checks_capture.read_sidecar(folder / camera["timing"]), (folder / camera["video"]).read_bytes()
+    return manifest, camera, checks_timing.read_sidecar(folder / camera["timing"]), (folder / camera["video"]).read_bytes()
 
 
 @pytest.mark.parametrize(("case", "index"), [("take", 2), ("no_block", 1)])
@@ -85,7 +87,7 @@ def test_sft_772_golden_part(golden_or_skip, case, index):
     """
     folder = golden_or_skip("G18", case)
     manifest, camera, sidecar, data = _g18_camera(folder, index)
-    blocks = checks_capture.parse_mkv(data).blocks
+    blocks = checks_media.parse_mkv(data).blocks
     with_bytes = [row for row in sidecar.rows if row["byte_offset"]]
     assert len(blocks) == len(with_bytes) < len(sidecar.rows), "as many blocks as rows with byte fields"
     if blocks:
@@ -94,14 +96,14 @@ def test_sft_772_golden_part(golden_or_skip, case, index):
         assert data.startswith(bytes.fromhex("1a45dfa3")) and bytes.fromhex("1f43b675") not in data, "no Cluster (SFF-754)"
     assert sidecar.rows[: len(with_bytes)] == with_bytes
     for row in sidecar.rows[len(with_bytes) :]:
-        assert int(row["flags"]) & checks_capture.MISSING and not any(row[key] for key in ("byte_offset", "byte_size", "arrival_ns", "sample_ns"))
-    others = [checks_capture.read_sidecar(folder / other["timing"]) for k, other in enumerate(manifest["cameras"]) if k != index]
+        assert int(row["flags"]) & checks_timing.MISSING and not any(row[key] for key in ("byte_offset", "byte_size", "arrival_ns", "sample_ns"))
+    others = [checks_timing.read_sidecar(folder / other["timing"]) for k, other in enumerate(manifest["cameras"]) if k != index]
     assert {len(other.rows) for other in others} == {len(sidecar.rows)}, "as many rows as the other sidecars"
     assert sidecar.footer[-2].startswith("# repair ") and sidecar.footer[-1].startswith("# end "), "the last two lines"
     assert not sidecar.lines("fit_segment") and sidecar.repaired
     warnings = {w["code"]: w["detail"] for w in manifest["warnings"] if w["camera_key"] == camera["camera_key"]}
     assert set(warnings) == {"camera_dead", "camera_file_short"}
-    last = max((k for k, row in enumerate(sidecar.rows) if not int(row["flags"]) & checks_capture.MISSING), default=None)
+    last = max((k for k, row in enumerate(sidecar.rows) if not int(row["flags"]) & checks_timing.MISSING), default=None)
     assert DEAD.fullmatch(warnings["camera_dead"]).group(1) == ("none" if last is None else str(last))
     assert SHORT.fullmatch(warnings["camera_file_short"]).groups() == (str(len(blocks)), str(len(sidecar.rows)))
 

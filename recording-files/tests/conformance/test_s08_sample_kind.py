@@ -14,9 +14,10 @@ import pytest
 
 import checks
 import checks_capture
+import checks_timing
 
 FRAMES, LAST_FRAME = 8, 6
-KIND = checks_capture.CAMERA_TIME | checks_capture.DRIVER_TIME
+KIND = checks_timing.CAMERA_TIME | checks_timing.DRIVER_TIME
 CAMERA_0 = [  # (the sample time minus the take start or None, the kind) of rows 0 to 6 of camera 0
     (29_000_000, "camera"), (62_000_000, "driver"), (95_000_000, None), (None, None), (162_000_000, "camera"), (-1_000, "camera"), (0, "driver"),
 ]  # fmt: skip
@@ -78,7 +79,7 @@ def test_sft_780_repair(writer, tmp_path):
     for video in videos:  # the state that a kill in `close` leaves: each row, and no footer
         video.path.write_bytes(video.data[: video.rows_end])
     writer.repair_take(folder, writer=checks.REPAIR_WRITER)
-    for index, repaired in enumerate(checks_capture.sidecars_by_position(folder)):
+    for index, repaired in enumerate(checks_timing.sidecars_by_position(folder)):
         assert repaired.repaired and repaired.rows, "the repair keeps rows"
         assert _kinds(repaired) == BITS[index][: len(repaired.rows)]
 
@@ -94,8 +95,8 @@ def test_sft_781_reader(reader, js_reader, golden_or_skip, variant, impl, bits):
 
     folder = variant("G01")
     path = checks.sidecar_path(folder, checks.load_json(folder / checks.MANIFEST)["cameras"][0]["video"])
-    timed = [(k, int(row["flags"])) for k, row in enumerate(checks_capture.read_sidecar(path).rows) if row["sample_ns"]]
+    timed = [(k, int(row["flags"])) for k, row in enumerate(checks_timing.read_sidecar(path).rows) if row["sample_ns"]]
     assert timed, "camera 0 of G1 has sample times"
     for (k, flag), bit in zip(timed, cycle(bits)):
-        checks_capture.set_row(path, k, "flags", flag | bit)
+        checks_timing.set_row(path, k, "flags", flag | bit)
     assert files(folder) == files(golden_or_skip("G01"))

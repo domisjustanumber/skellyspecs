@@ -12,6 +12,7 @@ import pytest
 
 import checks
 import checks_capture
+import checks_timing
 
 
 @pytest.mark.parametrize("vector", ["plain", "labels_of_7", "labels_of_8", "camera_key_0", "file_of_another_take"])
@@ -180,7 +181,7 @@ def test_sft_709_summary_is_not_used(reader, variant, expected, base, vector):
     assert "summary_stale" in take["warnings"]
     assert take["files"] == want["takes"][0]["files"], "the result uses the sidecar values"
     for item in checks.cameras_of(take):
-        header = checks_capture.read_sidecar(checks.sidecar_path(folder, item["name"])).header
+        header = checks_timing.read_sidecar(checks.sidecar_path(folder, item["name"])).header
         details = reader.camera_details(folder, item["name"])
         assert details["display_rotation"] == int(header["display_rotation"])
         assert list(details["nominal_rate"]) == [int(part) for part in header["nominal_rate"].split("/")]
@@ -207,7 +208,7 @@ def test_sft_710_missing_or_wrong_manifest(reader, golden_or_skip, variant, expe
         return
 
     folder = variant("G07", "other_take_manifest" if vector == "other_take_manifest" else "no_manifest")
-    videos = [checks_capture.read_sidecar(path) for path in checks.media_files(folder, ".csv") if not path.name.endswith(".audio.csv")]
+    videos = [checks_timing.read_sidecar(path) for path in checks.media_files(folder, ".csv") if not path.name.endswith(".audio.csv")]
     videos.sort(key=lambda sidecar: int(sidecar.header["group_position"]))
     rec = videos[0].path.name.split(".")[0]
     if vector == "other_info_and_exports":
