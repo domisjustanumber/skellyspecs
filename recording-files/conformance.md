@@ -72,7 +72,9 @@ This list is normative. The license of the text is Apache-2.0 ([LICENSE](../LICE
     ([Legacy v1 camera files](#legacy-v1-camera-files-section-21-continued)).
 - A test is skipped when the Python adapter does not have a function, or when a function or a method of
   `TakeWriter` raises `NotImplementedError` ([implementer guide](../implementer-guide.md#the-suites-and-their-adapter-functions),
-  [ADR-57Z4](../decisions/entries/57Z4-the-recording-suite-uses-the-shared-adapter.md)). A `TakeWriter` that does not have a method, or an argument of one, raises it.
+  [ADR-57Z4](../decisions/entries/57Z4-the-recording-suite-uses-the-shared-adapter.md)). The runner then
+  needs a row with `skip`. A `TakeWriter` that does not have a method, or an argument of one, raises
+  `NotImplementedError`. A test does not examine which methods the class has.
 - The JavaScript adapter is a command that takes a folder and the switch `--records`. It writes the
   `player` result of SFF-892 as canonical JSON to standard output, and no other byte.
 - The writer of the adapter writes only what a capture or a conversion needs: the camera files, the
@@ -83,6 +85,8 @@ This list is normative. The license of the text is Apache-2.0 ([LICENSE](../LICE
   [ADR-YBT1](../decisions/entries/YBT1-spec-only-test-adapter-and-labels.md)).
 - The argument shapes that the tests assume beyond these names are not decided. They are all on one
   page, [`tests/conformance/INTERFACE.md`](tests/conformance/INTERFACE.md).
+- The checks read the format version from `formats.toml`. The lists of the reason codes and the warning
+  codes of SFF-887 have one copy in the suite, in `checks_result.py`.
 - The configuration of the seam is two environment variables, and no pytest option
   ([ADR-K4Y1](decisions/entries/K4Y1-test-adapter-seam-choices.md)):
   - `SKELLYSPECS_ADAPTER` names the importable module of the Python adapter. The fixtures

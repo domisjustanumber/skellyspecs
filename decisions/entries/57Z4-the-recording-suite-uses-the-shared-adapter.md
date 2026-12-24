@@ -1,6 +1,10 @@
 # 57Z4 — The recording suite uses the shared adapter, and each fact of it has one source
 
-**Status:** accepted, 2026-12-23 (user: approval of the changes of the code review of 2026-12). The items
+**Status:** absorbed into [`recording-files/conformance.md#the-test-adapter`](../../recording-files/conformance.md#the-test-adapter),
+[`recording-files/conformance.md#the-stage-of-each-test`](../../recording-files/conformance.md#the-stage-of-each-test),
+[`implementer-guide.md#the-suites-and-their-adapter-functions`](../../implementer-guide.md#the-suites-and-their-adapter-functions),
+2026-12-23 (the commit group that adds this entry).
+Accepted 2026-12-23 (user: approval of the changes of the code review of 2026-12). The items
 marked "choice" are details that the implementing session chose.
 
 ## Decision
