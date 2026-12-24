@@ -17,5 +17,5 @@ Closes #
 
 ## Checks
 
-- [ ] `uv run --group golden --group specs pytest` passes.
+- [ ] `uv run --group specs pytest` passes.
 - [ ] The diff and this text have no private data.

@@ -41,7 +41,7 @@ not need them.
    place of that folder. On Windows, it must be on the drive of your repo, because the paths of the
    ONNX files are relative.
 3. Add the main repository as the remote `upstream` in each clone, and run `git fetch upstream`.
-4. In `skellyspecs`, run `uv sync --group golden --group specs`. In `skellytracker`, run
+4. In `skellyspecs`, run `uv sync --group specs`. In `skellytracker`, run
    `uv sync --all-extras`.
 5. Run `uv run pre-commit install` in each clone. The hooks look for private data in each commit.
 6. Before you run a check, check out the two commits of your pass
@@ -89,7 +89,7 @@ The PR holds the change itself, in the files of the spec.
    of the skill `propose-sidecar-change`. It puts the text, the changelog row, the reference module, the
    vectors, the changed examples and the decision entry in their places. The status of the entry is
    `proposed`.
-3. Run `uv run --group golden --group specs pytest`. It must pass.
+3. Run `uv run --group specs pytest`. It must pass.
 4. Put the change in one commit. End its subject with `(ADR-<ID>)` of the entry.
 5. Push the branch to your fork. Open a PR with the spec part of the PR template. Write
    `Closes #<issue>`.

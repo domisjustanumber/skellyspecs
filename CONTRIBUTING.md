@@ -18,11 +18,11 @@ A correction of a typo or a link needs no issue. Open a PR for it.
    - the text of the spec;
    - a decision entry with the status `proposed`;
    - the row or the heading in the changelog of the spec;
-   - the test, the vector or the golden file that shows the change
+   - the test or the vector that shows the change
      ([where each spec keeps them](#rules-of-each-spec));
    - the step for [Rule files](README.md#file-format-versions-normative).
 
-   Run `uv run --group golden --group specs pytest`. It must pass. Write `Closes #<issue>` in the PR text.
+   Run `uv run --group specs pytest`. It must pass. Write `Closes #<issue>` in the PR text.
    CI waits for the maintainer until you have one merged PR in the repository.
 4. **The merge is the acceptance.** Only the maintainer merges.
 5. **The programs follow.** A program moves its pin to the merged commit and changes its code in the same
@@ -40,8 +40,6 @@ An issue, a PR and a fork are public at once. Look for private data before the f
 |---|---|
 | `model-sidecars` | [Submit your work](model-sidecars/model-addition-workflow/submit-your-work.md), also for a new model |
 | `tracker-pipelines` | [Pipeline contributions](tracker-pipelines/contributions.md), also for a new pipeline file |
-| `recording-files` | [Recording files](recording-files/AGENTS.md) and [the conformance test list](recording-files/conformance.md) |
-| `certify-reports` | [Certify reports](certify-reports/AGENTS.md) and [the versioning of the format](certify-reports/report-format.md#8-versioning-of-the-format) |
 
 ## Work that the maintainer asks for
 

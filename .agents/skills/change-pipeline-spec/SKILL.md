@@ -35,7 +35,7 @@ skellytracker ADR-271H). The rules of
    the PR, for example `skellyspecs#12`.
 2. Make sure that the sidecar of each `onnx_model` node has landed and has the `sidecar_sha256` of the
    file. If one has not, the PR waits for its model PR.
-3. The tests must pass: `uv run --group golden --group specs pytest` in `skellyspecs`
+3. The tests must pass: `uv run --group specs pytest` in `skellyspecs`
    (`tools/tests/test_pipeline_schema.py` validates each example with the reference model). In
    skellytracker, a test loads the pipeline by its key and runs one frame.
 4. Ask the user to accept the pipeline. Use the form of
@@ -77,7 +77,7 @@ A node proposal has only `node.<type>` sections. It comes as an issue and a spec
    ```
 
 5. Apply part 7: change each pipeline file that the change makes invalid.
-6. Run `uv run --group golden --group specs pytest`. Put the change in one content commit.
+6. Run `uv run --group specs pytest`. Put the change in one content commit.
 7. After the merge, make the non-spec commit on `main`. Do steps 14, 15, 18 and 19 of
    Procedure B of `change-sidecar-spec`, with the pipeline paths. Step 15 is a step of the
    skellytracker session: tell it the item. When the non-spec commit would hold only the absorb,
@@ -85,7 +85,7 @@ A node proposal has only `node.<type>` sections. It comes as an issue and a spec
    pipeline log when the absorb documents state each of its rules
    (skellytracker ADR-W823).
    Steps 16 and 17 do not apply: a node proposal has no intake and names no model. Run
-   `uv run --group golden --group specs pytest`.
+   `uv run --group specs pytest`.
 8. Do procedure E of `change-sidecar-spec` for each other open issue and PR on the same node type.
 9. In the implementation stage, the skellytracker session implements the node type with the skill
    `implement-pipeline-node` (`.claude/skills/implement-pipeline-node/SKILL.md` of skellytracker). This is step 21.

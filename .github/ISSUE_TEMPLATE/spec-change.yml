@@ -15,8 +15,6 @@ body:
       options:
         - model-sidecars
         - tracker-pipelines
-        - recording-files
-        - certify-reports
     validations:
       required: true
   - type: input
