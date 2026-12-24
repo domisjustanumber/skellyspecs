@@ -3,12 +3,10 @@ id: pipeline.timing
 title: Timing
 kind: pipeline
 vectors: null
-status: {spec: draft}
+status: {spec: stable}
 ---
 
 # Timing
-
-> This section is a draft. Its fields and rules can change before the section becomes `stable`.
 
 A run can measure the time of fixed spans of each node. Each measured span gives one event. The run writes the events as JSONL, after a header line. A benchmark run takes a COCO file as input. This section gives the timing spans, the events, the header, the canonical JSON of a hash and the COCO input form (skellytracker ADR-Q59W items 1 to 4 and 6; skellytracker ADR-9PDQ item 3).
 
@@ -67,7 +65,9 @@ The fields of the header line (skellytracker ADR-Q59W item 3; skellytracker ADR-
 
 `jpeg_decode` tells where the run decodes a JPEG buffer ([Running](running.md#behaviour)). `gpu`: each device of the run has a GPU JPEG decoder for its JPEG buffers. `cpu`: no device has one. `mixed`: some devices have one. The run writes the header before the first call, and the GPU decoder of a device opens at its first JPEG call. Thus the field gives the place that the run starts with. A decoder that does not open, and a buffer that the GPU decoder refuses, decode on the CPU and give the warning `jpeg_decoded_on_cpu`. The field does not tell that a frame is a JPEG buffer: a run with decoded arrays only has the same value ([ADR-M31J](decisions/entries/M31J-jpeg-decode-place-in-the-timing-header.md)).
 
-The fields of a node item: `id`, `type`, `batching`, `inputs` (each with a `prev` flag), `key`, `sidecar_sha256`, `artifact_sha256`, `size`, `precision`, `execution`, `stage_providers` and `shared_with`. `shared_with` lists the ids of the other nodes of the run that use the same session (skellytracker ADR-ZYS9 item 6). `execution` is null for a node with no session. Else it holds exactly `requested_ep`, `used_ep`, `device` (the device key of the GPU), `gpu_uuid`, `ep_device_id`, `ep_options` (a mapping of the EP options of the session), `cpu_nodes`, `cpu_op_types` and `cpu_threads`. `cpu_nodes` is the count of the nodes of the session on the CPU EP, and `cpu_op_types` holds their op types (skellytracker ADR-9NW0 item 5; skellytracker ADR-75K2). `cpu_threads` is the intra-op thread count of a session on the CPU EP `cpu`, and null for a session on another EP ([Running](running.md#behaviour) item 7; skellytracker ADR-HB8Z).
+The fields of a node item: `id`, `type`, `batching`, `inputs` (each with a `prev` flag), `key`, `sidecar_sha256`, `artifact_sha256`, `artifact_filename`, `input_width`, `input_height`, `size`, `precision`, `execution`, `stage_providers` and `shared_with`. `shared_with` lists the ids of the other nodes of the run that use the same session (skellytracker ADR-ZYS9 item 6). `execution` is null for a node with no session. Else it holds exactly `requested_ep`, `used_ep`, `device` (the device key of the GPU), `gpu_uuid`, `ep_device_id`, `ep_options` (a mapping of the EP options of the session), `cpu_nodes`, `cpu_op_types` and `cpu_threads`. `cpu_nodes` is the count of the nodes of the session on the CPU EP, and `cpu_op_types` holds their op types (skellytracker ADR-9NW0 item 5; skellytracker ADR-75K2). `cpu_threads` is the intra-op thread count of a session on the CPU EP `cpu`, and null for a session on another EP ([Running](running.md#behaviour) item 7; skellytracker ADR-HB8Z).
+
+`artifact_filename` is the `filename` of the ONNX file that `artifact_sha256` identifies, as the sidecar gives it ([Sizes](../model-sidecars/common/sizes-and-artifacts.md#sizessizeonnx)). `input_width` and `input_height` are the width and the height of the model input, in pixels: the last axis and the axis before it of `sizes.<size>.input.shape` of the sidecar ([Input](../model-sidecars/common/input.md#fields)). They are not the size of the source image. The three fields are null for a node that is not an `onnx_model` node ([ADR-1N01](decisions/entries/1N01-timing-and-tap-files-are-a-stable-contract.md)).
 
 Each item of `inputs` has `name` (the input name, or null for an item of a list input), `port` (`<node>.<port>`, with no `@prev`) and `prev` (a boolean) (skellytracker ADR-75K2).
 
@@ -87,6 +87,7 @@ When a node has a session on each of two or more GPUs, the times of the node are
    - `pipeline_sha256` hashes the mapping of `schema_version`, `nodes` and `outputs` of the config. The keys `pipeline_id`, `name`, `description`, `source` and `instrumentation` are not in it. The `description` of a node is not in a hash, because the run does not read it (skellytracker ADR-2RWC). The config is first validated by the reference model, with the defaults of the spec: `PipelineConfig.model_dump(mode="json")`. It holds no value from a sidecar and no EP (skellytracker ADR-Q59W item 3).
    - `upstream_sha256` of a tap uses the same bytes ([Taps](taps.md#fields)).
 6. **COCO input form.** A benchmark run takes a COCO annotations file and an image folder. It has one camera. The `image_id` of each image comes from the COCO file. `image_list_sha256` is the SHA-256 of the UTF-8 bytes of the `image_id` values, in ascending order, each as a decimal integer, joined with `\n`, with no line feed at the end (skellytracker ADR-Q59W item 6). A run with no COCO input has `image_list_sha256: null`.
+7. **Versions.** The number at the end of `schema` changes only with a breaking change. A breaking change removes or renames a key, or changes the type, the unit or the meaning of a key. A change that only adds a key keeps the number. A reader must ignore a key that it does not know, and it must refuse a number that it does not know ([ADR-1N01](decisions/entries/1N01-timing-and-tap-files-are-a-stable-contract.md)).
 
 ## Validation rules
 
@@ -95,7 +96,7 @@ When a node has a session on each of two or more GPUs, the times of the node are
 ## Implementer guidance
 
 - The reference model checks `V-pipeline.timing-1` in `check_structure`. The `timing_spans` of each node class give the spans. (skellytracker `tracker-pipelines/reference/pipeline_config.py`)
-- The public helper `core/pipelines/timing.py` aggregates the events to the skellybench timing record. `stages_ms_per_image` is the sum of the model span times divided by the sum of `batch_size`. The model spans are the spans of each `onnx_model` node and the `run` span of each `mediapipe_tasks` node (skellytracker ADR-9PDQ item 3). The `run` span of a `mediapipe_tasks` node counts as the stage `inference` (skellytracker ADR-75K2 item 4). The `run` time of the glue nodes goes to `excluded_ms_per_image` under the key `glue`: the sum of the times divided by the count of the images of the run (skellytracker ADR-0WTV item 2; skellytracker ADR-75K2). The stages and `excluded_ms_per_image` do not include the events of the reserved source `frame`. Their time is a part of `pipeline.run` ([ADR-P245](decisions/entries/P245-jpeg-frame-input.md)).
+- The public helper `core/pipelines/timing.py` aggregates the events of a run with one model node to the skellybench timing record. It refuses events of two or more model nodes, because one value for each stage cannot hold the times of two models ([ADR-1N01](decisions/entries/1N01-timing-and-tap-files-are-a-stable-contract.md)). A model node is an `onnx_model` node or a `mediapipe_tasks` node. `stages_ms_per_image` is the sum of the model span times divided by the sum of `batch_size`. The model spans are the spans of each `onnx_model` node and the `run` span of each `mediapipe_tasks` node (skellytracker ADR-9PDQ item 3). The `run` span of a `mediapipe_tasks` node counts as the stage `inference` (skellytracker ADR-75K2 item 4). The `run` time of the glue nodes goes to `excluded_ms_per_image` under the key `glue`: the sum of the times divided by the count of the images of the run (skellytracker ADR-0WTV item 2; skellytracker ADR-75K2). The stages and `excluded_ms_per_image` do not include the events of the reserved source `frame`. Their time is a part of `pipeline.run` ([ADR-P245](decisions/entries/P245-jpeg-frame-input.md)).
 - The first `decode` event of a run also holds the open of the GPU decoder and the build of its turn sessions. The `upload` span also holds the upload of a new zero frame of the GPU preprocess ([Running](running.md#implementer-guidance)).
 - The `decode` span is wall time. When the run decodes the JPEG buffers of a call in a thread pool on the CPU, the span starts before the first decode and ends after the last decode. It is not the sum of the decode times ([ADR-S1TG](decisions/entries/S1TG-cpu-jpeg-decode-threads.md)).
 - An event has no field for its parents, and no helper gives them. A tool can find the parents of an event from `inputs` of the node items (skellytracker ADR-75K2 item 6).
@@ -105,9 +106,12 @@ When a node has a session on each of two or more GPUs, the times of the node are
 ## Authoring guidance
 
 - The stage `inference` of the skellybench timing record holds the `run` span of each `mediapipe_tasks` node. That `inference` value includes the preprocessing and the postprocessing of MediaPipe (skellytracker ADR-75K2 item 4).
-- Until skellybench has stages of several nodes, measure one inference node at a time. Replay its upstream outputs ([Taps](taps.md); skellytracker ADR-Q59W item 4).
+- skellybench reads the events itself, and not the record of the helper. One run then gives the times of each node of a pipeline with two or more models ([ADR-1N01](decisions/entries/1N01-timing-and-tap-files-are-a-stable-contract.md)).
+- To measure one inference node alone, replay its upstream outputs ([Taps](taps.md); skellytracker ADR-Q59W item 4).
 
 ## Examples
+
+The example [`yolox-rtmw-measured`](examples/yolox-rtmw-measured.pipeline.yaml) times each span of two models.
 
 ```yaml
 instrumentation:

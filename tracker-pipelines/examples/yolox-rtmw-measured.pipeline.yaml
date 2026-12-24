@@ -1,0 +1,39 @@
+schema_version: "2.0.0-alpha.2"
+pipeline_id: yolox-rtmw-measured
+name: YOLOX+RTMW, measured
+source: {name: skellytracker, version: "2.0.0"}
+description: |-
+  Spec example of the instrumentation of a benchmark run. YOLOX finds one person, and RTMW finds 133
+  whole-body points in the person box. The file has no node that keeps state, so each image is a
+  separate case. The run times each span of the two models and records the boxes and the points. It
+  needs a tap folder.
+nodes:
+  - id: person
+    type: onnx_model
+    inputs: {image: frame.image}
+    params:
+      key: yolox-person@openmmlab-exporter
+      size: m
+      object_decode:
+        nms: {post_nms_top_k: 1}
+  - id: wholebody
+    type: onnx_model
+    inputs: {image: frame.image, boxes: person.boxes}
+    params:
+      key: rtmw-wholebody133@openmmlab-exporter
+      size: l-256
+outputs:
+  wholebody: wholebody.keypoints
+  boxes: person.boxes
+instrumentation:
+  timing_spans:
+    - pipeline.run
+    - person.preprocess
+    - person.inference
+    - person.postprocess
+    - wholebody.preprocess
+    - wholebody.inference
+    - wholebody.postprocess
+  taps:
+    - {action: record, port: person.boxes, name: person-boxes}
+    - {action: record, port: wholebody.keypoints, name: wholebody-keypoints}

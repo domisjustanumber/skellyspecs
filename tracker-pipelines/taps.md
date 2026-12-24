@@ -3,12 +3,10 @@ id: pipeline.taps
 title: Taps
 kind: pipeline
 vectors: null
-status: {spec: draft}
+status: {spec: stable}
 ---
 
 # Taps
-
-> This section is a draft. Its fields and rules can change before the section becomes `stable`.
 
 A tap writes the value of a port to files, or reads the value of a port from files. A `record` tap writes the value during the run. A `replay` tap reads the value, and the upstream nodes do not run. This section gives the tap fields, the tap folder, the file forms and the manifest `tap.json` (skellytracker ADR-Q59W item 5).
 
@@ -33,11 +31,13 @@ The file form of each port type:
 
 | Port type | File form |
 |-----------|-----------|
-| `keypoints` | `keypoints.jsonl`: COCO keypoint records. `score` is the `instance_score` of the row. `raw_score` is the list of the `raw_score` of each point, in the order of `point_names` (skellytracker ADR-PX6Z). `side` is the `side` of the row. `track_id` is the `track_ids` value of the row. The tap applies no rescoring. A consumer applies its own rule, for example the `score_mode` of mmpose, from `instance_score` and the point scores. |
+| `keypoints` | `keypoints.jsonl`: COCO keypoint records. `keypoints` is one flat list with `x`, `y` and `score` for each point, in the order of `point_names`. The `score` of a point is the score after the score map ([Outputs](outputs.md#fields)). A missing point has null for `x` and `y`, and the score 0 ([ADR-1N01](decisions/entries/1N01-timing-and-tap-files-are-a-stable-contract.md)). `score` is the `instance_score` of the row. `raw_score` is the list of the `raw_score` of each point, in the order of `point_names` (skellytracker ADR-PX6Z). `side` is the `side` of the row. `track_id` is the `track_ids` value of the row. The tap applies no rescoring. A consumer applies its own rule, for example the `score_mode` of mmpose, from `instance_score` and the point scores. |
 | `flag` | `flag.jsonl`: one line for each frame and each camera, with `flag` `true` or `false` (skellytracker ADR-9HTX item 19). A flag has no rows, so its lines have no `row`. |
 | `boxes` | `boxes.jsonl`: COCO result records with `box: [cx, cy, w, h, rotation]`. `bbox` is `[x, y, width, height]`: the axis-aligned bounds of the box. `score` is the `instance_score` of the row. `class` is the class name from the `class_names` of the output schema, in place of `category_id`, or null for a row with the `class_index` -1. The consumer maps the name to the category id of its data set. A class index plus 1 is not a COCO category id ([Object decode](../model-sidecars/post/object/decode.md#authoring-guidance); skellytracker ADR-2RWC). |
 
-Each line of `boxes.jsonl` and `keypoints.jsonl` is one present row. Each such line has the keys `image_id`, `frame_index`, `camera_id` and `row`. `row` is the row index of the line, in `[0, I)`. The lines of one image are in ascending `row` order. The images are in the order of the image list. A padding row has no line. Each line of `flag.jsonl` has the keys `image_id`, `frame_index`, `camera_id` and `flag`.
+Each position and each size in `boxes.jsonl` and `keypoints.jsonl` is in source-image pixels ([Graph](graph.md#behaviour) item 3). The tap does not clip a box or a point, so a value can be negative or outside the image ([ADR-1N01](decisions/entries/1N01-timing-and-tap-files-are-a-stable-contract.md)).
+
+Each line of `boxes.jsonl` and `keypoints.jsonl` is one present row. An image with no present row has no line. Each such line has the keys `image_id`, `frame_index`, `camera_id` and `row`. `row` is the row index of the line, in `[0, I)`. The lines of one image are in ascending `row` order. The images are in the order of the image list. A padding row has no line. Each line of `flag.jsonl` has the keys `image_id`, `frame_index`, `camera_id` and `flag`.
 
 The fields of `tap.json`:
 
@@ -68,6 +68,7 @@ The fields of `tap.json`:
 5. **No video replay yet.** A replay refuses a tap with `image_list_sha256: null`. Thus only a tap of the COCO input form can be replayed in this version.
 6. In the COCO input form, `image_id` comes from the COCO file ([Timing](timing.md#behaviour) item 6). For video, `image_id` is `frame_index × n_cameras + camera_index`. `camera_index` is the position of the camera id in the camera ids of the run.
 7. The tap files of dataset images must not be committed to a repository (skellytracker ADR-Q59W item 5).
+8. **Versions.** The number at the end of `schema` changes only with a breaking change. A breaking change removes or renames a key, or changes the type, the unit or the meaning of a key. A change that only adds a key keeps the number. A reader must ignore a key that it does not know, and it must refuse a number that it does not know ([ADR-1N01](decisions/entries/1N01-timing-and-tap-files-are-a-stable-contract.md)).
 
 ## Validation rules
 
@@ -90,6 +91,8 @@ The fields of `tap.json`:
 - To measure one inference node, replay its upstream outputs ([Timing](timing.md#authoring-guidance); skellytracker ADR-Q59W item 4).
 
 ## Examples
+
+The example [`yolox-rtmw-measured`](examples/yolox-rtmw-measured.pipeline.yaml) records the boxes and the keypoints of a benchmark run.
 
 ```yaml
 instrumentation:
