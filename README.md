@@ -17,7 +17,7 @@ these files, so that the programs agree and a new program can join from the text
 |---|---|
 | Know what a file holds | The spec in [The specs](#the-specs) |
 | Read or write one of these files in your program | The spec, then the [implementer guide](implementer-guide.md) |
-| Export a model to ONNX for skellytracker | The [exporter guide](exporter-guide/README.md) |
+| Export a model to ONNX for skellytracker | [Model exporters](#model-exporters), then the [exporter guide](exporter-guide/README.md) |
 | Add a finished model or a pipeline | [Add a model](#add-a-model) or [Add a pipeline or a node type](#add-a-pipeline-or-a-node-type) |
 | Change a format | [Change a format](#change-a-format), then [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Work on this repository, as a person or an agent | [AGENTS.md](AGENTS.md) and [Development](#development) |
@@ -37,6 +37,21 @@ The table shows the planned programs also. The
 Two more folders are not specs of a file: [`exporter-guide/`](exporter-guide/README.md) tells how to build
 a model exporter, and [`research/`](research/README.md) holds research notes. Each folder has its own rules
 in `AGENTS.md` and its own `decisions/`, which gives the reason for each rule.
+
+### What a spec holds
+
+The sidecar spec and the pipeline spec hold these parts:
+
+| Part | Use |
+|---|---|
+| Rules | They say what a valid file is. Each rule has an ID, for example `V-pipeline.file-1`. |
+| Examples | Complete files that you can copy from |
+| Reference programs | Small Python versions of each calculation, to compare your code with |
+| Test vectors | An input and its correct result, for example an image size and the resize that it must give |
+| Conformance tests | They run the code of a program on the vectors and compare the results |
+
+Many errors of skellytracker start with the ID of a rule. Search this repository for the ID to find the rule.
+Each file gives the version of its format. skellytracker refuses a file with a version that it does not read.
 
 ## How a program uses a spec
 
@@ -63,6 +78,17 @@ The merge is the acceptance. [CONTRIBUTING.md](CONTRIBUTING.md) gives each step.
 
 ![The steps to change a format, with one column for the contributor and one for the maintainer. 1. The contributor opens a Spec change issue. 2. The maintainer adds the label direction-ok, or asks, or closes the issue with the reason. 3. The contributor opens a PR to skellyspecs with the text, the decision, the changelog and the test. 4. The maintainer approves the CI run. 5. The maintainer reviews and merges. 6. The maintainer moves the pin in each program and changes its code in the same PR.](images/change-a-format.svg)
 
+This table gives the spec and the code for a change that skellytracker uses. The code paths are in
+`skellytracker/core/` of the skellytracker repository.
+
+| You want to add | Spec to change | Code to change after the merge |
+|---|---|---|
+| A node type, or a setting of a node | [`tracker-pipelines/nodes/`](tracker-pipelines/nodes) | `pipelines/` |
+| A step before the model, for example a new resize | [`model-sidecars/pre/`](model-sidecars/pre) | `detectors/processing/pre/` |
+| A new way to read the output of a model | [`model-sidecars/post/`](model-sidecars/post) | `detectors/processing/post/` |
+
+A new sidecar field also needs a change in `model_spec/`, which reads and checks the file.
+
 ### Add a model
 
 A model goes to skellytracker, not to this repository. It comes here only when the spec cannot describe
@@ -85,6 +111,36 @@ A correction of a typo or a link needs no issue. Work that the maintainer asks a
 issue and no PR.
 
 ![The two shortcuts, with one column for each. Small correction: the contributor opens a PR with no issue, the maintainer approves the CI run, then merges. No format version changes. Work asked of a session: the maintainer asks for the change, the session commits to main on its computer after the tests, the maintainer approves the push, then the programs move their pins.](images/two-shortcuts.svg)
+
+## Model exporters
+
+An exporter is a separate repository that makes the models of one library ready for skellytracker. It
+converts each model to ONNX and writes its sidecar. It then checks that the ONNX model gives the same results
+as the original. A user of skellytracker does not need an exporter. The user downloads only the finished files.
+
+The [exporter guide](exporter-guide/README.md) tells how to build one, from an empty repository to the PR that
+adds the model to skellytracker. An agent can follow it. The part about accuracy reports and benchmarks is not
+written yet.
+
+| Exporter | Models |
+|---|---|
+| [OpenMMLab-Exporter](https://github.com/domisjustanumber/OpenMMLab-Exporter) | YOLOX person detector, RTMW whole body |
+| [Roboflow-Exporter](https://github.com/domisjustanumber/Roboflow-Exporter) | RF-DETR in four sizes |
+
+### A possible next exporter: DeepLabCut
+
+`tools/dlc_inference/` of skellytracker builds a trained DeepLabCut (DLC) model again with no DLC installation.
+It exports the model to ONNX and compares the results with the original.
+[DeepLabCut-Exporter](https://github.com/domisjustanumber/DeepLabCut-Exporter) holds a copy as the start of an
+exporter. These tools support one DLC network (ResNet-50 with group normalization), in FP32 only.
+
+These models run only in the legacy tracker of skellytracker now. For a pipeline, the exporter must do this work:
+
+1. **Write the sidecar.** The exported model gives x, y and confidence values. The spec has the decode method
+   `coordinate` for this output, so a spec change is probably not necessary. Nobody has tried it yet.
+2. **Give the names of the points.** Each DLC project has its own keypoints. Thus each trained model needs its
+   own list of point names.
+3. **Write a pipeline file.** freemocap shows the pipelines of the user folder in its menu.
 
 ## Development
 
