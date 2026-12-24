@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 734 740" width="734" height="740" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Change a format">
+<title>Change a format</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+<rect width="734" height="740" rx="12" fill="#ffffff"/>
+<rect x="20" y="20" width="340" height="700" rx="10" fill="#eceef1"/>
+<text x="190" y="54" text-anchor="middle" font-size="19" font-weight="700" fill="#5b5b67">Contributor</text>
+<rect x="374" y="20" width="340" height="700" rx="10" fill="#dff3ea"/>
+<text x="544" y="54" text-anchor="middle" font-size="19" font-weight="700" fill="#1f7a5c">Maintainer</text>
+<path d="M328 133H544V207" fill="none" stroke="#57606a" stroke-width="1.75" marker-end="url(#a)"/>
+<path d="M406 239H190V313" fill="none" stroke="#57606a" stroke-width="1.75" marker-end="url(#a)"/>
+<path d="M328 345H544V419" fill="none" stroke="#57606a" stroke-width="1.75" marker-end="url(#a)"/>
+<path d="M544 482V525" fill="none" stroke="#57606a" stroke-width="1.75" marker-end="url(#a)"/>
+<path d="M544 588V631" fill="none" stroke="#57606a" stroke-width="1.75" marker-end="url(#a)"/>
+<rect x="52" y="102" width="276" height="62" rx="8" fill="#ffffff" stroke="#5b5b67" stroke-width="1.75"/>
+<text x="190" y="130" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Open a “Spec change” issue</text>
+<text x="190" y="152" text-anchor="middle" font-size="15" font-weight="400" fill="#57606a">Search the open issues first</text>
+<rect x="406" y="208" width="276" height="62" rx="8" fill="#ffffff" stroke="#1f7a5c" stroke-width="1.75"/>
+<text x="544" y="236" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Add the label direction-ok</text>
+<text x="544" y="258" text-anchor="middle" font-size="15" font-weight="400" fill="#57606a">Or ask, or close with the reason</text>
+<rect x="52" y="314" width="276" height="62" rx="8" fill="#ffffff" stroke="#5b5b67" stroke-width="1.75"/>
+<text x="190" y="342" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Open a PR to skellyspecs</text>
+<text x="190" y="364" text-anchor="middle" font-size="15" font-weight="400" fill="#57606a">Text, decision, changelog, test</text>
+<rect x="406" y="420" width="276" height="62" rx="8" fill="#ffffff" stroke="#1f7a5c" stroke-width="1.75"/>
+<text x="544" y="448" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Approve the CI run</text>
+<text x="544" y="470" text-anchor="middle" font-size="15" font-weight="400" fill="#57606a">Read the code first</text>
+<rect x="406" y="526" width="276" height="62" rx="8" fill="#ffffff" stroke="#1f7a5c" stroke-width="1.75"/>
+<text x="544" y="554" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Review and merge</text>
+<text x="544" y="576" text-anchor="middle" font-size="15" font-weight="400" fill="#57606a">The change is accepted</text>
+<rect x="406" y="632" width="276" height="62" rx="8" fill="#ffffff" stroke="#1f7a5c" stroke-width="1.75"/>
+<text x="544" y="660" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Move the pin in each program</text>
+<text x="544" y="682" text-anchor="middle" font-size="15" font-weight="400" fill="#57606a">Change its code in the same PR</text>
+</svg>
