@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 734 528" width="734" height="528" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="The two shortcuts">
+<title>The two shortcuts</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+<rect width="734" height="528" rx="12" fill="#ffffff"/>
+<rect x="20" y="20" width="340" height="488" rx="10" fill="#eceef1"/>
+<text x="190" y="54" text-anchor="middle" font-size="19" font-weight="700" fill="#5b5b67">Small correction</text>
+<rect x="374" y="20" width="340" height="488" rx="10" fill="#e1ecfa"/>
+<text x="544" y="54" text-anchor="middle" font-size="19" font-weight="700" fill="#2a5fa5">Work asked of a session</text>
+<path d="M190 164V207" fill="none" stroke="#57606a" stroke-width="1.75" marker-end="url(#a)"/>
+<path d="M190 270V313" fill="none" stroke="#57606a" stroke-width="1.75" marker-end="url(#a)"/>
+<path d="M544 164V207" fill="none" stroke="#57606a" stroke-width="1.75" marker-end="url(#a)"/>
+<path d="M544 270V323" fill="none" stroke="#57606a" stroke-width="1.75" marker-end="url(#a)"/>
+<path d="M544 366V429" fill="none" stroke="#57606a" stroke-width="1.75" marker-end="url(#a)"/>
+<rect x="52" y="102" width="276" height="62" rx="8" fill="#ffffff" stroke="#5b5b67" stroke-width="1.75"/>
+<text x="190" y="130" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Open a PR</text>
+<text x="190" y="152" text-anchor="middle" font-size="15" font-weight="400" fill="#57606a">With no issue</text>
+<rect x="62" y="92" width="86" height="19" rx="9.5" fill="#5b5b67"/>
+<text x="105" y="106" text-anchor="middle" font-size="12.5" font-weight="600" fill="#ffffff">Contributor</text>
+<rect x="52" y="208" width="276" height="62" rx="8" fill="#ffffff" stroke="#1f7a5c" stroke-width="1.75"/>
+<text x="190" y="236" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Approve the CI run</text>
+<text x="190" y="258" text-anchor="middle" font-size="15" font-weight="400" fill="#57606a">Read the code first</text>
+<rect x="62" y="198" width="86" height="19" rx="9.5" fill="#1f7a5c"/>
+<text x="105" y="212" text-anchor="middle" font-size="12.5" font-weight="600" fill="#ffffff">Maintainer</text>
+<rect x="52" y="314" width="276" height="62" rx="8" fill="#ffffff" stroke="#1f7a5c" stroke-width="1.75"/>
+<text x="190" y="342" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Merge</text>
+<text x="190" y="364" text-anchor="middle" font-size="15" font-weight="400" fill="#57606a">No format version changes</text>
+<rect x="62" y="304" width="86" height="19" rx="9.5" fill="#1f7a5c"/>
+<text x="105" y="318" text-anchor="middle" font-size="12.5" font-weight="600" fill="#ffffff">Maintainer</text>
+<rect x="406" y="102" width="276" height="62" rx="8" fill="#ffffff" stroke="#1f7a5c" stroke-width="1.75"/>
+<text x="544" y="130" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Ask for the change</text>
+<text x="544" y="152" text-anchor="middle" font-size="15" font-weight="400" fill="#57606a">With no issue and no PR</text>
+<rect x="416" y="92" width="86" height="19" rx="9.5" fill="#1f7a5c"/>
+<text x="459" y="106" text-anchor="middle" font-size="12.5" font-weight="600" fill="#ffffff">Maintainer</text>
+<rect x="406" y="208" width="276" height="62" rx="8" fill="#ffffff" stroke="#1f7a5c" stroke-width="1.75"/>
+<text x="544" y="236" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">The session commits to main</text>
+<text x="544" y="258" text-anchor="middle" font-size="15" font-weight="400" fill="#57606a">On its computer, after the tests</text>
+<rect x="416" y="198" width="86" height="19" rx="9.5" fill="#1f7a5c"/>
+<text x="459" y="212" text-anchor="middle" font-size="12.5" font-weight="600" fill="#ffffff">Maintainer</text>
+<rect x="406" y="324" width="276" height="42" rx="8" fill="#ffffff" stroke="#1f7a5c" stroke-width="1.75"/>
+<text x="544" y="352" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Approve the push</text>
+<rect x="416" y="314" width="86" height="19" rx="9.5" fill="#1f7a5c"/>
+<text x="459" y="328" text-anchor="middle" font-size="12.5" font-weight="600" fill="#ffffff">Maintainer</text>
+<rect x="406" y="430" width="276" height="42" rx="8" fill="#ffffff" stroke="#1f7a5c" stroke-width="1.75"/>
+<text x="544" y="458" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">The programs move their pins</text>
+<rect x="416" y="420" width="86" height="19" rx="9.5" fill="#1f7a5c"/>
+<text x="459" y="434" text-anchor="middle" font-size="12.5" font-weight="600" fill="#ffffff">Maintainer</text>
+</svg>

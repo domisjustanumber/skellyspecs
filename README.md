@@ -44,50 +44,24 @@ A program **pins** one commit of this repository: it names the exact commit that
 shared tests are here, so each program passes the same tests. The program gives only an **adapter**: a small
 file that connects the shared tests to its code. CI of the program runs them.
 
-```mermaid
-flowchart LR
-  launcher["<b>Program</b><br/>Test launcher<br/>gets the pinned commit"]
-  adapter["<b>Program</b><br/>Adapter<br/>calls the code, holds no expected value"]
-  code["<b>Program</b><br/>Package code<br/>knows nothing of the tests"]
-  suite["<b>skellyspecs</b><br/>Shared tests"]
-  data["<b>skellyspecs</b><br/>Test data<br/>inputs and expected values"]
-  launcher -. starts .-> suite
-  suite -. reads .-> data
-  suite -- imports --> adapter
-  adapter -- imports --> code
-  classDef here fill:#d5f0e6,stroke:#1f7a5c,color:#10352a
-  classDef there fill:#e8e8ec,stroke:#6b6b78,color:#22222a
-  class suite,data here
-  class launcher,adapter,code there
-```
+![How a program uses a spec, with one column for the program and one for skellyspecs. The test launcher of the program gets the pinned commit and starts the shared tests of skellyspecs. The shared tests read the test data, which holds the inputs and the expected values. They import the adapter of the program. The adapter imports the package code and holds no expected value. The package code knows nothing of the tests.](images/use-a-spec.svg)
 
 The program must not import this repository. A program with no pin and no adapter has no proof that it
 follows a spec. The [implementer guide](implementer-guide.md) gives the steps and the rules.
 
 ## How a change is made
 
-In each diagram, a grey box is a step of the contributor. A green box is a step of the maintainer, or of
-a session that works for the maintainer. The first line of a box gives the repository of the step, when
-a diagram has more than one. "Approve the CI run" applies only until the contributor has one
-merged PR in that repository.
+Each diagram shows if a step is for the contributor or for the maintainer. The maintainer steps include
+the steps of a session that works for the maintainer. When a diagram has steps in more than one
+repository, each repository has its own column. "Approve the CI run" applies only until the contributor
+has one merged PR in that repository.
 
 ### Change a format
 
 The label `direction-ok` means that a PR is worth its work. Wait for it before you open the PR.
 The merge is the acceptance. [CONTRIBUTING.md](CONTRIBUTING.md) gives each step.
 
-```mermaid
-flowchart TD
-  issue["Open a 'Spec change' issue<br/>search the open issues first"] --> label["Add the label direction-ok<br/>or ask, or close with the reason"]
-  label --> pr["Open a PR to skellyspecs<br/>text, decision, changelog, test"]
-  pr --> ci["Approve the CI run<br/>read the code first"]
-  ci --> merge["Review and merge<br/>the change is accepted"]
-  merge --> pin["Each program moves its pin<br/>and changes its code in the same PR"]
-  classDef you fill:#e8e8ec,stroke:#6b6b78,color:#22222a
-  classDef maintainer fill:#d5f0e6,stroke:#1f7a5c,color:#10352a
-  class issue,pr you
-  class label,ci,merge,pin maintainer
-```
+![The steps to change a format, with one column for the contributor and one for the maintainer. 1. The contributor opens a Spec change issue. 2. The maintainer adds the label direction-ok, or asks, or closes the issue with the reason. 3. The contributor opens a PR to skellyspecs with the text, the decision, the changelog and the test. 4. The maintainer approves the CI run. 5. The maintainer reviews and merges. 6. The maintainer moves the pin in each program and changes its code in the same PR.](images/change-a-format.svg)
 
 ### Add a model
 
@@ -95,26 +69,7 @@ A model goes to skellytracker, not to this repository. It comes here only when t
 it. [Submit your work](model-sidecars/model-addition-workflow/submit-your-work.md#submit-a-model) gives
 each step.
 
-```mermaid
-flowchart TD
-  intake["<b>Exporter</b><br/>Fill in the intake<br/>compare the model with the spec"]
-  issue["<b>skellyspecs</b><br/>Open an issue"] --> label["<b>skellyspecs</b><br/>Add the label direction-ok"]
-  label --> specpr["<b>skellyspecs</b><br/>Open a spec PR<br/>text and test cases"]
-  specpr --> specmerge["<b>skellyspecs</b><br/>Approve the CI run, review, merge"]
-  pin["<b>skellytracker</b><br/>Move the pin<br/>add the code for the change"]
-  sidecar["<b>Exporter</b><br/>Make the sidecar<br/>run the checks"] --> upload["<b>Exporter</b><br/>Upload the ONNX files<br/>to Hugging Face"]
-  modelpr["<b>skellytracker</b><br/>Open a model PR<br/>sidecar, intake, reference files"] --> ci["<b>skellytracker</b><br/>Approve the CI run<br/>read the code first"]
-  ci --> merge["<b>skellytracker</b><br/>Run the model by hand, review, merge<br/>CI runs no model yet"]
-  intake -- gap --> issue
-  specmerge --> pin
-  pin --> sidecar
-  intake -- no gap --> sidecar
-  upload --> modelpr
-  classDef you fill:#e8e8ec,stroke:#6b6b78,color:#22222a
-  classDef maintainer fill:#d5f0e6,stroke:#1f7a5c,color:#10352a
-  class intake,issue,specpr,sidecar,upload,modelpr you
-  class label,specmerge,pin,ci,merge maintainer
-```
+![The steps to add a model, with one column each for the exporter, skellyspecs and skellytracker. 1. The contributor fills in the intake, which compares the model with the spec. With no gap, step 6 is next. With a gap: 2. The contributor opens an issue in skellyspecs. 3. The maintainer adds the label direction-ok. 4. The contributor opens a spec PR. 5. The maintainer approves the CI run, reviews and merges, then moves the pin in skellytracker and adds the code for the change. 6. The contributor makes the sidecar and runs the checks. 7. The contributor uploads the ONNX files to Hugging Face. 8. The contributor opens a model PR in skellytracker. 9. The maintainer approves the CI run. 10. The maintainer runs the model by hand, reviews and merges.](images/add-a-model.svg)
 
 ### Add a pipeline or a node type
 
@@ -122,53 +77,14 @@ A pipeline that uses only the current node types goes directly to skellytracker.
 change of the pipeline spec, so it comes here first.
 [Pipeline contributions](tracker-pipelines/contributions.md) gives each step.
 
-```mermaid
-flowchart TD
-  plan["<b>Exporter</b><br/>Plan the pipeline<br/>its models merge first"]
-  issue["<b>skellyspecs</b><br/>Open an issue"] --> label["<b>skellyspecs</b><br/>Add the label direction-ok"]
-  label --> specpr["<b>skellyspecs</b><br/>Open a node PR<br/>text and test cases"]
-  specpr --> specmerge["<b>skellyspecs</b><br/>Approve the CI run, review, merge"]
-  pin["<b>skellytracker</b><br/>Move the pin<br/>add the code of the node"]
-  write["<b>Exporter</b><br/>Write the pipeline file<br/>run the checks"]
-  pipepr["<b>skellytracker</b><br/>Open a pipeline PR<br/>the file, with its intake in the PR text"] --> ci["<b>skellytracker</b><br/>Approve the CI run<br/>read the code first"]
-  ci --> merge["<b>skellytracker</b><br/>Review and merge"]
-  plan -- a node type is missing --> issue
-  specmerge --> pin
-  pin --> write
-  plan -- all node types exist --> write
-  write --> pipepr
-  classDef you fill:#e8e8ec,stroke:#6b6b78,color:#22222a
-  classDef maintainer fill:#d5f0e6,stroke:#1f7a5c,color:#10352a
-  class plan,issue,specpr,write,pipepr you
-  class label,specmerge,pin,ci,merge maintainer
-```
+![The steps to add a pipeline, with one column each for the exporter, skellyspecs and skellytracker. 1. The contributor plans the pipeline. When all node types exist, step 6 is next. When a node type is missing: 2. The contributor opens an issue in skellyspecs. 3. The maintainer adds the label direction-ok. 4. The contributor opens a node PR. 5. The maintainer approves the CI run, reviews and merges, then moves the pin in skellytracker and adds the code of the node. 6. The contributor writes the pipeline file and runs the checks. 7. The contributor opens a pipeline PR in skellytracker. 8. The maintainer approves the CI run. 9. The maintainer reviews and merges.](images/add-a-pipeline.svg)
 
 ### The two shortcuts
 
 A correction of a typo or a link needs no issue. Work that the maintainer asks a session for needs no
 issue and no PR.
 
-```mermaid
-%%{init: {"flowchart": {"subGraphTitleMargin": {"top": 6, "bottom": 22}}}}%%
-flowchart TD
-  subgraph small["Small correction by a contributor"]
-    direction TB
-    fix["Open a PR, with no issue"] --> ci["Approve the CI run"]
-    ci --> merge["Merge<br/>no format version changes"]
-  end
-  subgraph session["Work that the maintainer asks a session for"]
-    direction TB
-    ask["Ask for the change"] --> commit["The session commits to main<br/>on its computer, after the tests"]
-    commit --> push["Approve the push"]
-    push --> pin["The programs move their pins"]
-  end
-  classDef you fill:#e8e8ec,stroke:#6b6b78,color:#22222a
-  classDef maintainer fill:#d5f0e6,stroke:#1f7a5c,color:#10352a
-  class fix you
-  class ci,merge,ask,commit,push,pin maintainer
-  classDef repo fill:transparent,stroke:#8a8a99
-  class small,session repo
-```
+![The two shortcuts, with one column for each. Small correction: the contributor opens a PR with no issue, the maintainer approves the CI run, then merges. No format version changes. Work asked of a session: the maintainer asks for the change, the session commits to main on its computer after the tests, the maintainer approves the push, then the programs move their pins.](images/two-shortcuts.svg)
 
 ## Development
 

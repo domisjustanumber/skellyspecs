@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 734 528" width="734" height="528" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="How a program uses a spec">
+<title>How a program uses a spec</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+<rect width="734" height="528" rx="12" fill="#ffffff"/>
+<rect x="20" y="20" width="340" height="488" rx="10" fill="#ece6f8"/>
+<text x="190" y="54" text-anchor="middle" font-size="19" font-weight="700" fill="#6b4aa8">Program</text>
+<rect x="374" y="20" width="340" height="488" rx="10" fill="#e1ecfa"/>
+<text x="544" y="54" text-anchor="middle" font-size="19" font-weight="700" fill="#2a5fa5">skellyspecs</text>
+<path d="M328 133H544V207" fill="none" stroke="#57606a" stroke-width="1.75" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="554" y="175.5" text-anchor="start" font-size="15" font-weight="400" fill="#57606a">starts</text>
+<path d="M544 270V313" fill="none" stroke="#57606a" stroke-width="1.75" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="554" y="297" text-anchor="start" font-size="15" font-weight="400" fill="#57606a">reads</text>
+<path d="M406 239H190V303" fill="none" stroke="#57606a" stroke-width="1.75" marker-end="url(#a)"/>
+<text x="180" y="276.5" text-anchor="end" font-size="15" font-weight="400" fill="#57606a">imports</text>
+<path d="M190 386V419" fill="none" stroke="#57606a" stroke-width="1.75" marker-end="url(#a)"/>
+<text x="200" y="408" text-anchor="start" font-size="15" font-weight="400" fill="#57606a">imports</text>
+<rect x="52" y="102" width="276" height="62" rx="8" fill="#ffffff" stroke="#6b4aa8" stroke-width="1.75"/>
+<text x="190" y="130" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Test launcher</text>
+<text x="190" y="152" text-anchor="middle" font-size="15" font-weight="400" fill="#57606a">Gets the pinned commit</text>
+<rect x="406" y="208" width="276" height="62" rx="8" fill="#ffffff" stroke="#2a5fa5" stroke-width="1.75"/>
+<text x="544" y="236" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Shared tests</text>
+<text x="544" y="258" text-anchor="middle" font-size="15" font-weight="400" fill="#57606a">The same for each program</text>
+<rect x="406" y="314" width="276" height="62" rx="8" fill="#ffffff" stroke="#2a5fa5" stroke-width="1.75"/>
+<text x="544" y="342" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Test data</text>
+<text x="544" y="364" text-anchor="middle" font-size="15" font-weight="400" fill="#57606a">Inputs and expected values</text>
+<rect x="52" y="304" width="276" height="82" rx="8" fill="#ffffff" stroke="#6b4aa8" stroke-width="1.75"/>
+<text x="190" y="332" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Adapter</text>
+<text x="190" y="354" text-anchor="middle" font-size="15" font-weight="400" fill="#57606a">Calls the code,</text>
+<text x="190" y="374" text-anchor="middle" font-size="15" font-weight="400" fill="#57606a">holds no expected value</text>
+<rect x="52" y="420" width="276" height="62" rx="8" fill="#ffffff" stroke="#6b4aa8" stroke-width="1.75"/>
+<text x="190" y="448" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Package code</text>
+<text x="190" y="470" text-anchor="middle" font-size="15" font-weight="400" fill="#57606a">Knows nothing of the tests</text>
+</svg>
