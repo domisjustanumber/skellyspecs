@@ -237,7 +237,7 @@ four link checks of the table.
     check `take_uuid` has its part in the two results, while `hashes` is `not_checked` for `player`.
 35. **`recording-files/golden/README.md`.** It said "Only G1 exists". It now lists each folder, the rotated camera
     of G3 and the digest of item 3.
-36. **`tools/goldgen/common.py`.** `expected_result` gives only the result of a capture-only take,
-    and `write_take` does not return the manifest. `folder_common.py` wraps the first and reads the
+36. **`tools/goldgen/capture_cases.py`.** `expected_result` gives only the result of a capture-only take,
+    and `finished_take` does not return the manifest. `folder_common.py` wraps the first and reads the
     manifest again from the file. `g01.build` makes the truth file inline, so `g03.py` repeats
-    those lines. No fault was found in `common.py`.
+    those lines.

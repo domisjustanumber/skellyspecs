@@ -9,8 +9,9 @@ items gives its decision. G3 now has a rotated camera (G03_CHOICES.md item 1), s
 G8 and G9 has it too.
 
 G7, G8 and G9 are copies of G3 ([SPEC.md Appendix A](../SPEC.md#appendix-a-golden-folders)).
-The scripts are `tools/goldgen/g07.py` (G7, and the helpers that G8 and G9 use),
-`tools/goldgen/g08.py` and `tools/goldgen/g09.py`. The structure checks are in
+The scripts are `tools/goldgen/g07.py` (G7, and the helper `link`),
+`tools/goldgen/g08.py` and `tools/goldgen/g09.py`. The shared helpers are in
+`tools/goldgen/capture_cases.py`. The structure checks are in
 `tools/tests/test_g07_g09.py`. No reader exists. The generator derives each expected result from
 the rules of SPEC.md sections 5, 16, 20 and 23. It does not read the files to make the result.
 
@@ -254,7 +255,7 @@ paths), `hashes` (the manifest with the TOML) and `calibration`. So each of them
 
 35. **`recording-files/golden/README.md`** said "Only G1 exists". It now lists each folder.
 36. **`tools/goldgen/g03.py`.** `write_case` takes no camera input and no hook for the run. So
-    `g09.py` writes the short camera 0 of `row_counts` with `common.write_take` and the cameras of
+    `g09.py` writes the short camera 0 of `row_counts` with `capture_cases.finished_take` and the cameras of
     `g03.take_cameras` in a temporary folder, copies its device pair, and writes the Parquet again
     with `g03.run_and_rows`. A parameter `cameras` of `write_case` and a hook for the run would make
     this shorter.

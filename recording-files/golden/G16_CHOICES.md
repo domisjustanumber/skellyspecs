@@ -45,7 +45,7 @@ The `player` result differs from the `full` result only in the NPY item and in t
 ## Choices
 
 1. **The take.** Appendix A says only "the take folder". Choice: the input of G1 (case `take`)
-   with no change, through `common.write_take`, with `<rec>` `g16_synthetic_take` and `take_uuid`
+   with no change, through `capture_cases.finished_take`, with `<rec>` `g16_synthetic_take` and `take_uuid`
    `00000000000040008000000000000016`. The folder has about 270 kB, nearly all from the media
    files of G1. Alternative: a take with fewer frames, which needs a second take input.
 2. **No truth file.** G16 has no `take.truth.json`: no test of the clicks and the flashes names
@@ -80,8 +80,8 @@ The `player` result differs from the `full` result only in the NPY item and in t
    reads the header as an object type and refuses the file with `allow_pickle=False`.
 9. **The warnings of the NPY item.** SFF-891 gives `prerelease` to a file whose
    `format_version` has a pre-release tag. An NPY file has no such member. Choice: `[]`.
-10. **The manifest is written two times.** `common.write_take` has no input for one more `files`
-    item. The generator reads the manifest that `write_take` wrote, adds the item in order of
+10. **The manifest is written two times.** `capture_cases.finished_take` has no input for one more `files`
+    item. The generator reads the manifest that `finished_take` wrote, adds the item in order of
     `path` and writes the file again with the same white space. `privacy` and `summary` do not
     change: the table of SFF-881 has no field of an export.
 
