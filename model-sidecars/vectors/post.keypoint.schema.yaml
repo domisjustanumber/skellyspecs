@@ -5,7 +5,8 @@ notes:
   - "Normative text: model-sidecars/post/keypoint/schema.md."
   - "Each case is a data-only validator case (`function: none`): `input.sidecar` is the
     sidecar, and `expect.failed` lists the rules of this section that it fails. A
-    sidecar shows only the blocks that these rules read."
+    sidecar shows only the blocks that these rules read. Face_Pair is not a schema of
+    the registry, so each case also fails V-post.keypoint.schema-10."
 tolerance: 0
 verified_against:
   - skellytracker/core/model_spec/rules.py::check_sidecar
@@ -29,7 +30,7 @@ cases:
           point_names: [nose, left_eye]
           skeletons: [{name: face, edges: [[nose, right_eye]]}]
           decode: {method: coordinate}
-    expect: {failed: [V-post.keypoint.schema-5]}
+    expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-5]}
   - id: weights-sum-to-one
     note: "the weights of a derived point sum to 0.9."
     function: none
@@ -50,7 +51,7 @@ cases:
           derived_points: {center: {nose: 0.5, left_eye: 0.4}}
           skeletons: [{name: face, edges: [[nose, left_eye]]}]
           decode: {method: coordinate}
-    expect: {failed: [V-post.keypoint.schema-6]}
+    expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-6]}
   - id: simcc-has-one-output-for-each-axis
     note: "a simcc decoder has a simcc_x output and no simcc_y output."
     function: none
@@ -66,7 +67,7 @@ cases:
           point_names: [nose, left_eye]
           skeletons: [{name: face, edges: [[nose, left_eye]]}]
           decode: {method: simcc}
-    expect: {failed: [V-post.keypoint.schema-7]}
+    expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-7]}
   - id: keypoint-count-equals-the-point-names
     note: "keypoint_count is 3, and point_names has 2 names."
     function: none
@@ -87,7 +88,7 @@ cases:
           point_names: [nose, left_eye]
           skeletons: [{name: face, edges: [[nose, left_eye]]}]
           decode: {method: coordinate}
-    expect: {failed: [V-post.keypoint.schema-8]}
+    expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-8]}
   - id: depth-unit-is-required-for-3d
     note: "geometry is 3d, and depth_unit is absent."
     function: none
@@ -107,4 +108,4 @@ cases:
           point_names: [nose, left_eye]
           skeletons: [{name: face, edges: [[nose, left_eye]]}]
           decode: {method: coordinate}
-    expect: {failed: [V-post.keypoint.schema-9]}
+    expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-9]}
