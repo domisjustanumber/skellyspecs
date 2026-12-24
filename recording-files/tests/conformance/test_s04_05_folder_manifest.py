@@ -132,11 +132,20 @@ def test_sft_708_manifest(writer, tmp_path):
     assert [event for event in events if event == ("replace", checks.MANIFEST)], "each write replaces the whole file (SFF-726)"
 
 
-@pytest.mark.parametrize("target", ["G01/take", "G01/confirmed_key", "G03/take"])
+# Each finished take with a correct manifest. G7, G9, G10 and G11 hold a take with a fault in it.
+FINISHED_TAKES = [
+    "G01/take", "G01/confirmed_key", "G02/take", "G03/take", "G04/take", "G06/repaired", "G08/renamed", "G12/take",
+    "G13/take", "G14/calibration_take", "G14/mocap_take", "G16/take", "G18/no_block", "G18/take",
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("target", FINISHED_TAKES)
 def test_sft_708_check_on_golden(golden_or_skip, target):
     """SFT-708, the manifest check on a golden folder: the members, each `sha256` and the summary. Checks: SFF-723, SFF-728."""
     manifest = checks_capture.check_manifest(golden_or_skip(*target.split("/")))
-    assert manifest["state"] == "finished" and "camera_gap" in manifest["summary"]["warnings"]
+    assert manifest["state"] == "finished"
+    gaps = [camera["camera_key"] for camera, item in zip(manifest["cameras"], manifest["summary"]["cameras"]) if item["gaps"]]
+    assert [item["camera_key"] for item in manifest["warnings"] if item["code"] == "camera_gap"] == gaps, "one warning for each camera with a gap"
 
 
 @pytest.mark.external("freemocap, skellycam")
