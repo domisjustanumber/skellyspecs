@@ -346,7 +346,7 @@ the same commit.
 Write each YAML file with LF line ends. `.gitattributes` changes the line ends of a YAML file only at
 commit. The local checks read the bytes in the working tree.
 
-Run `uv run --group golden --group specs pytest` before each commit. It must pass. It runs the doc
+Run `uv run --group specs pytest` before each commit. It must pass. It runs the doc
 checks, also the private-data check ([Private data](../../../AGENTS.md#8-private-data)), and the
 tests of the spec tools. Do not pipe its output: a pipe can hide the exit status. skellytracker
 runs its `tools/run_checks.py` after it moves its pin ([ADR-71ZK](../../../decisions/entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md)).

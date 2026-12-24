@@ -5,7 +5,7 @@
 ## Decision
 
 The user accepted the follow-up on 2026-11-09. The record is
-[`proposal.md`](../../proposals/model-id-suffix-rtmo-removed/proposal.md)
+[`proposal.md`](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/model-sidecars/proposals/model-id-suffix-rtmo-removed/proposal.md)
 (proposal-model-id-suffix-rtmo-removed@openmmlab-exporter@v1).
 
 - Kind: a follow-up of `proposal-model-id-suffix@openmmlab-exporter`
@@ -35,3 +35,4 @@ Parity: none. A name changes no tensor. The follow-up has no reference file and 
 See [open-work.md](../open-work.md).
 
 _Edited 2026-12-02 (commit to main): link repair._
+_Edited 2026-12-23 (this branch): link repair._

@@ -222,7 +222,7 @@ and the edits of part 7 in the examples. Do not copy `proposal.md` into the repo
 
 ### Step 5: Check and submit
 
-1. Run `uv run --group golden --group specs pytest`. It must pass.
+1. Run `uv run --group specs pytest`. It must pass.
 2. Continue with step 4 of [Submit a spec change](../../../model-sidecars/model-addition-workflow/submit-your-work.md#submit-a-spec-change).
    Give parts 5, 6 and 7 of the proposal in the PR text. Link the issue for parts 1 and 8.
 3. Stop. Tell the user the address of the PR.
@@ -234,7 +234,7 @@ Do these steps when the review asks for a change.
 1. Change the payload first. Run `fill` and `pack --dry-run` again.
 2. Put the change in the same files of the branch, in a new commit. Change the entry where the facts
    change. Delete each item of "Before acceptance" that the commit closes.
-3. Run `uv run --group golden --group specs pytest`. Ask the user for the push.
+3. Run `uv run --group specs pytest`. Ask the user for the push.
 
 ## Stop points
 

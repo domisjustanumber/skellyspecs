@@ -5,7 +5,7 @@
 ## Decision
 
 The user accepted the proposal on 2026-11-09. The record is
-[`proposal.md`](../../proposals/simcc-score-rule/proposal.md)
+[`proposal.md`](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/model-sidecars/proposals/simcc-score-rule/proposal.md)
 (proposal-simcc-score-rule@openmmlab-exporter@v3).
 
 - Section: [`post.pose.decode.simcc`](../../post/keypoint/decode-simcc.md).
@@ -88,3 +88,4 @@ See [open-work.md](../open-work.md).
 
 _Edited 2026-11-11 (this PR): link repair._
 _Edited 2026-12-02 (commit to main): link repair._
+_Edited 2026-12-23 (this branch): link repair._

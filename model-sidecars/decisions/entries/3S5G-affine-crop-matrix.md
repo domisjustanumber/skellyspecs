@@ -5,7 +5,7 @@
 ## Decision
 
 The user accepted the proposal on 2026-11-09. The record is
-[`proposal.md`](../../proposals/affine-crop-matrix/proposal.md)
+[`proposal.md`](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/model-sidecars/proposals/affine-crop-matrix/proposal.md)
 (proposal-affine-crop-matrix@openmmlab-exporter@v2).
 
 - Section: [`pre.resize.affine_person_crop`](../../pre/resize-affine-crop.md).
@@ -92,3 +92,4 @@ The landing session must also do these items:
 
 _Edited 2026-11-12 (this PR): link repair._
 _Edited 2026-12-02 (commit to main): link repair._
+_Edited 2026-12-23 (this branch): link repair._

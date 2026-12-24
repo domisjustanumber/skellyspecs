@@ -1,15 +1,20 @@
 # skellyspecs
 
-The freemocap programs give files to each other. skellycam records a take, and freemocap opens it. An
-exporter describes a model, and skellytracker runs it. This repository says exactly what is in each of
-these files, so that the programs agree and a new program can join from the text alone.
+The freemocap programs give files to each other. An exporter describes a model, and skellytracker runs
+it. This repository says exactly what is in each of these files, so that the programs agree and a new
+program can join from the text alone.
+
+**This is the branch `dom/sidecars-pipelines`.** It holds only the parts that the pipeline work of
+skellytracker and freemocap uses: the sidecar spec, the pipeline spec, the exporter guide and their
+tools. The complete repository is on [`main`](https://github.com/domisjustanumber/skellyspecs/tree/main),
+and this branch does not merge into it ([ADR-4NR5](decisions/entries/4NR5-the-branch-of-the-program-prs-holds-only-the-two-model-specs.md)).
 
 - **It holds specs and tests.** It is not a package. A program must not import it
   ([ADR-YYP7](decisions/entries/YYP7-skellyspecs-one-repository-for-the-specs.md)).
 - **The spec changes first.** A change of a file format merges here. Then each program changes its code.
 - **Each format has its own version.** A new version of one format does not change the others.
-- **Most formats are still drafts.** Only the certify report format has a released version.
-  [`formats.toml`](formats.toml) gives the current version of each format.
+- **Each format is still a draft.** [`formats.toml`](formats.toml) gives the current version of each
+  format.
 
 ## Start here
 
@@ -26,17 +31,15 @@ these files, so that the programs agree and a new program can join from the text
 
 | Spec | The file | Written by | Read by |
 |---|---|---|---|
-| [`recording-files/`](recording-files/README.md) | The **take folder** of one recording: the videos, the audio, the timing files and the results | skellycam, freemocap, skellysync | The same programs, the Blender addon |
 | [`model-sidecars/`](model-sidecars/README.md) | A **sidecar**: a YAML file beside an ONNX model that tells how to run it | The exporters, skellytracker | skellytracker |
 | [`tracker-pipelines/`](tracker-pipelines/README.md) | A **pipeline**: a YAML file that connects models and other steps (**nodes**) into one graph | skellytracker | skellytracker |
-| [`certify-reports/`](certify-reports/README.md) | A **certify report**: the result of the self-test of a program on one computer | skellytracker, skellycam, freemocap | skellycertify |
 
 The table shows the planned programs also. The
 [state of each repository](implementer-guide.md#the-state-of-each-repository) shows what each one tests now.
 
-Two more folders are not specs of a file: [`exporter-guide/`](exporter-guide/README.md) tells how to build
-a model exporter, and [`research/`](research/README.md) holds research notes. Each folder has its own rules
-in `AGENTS.md` and its own `decisions/`, which gives the reason for each rule.
+One more folder is not a spec of a file: [`exporter-guide/`](exporter-guide/README.md) tells how to build
+a model exporter. Each folder has its own rules in `AGENTS.md` and its own `decisions/`, which gives the
+reason for each rule.
 
 ### What a spec holds
 
@@ -145,7 +148,7 @@ These models run only in the legacy tracker of skellytracker now. For a pipeline
 ## Development
 
 Run `uv sync`. Then run `uv run pre-commit install` once in each clone. Run all tests with
-`uv run --group golden --group specs pytest`. They test this repository: its text, its links, its data and its tools.
+`uv run --group specs pytest`. They test this repository: its text, its links, its data and its tools.
 They do not test a program. [AGENTS.md](AGENTS.md) gives the rules for a change.
 
 ## File format versions (normative)
@@ -174,24 +177,13 @@ from skellyspecs. It does not set a format version
   skips the fields that it does not know. It refuses a file of each other major.
 - **Old majors.** A program can stop to read an old major. It drops the oldest major first, and only
   in a new major version of the program ([ADR-5EC2](decisions/entries/5EC2-recording-format-major-follows-the-app-major.md)).
-- **Major of the recording files.** The programs of `major_follows` in `formats.toml`, skellycam and
-  freemocap, share the major of the format ([ADR-5EC2](decisions/entries/5EC2-recording-format-major-follows-the-app-major.md)):
-  - A change that an older reader cannot read waits for a new major version of each of these programs.
-  - The format takes the number of that major. When the programs have different majors, the number is
-    the next one above the highest, and each program takes it. A format major can skip numbers.
-  - So a file of format major N opens in version N or later of each program, until the program drops N.
-  - A new major of a program with no such change does not change the format version.
-  - A minor and a patch of the format do not follow a program.
-  - A change is a break only for the files that a final program release has written. A file that only
-    pre-releases wrote can still change.
-  - A program that refuses a file of a higher major N tells the user to install version N or later.
 - **Registry.** [`formats.toml`](formats.toml) lists each format, its version field, its current
   version and its released versions. For each released version, it records the date and the program
   release that first wrote it. `uv run python tools/format_versions.py show` prints the table.
 - **Release of a format version.** Run `uv run python tools/format_versions.py bump <format>
   release --first-written-by "<program> <version>"`. In the same commit, add the changelog heading
   of the version. Tag the commit `<format>/vX.Y.Z`. To start the next version, run `bump <format>
-  major`, `minor` or `patch`. A major of the recording files needs `--to N`. `uv run pytest tools/tests` runs `format_versions.py check`. It fails
+  major`, `minor` or `patch`. `uv run pytest tools/tests` runs `format_versions.py check`. It fails
   when a changelog has no heading for a version, or when a scanned file gives a version that is not
   in `formats.toml`.
 - **Rule files.** `rules` of `formats.toml` names the files that hold the rules of a format. When their

@@ -6,12 +6,12 @@ skellyspecs as SemVer", and [ADR-YA05](YA05-skellyspecs-owns-each-file-format-ve
 ## Decision
 
 1. **Module.** The new module `certify-reports/` holds the certify report format.
-   [`report-format.md`](../../certify-reports/report-format.md) is a copy of `report-format.md` of
+   [`report-format.md`](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/certify-reports/report-format.md) is a copy of `report-format.md` of
    skellycertify commit `cc7d6adb`. The copy is not a history split.
-2. **Script.** [`import_from_skellycertify.py`](../scripts/import_from_skellycertify.py) made the
+2. **Script.** [`import_from_skellycertify.py`](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/decisions/scripts/import_from_skellycertify.py) made the
    copy. Its docstring gives the rules for each link.
 3. **Entries.** The 29 entries of the format move to the module log
-   [`certify-reports/decisions/`](../../certify-reports/decisions/README.md) and keep their IDs. No
+   [`certify-reports/decisions/`](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/certify-reports/decisions/README.md) and keep their IDs. No
    ID is also an ID of this repository. The entries 0001, 6ARW, MM1F, TK35 and E6PB stay in
    skellycertify: they are about its log, its relay and its repository. A moved entry cites them as
    plain text `skellycertify ADR-<ID>`. The open work of the format moves with the entries. The open
@@ -47,4 +47,6 @@ skellyspecs as SemVer", and [ADR-YA05](YA05-skellyspecs-owns-each-file-format-ve
 ## Open work
 
 See [open-work.md](../open-work.md) and the
-[open work of the module](../../certify-reports/decisions/open-work.md).
+[open work of the module](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/certify-reports/decisions/open-work.md).
+
+_Edited 2026-12-23 (this branch): link repair._

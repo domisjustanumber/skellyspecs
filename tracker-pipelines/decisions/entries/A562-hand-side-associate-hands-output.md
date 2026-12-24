@@ -5,7 +5,7 @@
 ## Decision
 
 The record is
-[`proposal.md`](../../proposals/hand-side-associate-hands-output/proposal.md).
+[`proposal.md`](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/tracker-pipelines/proposals/hand-side-associate-hands-output/proposal.md).
 
 - Section: new section `node.associate`, and `node.mediapipe_tasks`. The text for `pipeline.graph`,
   `pipeline.outputs` and `pipeline.taps` lands with this proposal, as one change. The manifest
@@ -92,3 +92,5 @@ as text before the copy. The user approved the copy for its SHA-256,
   each rule (Validation rules). The steps 12 and 13 are in the Behaviour list.
 - The landing has two commits: the spec commit in this repository, then the pin and the package
   commit in skellytracker.
+
+_Edited 2026-12-23 (this branch): link repair._

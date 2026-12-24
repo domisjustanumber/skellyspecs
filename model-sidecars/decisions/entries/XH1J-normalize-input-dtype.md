@@ -5,7 +5,7 @@
 ## Decision
 
 The user accepted the proposal on 2026-11-09. The record is
-[`proposal.md`](../../proposals/normalize-input-dtype/proposal.md)
+[`proposal.md`](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/model-sidecars/proposals/normalize-input-dtype/proposal.md)
 (proposal-normalize-input-dtype@openmmlab-exporter@v2).
 
 - Sections: [`pre.normalize`](../../pre/normalization.md) and
@@ -84,3 +84,5 @@ See [open-work.md](../open-work.md).
   [ADR-PHJ3](PHJ3-resize-compute-dtype.md) link in the part 2.1 edit of `open-work.md`, sets the
   `vectors` of `common.input`, rewrites the record-relative links of part 2 and links this entry
   from `V-pre.normalize-3`, `V-common.input-2` and the changelog row. (new 2026-11-09)
+
+_Edited 2026-12-23 (this branch): link repair._

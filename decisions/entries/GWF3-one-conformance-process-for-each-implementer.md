@@ -20,7 +20,7 @@
 6. **New suites.** `model-sidecars/`, `tracker-pipelines/` and `certify-reports/` get a suite in
    `tests/conformance/`. Their checks come from the tests of skellytracker and from the two
    `certify-templates.yml` workflows. The suite of `recording-files/` keeps its seam
-   ([ADR-K4Y1](../../recording-files/decisions/entries/K4Y1-test-adapter-seam-choices.md)).
+   ([ADR-K4Y1](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/recording-files/decisions/entries/K4Y1-test-adapter-seam-choices.md)).
 7. **`verified_against` is a record.** It tells which implementations agreed when the vectors landed.
    No test of a repository reads it. The expected results of the repository are the current state.
 
@@ -65,3 +65,5 @@ numeric cases of `pre.resize.stretch` ran against package code for the first tim
 ## Open work
 
 See [open-work.md](../open-work.md).
+
+_Edited 2026-12-23 (this branch): link repair._

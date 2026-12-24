@@ -5,7 +5,7 @@
 ## Decision
 
 The user accepted the proposal on 2026-11-06. The record is
-[`proposal.md`](../../proposals/verification-batches/proposal.md)
+[`proposal.md`](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/model-sidecars/proposals/verification-batches/proposal.md)
 (proposal-verification-batches@openmmlab-exporter@v1).
 
 - Section: [`common.batch_conversion`](../../common/batch-conversion.md).
@@ -68,3 +68,5 @@ See [open-work.md](../open-work.md).
   to `changelog.md` when it lands.
 - Recording this entry makes OpenMMLab-Exporter the owner of `common.batch_conversion` while the
   entry is `proposed` ([Section owner](../../model-addition-workflow/hand-over.md#section-owner)).
+
+_Edited 2026-12-23 (this branch): link repair._

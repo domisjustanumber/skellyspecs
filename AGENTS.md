@@ -14,10 +14,12 @@ The STE rule does not apply to an imported skill. Its text stays as its source w
 ## 1. Purpose
 
 skellyspecs holds the specs of the freemocap programs [ADR-YYP7](decisions/entries/YYP7-skellyspecs-one-repository-for-the-specs.md). Each spec is a module: a folder with
-its own `AGENTS.md`, its own decision log and its own conformance material. skellycam, skellysync,
-freemocap, skellytracker and the Blender addon each implement a spec in their own repository. Each
-of them pins a commit of this repository and runs its tests against its own code. Other programs
-can implement a spec from its text alone.
+its own `AGENTS.md`, its own decision log and its own conformance material. skellytracker implements
+the two specs of this branch in its own repository. It pins a commit of this branch and runs its tests
+against its own code. Other programs can implement a spec from its text alone.
+
+This branch, `dom/sidecars-pipelines`, holds only a part of the repository. The branch `main` holds all of it
+([ADR-4NR5](decisions/entries/4NR5-the-branch-of-the-program-prs-holds-only-the-two-model-specs.md)).
 
 | Path | Role |
 |---|---|
@@ -26,15 +28,12 @@ can implement a spec from its text alone.
 | `README.md` | The list of the specs, the license and the development steps |
 | `CONTRIBUTING.md` | The steps of a contributor to change any spec: the issue, the label, the PR and the merge |
 | `implementer-guide.md` | How a repository runs the conformance suites against its code: the rules, the adapter functions and the state of each repository |
-| `recording-files/` | Module: the take folder of skellycam, skellysync and freemocap recordings ([`AGENTS.md`](recording-files/AGENTS.md)) |
 | `tracker-pipelines/` | Module: the pipeline spec of skellytracker ([`AGENTS.md`](tracker-pipelines/AGENTS.md)) |
 | `model-sidecars/` | Module: the model sidecar spec of skellytracker ([`AGENTS.md`](model-sidecars/AGENTS.md)) |
 | `exporter-guide/` | Module: the guide for model exporters ([`AGENTS.md`](exporter-guide/AGENTS.md)) |
-| `certify-reports/` | Module: the certify report format of the freemocap packages ([`AGENTS.md`](certify-reports/AGENTS.md)) |
-| `research/` | Module: the research notes and their sources ([`AGENTS.md`](research/AGENTS.md)) |
 | `decisions/` | The root decision log ([`README.md`](decisions/README.md)) and its open work ([`open-work.md`](decisions/open-work.md)): the decisions for the whole repository |
 | `images/` | The diagrams of `README.md`. Change them only with `tools/make_readme_diagrams.py`. |
-| `tools/` | Each tool of each module, with its tests in `tools/tests/`: the doc checks `check_decision_log.py`, `check_links.py`, `check_private_data.py`, `check_ai_attribution.py`, `check_camera_media.py`, `check_line_ends.py`, `check_references.py` and `check_spec_traceability.py`, the kit tools `kit_sync.py`, `link_skills.py`, `upstream_skills.py`, `move_agent_history.py` and `release.py`, the format version tool `format_versions.py`, `make_golden.py` with `goldgen/`, and the spec tools of the two skellytracker specs: `intake_bundle.py` with `reference_check.py` and `parity_check.py`, `old_bundles.py`, `make_vectors.py` with `vector_form.py` and `vector_formulas/`, `sidecar_trace.py` with `sidecar_sections.py`, `sidecar_matrix.py`, `sidecar_impact.py`, `sidecar_compare.py` and `sidecar_resolve.py`, `sidecar_refs.py`, `make_pipeline_schema.py`, `make_parity_sample.py` and `check_ste_tokens.py`, the certify tools `check_certify_templates.py`, `check_certify_report.py` and `make_pci_names.py`, and the conformance tools `run_conformance.py`, `conformance_launcher.py`, `conformance_suite.py` and `conformance_vectors.py`; `plain_data.py` holds the value helpers that these tools share |
+| `tools/` | Each tool of each module, with its tests in `tools/tests/`: the doc checks `check_decision_log.py`, `check_links.py`, `check_private_data.py`, `check_ai_attribution.py`, `check_camera_media.py`, `check_line_ends.py` and `check_references.py`, the kit tools `kit_sync.py`, `link_skills.py`, `upstream_skills.py`, `move_agent_history.py` and `release.py`, the format version tool `format_versions.py`, the spec tools of the two skellytracker specs: `intake_bundle.py` with `reference_check.py` and `parity_check.py`, `old_bundles.py`, `make_vectors.py` with `vector_form.py` and `vector_formulas/`, `sidecar_trace.py` with `sidecar_sections.py`, `sidecar_matrix.py`, `sidecar_impact.py`, `sidecar_compare.py` and `sidecar_resolve.py`, `sidecar_refs.py`, `make_pipeline_schema.py`, `make_parity_sample.py` and `check_ste_tokens.py`, and the conformance tools `run_conformance.py`, `conformance_launcher.py`, `conformance_suite.py` and `conformance_vectors.py`; `plain_data.py` holds the value helpers that these tools share |
 | `kit.toml` | The values of this repository for the tools, and the kit commit that it took ([section 4](#4-project-rules)) |
 | `.agents/skills/` | The skills and the source of each ([`README.md`](.agents/skills/README.md)) |
 | `plans/` | A local working folder. Git ignores it. |
@@ -86,9 +85,7 @@ These tests must pass.
 Without the group `specs`, pytest leaves out the tests of the spec tools.
 Run `uv run pytest tools/tests` to run only the doc checks.
 The doc checks test the decision logs, the relative links, the private-data rule, the camera-media
-rule, the line ends, the kit text and the links between the spec requirements and the conformance
-tests.
-The `AGENTS.md` of each module gives the commands for its conformance tests and its golden files.
+rule, the line ends and the kit text.
 Report each new test failure to the user.
 Fix the failures of one root cause in one PR.
 
@@ -250,6 +247,8 @@ A root tool that only one module uses counts as a file of that module
   rule overrides a default of a tool or a harness that adds attribution.
   <!-- /kit -->
 - The content of a plan includes its sections, its item numbers and its local PR labels.
+- Do not merge this branch into `main`. Land a change on `main` first. Then cherry-pick it to this branch
+  ([ADR-4NR5](decisions/entries/4NR5-the-branch-of-the-program-prs-holds-only-the-two-model-specs.md)).
 - Until v2.0.0 of the skellyspecs recording format is released, commit to `main` directly.
 - After v2.0.0 is released, open each PR against `main`.
 - Put one kind of change in each PR: "code", "docs" or "CI".

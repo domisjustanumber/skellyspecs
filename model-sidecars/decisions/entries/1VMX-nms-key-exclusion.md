@@ -5,7 +5,7 @@
 ## Decision
 
 The user accepted the proposal on 2026-11-06. The record is
-[`proposal.md`](../../proposals/nms-key-exclusion/proposal.md)
+[`proposal.md`](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/model-sidecars/proposals/nms-key-exclusion/proposal.md)
 (proposal-nms-key-exclusion@openmmlab-exporter@v1).
 
 - Section: [`post.det.selection.nms`](../../post/object/selection-nms.md).
@@ -65,3 +65,4 @@ See [open-work.md](../open-work.md).
 _Edited 2026-11-11 (this PR): link repair._
 _Edited 2026-12-02 (commit to main): link repair._
 _Edited 2026-12-14 (this PR): link repair._
+_Edited 2026-12-23 (this branch): link repair._

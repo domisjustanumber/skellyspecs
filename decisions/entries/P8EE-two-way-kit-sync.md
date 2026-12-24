@@ -28,7 +28,7 @@
 5. **Where the rules are.** The [Rules](../README.md#rules) of the index keep the rules for
    reading a log. The rules for a change to a log are in the skill
    [`change-decision-log`](../../.agents/skills/change-decision-log/SKILL.md#rules). The list of
-   the absorb documents of [ADR-HH7B](HH7B-absorb-documents-and-clean-up-timing.md) is the value
+   the absorb documents of [ADR-HH7B](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/decisions/entries/HH7B-absorb-documents-and-clean-up-timing.md) is the value
    `NORMATIVE_DOCS`. A status link to the old place of a rule gets a link repair.
 6. **Evidence table.** Each log has an `evidence.md` with the Evidence table. The Active table
    holds only `accepted` entries. No log has an `evidence` entry at this commit.
@@ -43,7 +43,7 @@
 8. **Other systems.** A fact that this repository cannot verify on the system of the agent is a
    check in the self-test of each program that implements the fact: skellycam, skellysync,
    freemocap and the Blender addon. No script is run by hand. A fact stays "not verified" until a
-   report gives its result. The [open work](../../recording-files/decisions/open-work.md) of
+   report gives its result. The [open work](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/recording-files/decisions/open-work.md) of
    `recording-files/` holds the list.
 
 ## Reason
@@ -63,3 +63,4 @@
 See [open-work.md](../open-work.md).
 
 _Edited 2026-12-14 (this PR): link repair._
+_Edited 2026-12-23 (this branch): link repair._

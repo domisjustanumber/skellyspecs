@@ -2,7 +2,7 @@
 name = "skellyspecs"
 # A placeholder that the build metadata needs. skellyspecs has no version of its own (ADR-35EN).
 version = "0.0.0"
-description = "File format of skellycam and skellysync recordings: the take folder, with MJPEG in MKV and Opus in fragmented MP4, each with a CSV timing sidecar"
+description = "Specs of the model sidecars and the tracker pipelines, with their tests and tools"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = "==3.13.18"
@@ -10,12 +10,8 @@ dependencies = []
 
 [dependency-groups]
 dev = ["pytest==9.1.1", "pre-commit==4.6.2"]
-# The golden generator (tools/make_golden.py) and the cross-checks of its output.
-golden = ["av==19.0.2", "numpy==2.5.5", "pillow==13.0.0", "pyarrow==26.0.0"]
 # The spec tools of model-sidecars/ and tracker-pipelines/ and their tests: the pins of skellytracker.
 specs = ["numpy==2.5.5", "opencv-contrib-python==5.1.0.95", "pydantic==2.14.3", "pyyaml==6.0.3", "scipy==1.18.1"]
-# The conformance tests, run through the test adapter of an implementation (AGENTS.md section 3). The tests decode with PyAV.
-conformance = [{include-group = "golden"}]
 
 [tool.uv]
 # The doc tools only; this repository is a spec and has no package code (AGENTS.md section 4).
@@ -27,11 +23,3 @@ exclude-newer = "2026-11-18T23:59:59Z"
 testpaths = ["tools/tests"]
 # The conformance suites import the modules of tools/ (implementer-guide.md).
 pythonpath = ["tools"]
-# The stages of the conformance tests: labels, not build stages (recording-files/conformance.md, "The stage of each test").
-markers = [
-    "stage1a: the test serves skellycam recording and playback",
-    "stage1b: the test serves the skellysync folders",
-    "stage2: the test serves the realtime capture",
-    "stage3: the test serves the posthoc capture",
-    "stage4: the test serves the Blender addon",
-]

@@ -5,7 +5,7 @@
 ## Decision
 
 The user accepted the proposal on 2026-11-17. The record is
-[`proposal.md`](../../proposals/resize-pixel-tolerance/proposal.md)
+[`proposal.md`](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/model-sidecars/proposals/resize-pixel-tolerance/proposal.md)
 (proposal-resize-pixel-tolerance@skellytracker@v2).
 
 - Section: [`pre.resize.interpolation`](../../pre/interpolation.md).
@@ -94,3 +94,4 @@ See [open-work.md](../open-work.md).
   found no file, network, process, environment or dynamic-code access.
 
 _Edited 2026-12-02 (commit to main): link repair._
+_Edited 2026-12-23 (this branch): link repair._

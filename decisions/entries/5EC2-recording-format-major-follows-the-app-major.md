@@ -28,7 +28,7 @@
 
 - The user wants a person to know from the number which program opens a recording.
 - The user, in words: "We are absolutely going to drop support for older file formats at some point."
-- The rule of [ADR-9DV4](../../recording-files/decisions/entries/9DV4-format-version-from-freemocap.md),
+- The rule of [ADR-9DV4](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/recording-files/decisions/entries/9DV4-format-version-from-freemocap.md),
   the `major.minor` of freemocap, failed because skellycam can release first and more than one program
   writes the files. Here only a break waits for the programs, and the number is agreed before a release.
 - Sidecars and pipelines change with the models. A person does not select a program version to open one.
@@ -42,3 +42,5 @@
 ## Open work
 
 See [open-work.md](../open-work.md).
+
+_Edited 2026-12-23 (this branch): link repair._
