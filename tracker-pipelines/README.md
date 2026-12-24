@@ -124,7 +124,7 @@ A pipeline file and its run are valid when all of the following rules hold.
 - [Outputs](outputs.md#validation-rules): `V-pipeline.outputs-1`, `V-pipeline.outputs-2`, `V-pipeline.outputs-4`, `V-pipeline.outputs-5`. The rule `V-pipeline.outputs-3` is removed, and its ID is not used again.
 - [Running](running.md#validation-rules): `V-pipeline.running-1` to `V-pipeline.running-13`
 - [Timing](timing.md#validation-rules): `V-pipeline.timing-1`
-- [Taps](taps.md#validation-rules): `V-pipeline.taps-1` to `V-pipeline.taps-7`
+- [Taps](taps.md#validation-rules): `V-pipeline.taps-1` to `V-pipeline.taps-8`
 - [ONNX model node](nodes/onnx_model.md#validation-rules): `V-node.onnx_model-1` to `V-node.onnx_model-6`
 - [MediaPipe Tasks node](nodes/mediapipe_tasks.md#validation-rules): `V-node.mediapipe_tasks-1` to `V-node.mediapipe_tasks-3`
 - [Boxes from points node](nodes/boxes_from_points.md#validation-rules): `V-node.boxes_from_points-1` to `V-node.boxes_from_points-7`
