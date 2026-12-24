@@ -46,8 +46,8 @@ rules = [
     "model-sidecars/post/**/*.md",
 ]
 rules_version = "2.0.0-alpha.1"
-rules_sha256 = "7f1df5892e5e76c3d1ed583d0feb1e8b9e2048b17b653192cfdd56f698afc082"
-rules_note = "Changes of the review of 2026-12-23 before a program release wrote 2.0.0-alpha.1: ADR-GAE1, ADR-1P7G, ADR-D1JC."
+rules_sha256 = "aad3893e5ce3847454629a123a314d855b5cc5a7301c6e4ca638f15fd5706766"
+rules_note = "Changes of the review of 2026-12-23 before a program release wrote 2.0.0-alpha.1: ADR-GAE1, ADR-1P7G, ADR-D1JC. On the branch dom/sidecars-pipelines, links to proposal records are permalinks: ADR-4NR5."
 scan = [
     "model-sidecars/*.md",
     "model-sidecars/common/*.md",
@@ -84,8 +84,8 @@ rules = [
     "tracker-pipelines/nodes/*.md",
 ]
 rules_version = "2.0.0-alpha.2"
-rules_sha256 = "240c267e49b85329b55f773fbc3d5c013f55627abf10fefb58c904806eceb5b0"
-rules_note = "No program release wrote a file of 2.0.0-alpha.2 yet, so the version stays. Changes of the review of 2026-12-23: ADR-C8W9, ADR-2P5T, ADR-26NH, ADR-1YZ5."
+rules_sha256 = "ab5eea7dd9a7126db9ed32d63da83e767b3806cb221c5cf79d363d9a6f016a26"
+rules_note = "No program release wrote a file of 2.0.0-alpha.2 yet, so the version stays. Changes of the review of 2026-12-23: ADR-C8W9, ADR-2P5T, ADR-26NH, ADR-1YZ5. On the branch dom/sidecars-pipelines, links to a proposal record are permalinks: ADR-4NR5."
 scan = [
     "tracker-pipelines/*.md",
     "tracker-pipelines/nodes/*.md",
@@ -93,147 +93,6 @@ scan = [
     ".agents/skills/change-pipeline-spec/*.md",
 ]
 scan_exclude = ["tracker-pipelines/changelog.md"]
-
-[[format]]
-id = "recording-files"
-title = "Take folder (recording files)"
-spec = "recording-files"
-changelog = "recording-files/changelog.md"
-field = "format_version"
-files = [
-    "recording_manifest.json",
-    "each timing sidecar <rec>.<label>.csv",
-    "<rec>_info.json",
-    "<rec>_recording_info.json",
-    "<rec>_camera_calibration.toml",
-    "the descriptor of <rec>_data.parquet",
-    "the header record of <rec>_realtime_journal.bin",
-    "the export inventory",
-    "the BVH metadata JSON",
-]
-writers = ["skellycam", "skellysync", "freemocap"]
-readers = ["skellycam", "skellysync", "freemocap", "freemocap_blender_addon"]
-major_follows = ["skellycam", "freemocap"]
-current = "2.0.0-alpha.1"
-rules = [
-    "recording-files/SPEC.md",
-    "recording-files/parts/*.md",
-]
-rules_version = "2.0.0-alpha.1"
-rules_sha256 = "cff2fd55bcad464a0327b1e19f4bb94e544bd1d47aaf0f72a9db0a85095c14e2"
-rules_note = "SFF-710: an internal draft change does not change N. SFF-907 and SFF-908 give two bits of the row flags a meaning (ADR-8G5Y)."
-scan = [
-    "recording-files/README.md",
-    "recording-files/SPEC.md",
-    "recording-files/conformance.md",
-    "recording-files/changelog.md",
-    "recording-files/parts/*.md",
-]
-
-[[format]]
-id = "certify-reports"
-title = "Certify report"
-spec = "certify-reports"
-changelog = "certify-reports/report-format.md"
-field = "schema"
-value_prefix = "skellycertify.report/"
-files = ["the report file of a certify run (a Markdown file with a JSON block)"]
-writers = ["skellytracker", "skellycam", "freemocap"]
-readers = ["skellycertify (the relay)"]
-current = "1.13.0-alpha.3"
-rules = [
-    "certify-reports/report-format.md",
-    "certify-reports/failure-facts.toml",
-]
-rules_version = "1.13.0-alpha.3"
-rules_sha256 = "bea63059cf461c7fa86c96b5afec777c490d4a86d99fe1182b4dbff5cac18d04"
-rules_note = ""
-scan = ["certify-reports/*.md"]
-
-[[format.version]]
-version = "1.0.0"
-date = "2026-11-19"
-first_written_by = "not recorded (before ADR-YA05)"
-
-[[format.version]]
-version = "1.1.0"
-date = "2026-11-19"
-first_written_by = "not recorded (before ADR-YA05)"
-
-[[format.version]]
-version = "1.2.0"
-date = "2026-11-20"
-first_written_by = "not recorded (before ADR-YA05)"
-
-[[format.version]]
-version = "1.3.0"
-date = "2026-11-20"
-first_written_by = "not recorded (before ADR-YA05)"
-
-[[format.version]]
-version = "1.4.0"
-date = "2026-11-20"
-first_written_by = "not recorded (before ADR-YA05)"
-
-[[format.version]]
-version = "1.5.0"
-date = "2026-11-21"
-first_written_by = "not recorded (before ADR-YA05)"
-
-[[format.version]]
-version = "1.6.0"
-date = "2026-11-21"
-first_written_by = "not recorded (before ADR-YA05)"
-
-[[format.version]]
-version = "1.7.0"
-date = "2026-11-21"
-first_written_by = "not recorded (before ADR-YA05)"
-
-[[format.version]]
-version = "1.8.0"
-date = "2026-11-23"
-first_written_by = "not recorded (before ADR-YA05)"
-
-[[format.version]]
-version = "1.9.0"
-date = "2026-11-23"
-first_written_by = "not recorded (before ADR-YA05)"
-
-[[format.version]]
-version = "1.10.0"
-date = "2026-11-23"
-first_written_by = "not recorded (before ADR-YA05)"
-
-[[format.version]]
-version = "1.11.0"
-date = "2026-12-09"
-first_written_by = "not recorded (before ADR-YA05)"
-
-[[format.version]]
-version = "1.12.0"
-date = "2026-12-10"
-first_written_by = "not recorded (before ADR-YA05)"
-
-[[format]]
-id = "certify-templates"
-title = "Certify failure text templates"
-spec = "certify-reports"
-changelog = "certify-reports/failure-text.md"
-field = "format"
-value_prefix = "skellycertify.templates/"
-files = ["certify-templates.toml of each package", "certify-reports/common-templates.toml"]
-writers = ["skellytracker", "skellycam", "freemocap", "skellyspecs"]
-readers = ["skellycertify", "tools/check_certify_templates.py"]
-current = "1.0.0-alpha.2"
-rules = [
-    "certify-reports/failure-text.md",
-    "certify-reports/tables/banned-words.toml",
-]
-rules_version = "1.0.0-alpha.2"
-rules_sha256 = "7474c89a845bb03ac4d82e70580e855a2be89f3b289ecbf5443c82f2a18e3032"
-rules_note = ""
-scan = ["certify-reports/*.md", "certify-reports/common-templates.toml"]
 
 # The formats that skellyspecs has no spec for yet (ADR-3P3G). Each writes `1.0.0-alpha.1` when its
 # code repository changes its version field to SemVer text.

@@ -62,19 +62,8 @@ task. Delete an item when its work is done. The PR that closes an item records t
   - skellytracker: the branch `dom/sidecars-pipelines` takes the sidecar version `"2.0.0-alpha.1"`,
     the two package sidecars of that version and their `sidecar_sha256` values. The branch
     `dom/sidecars-pipelines-jpegs` has them.
-  - freemocap: the writers of the recording files write one SemVer `format_version` and no
-    `format_prerelease`. The inner integer versions go. freemocap adds `[tool.skellyspecs]` and the
-    release-set check.
-  - skellycam: the writer of the recording files, as freemocap. It writes no old MKV metadata
-    `"version": "2.0"`.
-  - The Blender addon: its reader of the recording files.
-  - skellycertify: `report-format.md` becomes a pointer to `certify-reports/`, its log cites the
-    moved entries as `skellyspecs ADR-<ID>`, it pins skellyspecs, and the relay accepts a pre-release
-    `X.Y.Z-alpha.N` of a known major
-    ([ADR-6V2R](entries/6V2R-certify-report-format-in-skellyspecs.md)).
   - The Blender addon and skellyforge: the formats with no spec yet write `1.0.0-alpha.1` as
     text in their version field ([ADR-3P3G](entries/3P3G-formats-with-no-spec-yet.md)).
-    skellyforge also reads the Parquet descriptor by `format_version`, not by `schema_version`.
 - **The specs of the planned formats** ([ADR-3P3G](entries/3P3G-formats-with-no-spec-yet.md)):
   the skelly asset, the package catalog and the build identity of the addon, the tensor manifest
   and the STL object definition. Each spec is a task of its own.

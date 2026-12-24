@@ -6,7 +6,7 @@ repository, which confirm the rulings Q105, Q108 and Q110 to Q122 of a skellytra
 ## Decision
 
 1. **Name.** The repository is `skellyspecs`. The name `skellyfileformat` is replaced by
-   `skellyspecs` wherever it appears. [ADR-6PNN](../../recording-files/decisions/entries/6PNN-format-field-skellyspecs.md) gives the change
+   `skellyspecs` wherever it appears. [ADR-6PNN](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/recording-files/decisions/entries/6PNN-format-field-skellyspecs.md) gives the change
    of the format. The IDs `SFF-NNN` and `SFT-NNN` keep their prefix.
 2. **Folders.** The repository holds four spec folders at its root. Each folder is a module with its
    own `AGENTS.md` and `CLAUDE.md`, and its log is at `<folder>/decisions/`.
@@ -21,7 +21,7 @@ repository, which confirm the rulings Q105, Q108 and Q110 to Q122 of a skellytra
      root `.claude/skills/`.
 3. **Implementation code.** This rule replaces "it holds no reader, no writer and no other
    implementation code" of `AGENTS.md`. The repository holds no reader and no writer of a format
-   that a program implements. For `recording-files/`, [ADR-YBT1](YBT1-spec-only-test-adapter-and-labels.md)
+   that a program implements. For `recording-files/`, [ADR-YBT1](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/decisions/entries/YBT1-spec-only-test-adapter-and-labels.md)
    item 1 stays. A spec folder can hold reference modules when its spec makes them part of the
    spec. Its `AGENTS.md` names them. No tool, test or reference module imports a package of another
    repository.
@@ -32,7 +32,7 @@ repository, which confirm the rulings Q105, Q108 and Q110 to Q122 of a skellytra
 5. **Rename edit.** The Rules allow a fifth edit of a decided entry: the one-time replacement of
    `skellyfileformat` by `skellyspecs`, with the edit kind `rename`.
 6. **One licence.** Apache-2.0 applies to each file. The CC-BY-4.0 licence of the spec text ends
-   ([ADR-CD4G](CD4G-spec-first-and-repository-rules.md) item 5), and `spec/LICENSE` goes.
+   ([ADR-CD4G](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/decisions/entries/CD4G-spec-first-and-repository-rules.md) item 5), and `spec/LICENSE` goes.
 7. **Import from skellytracker.** The two specs come as a copy, not as a history split. The copy
    comes from one pushed skellytracker commit, after its change to LF line ends, and the import entry
    records that commit. A script of the import entry rewrites each link that leaves the two folders.
@@ -87,3 +87,5 @@ repository, which confirm the rulings Q105, Q108 and Q110 to Q122 of a skellytra
 ## Open work
 
 See [open-work.md](../open-work.md).
+
+_Edited 2026-12-23 (this branch): link repair._

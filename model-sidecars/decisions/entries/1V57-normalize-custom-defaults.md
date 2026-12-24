@@ -5,7 +5,7 @@
 ## Decision
 
 The user accepted the proposal on 2026-11-09. The record is
-[`proposal.md`](../../proposals/normalize-custom-defaults/proposal.md)
+[`proposal.md`](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/model-sidecars/proposals/normalize-custom-defaults/proposal.md)
 (proposal-normalize-custom-defaults@openmmlab-exporter@v1).
 
 - Section: [`pre.normalize`](../../pre/normalization.md).
@@ -68,3 +68,5 @@ See [open-work.md](../open-work.md).
   the same.
 - [x] The content commit gives the changelog row the acceptance date and the link to this entry,
   and the section link relative to `changelog.md`. (new 2026-11-09)
+
+_Edited 2026-12-23 (this branch): link repair._

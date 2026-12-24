@@ -5,7 +5,7 @@
 ## Decision
 
 The user accepted the proposal on 2026-11-12: proposal bundle version 2 met the conditional
-acceptance. The record is [`proposal.md`](../../proposals/affine-crop-rotated-roi/proposal.md)
+acceptance. The record is [`proposal.md`](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/model-sidecars/proposals/affine-crop-rotated-roi/proposal.md)
 (proposal-affine-crop-rotated-roi@openmmlab-exporter@v2).
 
 - Section: [`pre.resize.affine_crop`](../../pre/resize-affine-crop.md). It was
@@ -75,3 +75,4 @@ The user approved the copy of `reference/pre_resize_affine_crop.py` (SHA-256
   in this proposal.
 
 _Edited 2026-12-02 (commit to main): link repair._
+_Edited 2026-12-23 (this branch): link repair._

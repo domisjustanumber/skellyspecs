@@ -73,7 +73,7 @@ See also [Identity](identity.md#validation-rules), [Sizes and artifacts](sizes-a
   [Normalization](../pre/normalization.md#implementer-guidance) gives the cast to the input dtype.
   (skellytracker `skellytracker/core/sidecar/model.py` (`OnnxDtype`, `InputSpec`, `OutputSpec`);
   part 6 of
-  [`proposal.md`](../proposals/normalize-input-dtype/proposal.md#6-skellytracker-implementation-proposal);
+  [`proposal.md`](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/model-sidecars/proposals/normalize-input-dtype/proposal.md#6-skellytracker-implementation-proposal);
   [ADR-XH1J](../decisions/entries/XH1J-normalize-input-dtype.md)) (implementation stage)
 
 ## Authoring guidance

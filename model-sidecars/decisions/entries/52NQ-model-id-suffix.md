@@ -5,7 +5,7 @@
 ## Decision
 
 The user accepted the proposal on 2026-11-06. The record is
-[`proposal.md`](../../proposals/model-id-suffix/proposal.md)
+[`proposal.md`](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/model-sidecars/proposals/model-id-suffix/proposal.md)
 (proposal-model-id-suffix@openmmlab-exporter@v3). Its follow-up
 [ADR-KZ9J](KZ9J-model-id-suffix-rtmo-removed.md) lands in the same content commit.
 
@@ -60,3 +60,4 @@ See [open-work.md](../open-work.md).
 - The RTMW example lands after this change, in `rtmw/wholebody133/`, so part 7 needs no row for it.
 
 _Edited 2026-12-02 (commit to main): link repair._
+_Edited 2026-12-23 (this branch): link repair._

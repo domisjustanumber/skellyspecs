@@ -135,11 +135,11 @@ rows, their order and their values. It fills `track_ids`. On a sided port it als
 - No value links a track of one camera to a track of another camera, or a hand to a person.
 - Differences from upstream, on purpose: the side is an integer field, where upstream gives the
   text `left` or `right`. The point cost and the velocity ignore a missing point, where upstream
-  has no missing hand point ([`proposal.md`](../proposals/hand-side-associate-hands-output/proposal.md), part 5).
+  has no missing hand point ([`proposal.md`](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/tracker-pipelines/proposals/hand-side-associate-hands-output/proposal.md), part 5).
 - The package work that part 6 of the record lists: the field `side` of the `keypoints` value and
   the mark of a sided port, the node from the reference module, the copy of `side` in each node
   that builds a `keypoints` value, the delivered type `HandKeypoints`, and the built-in file
-  `mediapipe-hands-tasks` ([`proposal.md`](../proposals/hand-side-associate-hands-output/proposal.md), part 6).
+  `mediapipe-hands-tasks` ([`proposal.md`](https://github.com/domisjustanumber/skellyspecs/blob/afc6e6e8a9e79d792b44dbee67241061298ac4e1/tracker-pipelines/proposals/hand-side-associate-hands-output/proposal.md), part 6).
 
 ## Authoring guidance
 

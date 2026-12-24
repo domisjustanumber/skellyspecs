@@ -2,8 +2,8 @@
 
 This root log records the technical decisions of skellyspecs for the whole repository, with their
 reasons and evidence. Each module has its own log for its own decisions, for example
-[recording-files/decisions/](../recording-files/decisions/README.md) ([ADR-YYP7](entries/YYP7-skellyspecs-one-repository-for-the-specs.md) item 4). Read this file and
-[open-work.md](open-work.md) before you change a spec, the README, the golden files, the tools or
+[model-sidecars/decisions/](../model-sidecars/decisions/README.md) ([ADR-YYP7](entries/YYP7-skellyspecs-one-repository-for-the-specs.md) item 4). Read this file and
+[open-work.md](open-work.md) before you change a spec, the README, the tools or
 the agent instructions. The
 [Rules](#rules) tell you which entries to read
 ([ADR-0001](entries/0001-decision-log-agents-md-and-private-data.md)).
@@ -33,8 +33,6 @@ These entries are `accepted`.
 | [71ZK](entries/71ZK-step-split-between-skellyspecs-and-skellytracker.md) | Step split: package steps and `intakes/` in skellytracker, spec text, vectors and records here; two commits for a landing; the checks and the trace tool | accepted |
 | [TS5F](entries/TS5F-two-commit-fields-skellyspecs-and-skellytracker.md) | An exporter writes two commits: the skellyspecs commit of the spec text and the skellytracker commit of the package | accepted |
 | [NB40](entries/NB40-lf-line-ends-for-each-text-file.md) | LF line ends for each text file: `* text=auto eol=lf` first in `.gitattributes`; the golden files stay `-text` | accepted |
-| [9SJA](entries/9SJA-answer-q918-gate-1-wording-skellysync-reads-old-formats-lf-rule-place.md) | Answer Q918: gate 1 wording in the recording-files README; skellysync keeps reading old formats; the LF rule stays out of `AGENTS.md` | accepted |
-| [Z89M](entries/Z89M-new-ids-for-the-v1-camera-file-rules.md) | The v1 camera-file rules move to main with new IDs: SFF-896 to 903 become SFF-899 to 906, SFT-774 to 778 become SFT-775 to 779 | accepted |
 | [YA05](entries/YA05-skellyspecs-owns-each-file-format-version.md) | skellyspecs owns each file format version: one SemVer string, `alpha.N`, `formats.toml`, steps only on a spec change; replaces skellytracker ADR-6GE2; see 35EN | accepted |
 | [6V2R](entries/6V2R-certify-report-format-in-skellyspecs.md) | The certify report format moves to the module `certify-reports/` with its 29 entries; the version stays `1.12.0` | accepted |
 | [3P3G](entries/3P3G-formats-with-no-spec-yet.md) | Four formats outside skellyspecs get a `formats.toml` entry at `1.0.0-alpha.1` with `planned = true`; their specs come later | accepted |
@@ -46,6 +44,7 @@ These entries are `accepted`.
 | [1P7G](entries/1P7G-no-host-copy-of-the-sidecar-normalizer.md) | A host needs no copy of the sidecar normalizer; replaces the copy rule of YYP7 item 8 | accepted |
 | [J4HZ](entries/J4HZ-smaller-spec-tools-after-the-code-review.md) | Smaller spec tools: a short token tool, a dry run that checks in place, old bundle commands in one file, a stricter hash tool; changes 71ZK item 8 | accepted |
 | [6J86](entries/6J86-the-trace-tool-and-the-example-checks-run-here.md) | The trace tool resolves the examples itself, and the tests here check `TRACEABILITY.md`; only examples in it; replaces 71ZK item 7 and 4W0X item 9 | accepted |
+| [4NR5](entries/4NR5-the-branch-of-the-program-prs-holds-only-the-two-model-specs.md) | The branch `dom/sidecars-pipelines` holds only the sidecar spec, the pipeline spec, the exporter guide and their tools; `main` keeps everything | accepted |
 
 ### Proposed
 
