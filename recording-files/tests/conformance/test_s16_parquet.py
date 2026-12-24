@@ -10,7 +10,9 @@ import json
 import math
 import shutil
 
-import checks_folder as checks
+import checks
+import checks_capture
+import checks_folder
 import pytest
 
 PINNED = {"pyarrow": "26.0.0", "polars": "2.0.0", "duckdb": "2.0.0", "hyparquet": "1.25.6", "hyparquet-compressors": "1.1.2"}
@@ -24,9 +26,9 @@ def test_sft_746_schema_descriptor_and_encoding(golden_or_skip, name):
     """
     folder = golden_or_skip(name)
     parquet = checks.one(folder, "*_data.parquet")
-    assert checks.schema_faults(parquet) == []
-    assert checks.descriptor_faults(folder) == []
-    assert checks.value_faults(parquet) == []
+    assert checks_folder.schema_faults(parquet) == []
+    assert checks_folder.descriptor_faults(folder) == []
+    assert checks_folder.value_faults(parquet) == []
 
 
 @pytest.mark.parametrize("other", ["pyarrow", "polars", "duckdb", "hyparquet"])
@@ -40,15 +42,15 @@ def test_sft_747_other_parquet_readers(golden_or_skip, truth, other):
     facts = truth("G03", "take")["parquet"]
     parquet = golden_or_skip("G03") / facts["name"]
     if other == "pyarrow":
-        pa, _ = checks.arrow()
+        pa, _ = checks_folder.arrow()
         assert pa.__version__ == PINNED["pyarrow"]
-        rows = checks.pyarrow_rows(parquet)
+        rows = checks_folder.pyarrow_rows(parquet)
     elif other == "hyparquet":
-        versions = {name: checks.node_package_version(name) for name in ("hyparquet", "hyparquet-compressors")}
+        versions = {name: checks_folder.node_package_version(name) for name in ("hyparquet", "hyparquet-compressors")}
         if shutil.which("node") is None or None in versions.values():
             pytest.skip("hyparquet and hyparquet-compressors are not installed in node_modules of the JavaScript adapter, or node is absent")
         assert versions == {name: PINNED[name] for name in versions}
-        rows = checks.hyparquet_rows(parquet)
+        rows = checks_folder.hyparquet_rows(parquet)
     else:
         module = pytest.importorskip(other, reason=f"{other} is not in the dependency group `conformance`")
         assert module.__version__ == PINNED[other]
@@ -57,13 +59,13 @@ def test_sft_747_other_parquet_readers(golden_or_skip, truth, other):
         else:
             rows = module.connect().execute("select * from read_parquet(?)", [str(parquet)]).fetchall()
     assert len(rows) == facts["rows"] > 0
-    assert checks.values_sha256(rows) == facts["values_sha256"], "the reader gives each value bit-exactly"
+    assert checks_folder.values_sha256(rows) == facts["values_sha256"], "the reader gives each value bit-exactly"
 
 
 def test_sft_747_int64_copy(reader, variant, golden_or_skip):
     """SFT-747 Reader: a copy of the Parquet of G3 with `frame_number` and `run_id` as int64. Checks: SFF-819."""
     folder = variant("G03")
-    checks.rewrite_parquet(folder, int64=True)
+    checks_folder.rewrite_parquet(folder, int64=True)
     item = checks.folder_file(checks.the_take(checks.read(reader, folder)), "_data.parquet")
     assert item["state"] == "present" and item["reason"] != "bad_schema"
     assert reader.run_details(folder) == reader.run_details(golden_or_skip("G03"))
@@ -73,9 +75,9 @@ def test_sft_748_row_rules(golden_or_skip):
     """SFT-748 Writer: the row rules, on the Parquet of G3. Checks: SFF-822, SFF-827, SFF-828, SFF-831."""
     folder = golden_or_skip("G03")
     parquet = checks.one(folder, "*_data.parquet")
-    assert checks.row_rule_faults(parquet) == []
-    for run_id in checks.descriptor(parquet)["runs"]:
-        assert checks.time_faults(folder, int(run_id)) == []
+    assert checks_folder.row_rule_faults(parquet) == []
+    for run_id in checks_folder.descriptor(parquet)["runs"]:
+        assert checks_folder.time_faults(folder, int(run_id)) == []
 
 
 def test_sft_748_equal_fitted_times(golden_or_skip):
@@ -86,10 +88,10 @@ def test_sft_748_equal_fitted_times(golden_or_skip):
     """
     folder = golden_or_skip("G12")
     take = checks.the_take(checks.committed(folder))
-    rows = checks.rows_of(folder.with_name("equal_fitted_times.parquet"))
+    rows = checks_folder.rows_of(folder.with_name("equal_fitted_times.parquet"))
     (camera,) = [item for item in take["files"] if f"camera:{item['camera_label']}" == rows[0]["source"]]
     player = [record[4] for record in camera["records"]]
-    strict = checks.strict_ns(player)
+    strict = checks_folder.strict_ns(player)
     equal = [k for k in range(1, len(player)) if player[k] == player[k - 1]]
     assert equal, "the camera has two rows with equal fitted times"
     assert [row["frame_number"] for row in rows] == list(range(len(player)))
@@ -106,14 +108,14 @@ def test_sft_749_2d_and_3d_spaces(golden_or_skip):
     Camera 1 of G3 has `display_rotation` 90. The take with one camera (`camera_plane`) is external: freemocap.
     """
     folder = golden_or_skip("G03")
-    rotations = [checks.header(folder / camera["timing"])["display_rotation"] for camera in checks.manifest(folder)["cameras"]]
+    rotations = [checks_capture.read_sidecar(folder / camera["timing"]).header["display_rotation"] for camera in checks.manifest(folder)["cameras"]]
     assert "90" in rotations, "G3 has a rotated camera"
-    assert checks.spaces_faults(folder) == []
+    assert checks_folder.spaces_faults(folder) == []
 
 
 def test_sft_750_camera_sources_and_skeletons(golden_or_skip):
     """SFT-750 Writer: camera sources and skeletons, on the Parquet of G3. Checks: SFF-826, SFF-832."""
-    assert checks.sources_and_skeletons_faults(golden_or_skip("G03")) == []
+    assert checks_folder.sources_and_skeletons_faults(golden_or_skip("G03")) == []
 
 
 @pytest.mark.external("freemocap")
@@ -127,7 +129,7 @@ def test_sft_751_golden_part(golden_or_skip):
 
     The posthoc run, the repair and the manifest with `state` `recording` need a run of freemocap.
     """
-    assert checks.fold_faults(golden_or_skip("G13")) == []
+    assert checks_folder.fold_faults(golden_or_skip("G13")) == []
 
 
 def test_sft_752_realtime_warning(reader, golden_or_skip):
@@ -135,37 +137,37 @@ def test_sft_752_realtime_warning(reader, golden_or_skip):
     raw = checks.read_bytes("full", reader, None, golden_or_skip("G13"))
     take = checks.the_take(json.loads(raw))
     assert take["warnings"].count("realtime_run") == 1
-    assert set(take) == checks.TAKE_MEMBERS and b"Realtime run" not in raw and b"frames processed" not in raw
+    assert set(take) == checks_folder.TAKE_MEMBERS and b"Realtime run" not in raw and b"frames processed" not in raw
 
 
 def test_sft_753_charuco_observations(golden_or_skip):
     """SFT-753 Writer: ChArUco observations, on the calibration take of G14. Checks: SFF-836."""
-    assert checks.charuco_faults(golden_or_skip("G14", "calibration_take")) == []
+    assert checks_folder.charuco_faults(golden_or_skip("G14", "calibration_take")) == []
 
 
 def _move_camera_0(toml, np):
-    camera = checks.camera_tables(toml)[0]
+    camera = checks_folder.camera_tables(toml)[0]
     camera["translation"] = [camera["translation"][0] + 10.0, *camera["translation"][1:]]
 
 
 def _rigid_change(toml, np):
-    turn = checks.rotation_matrix([0.1, -0.2, 0.3])  # the new world: x' = turn · x + shift
+    turn = checks_folder.rotation_matrix([0.1, -0.2, 0.3])  # the new world: x' = turn · x + shift
     shift = np.array([100.0, -50.0, 25.0])
-    for camera in checks.camera_tables(toml):
-        rotation = checks.rotation_matrix(camera["rotation"]) @ turn.T
+    for camera in checks_folder.camera_tables(toml):
+        rotation = checks_folder.rotation_matrix(camera["rotation"]) @ turn.T
         camera["translation"] = (np.array(camera["translation"]) - rotation @ shift).tolist()
-        camera["rotation"] = checks.rodrigues(rotation)
+        camera["rotation"] = checks_folder.rodrigues(rotation)
 
 
 def _change_fx(toml, np):
-    checks.camera_tables(toml)[0]["matrix"][0][0] += 1e-3
+    checks_folder.camera_tables(toml)[0]["matrix"][0][0] += 1e-3
 
 
 TURN, SHIFT = [0.4, -0.7, 0.9], [-480.0, 35.0, 60.0]  # a pose of camera 1 with a turn about each axis
 
 
 def _turn_camera_1(toml, np):
-    camera = checks.camera_tables(toml)[1]
+    camera = checks_folder.camera_tables(toml)[1]
     camera["rotation"], camera["translation"] = TURN, SHIFT
 
 
@@ -177,7 +179,7 @@ def _turn_camera_1_and_the_world(toml, np):
 def _turn_stored_camera_1(described) -> None:
     """Give camera 1 of each stored geometry the pose of `_turn_camera_1`."""
     half = math.hypot(*TURN) / 2
-    turned = checks.rotation_matrix(TURN).T
+    turned = checks_folder.rotation_matrix(TURN).T
     cameras = [camera for run in described["runs"].values() for group in run["camera_geometry"].values() for camera in group if camera["index"] == 1]
     assert cameras
     for camera in cameras:
@@ -199,8 +201,8 @@ def test_sft_754_geometry_against_the_toml(reader, variant, change, stored, mism
     """SFT-754 Reader: geometry against the TOML. Checks: SFF-837."""
     folder = variant("G03")
     if stored is not None:
-        checks.rewrite_parquet(folder, stored)
-    checks.change_calibration(folder, change)
+        checks_folder.rewrite_parquet(folder, stored)
+    checks_folder.change_calibration(folder, change)
     take = checks.the_take(checks.read(reader, folder))
     assert ("calibration_mismatch" in take["warnings"]) == mismatch
     if mismatch:
@@ -256,16 +258,16 @@ def _default_and_null(model):
 def test_sft_770_structure_of_a_model(reader, variant, golden_or_skip, change, state, reason):
     """SFT-770 Reader: the structure of a model in the descriptor. Checks: SFF-893. A test of the scope `full` only."""
     folder = variant("G03")
-    before = checks.descriptor(checks.one(folder, "*_data.parquet"))
+    before = checks_folder.descriptor(checks.one(folder, "*_data.parquet"))
 
     def change_model(described):
         models = [model for run in described["runs"].values() for model in run["models"].values()]
         change(next(model for model in models if model["skeleton"]["joints"]))
 
-    parquet = checks.rewrite_parquet(folder, change_model)
-    after = checks.descriptor(parquet)
+    parquet = checks_folder.rewrite_parquet(folder, change_model)
+    after = checks_folder.descriptor(parquet)
     assert after != before or change is _number_forms, "the copy has a changed descriptor"
-    faults = checks.descriptor_structure_faults(after, reader=True)
+    faults = checks_folder.descriptor_structure_faults(after, reader=True)
     assert bool(faults) == (state == "invalid"), "the copy has the structure fault that the test wants, and no other"
     item = checks.folder_file(checks.the_take(checks.read(reader, folder)), "_data.parquet")
     assert (item["state"], item["reason"]) == (state, reason)

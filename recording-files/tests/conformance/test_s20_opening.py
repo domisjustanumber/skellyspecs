@@ -6,7 +6,9 @@ import shutil
 import tomllib
 from pathlib import Path
 
-import checks_folder as checks
+import checks
+import checks_capture
+import checks_folder
 import pytest
 
 MEDIA = checks.MEDIA
@@ -26,7 +28,7 @@ def _third_sidecar(folder: Path, name: str, with_media: bool) -> Path:
     sidecar = folder / MEDIA / f"{name}.csv"
     shutil.copy(csv, sidecar)
     for key, value in (("camera_key", OTHER_KEY), ("camera_label", OTHER_LABEL), ("group_position", "2")):
-        checks.set_header(sidecar, key, value)
+        checks_capture.set_header(sidecar, key, value)
     if with_media:
         shutil.copy(mkv, sidecar.with_suffix(".mkv"))
     return sidecar
@@ -72,7 +74,7 @@ def test_sft_761_device_pairs_and_orphan_files(reader, variant, base, case):
         assert "extra_files" not in take["warnings"]
     else:
         sidecar = _third_sidecar(folder, f"other.{OTHER_LABEL}", with_media=False)
-        checks.set_header(sidecar, "take_uuid", OTHER_UUID if case == "sidecar_of_another_take" else "nothex")
+        checks_capture.set_header(sidecar, "take_uuid", OTHER_UUID if case == "sidecar_of_another_take" else "nothex")
         if case == "no_take_uuid_key":
             sidecar.write_bytes(sidecar.read_bytes().replace(b"# take_uuid=nothex\n", b""))
         result = checks.read(reader, folder)
@@ -87,10 +89,10 @@ def test_sft_762_refused_pairs_count(reader, variant, base, case):
     folder = variant(base)
     rec = checks.manifest(folder)["recording_name"]
     if case == "third_camera_pair_refused":
-        checks.set_header(_third_sidecar(folder, f"{rec}.{OTHER_LABEL}", with_media=True), "display_rotation", "45")
+        checks_capture.set_header(_third_sidecar(folder, f"{rec}.{OTHER_LABEL}", with_media=True), "display_rotation", "45")
     else:
         audio = folder / checks.manifest(folder)["audio"]["timing"]
-        checks.set_header(audio, "format_version", "3.0.0-alpha.1")  # an unknown `major`
+        checks_capture.set_header(audio, "format_version", "3.0.0-alpha.1")  # an unknown `major`
     take = checks.the_take(checks.read(reader, folder, records=True))
     if case == "third_camera_pair_refused":
         item = checks.named(take["files"], f"{MEDIA}/{rec}.{OTHER_LABEL}.mkv")
@@ -111,9 +113,9 @@ def test_sft_762_takes_and_counts(reader, variant, golden_or_skip, base, case):
     The case `g9` reads the golden cases of G9 and has no copy of G1.
     """
     if case == "g9":  # each take is reported
-        for name in checks.G09_CHECKS:
+        for name in checks_folder.G09_CHECKS:
             folder = golden_or_skip("G09", name)
-            uuids = {checks.header(sidecar)["take_uuid"] for sidecar in (folder / MEDIA).glob("*.csv")}
+            uuids = {checks_capture.read_sidecar(sidecar).header["take_uuid"] for sidecar in (folder / MEDIA).glob("*.csv")}
             assert {take["take_uuid"] for take in checks.read(reader, folder)["takes"]} == uuids, name
         return
     folder = variant(base)
@@ -123,7 +125,7 @@ def test_sft_762_takes_and_counts(reader, variant, golden_or_skip, base, case):
             copy = media.with_name("second_take" + media.name.removeprefix(rec))
             shutil.copy(media, copy)
             if copy.suffix == ".csv":
-                checks.set_header(copy, "take_uuid", OTHER_UUID)
+                checks_capture.set_header(copy, "take_uuid", OTHER_UUID)
         result = checks.read(reader, folder)
         assert sorted(take["take_uuid"] for take in result["takes"]) == sorted([checks.manifest(folder)["take_uuid"], OTHER_UUID])
         assert "multiple_takes" in result["folder_warnings"]
@@ -134,14 +136,14 @@ def test_sft_762_takes_and_counts(reader, variant, golden_or_skip, base, case):
     elif case == "third_camera_pair":
         _third_sidecar(folder, f"{rec}.{OTHER_LABEL}", with_media=True)
     elif case == "one_label":
-        checks.set_header(_pair(folder, 1)[1], "camera_label", checks.manifest(folder)["cameras"][0]["camera_label"])
+        checks_capture.set_header(_pair(folder, 1)[1], "camera_label", checks.manifest(folder)["cameras"][0]["camera_label"])
     elif case == "group_size_disagrees":
         # Camera 1 says 3 and camera 0 says 2. The two files are the full take only with the value of group_position 0.
-        assert checks.header(_pair(folder, 0)[1])["group_size"] == "2"
-        checks.set_header(_pair(folder, 1)[1], "group_size", "3")
+        assert checks_capture.read_sidecar(_pair(folder, 0)[1]).header["group_size"] == "2"
+        checks_capture.set_header(_pair(folder, 1)[1], "group_size", "3")
     else:
-        assert checks.header(_pair(folder, 0)[1])["clock"] != "linux_monotonic"
-        checks.set_header(_pair(folder, 1)[1], "clock", "linux_monotonic")
+        assert checks_capture.read_sidecar(_pair(folder, 0)[1]).header["clock"] != "linux_monotonic"
+        checks_capture.set_header(_pair(folder, 1)[1], "clock", "linux_monotonic")
     take = checks.the_take(checks.read(reader, folder))
     if case == "camera_missing":
         assert take["state"] == "incomplete" and "incomplete_take" in take["warnings"]
@@ -176,8 +178,8 @@ def _key_zero(folder: Path) -> str:
 
     for path in _pair(folder, 1):
         if path.suffix == ".csv":
-            checks.set_header(path, "camera_key", "0")
-            checks.set_header(path, "camera_label", new)
+            checks_capture.set_header(path, "camera_key", "0")
+            checks_capture.set_header(path, "camera_label", new)
         path.rename(path.with_name(text(path.name)))
     info_path = checks.capture_info(folder)
     info = renamed(checks.load_json(info_path))
@@ -186,9 +188,9 @@ def _key_zero(folder: Path) -> str:
     checks.write_json(info_path, info)
     processing_path = checks.one(folder, "*_recording_info.json")
     checks.write_json(processing_path, renamed(checks.load_json(processing_path)))
-    checks.rewrite_parquet(folder, renamed, rename=(label, new))
+    checks_folder.rewrite_parquet(folder, renamed, rename=(label, new))
     toml_path = folder / listed["calibration"]["file"]
-    toml_path.write_bytes(checks.toml_text(renamed(tomllib.loads(toml_path.read_text(encoding="utf-8")))).encode())
+    toml_path.write_bytes(checks_folder.toml_text(renamed(tomllib.loads(toml_path.read_text(encoding="utf-8")))).encode())
     listed = renamed(listed)
     listed["calibration"]["sha256"] = checks.sha256(toml_path)
     listed["privacy"]["fields"].sort(key=lambda item: (item["file"], item["field"]))
@@ -199,20 +201,20 @@ def _key_zero(folder: Path) -> str:
 def test_sft_763_link_checks_g3(reader, golden_or_skip):
     """SFT-763 Reader: link checks, G3. Checks: SFF-872."""
     take = checks.the_take(checks.read(reader, golden_or_skip("G03")))
-    assert take["links"] == [{"check": check, "detail": None, "state": "ok"} for check in checks.LINKS]
+    assert take["links"] == [{"check": check, "detail": None, "state": "ok"} for check in checks_folder.LINKS]
 
 
-@pytest.mark.parametrize("case", checks.G09_CHECKS)
+@pytest.mark.parametrize("case", checks_folder.G09_CHECKS)
 def test_sft_763_link_checks_g9(reader, golden_or_skip, case):
     """SFT-763 Reader: link checks, each vector of G9. Checks: SFF-824, SFF-872, SFF-874."""
     take = checks.the_take(checks.read(reader, golden_or_skip("G09", case)))
-    assert [(item["check"], item["detail"]) for item in take["links"]] == [(check, None) for check in checks.LINKS]
+    assert [(item["check"], item["detail"]) for item in take["links"]] == [(check, None) for check in checks_folder.LINKS]
     if case == "recording_id":
         item = checks.folder_file(take, "_data.parquet")
         assert (item["state"], item["reason"]) == ("invalid", "take_fact_mismatch")
         assert checks.link(take, "dimensions") == "not_checked", "a part whose file is `invalid` is not evaluated"
     else:
-        assert checks.link(take, checks.G09_CHECKS[case]) == "mismatch"
+        assert checks.link(take, checks_folder.G09_CHECKS[case]) == "mismatch"
     assert ("stale_processing_info" in take["warnings"]) == (case == "stale_parquet_sha256")
 
 

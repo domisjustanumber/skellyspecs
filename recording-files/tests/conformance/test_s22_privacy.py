@@ -7,8 +7,9 @@ import pickle
 import zipfile
 from pathlib import Path
 
-import checks_capture as capture
-import checks_folder as checks
+import checks
+import checks_capture
+import checks_folder
 import pytest
 
 
@@ -23,13 +24,13 @@ def test_sft_766_golden_part(golden_or_skip):
     devices = [config["device"] for config in info["camera_configs"].values()]
     assert any(config["user_name"] for config in info["camera_configs"].values()), "G3 has a user camera name"
     assert any(device["serial"] for device in devices) and any(device["os_device_id"] for device in devices)
-    assert checks.privacy_faults(folder) == []
+    assert checks_folder.privacy_faults(folder) == []
 
 
 def test_sft_766_writer_part(writer, tmp_path):
     """SFT-766 Writer: the privacy list of the manifest that the writer of the test adapter writes (a camera with a name, a serial and a port)."""
-    capture.record_take(writer, tmp_path / "take", audio=capture.microphone())
-    assert checks.privacy_faults(tmp_path / "take") == []
+    checks_capture.record_take(writer, tmp_path / "take", audio=checks_capture.microphone())
+    assert checks_folder.privacy_faults(tmp_path / "take") == []
 
 
 @pytest.mark.parametrize("case", ["g3", "g7_no_manifest", "g1_audio_only", "g1_bad_manifest"])

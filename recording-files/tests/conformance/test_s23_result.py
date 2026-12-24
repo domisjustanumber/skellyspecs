@@ -11,8 +11,9 @@ import json
 import re
 import shutil
 
-import checks_capture as capture
-import checks_folder as checks
+import checks
+import checks_capture
+import checks_folder
 import pytest
 
 KINDS = ["full", "player", "js"]  # the Python reader with each scope, and the JavaScript reader
@@ -33,9 +34,9 @@ def test_sft_768_reader_result_of_each_golden_case(reader, js_reader, golden_or_
     folder = golden_or_skip(name, case)
     raw = checks.read_bytes(kind, reader, js_reader, folder)
     assert raw == expected(name, case, _scope(kind)), "byte for byte"
-    assert checks.result_faults(raw) == []
+    assert checks_folder.result_faults(raw) == []
     if name in ("G01", "G12"):  # the file warnings `gap` and `encode_skip`
-        assert checks.file_warning_faults(folder, json.loads(raw)) == []
+        assert checks_folder.file_warning_faults(folder, json.loads(raw)) == []
 
 
 @pytest.mark.parametrize(("name", "case"), CASES)
@@ -44,9 +45,9 @@ def test_sft_768_committed_results(golden_or_skip, expected, name, case):
     folder = golden_or_skip(name, case)
     for scope in ("full", "player"):
         raw = expected(name, case, scope)
-        assert checks.result_faults(raw) == [], scope
+        assert checks_folder.result_faults(raw) == [], scope
         if name in ("G01", "G12"):
-            assert checks.file_warning_faults(folder, json.loads(raw)) == [], scope
+            assert checks_folder.file_warning_faults(folder, json.loads(raw)) == [], scope
     if (name, case) == ("G12", "take"):
         warnings = [item["warnings"] for item in checks.the_take(checks.committed(folder))["files"] if item["kind"] == "camera"]
         assert "gap" in warnings[0] and any("encode_skip" in codes for codes in warnings)
@@ -78,7 +79,7 @@ def test_sft_768_folders_that_the_test_makes(reader, js_reader, variant, golden_
         listed["files"] = sorted([*listed["files"], item], key=lambda entry: entry["path"].encode())
         checks.write_json(folder / "recording_manifest.json", listed)
     raw = checks.read_bytes(kind, reader, js_reader, folder)
-    assert checks.result_faults(raw) == []
+    assert checks_folder.result_faults(raw) == []
     result = json.loads(raw)
     if made == "empty":
         assert result["folder_state"] == "empty"
@@ -93,12 +94,12 @@ def test_sft_768_folders_that_the_test_makes(reader, js_reader, variant, golden_
         video = checks.folder_file(take, ".annotated.mkv")
         assert video["state"] == "present"
         take["folder_files"].remove(video)
-        assert checks.canonical(result) == expected("G03", "take", _scope(kind)), "the other members do not change"
+        assert checks_folder.canonical(result) == expected("G03", "take", _scope(kind)), "the other members do not change"
 
 
 SCOPE_PLAYER = pytest.mark.parametrize(
     ("name", "cases"),
-    [("G03", ["take"]), ("G09", list(checks.G09_CHECKS)), ("G13", ["take"]), ("G16", ["take"]), ("G15", ["v1a"])],
+    [("G03", ["take"]), ("G09", list(checks_folder.G09_CHECKS)), ("G13", ["take"]), ("G16", ["take"]), ("G15", ["v1a"])],
     ids=["G03", "G09", "G13", "G16", "G15-v1a"],
 )
 
@@ -113,7 +114,7 @@ def test_sft_769_scope_player(reader, js_reader, golden_or_skip, expected, name,
         assert checks.read_bytes("js", reader, js_reader, folder) == player, case
         without_records = checks.read_bytes("player", reader, js_reader, folder, records=False)
         assert checks.read_bytes("js", reader, js_reader, folder, records=False) == without_records, case
-        assert without_records == checks.canonical(json.loads(without_records)), "the canonical JSON, and no other byte"
+        assert without_records == checks_folder.canonical(json.loads(without_records)), "the canonical JSON, and no other byte"
 
 
 @SCOPE_PLAYER
@@ -123,7 +124,7 @@ def test_sft_769_scope_player_against_full(reader, js_reader, golden_or_skip, na
         folder = golden_or_skip(name, case)
         player = checks.read_bytes("player", reader, js_reader, folder)
         full = checks.read_bytes("full", reader, js_reader, folder)
-        assert checks.scope_faults(json.loads(full), json.loads(player)) == [], case
+        assert checks_folder.scope_faults(json.loads(full), json.loads(player)) == [], case
 
 
 @pytest.mark.parametrize("kind", KINDS)
@@ -152,25 +153,25 @@ def test_sft_769_folder_file_alone(reader, js_reader, golden_or_skip, tmp_path, 
 def test_sft_769_committed_results(golden_or_skip, name, case):
     """SFT-769, on the committed results: the `player` result against the `full` result. It needs no implementation."""
     folder = golden_or_skip(name, case)
-    assert checks.scope_faults(checks.committed(folder, "full"), checks.committed(folder, "player")) == []
+    assert checks_folder.scope_faults(checks.committed(folder, "full"), checks.committed(folder, "player")) == []
 
 
 def _bad_label(path):
-    capture.set_header(path, "camera_label", "not_a_label")
+    checks_capture.set_header(path, "camera_label", "not_a_label")
 
 
 # Each sidecar gets the two faults of its ID, and the reader gives the first of them.
 TWO_FAULTS = {
     "missing_metadata-bad_rate": lambda path: (
-        capture.set_header(path, "nominal_rate", "0/1"),
+        checks_capture.set_header(path, "nominal_rate", "0/1"),
         path.write_bytes(re.sub(rb"(?m)^# clock_hz=.*\n", b"", path.read_bytes())),
     ),
-    "bad_rate-bad_rotation": lambda path: (capture.set_header(path, "display_rotation", 45), capture.set_header(path, "nominal_rate", "0/1")),
-    "bad_rotation-bad_label": lambda path: (_bad_label(path), capture.set_header(path, "display_rotation", 45)),
-    "bad_label-bad_metadata": lambda path: (capture.set_header(path, "clock", "unknown_clock"), _bad_label(path)),
-    "bad_metadata-bad_time": lambda path: (capture.set_row(path, 1, "arrival_ns", 2**53), capture.set_row(path, 3, "source_frame_number", "+1")),
+    "bad_rate-bad_rotation": lambda path: (checks_capture.set_header(path, "display_rotation", 45), checks_capture.set_header(path, "nominal_rate", "0/1")),
+    "bad_rotation-bad_label": lambda path: (_bad_label(path), checks_capture.set_header(path, "display_rotation", 45)),
+    "bad_label-bad_metadata": lambda path: (checks_capture.set_header(path, "clock", "unknown_clock"), _bad_label(path)),
+    "bad_metadata-bad_time": lambda path: (checks_capture.set_row(path, 1, "arrival_ns", 2**53), checks_capture.set_row(path, 3, "source_frame_number", "+1")),
     "bad_label-crc_mismatch": lambda path: (
-        _bad_label(path), path.write_bytes(path.read_bytes().replace(capture.read_sidecar(path).row_lines[2].encode(), b"2,x", 1)),
+        _bad_label(path), path.write_bytes(path.read_bytes().replace(checks_capture.read_sidecar(path).row_lines[2].encode(), b"2,x", 1)),
     ),
 }  # fmt: skip
 

@@ -24,25 +24,14 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
-GOLDEN = ROOT / "golden"
-MEDIA = "synchronized_videos"
-FORMAT_VERSION = "2.0.0-alpha.1"  # SFF-710, the same value as checks_capture.FORMAT_VERSION
-
-# ---------------------------------------------------------------- general
-
-
-def golden_cases() -> list[tuple[str, str]]:
-    """Each case under `recording-files/golden/` at collection time: a folder with `<case>.full.json` beside it."""
-    if not GOLDEN.is_dir():
-        return []
-    return sorted(
-        (group.name, case.name)
-        for group in GOLDEN.glob("G[0-9][0-9]")
-        for case in group.iterdir()
-        if case.is_dir() and case.with_name(case.name + ".full.json").is_file()
-    )
-
+from checks import (
+    FORMAT_VERSION, MANIFEST, MEDIA, committed, load_json, manifest, one, sha256, sidecar_path, the_take,
+    write_json,
+)  # fmt: skip
+from checks_capture import (
+    CAMERA_CONFIG, CAPTURE_AUDIO, CAPTURE_INFO, DEVICE, ENCODE_SKIP, GAP, PROCESSED, PROCESSING_INFO,
+    read_sidecar,
+)  # fmt: skip
 
 # The cases of G9 and the member of the result that shows each vector (SPEC.md Appendix A, SFF-872).
 G09_CHECKS = {
@@ -51,83 +40,6 @@ G09_CHECKS = {
     "stale_parquet_sha256": "hashes", "calibration_hash": "hashes", "calibration_uuid": "calibration",
     "recording_id": None,
 }  # fmt: skip
-
-
-def not_run_here() -> None:
-    """The body of a test that this repository does not run. Its mark skips it before this line."""
-    pytest.fail("this repository does not run this test; its mark must skip it", pytrace=False)
-
-
-def load_json(path: Path):
-    return json.loads(path.read_bytes())
-
-
-def write_json(path: Path, value) -> None:
-    """Write a JSON file of the format with the conventions of the golden folders (indent 2, one LF)."""
-    path.write_bytes((json.dumps(value, indent=2, ensure_ascii=False) + "\n").encode())
-
-
-def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def manifest(folder: Path) -> dict:
-    return load_json(folder / "recording_manifest.json")
-
-
-def one(folder: Path, pattern: str) -> Path:
-    """The one file of the folder that matches the pattern."""
-    found = sorted(folder.glob(pattern))
-    assert len(found) == 1, f"{folder.name}: {len(found)} files match {pattern}"
-    return found[0]
-
-
-def capture_info(folder: Path) -> Path:
-    """The capture info JSON `<rec>_info.json` of a take folder."""
-    (found,) = [path for path in folder.glob("*_info.json") if not path.name.endswith("_recording_info.json")]
-    return found
-
-
-def committed(folder: Path, scope: str = "full") -> dict:
-    """The committed reader result beside a golden case folder."""
-    return load_json(folder.with_name(f"{folder.name}.{scope}.json"))
-
-
-# ---------------------------------------------------------------- the readers
-
-
-def read_bytes(kind: str, reader, js_reader, folder: Path, records: bool = True) -> bytes:
-    """The canonical JSON of one reader. `kind` is `full` or `player` (Python) or `js` (JavaScript)."""
-    if kind == "js":
-        return js_reader(folder, records=records)
-    return reader.canonical_json(reader.read_folder(folder, records=records, scope=kind))
-
-
-def read(reader, folder: Path, scope: str = "full", records: bool = False) -> dict:
-    """The reader result of the Python reader, parsed from its canonical JSON."""
-    return json.loads(reader.canonical_json(reader.read_folder(folder, records=records, scope=scope)))
-
-
-def the_take(result: dict) -> dict:
-    assert len(result["takes"]) == 1, f"the result has {len(result['takes'])} takes"
-    return result["takes"][0]
-
-
-def link(take: dict, check: str) -> str:
-    return {item["check"]: item["state"] for item in take["links"]}[check]
-
-
-def folder_file(take: dict, suffix: str) -> dict:
-    """The `folder_files` item whose path ends with `suffix`."""
-    found = [item for item in take["folder_files"] if item["path"].endswith(suffix)]
-    assert len(found) == 1, f"{len(found)} folder_files items end with {suffix}"
-    return found[0]
-
-
-def named(items: list[dict], name: str) -> dict:
-    found = [item for item in items if item["name"] == name]
-    assert len(found) == 1, f"{len(found)} items have the name {name}"
-    return found[0]
 
 
 # ---------------------------------------------------------------- the reader result (section 23)
@@ -314,43 +226,12 @@ def scope_faults(full: dict, player: dict) -> list[str]:
     return faults
 
 
-# ---------------------------------------------------------------- timing sidecars
-
-GAP, ENCODE_SKIP = 1, 4  # SFF-756
-
-
-def header(csv: Path) -> dict[str, str]:
-    """The header keys of a timing sidecar."""
-    pairs = {}
-    for line in csv.read_text(encoding="utf-8").split("\n"):
-        if not line.startswith("# "):
-            break
-        key, _, value = line[2:].partition("=")
-        pairs[key] = value
-    return pairs
-
-
-def set_header(csv: Path, key: str, value: str) -> None:
-    """Change one header value of a timing sidecar. The header has no CRC."""
-    text = csv.read_bytes().decode()
-    changed, count = re.subn(rf"(?m)^# {re.escape(key)}=.*$", f"# {key}={value}", text, count=1)
-    assert count == 1, f"{csv.name} has no header key {key}"
-    csv.write_bytes(changed.encode())
-
-
-def row_flags(csv: Path) -> list[int]:
-    """The `flags` value of each data row of a finished video sidecar."""
-    lines = [line for line in csv.read_text(encoding="utf-8").split("\n") if line and not line.startswith("#")]
-    column = lines[0].split(",").index("flags")
-    return [int(line.split(",")[column]) for line in lines[1:]]
-
-
 def file_warning_faults(folder: Path, result: dict) -> list[str]:
     """SFT-768: a finished camera file has the file warning `gap` or `encode_skip` only when a row has that flag."""
     faults = []
     for item in the_take(result)["files"]:
         if item["kind"] == "camera" and item["state"] == "finished":
-            flags = row_flags((folder / item["name"]).with_suffix(".csv"))
+            flags = read_sidecar(sidecar_path(folder, item["name"])).integers("flags")
             for code, bit in (("gap", GAP), ("encode_skip", ENCODE_SKIP)):
                 if (code in item["warnings"]) != any(value & bit for value in flags):
                     faults.append(f"{item['name']}: the file warning {code} does not agree with the flags of the rows")
@@ -377,29 +258,22 @@ CONTROLS = {
     "exposure_us", "gain", "white_balance_k", "focus", "zoom", "pan_deg", "tilt_deg", "power_line_hz",
     "auto_exposure_priority", "brightness", "contrast", "saturation", "sharpness", "gamma", "backlight_compensation",
 }  # fmt: skip
-INFO_MEMBERS = ["skellyspecs", "format_version", "writer", "take_uuid"]
-CONFIG_MEMBERS = ["camera_label", "user_name", "key_origin", "device", "requested", "controls", "exposure_step"]
-DEVICE_MEMBERS = [
-    "model", "os_name", "vendor_id", "product_id", "serial", "port_path", "os_device_id", "backend", "os_index",
-]  # fmt: skip
-
-
 def capture_info_faults(info: dict, camera_keys: list[str], microphone: str) -> list[str]:
     """The faults of a capture info JSON against the Pass text of SFT-735 (SFF-800, SFF-802)."""
     faults = []
-    if list(info) != [*INFO_MEMBERS, "camera_configs", "audio"]:
+    if list(info) != CAPTURE_INFO:
         faults.append(f"the members are {list(info)}")
     if sorted(info.get("camera_configs", {})) != sorted(camera_keys):
         faults.append("camera_configs is not keyed by the camera_key of each camera")
     for key, config in info.get("camera_configs", {}).items():
-        if list(config) != CONFIG_MEMBERS:
+        if list(config) != CAMERA_CONFIG:
             faults.append(f"{key}: the members of the camera config are {list(config)}")
             continue
         if config["key_origin"] not in {"computed", "confirmed_by_user", "assigned", "provisional"}:
             faults.append(f"{key}: key_origin is {config['key_origin']}")
         if config["requested"].get("capture_format") not in {"MJPG", "YUYV", "NV12"}:
             faults.append(f"{key}: capture_format is {config['requested'].get('capture_format')}")
-        if list(config["device"]) != DEVICE_MEMBERS:
+        if list(config["device"]) != DEVICE:
             faults.append(f"{key}: the members of device are {list(config['device'])}")
         elif not isinstance(config["device"]["os_device_id"], (str, type(None))):
             faults.append(f"{key}: os_device_id is not a text or null")
@@ -411,7 +285,7 @@ def capture_info_faults(info: dict, camera_keys: list[str], microphone: str) -> 
         if set(config["controls"]) - CONTROLS:
             faults.append(f"{key}: the control names {sorted(set(config['controls']) - CONTROLS)} are not in SFF-802")
     audio = info.get("audio")
-    if not isinstance(audio, dict) or list(audio) != ["device_name", "host_api", "device_channels"]:
+    if not isinstance(audio, dict) or list(audio) != CAPTURE_AUDIO:
         faults.append("audio does not have the members device_name, host_api and device_channels")
     elif audio["device_name"] != microphone:
         faults.append("audio does not name the microphone")
@@ -433,7 +307,7 @@ def privacy_fields(folder: Path) -> list[dict]:
         ]
     timings = [camera["timing"] for camera in listed["cameras"]]
     timings += [listed["audio"]["timing"]] if listed["audio"] else []
-    fields += [(path, "utc_offset_min", "time_zone") for path in timings if header(folder / path).get("utc_offset_min")]
+    fields += [(path, "utc_offset_min", "time_zone") for path in timings if read_sidecar(folder / path).header.get("utc_offset_min")]
     for item in listed["files"]:
         if item["role"] != "capture_info":
             continue
@@ -467,9 +341,6 @@ def privacy_faults(folder: Path) -> list[str]:
 
 # ---------------------------------------------------------------- processing info JSON (section 14, SFT-737)
 
-PROCESSED_MEMBERS = [
-    "parquet_sha256", "recording_id", "parquet", "selected_run_id", "runs", "conventions", "export_inventories",
-]  # fmt: skip
 INFO_DATA_KINDS = {"LANDMARKS_3D", "KEYPOINTS_3D", "RAW_KEYPOINTS_3D", "OVERLAY_2D", "SEGMENT_ORIGINS", "ROTATIONS_WORLD"}
 
 
@@ -481,10 +352,10 @@ def processing_info_faults(folder: Path) -> list[str]:
     """The golden part of SFT-737 in stage 1a: the processing info JSON of a take alone. It reads no Parquet."""
     info = load_json(one(folder, "*_recording_info.json"))
     faults = []
-    if list(info) != [*INFO_MEMBERS, "processed"] or info["skellyspecs"] != "processing_info":
+    if list(info) != PROCESSING_INFO or info["skellyspecs"] != "processing_info":
         faults.append(f"the members are {list(info)}")
     processed = info["processed"]
-    if list(processed) != PROCESSED_MEMBERS:
+    if list(processed) != PROCESSED:
         faults.append(f"the members of processed are {list(processed)}")
     if str(processed["selected_run_id"]) not in processed["runs"]:
         faults.append("selected_run_id is not a key of runs")
@@ -613,7 +484,7 @@ def change_calibration(folder: Path, change) -> None:
             table["world_position"] = (-turned @ np.array(table["translation"])).tolist()
     path.write_bytes(toml_text(toml).encode())
     listed["calibration"]["sha256"] = sha256(path)
-    write_json(folder / "recording_manifest.json", listed)
+    write_json(folder / MANIFEST, listed)
 
 
 def camera_tables(toml: dict) -> list[dict]:
@@ -1353,7 +1224,7 @@ def descriptor_faults(folder: Path) -> list[str]:
 
 MAGIC = b"SKRJ"
 HEADER, DATA, EVENT, END = 1, 2, 3, 4
-MISSING = bytes.fromhex("0000c07f")  # SFF-845: a missing value in the digest
+MISSING_VALUE = bytes.fromhex("0000c07f")  # SFF-845: a missing value in the digest
 
 
 def frame_record(kind: int, payload: bytes) -> bytes:
@@ -1530,7 +1401,7 @@ def journal_digest(folder: Path) -> tuple[int, str]:
     digest, count = hashlib.sha256(), 0
     for key in sorted(counted):
         for (value,) in struct.iter_unpack("<f", counted[key][5]):
-            digest.update(MISSING if math.isnan(value) else struct.pack("<f", value))
+            digest.update(MISSING_VALUE if math.isnan(value) else struct.pack("<f", value))
             count += 1
     return count, digest.hexdigest()
 
@@ -1552,7 +1423,7 @@ def parquet_digest(folder: Path) -> tuple[int, str]:
         for name in channel["names"]:
             for component in channel["components"]:
                 value = values[(*channel_key(channel), frame, name, component)]
-                digest.update(MISSING if value is None else struct.pack("<f", value))
+                digest.update(MISSING_VALUE if value is None else struct.pack("<f", value))
                 count += 1
     return count, digest.hexdigest()
 

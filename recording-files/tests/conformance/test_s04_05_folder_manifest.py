@@ -10,11 +10,8 @@ import json
 
 import pytest
 
-import checks_capture as c
-
-
-def _trace(events: list):
-    return lambda event, path: events.append((event, path))
+import checks
+import checks_capture
 
 
 @pytest.mark.parametrize("vector", ["plain", "labels_of_7", "labels_of_8", "camera_key_0", "file_of_another_take"])
@@ -25,35 +22,35 @@ def test_sft_705_names_and_layout(writer, tmp_path, vector):
     """
     folder = tmp_path / "take"
     if vector == "plain":
-        c.record_take(writer, folder, audio=c.microphone())
-        c.check_names_and_layout(folder)
+        checks_capture.record_take(writer, folder, audio=checks_capture.microphone())
+        checks_capture.check_names_and_layout(folder)
     elif vector in ("labels_of_7", "labels_of_8"):
         # Two cameras with remembered keys that have the same first 6, or the same first 7, characters.
         keys = {"labels_of_7": ["aabbcc1000000001", "aabbcc2000000002"], "labels_of_8": ["aabbcc1100000001", "aabbcc1200000002"]}[vector]
-        cameras = [c.camera(index, camera_key=key, key_origin="confirmed_by_user") for index, key in enumerate(keys)]
-        c.record_take(writer, folder, cameras)
+        cameras = [checks_capture.camera(index, camera_key=key, key_origin="confirmed_by_user") for index, key in enumerate(keys)]
+        checks_capture.record_take(writer, folder, cameras)
         length = int(vector[-1])
-        labels = [item["camera_label"] for item in c.load_json(folder / c.MANIFEST)["cameras"]]
+        labels = [item["camera_label"] for item in checks.load_json(folder / checks.MANIFEST)["cameras"]]
         assert labels == [key[:length] for key in keys]
-        c.check_names_and_layout(folder, label_length=length)
+        checks_capture.check_names_and_layout(folder, label_length=length)
     elif vector == "camera_key_0":
-        cameras = [c.camera(0), c.camera(1, camera_key="0", key_origin=None)]
-        c.record_take(writer, folder, cameras, mode="conversion")
-        item = c.load_json(folder / c.MANIFEST)["cameras"][1]
+        cameras = [checks_capture.camera(0), checks_capture.camera(1, camera_key="0", key_origin=None)]
+        checks_capture.record_take(writer, folder, cameras, mode="conversion")
+        item = checks.load_json(folder / checks.MANIFEST)["cameras"][1]
         assert (item["camera_key"], item["camera_label"]) == ("0", "cam1"), "the label is cam<N>, N is `group_position`"
-        assert (folder / c.MEDIA / "synthetic_take.cam1.mkv").is_file()
-        c.check_names_and_layout(folder, label_length=None)
+        assert (folder / checks.MEDIA / "synthetic_take.cam1.mkv").is_file()
+        checks_capture.check_names_and_layout(folder, label_length=None)
     else:
-        c.record_take(writer, folder, rec="take_a")
-        before = c.snapshot(folder)
+        checks_capture.record_take(writer, folder, rec="take_a")
+        before = checks.snapshot(folder)
         with pytest.raises(ValueError):
-            writer.TakeWriter(folder, "take_b", [c.camera(0)], None, writer=c.WRITER)
-        assert c.snapshot(folder) == before, "the writer that refuses to start writes nothing"
+            writer.TakeWriter(folder, "take_b", [checks_capture.camera(0)], None, writer=checks.WRITER)
+        assert checks.snapshot(folder) == before, "the writer that refuses to start writes nothing"
 
 
 def test_sft_705_golden_part(golden_or_skip):
     """SFT-705, the golden part: the names in G3. Checks: SFF-715, SFF-716, SFF-720, SFF-722."""
-    c.check_names_and_layout(golden_or_skip("G03"))
+    checks_capture.check_names_and_layout(golden_or_skip("G03"))
 
 
 @pytest.mark.external("freemocap")
@@ -70,12 +67,12 @@ def test_sft_706_renamed_take_folder(reader, golden_or_skip, scope):
     """
     renamed, original = golden_or_skip("G08", "renamed"), golden_or_skip("G03")
     assert renamed.name != original.name
-    with c.audit() as events:
-        found = c.read_bytes(reader, renamed, scope=scope)
-    assert found == c.read_bytes(reader, original, scope=scope), "equal to the result of G3, byte for byte"
-    assert not [event for event in events if event[0] in c.GLOB_EVENTS], "the reader opens no file by a glob pattern"
+    with checks_capture.audit() as events:
+        found = checks.read_bytes(scope, reader, None, renamed)
+    assert found == checks.read_bytes(scope, reader, None, original), "equal to the result of G3, byte for byte"
+    assert not [event for event in events if event[0] in checks_capture.GLOB_EVENTS], "the reader opens no file by a glob pattern"
     if scope == "full":
-        (parquet,) = [item for item in c.only_take(json.loads(found))["folder_files"] if item["role"] == "tracking"]
+        (parquet,) = [item for item in checks.the_take(json.loads(found))["folder_files"] if item["role"] == "tracking"]
         assert parquet["state"] == "present"
 
 
@@ -86,13 +83,13 @@ def test_sft_707_only_root_and_media_folder(reader, golden_or_skip, variant, bas
     The case `g1` is the same input on a copy of G1, for stage 1a (ADR-YT1F item 3).
     """
     folder = variant(base)
-    video = c.media_files(folder, ".mkv")[0]
+    video = checks.media_files(folder, ".mkv")[0]
     (folder / "exports").mkdir()
     for path in (video, video.with_suffix(".csv")):
         (folder / "exports" / path.name).write_bytes(path.read_bytes())
-    found = c.read_bytes(reader, folder)
+    found = checks.read_bytes("full", reader, None, folder)
     assert b'"exports/' not in found, "the copy is not in the result"
-    assert found == c.read_bytes(reader, golden_or_skip(base))
+    assert found == checks.read_bytes("full", reader, None, golden_or_skip(base))
 
 
 def test_sft_708_manifest(writer, tmp_path):
@@ -101,26 +98,26 @@ def test_sft_708_manifest(writer, tmp_path):
     Checks: SFF-723, SFF-724, SFF-725, SFF-726, SFF-727, SFF-728.
     """
     folder, events = tmp_path / "take", []
-    take = writer.TakeWriter(folder, "synthetic_take", [c.camera(0), c.camera(1)], c.microphone(), writer=c.WRITER, trace=_trace(events))
+    take = writer.TakeWriter(folder, "synthetic_take", [checks_capture.camera(0), checks_capture.camera(1)], checks_capture.microphone(), writer=checks.WRITER, trace=checks_capture.trace(events))
     # The manifest exists before the first frame, and it is complete and valid at each moment of the take.
-    manifest = c.check_recording_manifest(folder)
+    manifest = checks_capture.check_recording_manifest(folder)
     keys = [item["camera_key"] for item in manifest["cameras"]]
     start = take.take_start_host_ns
     for position in range(8):
         for index in range(2):
             number = 1000 + position + (1 if index == 1 and position >= 5 else 0)  # the forced gap of camera 1
-            take.write_frame(index, c.jpeg(position), start + 33_333_333 * (position + 1), source_frame_number=number)
-            c.check_recording_manifest(folder)
-    take.write_audio(c.click_pcm(4800, []), start + 114_000_000, adc_ns=start + 112_000_000)
-    c.check_recording_manifest(folder)
+            take.write_frame(index, checks_capture.jpeg(position), start + 33_333_333 * (position + 1), source_frame_number=number)
+            checks_capture.check_recording_manifest(folder)
+    take.write_audio(checks_capture.click_pcm(4800, []), start + 114_000_000, adc_ns=start + 112_000_000)
+    checks_capture.check_recording_manifest(folder)
     take.add_warning("control_mismatch", camera_key=keys[0], detail="exposure_us: set 4000, read back 4200")
-    c.check_recording_manifest(folder)
+    checks_capture.check_recording_manifest(folder)
     take.add_warning("awb_not_settled", camera_key=keys[1], detail="white balance did not settle in 2 s")
-    c.check_recording_manifest(folder)
+    checks_capture.check_recording_manifest(folder)
     take.close()
 
-    manifest = c.check_manifest(folder)  # the members, each `sha256` and the summary values of SFF-728
-    assert manifest["state"] == "finished" and manifest["writer"] == c.WRITER
+    manifest = checks_capture.check_manifest(folder)  # the members, each `sha256` and the summary values of SFF-728
+    assert manifest["state"] == "finished" and manifest["writer"] == checks.WRITER
     gap = [item for item in manifest["warnings"] if item["code"] == "camera_gap"]
     assert [(item["source"], item["camera_key"]) for item in gap] == [("skellycam", keys[1])], "`warnings` has `camera_gap`"
     for code, key, detail in (
@@ -130,14 +127,14 @@ def test_sft_708_manifest(writer, tmp_path):
         assert {"code": code, "source": "skellycam", "camera_key": key, "detail": detail} in manifest["warnings"]
     assert manifest["summary"]["warnings"] == ["awb_not_settled", "camera_gap", "control_mismatch"]
     # skellycam holds `.processing.lock` while it reads, changes and writes the manifest.
-    c.check_whole_writes_hold_lock(events, [c.MANIFEST, "synthetic_take_info.json"])
-    assert [event for event in events if event == ("replace", c.MANIFEST)], "each write replaces the whole file (SFF-726)"
+    checks_capture.check_whole_writes_hold_lock(events, [checks.MANIFEST, "synthetic_take_info.json"])
+    assert [event for event in events if event == ("replace", checks.MANIFEST)], "each write replaces the whole file (SFF-726)"
 
 
 @pytest.mark.parametrize("target", ["G01/take", "G01/confirmed_key", "G03/take"])
 def test_sft_708_check_on_golden(golden_or_skip, target):
     """SFT-708, the manifest check on a golden folder: the members, each `sha256` and the summary. Checks: SFF-723, SFF-728."""
-    manifest = c.check_manifest(golden_or_skip(*target.split("/")))
+    manifest = checks_capture.check_manifest(golden_or_skip(*target.split("/")))
     assert manifest["state"] == "finished" and "camera_gap" in manifest["summary"]["warnings"]
 
 
@@ -164,7 +161,7 @@ def test_sft_709_summary_is_not_used(reader, variant, expected, base, vector):
     The cases `g1_*` are the same inputs on a copy of G1, for stage 1a (ADR-YT1F item 3).
     """
     folder = variant(base)
-    manifest = c.load_json(folder / c.MANIFEST)
+    manifest = checks.load_json(folder / checks.MANIFEST)
     cameras = manifest["summary"]["cameras"]
     if vector == "rotation_and_fps":
         cameras[0].update(display_rotation=90, nominal_fps=25)
@@ -173,17 +170,17 @@ def test_sft_709_summary_is_not_used(reader, variant, expected, base, vector):
     else:
         item = next(item for item in manifest["files"] if item["sha256"] is not None)
         item["sha256"] = "0" * 64
-    c.write_json(folder / c.MANIFEST, manifest)
-    result = c.read(reader, folder, records=True)
+    checks.write_json(folder / checks.MANIFEST, manifest)
+    result = checks.read(reader, folder, records=True)
     want = json.loads(expected(base, "take", "full"))
     if vector == "sha256":
         assert result == want, "the wrong `sha256` changes nothing in the result"
         return
-    take = c.only_take(result)
+    take = checks.the_take(result)
     assert "summary_stale" in take["warnings"]
     assert take["files"] == want["takes"][0]["files"], "the result uses the sidecar values"
-    for item in c.cameras_of(take):
-        header = c.read_sidecar(c.sidecar_path(folder, item["name"])).header
+    for item in checks.cameras_of(take):
+        header = checks_capture.read_sidecar(checks.sidecar_path(folder, item["name"])).header
         details = reader.camera_details(folder, item["name"])
         assert details["display_rotation"] == int(header["display_rotation"])
         assert list(details["nominal_rate"]) == [int(part) for part in header["nominal_rate"].split("/")]
@@ -198,19 +195,19 @@ def test_sft_710_missing_or_wrong_manifest(reader, golden_or_skip, variant, expe
     """
     if vector == "audio_only":
         folder = variant("G01")
-        (folder / c.MANIFEST).unlink()
-        for path in c.media_files(folder, ".mkv"):
+        (folder / checks.MANIFEST).unlink()
+        for path in checks.media_files(folder, ".mkv"):
             path.unlink()
             path.with_suffix(".csv").unlink()
-        (sidecar,) = c.media_files(folder, ".csv")
-        before = c.snapshot(folder)
-        take = c.only_take(c.read(reader, folder))
+        (sidecar,) = checks.media_files(folder, ".csv")
+        before = checks.snapshot(folder)
+        take = checks.the_take(checks.read(reader, folder))
         assert take["recording_name"] == sidecar.name.removesuffix(".audio.csv")
-        assert c.snapshot(folder) == before, "the reader writes no file"
+        assert checks.snapshot(folder) == before, "the reader writes no file"
         return
 
     folder = variant("G07", "other_take_manifest" if vector == "other_take_manifest" else "no_manifest")
-    videos = [c.read_sidecar(path) for path in c.media_files(folder, ".csv") if not path.name.endswith(".audio.csv")]
+    videos = [checks_capture.read_sidecar(path) for path in checks.media_files(folder, ".csv") if not path.name.endswith(".audio.csv")]
     videos.sort(key=lambda sidecar: int(sidecar.header["group_position"]))
     rec = videos[0].path.name.split(".")[0]
     if vector == "other_info_and_exports":
@@ -221,11 +218,11 @@ def test_sft_710_missing_or_wrong_manifest(reader, golden_or_skip, variant, expe
         for suffix in (".csv", ".mkv"):
             path = videos[1].path.with_suffix(suffix)
             path.rename(path.with_name(path.name.replace(rec, "another_rec", 1)))
-    before = c.snapshot(folder)
-    with c.audit() as events:
-        result = c.read(reader, folder, records=True)
-    take = c.only_take(result)
-    assert c.snapshot(folder) == before, "the reader writes no file"
+    before = checks.snapshot(folder)
+    with checks_capture.audit() as events:
+        result = checks.read(reader, folder, records=True)
+    take = checks.the_take(result)
+    assert checks.snapshot(folder) == before, "the reader writes no file"
     assert "manifest_missing" in take["warnings"]
     assert take["recording_name"] == rec, "`recording_name` is the <rec> of the camera sidecar names"
     paths = [item["path"] for item in take["folder_files"]]
@@ -245,10 +242,10 @@ def test_sft_710_missing_or_wrong_manifest(reader, golden_or_skip, variant, expe
         assert (states["frames"], states["dimensions"]) == (g3_states["frames"], g3_states["dimensions"])
     elif vector == "other_take_manifest":
         assert take["manifest"] == "invalid"
-        rebuilt = c.only_take(c.read(reader, golden_or_skip("G07", "no_manifest")))
+        rebuilt = checks.the_take(checks.read(reader, golden_or_skip("G07", "no_manifest")))
         assert take["links"] == rebuilt["links"], "the reader rebuilds the links in the same way"
-        assert c.MANIFEST not in paths, "the manifest is not in `folder_files`"
-        assert {"name": c.MANIFEST, "state": "invalid", "reason": "take_fact_mismatch"} in result["other_files"]
+        assert checks.MANIFEST not in paths, "the manifest is not in `folder_files`"
+        assert {"name": checks.MANIFEST, "state": "invalid", "reason": "take_fact_mismatch"} in result["other_files"]
         assert "orphan_file" in result["folder_warnings"]
     elif vector == "other_info_and_exports":
         assert "other_info.json" not in paths

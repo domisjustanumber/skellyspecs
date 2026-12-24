@@ -26,64 +26,10 @@ from pathlib import Path
 
 import pytest
 
-MEDIA = "synchronized_videos"
-LOCK = ".processing.lock"
-RECORDING_LOCK = ".recording.lock"  # SFF-909
-MANIFEST = "recording_manifest.json"
-WRITER = "skellycam 2.0.0"
-# SFF-710: the format version of the current draft. A released writer of 2.0.0 writes `RELEASED`.
-FORMAT_VERSION, RELEASED = "2.0.0-alpha.1", "2.0.0"
-# SFF-707: major.minor.patch, with the optional pre-release tag `alpha.N`; each number is 0 to 65,535.
-VERSION_FORM = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-alpha\.([1-9][0-9]*))?")
-
-
-def version_parts(text: str) -> tuple[int, int, int, int | None]:
-    """The major, minor, patch and `N` of `alpha.N` (None for no pre-release tag) of a `format_version` (SFF-707)."""
-    match = VERSION_FORM.fullmatch(text)
-    assert match, f"`{text}` is not a format version of SFF-707"
-    parts = tuple(None if value is None else int(value) for value in match.groups())
-    assert all(value is None or value <= 65535 for value in parts), f"`{text}` has a number above 65,535 (SFF-707)"
-    return parts
-
-# ---------------------------------------------------------------- the reader result
-
-
-def read(reader, folder: Path, records: bool = False, scope: str = "full") -> dict:
-    """The reader result of a folder, as the parsed canonical JSON."""
-    return json.loads(read_bytes(reader, folder, records, scope))
-
-
-def read_bytes(reader, folder: Path, records: bool = True, scope: str = "full") -> bytes:
-    return reader.canonical_json(reader.read_folder(folder, records=records, scope=scope))
-
-
-def only_take(result: dict) -> dict:
-    assert len(result["takes"]) == 1, "the folder has one take"
-    return result["takes"][0]
-
-
-def cameras_of(take: dict) -> list[dict]:
-    return [item for item in take["files"] if item["kind"] == "camera"]
-
-
-def audio_of(take: dict) -> dict:
-    (item,) = [item for item in take["files"] if item["kind"] == "audio"]
-    return item
-
-
-def sidecar_path(folder: Path, name: str) -> Path:
-    """The timing sidecar of a media file. `name` is the `name` of a `files` item."""
-    return (folder / name).with_suffix(".csv")
-
-
-def snapshot(folder: Path) -> dict:
-    """The SHA-256 and the modification time of each file, by path (SFT-734)."""
-    return {
-        path.relative_to(folder).as_posix(): (hashlib.sha256(path.read_bytes()).hexdigest(), path.stat().st_mtime_ns)
-        for path in sorted(folder.rglob("*"))
-        if path.is_file()
-    }
-
+from checks import (
+    FORMAT_VERSION, LOCK, MANIFEST, MEDIA, RECORDING_LOCK, WRITER, capture_info, load_json, media_files,
+    sha256, version_parts, write_json,
+)  # fmt: skip
 
 # ---------------------------------------------------------------- timing sidecars (sections 7, 8, 10)
 
@@ -427,7 +373,7 @@ def build_mkv(jpegs: list[bytes], width: int, height: int, track_bytes: list[int
 
 # ---------------------------------------------------------------- JPEG
 
-SOI, EOI, SOS, DHT, APP0, APP1 = 0xD8, 0xD9, 0xDA, 0xC4, 0xE0, 0xE1
+SOI, SOS, DHT, APP0, APP1 = 0xD8, 0xDA, 0xC4, 0xE0, 0xE1
 
 
 def jpeg_segments(data: bytes) -> list[tuple[int, int, int]]:
@@ -452,12 +398,12 @@ def jpeg_without(data: bytes, markers: set[int]) -> bytes:
     return data
 
 
-def jpeg_size(data: bytes) -> tuple[int, int]:
-    """(width, height) of the frame header."""
+def jpeg_frame(data: bytes) -> tuple:
+    """(marker, width, height, the H/V factors of each component) of the frame header of a JPEG."""
     for marker, start, _ in jpeg_segments(data):
-        if marker in (0xC0, 0xC1, 0xC2):
-            height, width = struct.unpack(">HH", data[start + 5 : start + 9])
-            return width, height
+        if 0xC0 <= marker <= 0xCF and marker not in (DHT, 0xC8, 0xCC):
+            height, width, count = data[start + 5] << 8 | data[start + 6], data[start + 7] << 8 | data[start + 8], data[start + 9]
+            return marker, width, height, tuple(data[start + 11 + 3 * i] for i in range(count))
     raise AssertionError("the JPEG has no frame header")
 
 
@@ -728,6 +674,11 @@ def microphone(channels: int = 1) -> dict:
     return {"device_name": "Synthetic Microphone", "host_api": "Windows WASAPI", "device_channels": channels}
 
 
+def trace(events: list):
+    """The `trace` argument of the writer and of the repair: it adds each event to `events`."""
+    return lambda event, path: events.append((event, path))
+
+
 def record_take(
     writer, folder: Path, cameras: list[dict] | None = None, audio: dict | None = None, *, rec: str = "synthetic_take",
     frames: int = 12, blocks: int = 25, gap_camera: int | None = 1, after=lambda: None, sampled: bool = True, **options,
@@ -765,19 +716,6 @@ def record_take(
             after()
     take.close()
     return sent
-
-
-def media_files(folder: Path, suffix: str) -> list[Path]:
-    return sorted((folder / MEDIA).glob(f"*{suffix}"))
-
-
-def load_json(path: Path) -> dict:
-    return json.loads(path.read_bytes())
-
-
-def capture_info_of(folder: Path) -> dict:
-    manifest = load_json(folder / MANIFEST)
-    return load_json(folder / f"{manifest['recording_name']}_info.json")
 
 
 # ---------------------------------------------------------------- SFT-700: text files, integers, JSON, IDs, CRCs
@@ -993,12 +931,12 @@ def check_manifest(folder: Path) -> dict:
     assert [item["path"] for item in manifest["files"]] == sorted(item["path"] for item in manifest["files"])
     for item in manifest["files"]:
         if item["role"] in HASHED_ROLES:
-            assert item["sha256"] == hashlib.sha256((folder / item["path"]).read_bytes()).hexdigest(), item["path"]
+            assert item["sha256"] == sha256(folder / item["path"]), item["path"]
         else:
             assert item["role"] in NULL_HASH_ROLES and item["sha256"] is None, item["path"]
     summary = manifest["summary"]
     assert summary["warnings"] == sorted({item["code"] for item in manifest["warnings"]})
-    info = capture_info_of(folder)
+    info = load_json(capture_info(folder))
     recording = manifest["state"] == "recording"
     last_arrivals = []
     assert len(summary["cameras"]) == len(manifest["cameras"])
@@ -1023,7 +961,7 @@ def check_manifest(folder: Path) -> dict:
             # (ADR-5B03 item 5): no file holds the mode size, so any size passes.
             real = [row for row in sidecar.rows if row["byte_offset"] and not int(row["flags"]) & MISSING]
             first = mkv[int(real[0]["byte_offset"]) : int(real[0]["byte_offset"]) + int(real[0]["byte_size"])] if real else None
-            stored = "{}x{}".format(*jpeg_size(first)) if real else camera_summary["stored_px"]
+            stored = "{}x{}".format(*jpeg_frame(first)[1:3]) if real else camera_summary["stored_px"]
             assert re.fullmatch(r"[1-9][0-9]*x[1-9][0-9]*", stored or "")
             expected.update(stored_px=stored, gaps=int(end["gaps"]), filled=int(end["filled"]), missing=int(end["missing"]))
             arrivals = [value for value in sidecar.integers("arrival_ns") if value is not None]
@@ -1134,7 +1072,7 @@ def check_video_sidecars(folder: Path, capture: bool = True) -> list[Sidecar]:
     assert all([s.header[key] for key in TAKE_KEYS] == [sidecars[0].header[key] for key in TAKE_KEYS] for s in sidecars), (
         "the take keys are equal in each sidecar (SFF-749)"
     )
-    configs = capture_info_of(folder)["camera_configs"]
+    configs = load_json(capture_info(folder))["camera_configs"]
     keys = [s.header["camera_key"] for s in videos]
     assert len(set(keys)) == len(keys), "no two cameras of a take have the same `camera_key`"
     for sidecar in videos:
@@ -1304,21 +1242,7 @@ def build_unusual_take(folder: Path) -> tuple[str, list[bytes], list[int]]:
     return f"{MEDIA}/sft713.{label}.mkv", jpegs, track_bytes
 
 
-# ---------------------------------------------------------------- the two readers and the scopes
-
-IMPLS = ["python_full", "python_player", "js"]
-
-
-def scope_of(impl: str) -> str:
-    return "full" if impl == "python_full" else "player"
-
-
-def result_bytes(impl: str, reader, js_reader, folder: Path) -> bytes:
-    """The canonical result with records, from the Python reader (two scopes) or from the JavaScript reader."""
-    if impl == "js":
-        return js_reader(folder, records=True)
-    return read_bytes(reader, folder, True, scope_of(impl))
-
+# ---------------------------------------------------------------- the audit of a reader
 
 _AUDIT: dict = {"events": None, "installed": False}
 
@@ -1351,11 +1275,6 @@ def sidecars_by_position(folder: Path) -> list[Sidecar]:
     return [read_sidecar(folder / item["timing"]) for item in load_json(folder / MANIFEST)["cameras"]]
 
 
-def write_json(path: Path, value: dict) -> None:
-    """Write a JSON file in the form of the golden folders: an indent of 2 spaces and one LF at the end."""
-    path.write_bytes((json.dumps(value, indent=2, ensure_ascii=False) + chr(10)).encode("utf-8"))
-
-
 def change_writer(folder: Path, new: str) -> None:
     """Change `writer` in each sidecar, in the manifest and in the capture info JSON of a capture-only take."""
     for path in media_files(folder, ".csv"):
@@ -1367,7 +1286,7 @@ def change_writer(folder: Path, new: str) -> None:
             info = load_json(folder / item["path"])
             info["writer"] = new
             write_json(folder / item["path"], info)
-            item["sha256"] = hashlib.sha256((folder / item["path"]).read_bytes()).hexdigest()
+            item["sha256"] = sha256(folder / item["path"])
     write_json(folder / MANIFEST, manifest)
 
 

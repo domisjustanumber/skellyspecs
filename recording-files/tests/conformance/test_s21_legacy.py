@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-import checks_folder as checks
+import checks
 import pytest
 
 # The cases of G15 whose matched rows are in one chain, with the range of the last matched row (SFF-878).
