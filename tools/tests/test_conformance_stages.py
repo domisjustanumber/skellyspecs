@@ -1,7 +1,7 @@
-"""The stage marks of recording-files/tests/conformance/conftest.py agree with recording-files/conformance.md (decisions CPM2 and YBT1).
+"""The stage marks of the recording conformance tests (decisions CPM2 and YBT1).
 
-The section "The stage of each test" of conformance.md has two tables. The conftest holds the same
-facts as `STAGES`, `PARTS`, `GOLDEN_RULE` and `GOLDEN_STAGES`. This check compares them.
+recording-files/tests/conformance/conftest.py reads them from the two tables of the section "The stage of
+each test" of recording-files/conformance.md. This check compares the tables with the tests.
 """
 
 from __future__ import annotations
@@ -26,51 +26,6 @@ def conftest():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
-
-
-def section(conformance: str) -> str:
-    return conformance.split("\n## The stage of each test\n", 1)[1].split("\n## ", 1)[0]
-
-
-def rows(text: str, first: str) -> list[list[str]]:
-    """The cells of each table row whose first cell starts with `first`."""
-    return [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in text.splitlines() if line.startswith(f"| {first}")]
-
-
-def parse_tests(text: str) -> tuple[dict, dict, set]:
-    """The tables STAGES, PARTS and GOLDEN_RULE, from the first table."""
-    stages, parts, golden = {}, {}, set()
-    for test, stage, earlier in rows(text, "SFT-"):
-        number = test.removeprefix("SFT-")
-        stages[number] = stage
-        for group in filter(None, (group.strip() for group in earlier.split(";"))):
-            if group == "`<golden case>`":
-                golden.add(number)
-                continue
-            name, patterns = group.split(":", 1)
-            parts.setdefault(number, {})[name] = re.findall(r"`([^`]+)`", patterns)
-    return stages, parts, golden
-
-
-def parse_golden(text: str) -> dict:
-    """The table GOLDEN_STAGES, from the second table."""
-    found = {}
-    for folder, cases, full, player in rows(text, "G"):
-        key = f"G{int(folder[1:]):02d}"
-        names = re.findall(r"`([^`]+)`", cases)
-        for name in names or [None]:
-            found[f"{key}/{name}" if name else key] = (full, player)
-    return found
-
-
-def test_the_marks_agree_with_conformance_md():
-    text = section((ROOT / "recording-files" / "conformance.md").read_text(encoding="utf-8"))
-    module = conftest()
-    stages, parts, golden = parse_tests(text)
-    assert stages == module.STAGES
-    assert parts == module.PARTS
-    assert golden == module.GOLDEN_RULE
-    assert parse_golden(text) == module.GOLDEN_STAGES
 
 
 def collected() -> list[tuple[str, str, str]]:
@@ -117,5 +72,6 @@ def test_the_parsers():
         "| SFT-734 | 2 | `<golden case>`; 1a: `c[*-js]` |\n\n| Folder | Cases | `full` | `player` |\n|---|---|---|---|\n"
         "| G1 | each | 1a | 1a |\n| G10 | `higher_minor` | 2 | 1a |\n"
     )
-    assert parse_tests(text) == ({"700": "2", "701": "1a", "734": "2"}, {"700": {"1a": ["a", "b[x:y]"]}, "734": {"1a": ["c[*-js]"]}}, {"734"})
-    assert parse_golden(text) == {"G01": ("1a", "1a"), "G10/higher_minor": ("2", "1a")}
+    module = conftest()
+    assert module.parse_tests(text) == ({"700": "2", "701": "1a", "734": "2"}, {"700": {"1a": ["a", "b[x:y]"]}, "734": {"1a": ["c[*-js]"]}}, {"734"})
+    assert module.parse_golden(text) == {"G01": ("1a", "1a"), "G10/higher_minor": ("2", "1a")}

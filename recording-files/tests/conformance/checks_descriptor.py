@@ -228,7 +228,7 @@ def model_rule_faults(model: dict) -> list[str]:
     """The faults of one `RecordedModel` against the writer rules of the part. The structure must be good.
 
     The rules of `SuperquadricContours` that need the compiled volume are not checked here
-    (INTERFACE_NOTES_folder.md).
+    (INTERFACE.md).
     """
     faults: list[str] = []
 

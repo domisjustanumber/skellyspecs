@@ -70,7 +70,7 @@ def click_pcm(n_samples: int, clicks: list[int], channels: int = 1) -> bytes:
 
 
 def camera(index: int, **changes) -> dict:
-    """The input of one camera of `TakeWriter` (INTERFACE_NOTES_capture.md)."""
+    """The input of one camera of `TakeWriter` (INTERFACE.md)."""
     out = {
         "camera_key": None,
         "key_origin": "computed",

@@ -26,7 +26,7 @@ PINNED = {"pyarrow": "26.0.0", "polars": "2.0.0", "duckdb": "2.0.0", "hyparquet"
 def test_sft_746_schema_descriptor_and_encoding(golden_or_skip, name):
     """SFT-746 Writer: schema, descriptor and encoding. Checks: SFF-816, SFF-817, SFF-818, SFF-820, SFF-821, SFF-823, SFF-825, SFF-824.
 
-    The file does not hold the ZSTD level, so no assertion checks "level 3" (INTERFACE_NOTES_folder.md).
+    The file does not hold the ZSTD level, so no assertion checks "level 3" (INTERFACE.md).
     """
     folder = golden_or_skip(name)
     parquet = checks.one(folder, "*_data.parquet")

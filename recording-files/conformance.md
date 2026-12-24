@@ -59,10 +59,10 @@ This list is normative. The license of the text is Apache-2.0 ([LICENSE](../LICE
     SPEC.md section 23, and `canonical_json(result)`;
   - the detail functions, for a fact that a test needs and that the reader result does not hold:
     `camera_details`, `frame_spans`, `read_frame`, `position_at`, `audio_details`,
-    `sample_time_ns` and `run_details`. The result gets no member for such a fact. The journal
+    `sample_time_ns`, `run_details`, `camera_lost_at` and `short_file_counts`. The result gets no member for such a fact. The journal
     counts of SFF-885 are the exception. The adapter does not decode pixels or audio samples. It
     gives the stored bytes and the timing, and a test decodes with PyAV;
-  - the writer: `TakeWriter` (with `write_frame`, `write_audio`, `add_warning` and `close`),
+  - the writer: `TakeWriter` (with `write_frame`, `write_audio`, `camera_stopped`, `add_warning` and `close`),
     `repair_take` and `release_check`;
   - the writer of annotated videos: `write_annotated_videos(folder, run_id)`. It writes the annotated
     video of each camera of a take folder with a manifest, for one run. It draws on each stored frame but the last one of each
@@ -81,8 +81,8 @@ This list is normative. The license of the text is Apache-2.0 ([LICENSE](../LICE
   repository tests those files by checks on golden folders
   ([ADR-G21H](decisions/entries/G21H-gate-2-tests-location-and-interfaces.md) items 2 to 4 and 8,
   [ADR-YBT1](../decisions/entries/YBT1-spec-only-test-adapter-and-labels.md)).
-- The argument shapes that the tests assume beyond these names are not decided. They are in
-  `recording-files/tests/conformance/INTERFACE_NOTES_capture.md` and `recording-files/tests/conformance/INTERFACE_NOTES_folder.md`.
+- The argument shapes that the tests assume beyond these names are not decided. They are all on one
+  page, [`tests/conformance/INTERFACE.md`](tests/conformance/INTERFACE.md).
 - The configuration of the seam is two environment variables, and no pytest option
   ([ADR-K4Y1](decisions/entries/K4Y1-test-adapter-seam-choices.md)):
   - `SKELLYSPECS_ADAPTER` names the importable module of the Python adapter. The fixtures
@@ -150,8 +150,8 @@ This list is normative. The license of the text is Apache-2.0 ([LICENSE](../LICE
   ([ADR-YT1F](decisions/entries/YT1F-stage-1a-converter-blender-g1-copies-and-golden-checks.md)
   item 2).
 - `recording-files/tests/conformance/conftest.py` gives each runnable test the mark `stage1a`, `stage1b`, `stage2`,
-  `stage3` or `stage4` from these tables. `tools/tests/test_conformance_stages.py` checks that the
-  two agree, and that each part matches a collected case. The two test functions of
+  `stage3` or `stage4`. It reads these tables. They are the one source of the marks. `tools/tests/test_conformance_stages.py`
+  checks that each test has a stage and that each part matches a collected case. The two test functions of
   `recording-files/tests/conformance/test_fixtures.py` have no SFT ID. They check the fixtures and have the mark
   `stage1a`. Each other test function must have an SFT ID. If it has none, the collection stops with
   an error.

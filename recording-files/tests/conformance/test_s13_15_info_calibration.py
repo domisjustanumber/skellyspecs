@@ -16,7 +16,7 @@ def test_sft_735_capture_info_json(writer, tmp_path):
     """SFT-735 Writer: the capture info JSON. Checks: SFF-800, SFF-801, SFF-802.
 
     "skellycam" is `TakeWriter` with synthetic input (decision QH61 item 46). The input and the calls
-    of `TakeWriter` are those of `checks_capture.record_take` (INTERFACE_NOTES_capture.md).
+    of `TakeWriter` are those of `checks_capture.record_take` (INTERFACE.md).
     """
     cameras, microphone = [checks_capture.camera(0), checks_capture.camera(1)], checks_capture.microphone()
     folder, rec = tmp_path / "take", "synthetic_take"
@@ -35,7 +35,7 @@ def test_sft_735_capture_info_json(writer, tmp_path):
         assert checks_info.capture_info_faults(info, keys, microphone["device_name"]) == []
     assert at_end["camera_configs"][keys[0]]["user_name"] == cameras[0]["user_name"]  # one camera has a user name
     held, writes = False, []
-    for event, path in events:  # the events of INTERFACE_NOTES_capture.md: `lock`, `unlock` and `replace`
+    for event, path in events:  # the events of INTERFACE.md: `lock`, `unlock` and `replace`
         if path == checks.LOCK and event in ("lock", "unlock"):
             held = event == "lock"
         elif (event, path) == ("replace", info_path.name):

@@ -1,4 +1,4 @@
-# 57Z4 — The recording suite uses the shared adapter
+# 57Z4 — The recording suite uses the shared adapter, and each fact of it has one source
 
 **Status:** accepted, 2026-12-23 (user: approval of the changes of the code review of 2026-12). The items
 marked "choice" are details that the implementing session chose.
@@ -15,11 +15,20 @@ marked "choice" are details that the implementing session chose.
    `NotImplementedError`. A test does not examine which methods the class has.
 4. Choice: a test with no configured adapter still fails with one line. A skip there would make a run
    with no adapter look good. This applies to the JavaScript adapter too.
+5. `conftest.py` reads the stage of each test from the two tables of
+   [conformance.md](../../recording-files/conformance.md#the-stage-of-each-test). It holds no copy of them.
+6. The checks read the format version from `formats.toml`.
+7. The page `INTERFACE.md` of the suite gives the interface of the adapter. It replaces the two notes
+   `INTERFACE_NOTES_capture.md` and `INTERFACE_NOTES_folder.md`. Choice: the page does not repeat the points
+   that a decision closed, or the test IDs of each name.
+8. Choice: the lists of the reason codes and the warning codes stay in `checks_result.py`. SFF-887 gives them in
+   sentences, not in a table, and a parser of sentences is not simple.
 
 ## Reason
 
 - A program that implements a part of the format could not tell "not made yet" from "wrong". With the
   adapter of skellycam, 482 tests failed only because it does not have a function or an input.
+- The stage tables were in two places, the format version in two modules, and the interface in three files.
 
 ## Consequences
 

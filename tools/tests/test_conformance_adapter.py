@@ -54,8 +54,9 @@ def test_sft_704_method_not_implemented(writer):
 
 
 def run_pytest(tmp_path: Path, adapter: str | None) -> subprocess.CompletedProcess:
-    suite = tmp_path / "suite"
-    suite.mkdir()
+    suite = tmp_path / "tests" / "conformance"
+    suite.mkdir(parents=True)
+    shutil.copy(CONFTEST.parents[2] / "conformance.md", tmp_path / "conformance.md")
     shutil.copy(CONFTEST, suite / "conftest.py")
     (suite / "test_stub.py").write_text(TESTS, encoding="utf-8")
     (tmp_path / "stub_adapter.py").write_text(STUB, encoding="utf-8")

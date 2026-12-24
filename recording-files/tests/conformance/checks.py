@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -20,8 +21,10 @@ RECORDING_LOCK = ".recording.lock"  # SFF-909
 MANIFEST = "recording_manifest.json"
 WRITER, REPAIR_WRITER = "skellycam 2.0.0", "skellycam 2.0.1"
 G5_CASES = ["audio_clean_kill", "audio_torn_fragment"]  # the audio cases of G5
+_FORMATS = tomllib.loads((ROOT.parent / "formats.toml").read_text(encoding="utf-8"))["format"]
 # SFF-710: the format version of the current draft. A released writer of 2.0.0 writes `RELEASED`.
-FORMAT_VERSION, RELEASED = "2.0.0-alpha.1", "2.0.0"
+FORMAT_VERSION = next(item["current"] for item in _FORMATS if item["id"] == "recording-files")
+RELEASED = FORMAT_VERSION.partition("-")[0]
 # SFF-707: major.minor.patch, with the optional pre-release tag `alpha.N`; each number is 0 to 65,535.
 VERSION_FORM = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-alpha\.([1-9][0-9]*))?")
 

@@ -112,84 +112,41 @@ def pytest_collection_modifyitems(items):
 
 # --- Stages (conformance.md, "The stage of each test"; decisions CPM2 and YBT1) ---
 # A stage is a label for the program and the need that a test serves, not a build stage.
-# tools/tests/test_conformance_stages.py checks these three tables against conformance.md.
 
-# The stage of each test: the latest stage of its parts.
-STAGES = {
-    "700": "2", "701": "1a", "702": "1a", "703": "4", "704": "1a", "705": "2", "706": "2", "707": "2",
-    "708": "2", "709": "2", "710": "2", "711": "1a", "712": "1a", "713": "1a", "714": "1a", "715": "1a",
-    "716": "1a", "717": "1a", "718": "1a", "719": "1a", "720": "1a", "721": "1a", "722": "1a", "723": "1a",
-    "724": "1a", "725": "1a", "726": "1a", "727": "1a", "728": "1a", "729": "1a", "730": "2", "731": "1a",
-    "732": "1a", "733": "2", "734": "2", "735": "1a", "736": "2", "737": "3", "738": "2", "739": "2",
-    "740": "2", "741": "4", "742": "3", "743": "3", "744": "2", "745": "3", "746": "2", "747": "2",
-    "748": "2", "749": "2", "750": "2", "751": "3", "752": "2", "753": "2", "754": "2", "755": "2",
-    "756": "2", "757": "2", "758": "2", "759": "2", "760": "1b", "761": "2", "762": "2", "763": "2",
-    "764": "1a", "765": "1a", "766": "2", "767": "1a", "768": "2", "769": "2", "770": "2", "771": "1a",
-    "772": "1a", "773": "1a", "774": "3", "780": "1a", "781": "1a", "782": "2", "783": "1a",
-    "784": "1a", "785": "1a",
-}  # fmt: skip
 
-# The parts of a test that have an earlier stage. A part is the function name after `test_sft_<NNN>_`,
-# with `[<parameter ID>]` for one case. `*` matches any text.
-PARTS = {
-    "700": {"1a": ["text_integers_json_ids_crcs", "check_on_golden[G01]"]},
-    "703": {
-        "1a": [
-            "version_fields_and_rules[writer_output]", "version_fields_and_rules[pair_version_is_of_its_sidecar]",
-            "version_fields_and_rules[unknown_major_*]", "version_fields_and_rules[higher_minor:python_player]",
-            "version_fields_and_rules[higher_minor:js]", "version_fields_and_rules[prerelease*]",
-            "check_on_golden[G01/*]", "check_on_golden[G10/prerelease_0]", "check_on_golden[results]",
-        ],
-        "2": [
-            "version_fields_and_rules[higher_minor:python_full]", "version_fields_and_rules[higher_minor_journal]",
-            "check_on_golden[G03/take]", "descriptor_and_journal_header_on_golden",
-        ],
-    },
-    "705": {"1a": ["names_and_layout"]},
-    "706": {"1a": ["renamed_take_folder[player]"]},
-    "707": {"1a": ["only_root_and_media_folder[g1]"]},
-    "708": {"1a": ["manifest", "check_on_golden"]},
-    "709": {"1a": ["summary_is_not_used[g1_*]"]},
-    "710": {"1a": ["missing_or_wrong_manifest[audio_only]"]},
-    "730": {"1a": ["whole_files_and_live_files", "fsync_provisional", "lock_form", "rename_retry"]},
-    "733": {"1a": ["repair", "check_on_golden", "camera_file_provisional", "missing_rows_with_no_block"]},
-    "736": {"1a": ["camera_configs_by_key[g1]", "confirmed_key", "bad_key_origin[g1_*]", "provisional_key_origin"]},
-    "737": {"1a": ["golden_part"], "2": ["golden_part_against_the_parquet"]},
-    "744": {"1a": ["hidden_export_files[g1]"]},
-    "751": {"2": ["golden_part"]},
-    "761": {"1a": ["device_pairs_and_orphan_files[g1_*]"]},
-    "762": {"1a": ["refused_pairs_count[g1_*]", "takes_and_counts[g1_*]"]},
-    "763": {"1a": ["link_checks_unfinished_files"]},
-    "766": {"1a": ["golden_part", "writer_part", "may_contain_private_data[g1_*]"]},
-    "768": {
-        "1a": [
-            "committed_results", "folders_that_the_test_makes[empty-*]", "folders_that_the_test_makes[one_timing_sidecar-*]",
-            "folders_that_the_test_makes[only_capture_info-*]", "folders_that_the_test_makes[empty_annotated_video-player]",
-            "folders_that_the_test_makes[empty_annotated_video-js]",
-        ]
-    },
-    "769": {
-        "1a": [
-            "scope_player", "scope_player_against_full[G16]", "scope_player_against_full[G15-v1a]",
-            "folder_file_alone[*-player]", "folder_file_alone[*-js]", "committed_results",
-        ]
-    },
-    "782": {"1a": ["lock_form", "writer_and_repair", "reader"]},
-}  # fmt: skip
+def _rows(text: str, first: str) -> list[list[str]]:
+    """The cells of each table row whose first cell starts with `first`."""
+    return [[cell.strip() for cell in line.strip("|").split("|")] for line in text.splitlines() if line.startswith(f"| {first}")]
 
-# In these tests, each other case that reads one golden case with a reader has the stage of that case in
-# GOLDEN_STAGES. A case that matches PARTS has the stage of PARTS.
-GOLDEN_RULE = {"734", "768", "769"}
 
-# The stage of the `full` result and of the `player` result of each golden case. A key `G<NN>/<case>`
-# is for one case, a key `G<NN>` for each other case of the folder.
-GOLDEN_STAGES = {
-    "G01": ("1a", "1a"), "G02": ("1a", "1a"), "G03": ("2", "1a"), "G04": ("1a", "1a"), "G05": ("1a", "1a"),
-    "G06": ("1a", "1a"), "G07": ("2", "1a"), "G08": ("2", "1a"), "G09": ("2", "1a"), "G10/higher_minor": ("2", "1a"),
-    "G10/higher_minor_journal": ("2", "1a"), "G10": ("1a", "1a"), "G11": ("1a", "1a"), "G12": ("1a", "1a"),
-    "G13": ("2", "1a"), "G14": ("2", "1a"), "G15": ("1a", "1a"), "G16": ("1a", "1a"), "G17": ("1b", "1b"),
-    "G18": ("1a", "1a"),
-}  # fmt: skip
+def parse_tests(text: str) -> tuple[dict, dict, set]:
+    """The stage of each test, its parts with an earlier stage, and the tests with `<golden case>`, from the first table."""
+    stages, parts, golden = {}, {}, set()
+    for test, stage, earlier in _rows(text, "SFT-"):
+        number = test.removeprefix("SFT-")
+        stages[number] = stage
+        for group in filter(None, (group.strip() for group in earlier.split(";"))):
+            if group == "`<golden case>`":
+                golden.add(number)
+                continue
+            name, patterns = group.split(":", 1)
+            parts.setdefault(number, {})[name] = re.findall(r"`([^`]+)`", patterns)
+    return stages, parts, golden
+
+
+def parse_golden(text: str) -> dict:
+    """The stage of the `full` and of the `player` result, from the second table. The key is `G<NN>/<case>`, or `G<NN>` for each other case."""
+    found = {}
+    for folder, cases, full, player in _rows(text, "G"):
+        key = f"G{int(folder[1:]):02d}"
+        for name in re.findall(r"`([^`]+)`", cases) or [None]:
+            found[f"{key}/{name}" if name else key] = (full, player)
+    return found
+
+
+_TABLES = (ROOT / "conformance.md").read_text(encoding="utf-8").split("\n## The stage of each test\n", 1)[1].split("\n## ", 1)[0]
+STAGES, PARTS, GOLDEN_RULE = parse_tests(_TABLES)
+GOLDEN_STAGES = parse_golden(_TABLES)
 
 _SFT = re.compile(r"test_sft_(\d{3})_(\w+)$")
 
@@ -221,16 +178,6 @@ def stage_of(item) -> str:
             full, player = GOLDEN_STAGES.get(case) or GOLDEN_STAGES[case.split("/")[0]]
             return player if params.get("kind") in ("player", "js") else full
     return STAGES[number]
-
-
-def external(program: str):
-    """The mark of an external test: `@external("freemocap")` is `@pytest.mark.external("freemocap")`."""
-    return pytest.mark.external(program)
-
-
-def provisional(open_item: str):
-    """The mark of a provisional test: `@provisional("DT5")` is `@pytest.mark.provisional("DT5")`."""
-    return pytest.mark.provisional(open_item)
 
 
 # --- Golden folders (SPEC.md Appendix A, "Layout and cases") ---
