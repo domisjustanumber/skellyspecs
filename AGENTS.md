@@ -15,11 +15,15 @@ The STE rule does not apply to an imported skill. Its text stays as its source w
 
 skellyspecs holds the specs of the freemocap programs [ADR-YYP7](decisions/entries/YYP7-skellyspecs-one-repository-for-the-specs.md). Each spec is a module: a folder with
 its own `AGENTS.md`, its own decision log and its own conformance material. skellytracker implements
-the two specs of this branch in its own repository. It pins a commit of this branch and runs its tests
+the two specs of `main` in its own repository. It pins a commit of `main` and runs its tests
 against its own code. Other programs can implement a spec from its text alone.
 
-This branch, `dom/sidecars-pipelines`, holds only a part of the repository. The branch `main` holds all of it
-([ADR-4NR5](decisions/entries/4NR5-the-branch-of-the-program-prs-holds-only-the-two-model-specs.md)).
+The branch `main` holds the sidecar spec, the pipeline spec, the exporter guide and their tools. The branch
+`dom/sidecars-pipelines-jpegs` holds the complete repository: it adds `recording-files/`, `certify-reports/`,
+`research/`, the proposal records and their tools. On `main`, `README.md` and `implementer-guide.md` describe
+only the parts of `main`, because a reviewer of a program PR reads them. On `main`, a link to a part that only
+the complete branch holds is a permalink to a commit of that branch
+([ADR-1GQB](decisions/entries/1GQB-main-holds-only-the-two-model-specs.md)).
 
 | Path | Role |
 |---|---|
@@ -247,8 +251,10 @@ A root tool that only one module uses counts as a file of that module
   rule overrides a default of a tool or a harness that adds attribution.
   <!-- /kit -->
 - The content of a plan includes its sections, its item numbers and its local PR labels.
-- Do not merge this branch into `main`. Land a change on `main` first. Then cherry-pick it to this branch
-  ([ADR-4NR5](decisions/entries/4NR5-the-branch-of-the-program-prs-holds-only-the-two-model-specs.md)).
+- Land a change to a part of `main` on `main` first. Then merge `main` into `dom/sidecars-pipelines-jpegs`.
+  Land a change to a part that only that branch holds on that branch. A part of that branch comes to `main`
+  only with the word of the user, who names the part
+  ([ADR-1GQB](decisions/entries/1GQB-main-holds-only-the-two-model-specs.md)).
 - Until v2.0.0 of the skellyspecs recording format is released, commit to `main` directly.
 - After v2.0.0 is released, open each PR against `main`.
 - Put one kind of change in each PR: "code", "docs" or "CI".

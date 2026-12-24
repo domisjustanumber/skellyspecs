@@ -165,9 +165,7 @@ Run the runner of the skellyspecs checkout in the environment of the repository:
 
 ## The state of each repository
 
-This table gives the repositories that use this branch. The table on
-[`main`](https://github.com/domisjustanumber/skellyspecs/blob/main/implementer-guide.md#the-state-of-each-repository)
-gives all of them.
+This table gives the repositories that use `main`.
 
 | Repository | Suites | Not done |
 |---|---|---|

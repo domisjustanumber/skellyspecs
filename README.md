@@ -4,11 +4,6 @@ The freemocap programs give files to each other. An exporter describes a model, 
 it. This repository says exactly what is in each of these files, so that the programs agree and a new
 program can join from the text alone.
 
-**This is the branch `dom/sidecars-pipelines`.** It holds only the parts that the pipeline work of
-skellytracker and freemocap uses: the sidecar spec, the pipeline spec, the exporter guide and their
-tools. The complete repository is on [`main`](https://github.com/domisjustanumber/skellyspecs/tree/main),
-and this branch does not merge into it ([ADR-4NR5](decisions/entries/4NR5-the-branch-of-the-program-prs-holds-only-the-two-model-specs.md)).
-
 - **It holds specs and tests.** It is not a package. A program must not import it
   ([ADR-YYP7](decisions/entries/YYP7-skellyspecs-one-repository-for-the-specs.md)).
 - **The spec changes first.** A change of a file format merges here. Then each program changes its code.

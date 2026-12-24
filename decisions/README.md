@@ -44,7 +44,6 @@ These entries are `accepted`.
 | [1P7G](entries/1P7G-no-host-copy-of-the-sidecar-normalizer.md) | A host needs no copy of the sidecar normalizer; replaces the copy rule of YYP7 item 8 | accepted |
 | [J4HZ](entries/J4HZ-smaller-spec-tools-after-the-code-review.md) | Smaller spec tools: a short token tool, a dry run that checks in place, old bundle commands in one file, a stricter hash tool; changes 71ZK item 8 | accepted |
 | [6J86](entries/6J86-the-trace-tool-and-the-example-checks-run-here.md) | The trace tool resolves the examples itself, and the tests here check `TRACEABILITY.md`; only examples in it; replaces 71ZK item 7 and 4W0X item 9 | accepted |
-| [4NR5](entries/4NR5-the-branch-of-the-program-prs-holds-only-the-two-model-specs.md) | The branch `dom/sidecars-pipelines` holds only the sidecar spec, the pipeline spec, the exporter guide and their tools; `main` keeps everything | accepted |
 
 ### Proposed
 

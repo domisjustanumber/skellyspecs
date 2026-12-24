@@ -1,6 +1,7 @@
 # 4NR5 — The branch of the program PRs holds only the sidecar spec, the pipeline spec and their tools
 
-**Status:** accepted, 2026-12-23 (user).
+**Status:** accepted, 2026-12-23 (user); superseded by [1GQB](1GQB-main-holds-only-the-two-model-specs.md), 2026-12-24
+(user; direct commit to `main`).
 
 ## Decision
 
