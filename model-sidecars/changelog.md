@@ -127,6 +127,7 @@ The rules of this list:
 | 73 | File layout | "Sidecar roots" no longer says that each sidecar root must follow the storage layout. The storage layout is required only for a sidecar whose path under its sidecar root starts with `detectors/`, which is the scope of `V-common.identity-9`. A sidecar at another path of a sidecar root is valid, for example one sidecar file at the top of a folder that a user adds. No `V-` rule changes. | the sentence and the scope of the rule did not agree, and the user decided that a lone sidecar in a user folder stays valid ([ADR-708M](decisions/entries/708M-home-of-a-sidecar-with-both-roles.md)) | [File layout](format/file-layout.md#sidecar-roots) |
 | 74 | Versioning | A sidecar writes `"2.0.0-alpha.2"`. The pre-release increases one time for rows 60 to 73: a program release wrote sidecars of `"2.0.0-alpha.1"` before these rows. This replaces the sentence of row 65 that the value stays. `"2.0.0-alpha.1"` stays a recorded value of `V-format.versioning-1`, and the examples keep it. A host lists the values that it implements. | user decision of 2026-12-25 ([ADR-18SZ](../decisions/entries/18SZ-the-sidecars-and-pipelines-branches-count-as-a-program-release.md); [ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)) | [Schema versioning](format/versioning.md#semantics) |
 | 75 | Keypoint schema | "Depth": the inverse of the resize method does not change `z`. With `depth_unit: pixel`, the host changes `z` only in the conversion to model-input pixels (`normalized_01` the model input width, `normalized_11` half of it), and a decoded `z` is in model-input pixels. This replaces the depth factor of the resize methods of row 72. The `depth_unit` row follows. The vector file has four `depth` cases, not nine. | the user decided that the hand landmark model follows the graph of its weights, which copies `z` in its projection ([ADR-VW9V](decisions/entries/VW9V-depth-of-a-keypoint-in-pixels.md)) | [Depth](post/keypoint/schema.md#depth) |
+| 76 | Versioning | Correction of row 74: the examples do not keep `"2.0.0-alpha.1"`. The commit of row 74 set `schema_version: "2.0.0-alpha.2"` in the example sidecars `rtmw-wholebody133` and `yolox-person`, because the conformance suite requires the current value in each example sidecar. No rule text changes. | review of row 74 ([ADR-18SZ](../decisions/entries/18SZ-the-sidecars-and-pipelines-branches-count-as-a-program-release.md) item 5; the user did not confirm that edit yet: [open work](../decisions/open-work.md)) | [Schema versioning](format/versioning.md#semantics) |
 
 ### Considered and deliberately not added
 
@@ -256,6 +257,7 @@ The rules of the versions
 - Row 73: `6478ef4f6d950daa4114fb7722141ff4327f30c5f5d98d616bfe13d3c7db7017`.
 - Row 74: `e7180bc0c3f887986d8d2c92009dae590ae4a0b56c84fdc44e5554c169bbd23e`.
 - Row 75: `e7180bc0c3f887986d8d2c92009dae590ae4a0b56c84fdc44e5554c169bbd23e`.
+- Row 76: `e7180bc0c3f887986d8d2c92009dae590ae4a0b56c84fdc44e5554c169bbd23e`.
 - Pre-release 2.0.0-alpha.2: row 74.
 
 Version `2.0.0` is the first version. It replaces the revision `1.0` and the `schema_version`
