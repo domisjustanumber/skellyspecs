@@ -28,6 +28,7 @@ proposals of a section here.
 
 | # | Decision | Section | Status |
 |---|----------|---------|--------|
+| [741C](entries/741C-score-map-fit-generic-set.md) | Spec change: the fit procedure of the score map applies to each landmark schema and to a mapped dataset; `score-map-fit-v1` stays | `post.keypoint.score_map` | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).

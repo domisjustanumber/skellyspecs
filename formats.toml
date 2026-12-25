@@ -46,8 +46,8 @@ rules = [
     "model-sidecars/post/**/*.md",
 ]
 rules_version = "2.0.0-alpha.1"
-rules_sha256 = "aad3893e5ce3847454629a123a314d855b5cc5a7301c6e4ca638f15fd5706766"
-rules_note = "Changes of the review of 2026-12-23 before a program release wrote 2.0.0-alpha.1: ADR-GAE1, ADR-1P7G, ADR-D1JC. On the branch dom/sidecars-pipelines, links to proposal records are permalinks: ADR-4NR5."
+rules_sha256 = "cfd52dfdb8b985cf37c7edb54b285b9bb33a5354791f5f775e9d505e62321a5c"
+rules_note = "No program release wrote 2.0.0-alpha.1 yet, so the version stays. Changes of the review of 2026-12-23: ADR-GAE1, ADR-1P7G, ADR-D1JC. On the branch dom/sidecars-pipelines, links to proposal records are permalinks: ADR-4NR5. The fit procedure of the score map applies to each landmark schema: ADR-741C."
 scan = [
     "model-sidecars/*.md",
     "model-sidecars/common/*.md",
