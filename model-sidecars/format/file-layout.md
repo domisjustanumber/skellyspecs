@@ -26,7 +26,7 @@ A sidecar uses the `.yaml` extension. The filename is **`{model_id}.yaml`**. The
 
 | Artifact | Example |
 |----------|---------|
-| Sidecar (one per family) | `yolo26.yaml` |
+| Sidecar (one for each `model_id`) | `yolo26.yaml` |
 | ONNX models (any size × precision) | `yolo26-nano_b3_fp16.onnx`, `yolo26-small_b3_fp32.onnx` |
 
 An ONNX filename gives the size, the batch and the precision: `{model_id}-{size}_b{batch}_{precision}.onnx`. `{batch}` is the value of `batching.batch`. For example, `yolo26-nano_b3_fp32.onnx` has the batch `3`. When `batching.batch` is `dynamic`, the filename has no batch segment: `{model_id}-{size}_{precision}.onnx`. For example, `rtmw-wholebody-l-m_fp32.onnx` (skellytracker ADR-JAA4).
@@ -50,11 +50,11 @@ A sidecar and its ONNX files are under a sidecar root (`{sidecar_root}`, see [Si
   detectors/
     calibration_detectors/          # calibration targets (e.g. Charuco boards) — hard-coded, not sidecar-defined
     object_detectors/
-      {family}/                     # role: object_detector
+      {family}/                     # role: [object_detector]
         {model_id}.yaml
         {model_id}-{size}_b{batch}_{precision}.onnx
     keypoint_detectors/
-      {family}/                     # role: keypoint_detector
+      {family}/                     # role includes keypoint_detector
         hand/
           {model_id}.yaml
           {model_id}-{size}_b{batch}_{precision}.onnx
@@ -77,9 +77,11 @@ A sidecar and its ONNX files are under a sidecar root (`{sidecar_root}`, see [Si
 |--------|------|----------|
 | `landmark_schemas/` | — | The [landmark schema](../post/keypoint/landmark-schema.md#behaviour) files, `{name}.yaml`. Only the package root and the user root have this branch. The registry does not read it in another sidecar root (skellytracker ADR-23F5). |
 | `detectors/calibration_detectors/` | calibration | Calibration detectors, for example Charuco boards. They are hard-coded in skellytracker. Sidecars do **not** specify them. |
-| `detectors/object_detectors/{family}/` | `object_detector` | One sidecar for each family, for example `yolo26/`. |
-| `detectors/keypoint_detectors/{family}/{group}/` | `keypoint_detector` | Keypoint models. `{group}` is a body region (`hand`, `face`, `body`, `wholebody`) or a keypoint set with its keypoint count (for example `wholebody133`). Each sidecar in the folder has the `model_id` `{family}-{group}` or `{family}-{group}-{variant}` ([Keypoint detector id](../common/identity.md#keypoint-detector-id) in [Identity](../common/identity.md)). |
+| `detectors/object_detectors/{family}/` | `[object_detector]` | One sidecar for each family, for example `yolo26/`. |
+| `detectors/keypoint_detectors/{family}/{group}/` | includes `keypoint_detector` | Keypoint models, also a one-stage model that gives boxes and keypoints. `{group}` is a body region (`hand`, `face`, `body`, `wholebody`) or a keypoint set with its keypoint count (for example `wholebody133`). Each sidecar in the folder has the `model_id` `{family}-{group}` or `{family}-{group}-{variant}` ([Keypoint detector id](../common/identity.md#keypoint-detector-id) in [Identity](../common/identity.md)). |
 | `detectors/shared/` | — | Shared `$ref` fragments. This branch is optional. The fragments carry no `schema_version`. |
+
+The `role` of a sidecar gives its branch ([ADR-708M](../decisions/entries/708M-home-of-a-sidecar-with-both-roles.md)). A sidecar whose `role` includes `keypoint_detector` must be in `detectors/keypoint_detectors/{family}/{group}/`, also when its `role` includes `object_detector`. A sidecar whose `role` is `[object_detector]` must be in `detectors/object_detectors/{family}/` (`V-common.identity-9`). `{family}` is the model line, for example `yolo26`. A model line can have a sidecar in each branch. The [family invariant](../common/sizes-and-artifacts.md#sizes) applies to the sizes of one sidecar.
 
 ```text
 detectors/object_detectors/yolo26/
@@ -92,6 +94,10 @@ detectors/keypoint_detectors/rtmw/wholebody/
   rtmw-wholebody.yaml
   rtmw-wholebody-l-m_fp32.onnx
   rtmw-wholebody-x-l_fp32.onnx
+
+detectors/keypoint_detectors/yolo26/coco17/   # both roles
+  yolo26-coco17.yaml
+  yolo26-coco17-nano_b3_fp32.onnx
 ```
 
 ### File pairing rules
@@ -139,7 +145,7 @@ The catalog key of a sidecar is `<model_id>@<source.name>` ([Identity](../common
 
 ## Validation rules
 
-See [Identity](../common/identity.md#validation-rules) (`V-common.identity-7` and `V-common.identity-8` check the folder of a keypoint detector) and [File composition](composition.md#validation-rules).
+See [Identity](../common/identity.md#validation-rules) (`V-common.identity-7` and `V-common.identity-8` check the folder of a sidecar in `detectors/keypoint_detectors/`, and `V-common.identity-9` checks the branch of each sidecar against its `role`) and [File composition](composition.md#validation-rules).
 
 ## Implementer guidance
 

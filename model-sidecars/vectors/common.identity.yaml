@@ -5,18 +5,19 @@ notes:
   - "Normative text: model-sidecars/common/identity.md."
   - "Each case is a data-only validator case (`function: none`). `input.path` is the path
     of the sidecar under its sidecar root. `input.sidecar` shows only the blocks that
-    V-common.identity-7 and V-common.identity-8 read. Each case checks only these two
-    rules. The other rules of this section need fields that the cases do not show.
-    `expect.failed` lists the rules of these two that the sidecar fails."
+    V-common.identity-7, V-common.identity-8 and V-common.identity-9 read. Each case
+    checks only these three rules. The other rules of this section need fields that the
+    cases do not show. `expect.failed` lists the rules of these three that the sidecar
+    fails."
   - "The family `demo` is not a real model. It gives short keypoint lists."
 tolerance: 0
-verified_against:
-  - skellytracker/core/model_spec/rules.py::check_sidecar
+unverified: "The independent implementations ran only some cases. Each of these cases lists them
+  in verified_against."
 cases:
   - id: group-is-a-part
     note: "a body-region group: rtmw-wholebody in rtmw/wholebody/. The sidecar shows only
-      model_id, role and keypoint. The case checks only V-common.identity-7 and
-      V-common.identity-8."
+      model_id, role and keypoint. The case checks only V-common.identity-7,
+      V-common.identity-8 and V-common.identity-9."
     function: none
     params: {}
     input:
@@ -26,9 +27,12 @@ cases:
         role: [keypoint_detector]
         keypoint: {point_names: [a, b, c]}
     expect: {failed: []}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: group-is-a-keypoint-set
     note: "the keypoint set hand5 has 5 points. The sidecar shows only model_id, role and
-      keypoint. The case checks only V-common.identity-7 and V-common.identity-8."
+      keypoint. The case checks only V-common.identity-7, V-common.identity-8 and
+      V-common.identity-9."
     function: none
     params: {}
     input:
@@ -38,10 +42,12 @@ cases:
         role: [keypoint_detector]
         keypoint: {point_names: [a, b, c, d, e]}
     expect: {failed: []}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: variant-after-the-group
     note: "a variant token after the group, with one - between them. The sidecar shows only
-      model_id, role and keypoint. The case checks only V-common.identity-7 and
-      V-common.identity-8."
+      model_id, role and keypoint. The case checks only V-common.identity-7,
+      V-common.identity-8 and V-common.identity-9."
     function: none
     params: {}
     input:
@@ -51,9 +57,12 @@ cases:
         role: [keypoint_detector]
         keypoint: {point_names: [a, b, c, d, e]}
     expect: {failed: []}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: two-variant-tokens
     note: "a variant can have more than one token. The sidecar shows only model_id, role and
-      keypoint. The case checks only V-common.identity-7 and V-common.identity-8."
+      keypoint. The case checks only V-common.identity-7, V-common.identity-8 and
+      V-common.identity-9."
     function: none
     params: {}
     input:
@@ -63,10 +72,12 @@ cases:
         role: [keypoint_detector]
         keypoint: {point_names: [a, b]}
     expect: {failed: []}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: variant-needs-a-hyphen
     note: "rtmo-body7 in rtmo/body/: the id does not start with rtmo-body- and is not
       rtmo-body. The sidecar shows only model_id, role and keypoint. The case checks only
-      V-common.identity-7 and V-common.identity-8."
+      V-common.identity-7, V-common.identity-8 and V-common.identity-9."
     function: none
     params: {}
     input:
@@ -76,10 +87,12 @@ cases:
         role: [object_detector, keypoint_detector]
         keypoint: {point_names: [a, b, c, d, e, f, g, h, i, j, k, l, m, "n", o, p, q]}
     expect: {failed: [V-common.identity-7]}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: count-of-the-group-must-match
     note: "rtmo-body7 in rtmo/body7/: body7 reads as a keypoint set with 7 points, but the
       model has 17. The sidecar shows only model_id, role and keypoint. The case checks
-      only V-common.identity-7 and V-common.identity-8."
+      only V-common.identity-7, V-common.identity-8 and V-common.identity-9."
     function: none
     params: {}
     input:
@@ -89,9 +102,12 @@ cases:
         role: [object_detector, keypoint_detector]
         keypoint: {point_names: [a, b, c, d, e, f, g, h, i, j, k, l, m, "n", o, p, q]}
     expect: {failed: [V-common.identity-8]}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: keypoint-set-and-variant
     note: "rtmo-coco17-body7 in rtmo/coco17/ with 17 points. The sidecar shows only model_id,
-      role and keypoint. The case checks only V-common.identity-7 and V-common.identity-8."
+      role and keypoint. The case checks only V-common.identity-7, V-common.identity-8 and
+      V-common.identity-9."
     function: none
     params: {}
     input:
@@ -101,10 +117,12 @@ cases:
         role: [object_detector, keypoint_detector]
         keypoint: {point_names: [a, b, c, d, e, f, g, h, i, j, k, l, m, "n", o, p, q]}
     expect: {failed: []}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: id-must-start-with-the-group-folder
     note: "rtmw-wholebody133 in rtmw/wholebody/: the id is not rtmw-wholebody or
       rtmw-wholebody-<variant>. The sidecar shows only model_id, role and keypoint. The
-      case checks only V-common.identity-7 and V-common.identity-8."
+      case checks only V-common.identity-7, V-common.identity-8 and V-common.identity-9."
     function: none
     params: {}
     input:
@@ -114,10 +132,12 @@ cases:
         role: [keypoint_detector]
         keypoint: {point_names: [a, b, c]}
     expect: {failed: [V-common.identity-7]}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: id-must-start-with-the-family-folder
     note: "rtmw-wholebody in rtmpose/wholebody/: the family folder is rtmpose. The sidecar
-      shows only model_id, role and keypoint. The case checks only V-common.identity-7 and
-      V-common.identity-8."
+      shows only model_id, role and keypoint. The case checks only V-common.identity-7,
+      V-common.identity-8 and V-common.identity-9."
     function: none
     params: {}
     input:
@@ -127,18 +147,24 @@ cases:
         role: [keypoint_detector]
         keypoint: {point_names: [a, b, c]}
     expect: {failed: [V-common.identity-7]}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: group-with-no-count
     note: "hands is not a part, and it has no keypoint count. The sidecar shows only model_id,
-      role and keypoint. The case checks only V-common.identity-7 and V-common.identity-8."
+      role and keypoint. The case checks only V-common.identity-7, V-common.identity-8 and
+      V-common.identity-9."
     function: none
     params: {}
     input:
       path: detectors/keypoint_detectors/demo/hands/demo-hands.yaml
       sidecar: {model_id: demo-hands, role: [keypoint_detector], keypoint: {point_names: [a, b]}}
     expect: {failed: [V-common.identity-8]}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: count-with-a-leading-zero
     note: "hand05 does not match ^[a-z]+[1-9][0-9]*$. The sidecar shows only model_id, role and
-      keypoint. The case checks only V-common.identity-7 and V-common.identity-8."
+      keypoint. The case checks only V-common.identity-7, V-common.identity-8 and
+      V-common.identity-9."
     function: none
     params: {}
     input:
@@ -148,12 +174,89 @@ cases:
         role: [keypoint_detector]
         keypoint: {point_names: [a, b, c, d, e]}
     expect: {failed: [V-common.identity-8]}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: object-detector-keeps-the-family-id
-    note: "the rules apply only under detectors/keypoint_detectors/. The sidecar shows only
-      model_id and role. The case checks only V-common.identity-7 and V-common.identity-8."
+    note: "V-common.identity-7 and V-common.identity-8 apply only under
+      detectors/keypoint_detectors/. A sidecar with the role [object_detector] is in
+      detectors/object_detectors/. The sidecar shows only model_id and role. The case
+      checks only V-common.identity-7, V-common.identity-8 and V-common.identity-9."
     function: none
     params: {}
     input:
       path: detectors/object_detectors/rtmdet-person/rtmdet-person.yaml
       sidecar: {model_id: rtmdet-person, role: [object_detector]}
     expect: {failed: []}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar
+  - id: both-roles-in-the-keypoint-branch
+    note: "yolo26-coco17 in yolo26/coco17/ with 17 points and both roles: a sidecar with both
+      roles is in detectors/keypoint_detectors/. The sidecar shows only model_id, role and
+      keypoint. The case checks only V-common.identity-7, V-common.identity-8 and
+      V-common.identity-9."
+    function: none
+    params: {}
+    input:
+      path: detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17.yaml
+      sidecar:
+        model_id: yolo26-coco17
+        role: [object_detector, keypoint_detector]
+        keypoint: {point_names: [a, b, c, d, e, f, g, h, i, j, k, l, m, "n", o, p, q]}
+    expect: {failed: []}
+  - id: both-roles-in-the-object-branch
+    note: "a sidecar with both roles in detectors/object_detectors/: its role includes
+      keypoint_detector. The sidecar shows only model_id, role and keypoint. The case
+      checks only V-common.identity-7, V-common.identity-8 and V-common.identity-9."
+    function: none
+    params: {}
+    input:
+      path: detectors/object_detectors/demo/demo.yaml
+      sidecar:
+        model_id: demo
+        role: [object_detector, keypoint_detector]
+        keypoint: {point_names: [a, b]}
+    expect: {failed: [V-common.identity-9]}
+  - id: keypoint-role-in-the-object-branch
+    note: "a sidecar with the one role keypoint_detector in detectors/object_detectors/. The
+      sidecar shows only model_id, role and keypoint. The case checks only
+      V-common.identity-7, V-common.identity-8 and V-common.identity-9."
+    function: none
+    params: {}
+    input:
+      path: detectors/object_detectors/demo/demo.yaml
+      sidecar: {model_id: demo, role: [keypoint_detector], keypoint: {point_names: [a, b]}}
+    expect: {failed: [V-common.identity-9]}
+  - id: object-role-in-the-keypoint-branch
+    note: "a sidecar with the role [object_detector] in detectors/keypoint_detectors/: it must
+      be in detectors/object_detectors/. The id and the group folder are valid. The
+      sidecar shows only model_id and role. The case checks only V-common.identity-7,
+      V-common.identity-8 and V-common.identity-9."
+    function: none
+    params: {}
+    input:
+      path: detectors/keypoint_detectors/demo/body/demo-body.yaml
+      sidecar: {model_id: demo-body, role: [object_detector]}
+    expect: {failed: [V-common.identity-9]}
+  - id: both-roles-outside-the-two-branches
+    note: "a sidecar with both roles in detectors/pose/: its role includes keypoint_detector,
+      so it must be in detectors/keypoint_detectors/. V-common.identity-7 and
+      V-common.identity-8 do not apply outside that folder. The sidecar shows only
+      model_id, role and keypoint. The case checks only V-common.identity-7,
+      V-common.identity-8 and V-common.identity-9."
+    function: none
+    params: {}
+    input:
+      path: detectors/pose/yolo26/coco17/yolo26-coco17.yaml
+      sidecar:
+        model_id: yolo26-coco17
+        role: [object_detector, keypoint_detector]
+        keypoint: {point_names: [a, b, c, d, e, f, g, h, i, j, k, l, m, "n", o, p, q]}
+    expect: {failed: [V-common.identity-9]}
+  - id: object-role-outside-the-two-branches
+    note: "a sidecar with the role [object_detector] that is not in
+      detectors/object_detectors/. The sidecar shows only model_id and role. The case
+      checks only V-common.identity-7, V-common.identity-8 and V-common.identity-9."
+    function: none
+    params: {}
+    input: {path: detectors/demo/demo.yaml, sidecar: {model_id: demo, role: [object_detector]}}
+    expect: {failed: [V-common.identity-9]}

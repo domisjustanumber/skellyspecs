@@ -26,9 +26,9 @@ status: {spec: stable, validate: implemented, load: implemented}
 | `source` | object | yes | The library that wrote the sidecar. The mapping has exactly two fields: `name` and `version`. `source` has no default (skellytracker ADR-0QKK). |
 | `source.name` | string | yes | The package name of the library that wrote the sidecar. Examples: `openmmlab-exporter` and `skellytracker`. The pattern is `^[a-z0-9]+(-[a-z0-9]+)*$`. |
 | `source.version` | string | yes | The released version of that library, for example `0.1.0`. |
-| `model_id` | string | yes | The model identifier. It matches the sidecar basename. For an object detector, it is the family, for example `yolo26`. For a keypoint detector, it is `{family}-{group}` or `{family}-{group}-{variant}`, for example `rtmw-wholebody`, `rtmw-wholebody133` or `rtmo-coco17-body7` (see [Keypoint detector id](#keypoint-detector-id)). |
+| `model_id` | string | yes | The model identifier. It matches the sidecar basename. For a sidecar whose `role` is `[object_detector]`, it is the family, for example `yolo26`. For a sidecar whose `role` includes `keypoint_detector`, it is `{family}-{group}` or `{family}-{group}-{variant}`, for example `rtmw-wholebody`, `rtmw-wholebody133` or `rtmo-coco17-body7` (see [Keypoint detector id](#keypoint-detector-id)). |
 | `display_name` | string | yes | A name that a person can read. |
-| `role` | array[enum] | yes | One or both of `object_detector` and `keypoint_detector`. Examples: `[object_detector]`, `[keypoint_detector]` and `[object_detector, keypoint_detector]`. The last example is for a one-stage model such as RTMO or YOLO26-pose. |
+| `role` | array[enum] | yes | One or both of `object_detector` and `keypoint_detector`. Examples: `[object_detector]`, `[keypoint_detector]` and `[object_detector, keypoint_detector]`. The last example is for a one-stage model such as RTMO or YOLO26-pose. A sidecar has both roles only when it declares the keypoints of each object: a `packed_keypoints` object or an `instance_keypoints` output ([Bottom-up keypoints](../post/keypoint/bottom-up.md#fields)). A detector that gives points with each box and does not declare them has the `role` `[object_detector]`: the author names the columns of the points in `fields` ([ADR-708M](../decisions/entries/708M-home-of-a-sidecar-with-both-roles.md)). |
 | `sizes` | object | yes | A map of size name → size definition (see [Sizes](sizes-and-artifacts.md#sizes)). The map must have at least one size. |
 
 ## Keypoint detector id
@@ -43,7 +43,9 @@ model_id  = {family}-{group}
 {variant} = ^[a-z0-9]+(-[a-z0-9]+)*$        one or more tokens, with one - between two tokens
 ```
 
-- The sidecar of a keypoint detector is `detectors/keypoint_detectors/{family}/{group}/{model_id}.yaml`
+- This heading applies to each sidecar whose `role` includes `keypoint_detector`, also when its
+  `role` includes `object_detector`.
+- Such a sidecar is `detectors/keypoint_detectors/{family}/{group}/{model_id}.yaml`
   (see [Storage layout](../format/file-layout.md#storage-layout)). The folder gives `{family}` and
   `{group}`. The `model_id` starts with `{family}-{group}`.
 - The number of a keypoint set is the point count `P` of the model: `len(keypoint.point_names)`.
@@ -54,8 +56,8 @@ model_id  = {family}-{group}
   them.
 - The ONNX file names, the catalog key `<model_id>@<source.name>` and the discovery rule do not
   change.
-- This heading does not choose the branch of a sidecar with both roles. That is a separate spec
-  defect of the storage layout.
+- The [Storage layout](../format/file-layout.md#storage-layout) gives the branch of a sidecar from
+  its `role` (`V-common.identity-9`).
 
 ## Validation rules
 
@@ -67,6 +69,7 @@ model_id  = {family}-{group}
 - [ ] `V-common.identity-6` `source.name` must match the pattern `^[a-z0-9]+(-[a-z0-9]+)*$`.
 - [ ] `V-common.identity-7` A sidecar in `detectors/keypoint_detectors/{family}/{group}/` must have the `model_id` `{family}-{group}`, or `{family}-{group}-{variant}`. `{family}` and `{variant}` must match `^[a-z0-9]+(-[a-z0-9]+)*$`.
 - [ ] `V-common.identity-8` The `{group}` folder of a sidecar in `detectors/keypoint_detectors/` must be `hand`, `face`, `body` or `wholebody`, or match `^[a-z]+[1-9][0-9]*$`. The number of such a group must equal `len(keypoint.point_names)`.
+- [ ] `V-common.identity-9` A sidecar whose `role` includes `keypoint_detector` must be in `detectors/keypoint_detectors/{family}/{group}/`. Each other sidecar must be in `detectors/object_detectors/{family}/`. A validator that has no path under a sidecar root skips `V-common.identity-7`, `V-common.identity-8` and `V-common.identity-9` ([ADR-708M](../decisions/entries/708M-home-of-a-sidecar-with-both-roles.md)).
 
 See also [Outputs](outputs.md#validation-rules).
 

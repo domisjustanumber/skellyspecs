@@ -1,0 +1,103 @@
+# 708M — Spec change: home-of-a-sidecar-with-both-roles
+
+**Status:** proposed, 2026-12-25 (skellyspecs session; no issue).
+
+## Decision
+
+- Sections: `format.file_layout`, the headings "File extension and naming" and
+  [Storage layout](../../format/file-layout.md#storage-layout), and `common.identity`, the headings
+  [Fields](../../common/identity.md#fields),
+  [Keypoint detector id](../../common/identity.md#keypoint-detector-id) and
+  [Validation rules](../../common/identity.md#validation-rules).
+- Change: the `role` of a sidecar gives its branch of the storage layout.
+  1. A sidecar whose `role` includes `keypoint_detector` must be in
+     `detectors/keypoint_detectors/{family}/{group}/`, also when its `role` includes
+     `object_detector`. A sidecar whose `role` is `[object_detector]` must be in
+     `detectors/object_detectors/{family}/`.
+  2. New rule `V-common.identity-9`: a sidecar whose `role` includes `keypoint_detector` must be
+     in `detectors/keypoint_detectors/{family}/{group}/`. Each other sidecar must be in
+     `detectors/object_detectors/{family}/`. A validator that has no path under a sidecar root
+     skips `V-common.identity-7`, `V-common.identity-8` and `V-common.identity-9`.
+  3. A sidecar has both roles only when it declares the keypoints of each object: a
+     `packed_keypoints` object or an `instance_keypoints` output. A detector that gives points
+     with each box and does not declare them has the `role` `[object_detector]`: the author names
+     the columns of the points in `fields`.
+  4. The `model_id` of a sidecar with both roles is `{family}-{group}` or
+     `{family}-{group}-{variant}`. `V-common.identity-7` and `V-common.identity-8` do not change
+     ([ADR-52NQ](52NQ-model-id-suffix.md)).
+  5. `{family}` is the model line, for example `yolo26`. A model line can have a sidecar in each
+     branch. The family invariant applies to the sizes of one sidecar.
+  6. The vector file of `common.identity` gets six validator cases for the new rule.
+  7. No key changes. The discovery rule does not change: it reads the keys of a file, not its
+     folder.
+- Target spec version: `2.0.0`.
+- Models: YOLO26 pose of Ultralytics-Exporter needs the change. RTMO of OpenMMLab-Exporter has the
+  same form.
+- Supersedes: none. Each rule of [ADR-52NQ](52NQ-model-id-suffix.md) stays.
+
+## Reason
+
+The storage layout gave `object_detectors/` to the role `object_detector` and
+`keypoint_detectors/` to the role `keypoint_detector`. It gave no folder to a sidecar with both
+roles. This was the first item of the [spec defects](../open-work.md#spec-defects). The content
+commit of this entry removes the item.
+
+- The two one-stage pose exporters already write such a sidecar under `keypoint_detectors/`:
+  Ultralytics-Exporter
+  ([`yolo_sidecar.py:104-107`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/f52ef687a7a651447ff289d0e40a7856c2b7d50c/yolo_sidecar.py#L104-L107))
+  and OpenMMLab-Exporter
+  ([`rtmo/identity.py:42`](https://github.com/domisjustanumber/OpenMMLab-Exporter/blob/d9704753a22792c32a1d3018a0c9e9ea2d279d71/rtmo/identity.py#L42)).
+- A sidecar with both roles has the `keypoint` block and a keypoint set. The keypoint branch has
+  the `{group}` folder that names this set. The object branch has no such folder.
+- The rule starts from the `role`. A rule that starts from the folder lets a sidecar with both
+  roles pass in a third folder, for example `detectors/pose/`.
+- Item 3: without it, one detector with a few points for each box validates in the two branches.
+  The author then chooses the `role`, and with it the need for a landmark schema.
+
+The id. The grammar does not choose between `yolo26-coco17` and `yolo26-body`: `coco17` is a
+keypoint set, `body` is a body region, and the two ids obey `V-common.identity-7` and
+`V-common.identity-8`. Thus the id is advice of the heading "Authoring guidance" of
+`common.identity`: write the keypoint set as `{group}` in each new sidecar, with the set name of
+the other sidecars of that landmark schema. [ADR-52NQ](52NQ-model-id-suffix.md) added the
+keypoint-set group because two keypoint sets of one body region got one id in one family. The
+landed ids use it: `rtmw-wholebody133` and `rtmo-coco17-body7`. `V-common.identity-8` checks the
+count of a keypoint set. It checks nothing for a body region.
+
+## Consequences
+
+- A detector whose sidecar declares a few points for each box, for example 7 points of a palm,
+  has both roles and the `keypoint` block. It names a landmark schema of the registry
+  (`V-post.keypoint.schema-10`). The registry reads a schema file only in `landmark_schemas/` of
+  the package root and of the user root
+  ([Landmark schema](../../post/keypoint/landmark-schema.md#behaviour), item 1). The spec gives no
+  way to read a schema file from another sidecar root. This entry does not change that.
+- A sidecar root must follow the storage layout. `V-common.identity-9` now fails each sidecar
+  that is in no branch, for example one sidecar in a user folder with no `detectors/` folder.
+- Ultralytics-Exporter writes `yolo26-body` in `yolo26/body/`. That sidecar obeys the rules.
+- The validator of skellytracker has no `V-common.identity-9`. Until it has the rule, the six new
+  cases have no `verified_against`.
+
+## Evidence
+
+Parity: none. A folder and a name change no tensor and no decoded output.
+
+## Alternatives rejected
+
+- `detectors/object_detectors/` for a sidecar with both roles: that branch has no `{group}`
+  folder, and the two exporters write the other branch.
+- A third branch for one-stage models: the `role` already tells that a model has both roles.
+- A rule that starts from the folder: see "Reason".
+- A rule that forbids a body region as the group: it changes the grammar of
+  [ADR-52NQ](52NQ-model-id-suffix.md), and no model needs it.
+
+## Before acceptance
+
+- The user must accept or refuse the change.
+- Plan decision: the group of YOLO26 pose is advice (`yolo26-coco17`), not a rule.
+- Plan decision: item 3 has no `V-` rule. A validator cannot see columns that a sidecar does not
+  declare as keypoints.
+- The spec-defect item says "Do this item when a model with both roles or an `instance_keypoints`
+  output has an open bundle." A bundle is a folder of an exporter repository. This repository
+  shows none for YOLO26 pose. The work on that model is the reason for the change now.
+- Some guidance lines keep `yolo26-body` in the path or the name of a cited file of
+  Ultralytics-Exporter. A citation gives the name that the file has.

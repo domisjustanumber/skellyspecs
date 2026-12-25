@@ -71,13 +71,6 @@ part of the rtmw-wholebody133 example" landed version 5 of its bundle.
 
 Spec defects found during the spec-build stage. Each one needs a content change to the spec:
 
-- The [Storage layout](../format/file-layout.md#storage-layout) gives no folder to a sidecar whose
-  `role` has both `object_detector` and `keypoint_detector`. Both one-stage pose exporters write such a
-  sidecar under `detectors/keypoint_detectors/`. Ultralytics-Exporter uses `yolo26/body/`
-  ([`yolo_sidecar.py:104-107`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/f52ef687a7a651447ff289d0e40a7856c2b7d50c/yolo_sidecar.py#L104-L107)). OpenMMLab-Exporter uses
-  `rtmo/coco17/` ([`rtmo/identity.py:42`](https://github.com/domisjustanumber/OpenMMLab-Exporter/blob/d9704753a22792c32a1d3018a0c9e9ea2d279d71/rtmo/identity.py#L42)).
-  No reference example has both roles. Do this item when a model with both roles or an `instance_keypoints`
-  output has an open bundle.
 - [`letterbox`](../pre/resize-letterbox.md#fields) has no `rounding` value for `floor`, and its
   [inverse](../pre/resize-letterbox.md#inverse) uses the rounded size. The `resize_pad` function of
   `qai_hub_models` 0.64.0 (the MediaPipe person detector) cuts the scaled size with `math.floor`, and
