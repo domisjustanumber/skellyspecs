@@ -58,10 +58,12 @@ Get these inputs before you start
   skellytracker ADR-23F5);
 - the license of the weights, the upstream training config, and the config of each checkpoint
   that the training started from (`common.license`);
-- for a `simcc` model, a labelled validation set of the landmark schema that the weights did not
-  train on, for the fit of `sizes.<size>.score_map`
+- for a `simcc` model, a labelled validation set that the weights did not train on, for the fit of
+  `sizes.<size>.score_map`: a dataset that annotates each point of the landmark schema of the
+  model, or a mapped dataset
   ([Fit procedure](../../../model-sidecars/post/keypoint/score-map.md#fit-procedure);
-  [ADR-F067](../../../model-sidecars/decisions/entries/F067-simcc-score-map.md)).
+  [ADR-F067](../../../model-sidecars/decisions/entries/F067-simcc-score-map.md);
+  [ADR-741C](../../../model-sidecars/decisions/entries/741C-score-map-fit-generic-set.md)).
 
 If an input is missing, do not stop. Write `missing` for it in the intake.
 
