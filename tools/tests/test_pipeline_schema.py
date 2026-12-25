@@ -352,6 +352,21 @@ def test_the_reference_model_accepts_the_new_optional_forms() -> None:
 
 
 @needs_model
+def test_keypoint_decode_holds_only_a_boolean_clamp_keypoints() -> None:
+    """`V-node.onnx_model-7`: the reference model checks the name and the value type. The host checks the role."""
+    model = mps.load_model().PipelineConfig
+
+    def config(changes: dict) -> dict:
+        params = {"key": "p@x", "size": "m", "keypoint_decode": changes}
+        return _config([{"id": "pose", "type": "onnx_model", "inputs": {"image": "frame.image"}, "params": params}])
+
+    assert model.model_validate(config({"clamp_keypoints": False})).nodes[-1].params.keypoint_decode == {"clamp_keypoints": False}
+    for changes in ({"method": "simcc"}, {"clamp_keypoints": "no value"}):
+        with pytest.raises(ValueError):
+            model.model_validate(config(changes))
+
+
+@needs_model
 def test_a_resolved_form_has_only_the_params_that_apply() -> None:
     """Each fitness check has its own fields, and only the variant `body` has `size`. The resolved form loads again."""
     model = mps.load_model().PipelineConfig

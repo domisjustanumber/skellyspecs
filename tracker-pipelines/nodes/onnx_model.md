@@ -95,7 +95,7 @@ An `onnx_model` node runs one ONNX model of the sidecar spec: an object detector
 
 - The host runs one NMS implementation (skellytracker ADR-7NY2 item 9). The sidecar section [`post.object.selection.nms`](../../model-sidecars/post/object/selection-nms.md#behaviour) gives its steps.
 - A shipped or an exported pipeline file must have `sidecar_sha256` (skellytracker ADR-7NY2 item 10). For a hand-written file with no `sidecar_sha256`, the loader logs the hash that it resolves.
-- The host does the checks of this section at load, because they need the sidecar. The reference model does not do them, except `V-node.onnx_model-6` (`tracker-pipelines/reference/pipeline_config.py`).
+- The host does the checks of this section at load, because they need the sidecar. The reference model does not do them, except `V-node.onnx_model-6`, and the name and the value type of `V-node.onnx_model-7` (`tracker-pipelines/reference/pipeline_config.py`).
 - The runtime builds each ONNX session with `eps.build_session()` (skellytracker ADR-V7GZ item 5). The session runs on the requested EP, or the start of the run fails before frame 0 (skellytracker ADR-9NW0 item 4). When a session has nodes on the CPU EP, the run gives the warning `ep_partial_placement` (skellytracker ADR-V7GZ item 6; skellytracker ADR-9NW0 item 5).
 - In one run, nodes with the same artifact `sha256`, batch, EP key, EP options and device share one inference session. No session is shared between runs. The file says nothing about it (skellytracker ADR-ZYS9 item 6).
 - The NMS of the node runs in NumPy on the CPU, on the model outputs in host memory. The node builds no ONNX `NonMaxSuppression` session (skellytracker ADR-8F6E).
@@ -104,6 +104,7 @@ An `onnx_model` node runs one ONNX model of the sidecar spec: an object detector
 ## Authoring guidance
 
 - Write only the params that the file changes (skellytracker ADR-7NY2 item 11).
+- To keep the position that a model gives outside the image, set `keypoint_decode: {clamp_keypoints: false}` on the node of a sidecar that has `clamp_keypoints: true` ([Decoded keypoints](../../model-sidecars/post/keypoint/schema.md#decoded-keypoints); [ADR-S1BF](../decisions/entries/S1BF-keypoint-decode-changes-of-an-onnx-model-node.md)).
 - To keep only the best detection of a single-person pipeline, set `object_decode.nms.post_nms_top_k` to 1. The built-in `yolox-rtmw-wholebody` does this (skellytracker ADR-V7GZ item 3).
 
 - The built-in [`yolox-rtmw-wholebody`](../examples/yolox-rtmw-wholebody.pipeline.yaml) follows the box behaviour of the skellytracker branch `sfn26`, with the early redetect of the commit 03b9c1dc (skellytracker ADR-RA0E):
