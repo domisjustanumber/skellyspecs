@@ -18,7 +18,7 @@ def parity_folder(tmp_path: Path, **arrays: np.ndarray) -> Path:
     folder.mkdir()
     np.savez_compressed(folder / "m.fp32.npz", **(arrays or {"a__raw_rows": np.arange(3, dtype=np.int32)}))
     manifest = {
-        "parity_format": 1, "exporter": "OpenMMLab-Exporter", "commit": "a" * 40, "script": "decisions/scripts/p.py",
+        "parity_format": 2, "exporter": "OpenMMLab-Exporter", "commit": "a" * 40, "script": "decisions/scripts/p.py",
         "upstream": {"library": "mmdet", "version": "3.3.0"}, "onnx_runtime": "1.31.1", "seed": 7,
         "images": [{"key": "a", "source": "coco-val2017", "id": STANDARD_IMAGE["id"], "sha256": STANDARD_IMAGE["sha256"], "stop_gap": True},
                    {"key": "b", "made": {"op": "crop", "from": ["a"], "box": [0, 0, 2, 2]}, "pixels_sha256": "c" * 64, "stop_gap": True}],
@@ -87,5 +87,8 @@ def test_the_parity_check_refuses_an_object_array_and_a_bad_manifest(tmp_path: P
     assert parity_check.parity_problems(folder) == ["m.fp32.npz: a.npy is not a plain array: an array file holds only numeric .npy arrays"]
     (folder / "m.fp32.npz").write_bytes(b"not a zip")
     assert "m.fp32.npz: not a readable .npz file" in parity_check.parity_problems(folder)
-    (folder / "parity.yaml").write_text("parity_format: 2\n", encoding="utf-8")
+    old = {**yaml.safe_load((folder / "parity.yaml").read_text(encoding="utf-8")), "parity_format": 1}
+    (folder / "parity.yaml").write_text(yaml.safe_dump(old), encoding="utf-8")
+    assert parity_check.parity_problems(folder) == [f"parity.yaml must have exactly the keys {sorted(parity_check.PARITY_KEYS)}, with parity_format 2"]
+    (folder / "parity.yaml").write_text("parity_format: 3\n", encoding="utf-8")
     assert parity_check.parity_problems(folder)[0].startswith("parity.yaml must have exactly the keys")

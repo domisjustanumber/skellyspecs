@@ -47,7 +47,7 @@ def build(folder: Path) -> None:
     image = np.full((48, 64, 3), 114, dtype=np.uint8)  # the made image `flat`: uint8, BGR, (H, W, 3)
     tensor = np.full((3, 32, 32), 114, dtype=np.float32)  # a made-up input tensor, with no batch axis
     manifest = {
-        "parity_format": 1,
+        "parity_format": 2,
         "exporter": "Example-Exporter",
         "commit": "0" * 40,
         "script": "parity/run_parity.py",

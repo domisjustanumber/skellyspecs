@@ -36,8 +36,8 @@ the threshold 0.25, and row 101 has a score of 0.0007 or less.
 ## Consequences
 
 - This entry and [ADR-5DVQ](5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md)
-  change the format of the parity file. `parity_format` stays 1 until the user decides its
-  rule ([open work](../../../decisions/open-work.md)).
+  change the format of the parity file. `parity_format` is 2 for the two changes
+  ([ADR-5F2Q](../../../decisions/entries/5F2Q-the-format-number-of-a-parity-file-is-2.md)).
 - An exporter with an open bundle of such a model writes its array files again.
 
 ## Alternatives rejected

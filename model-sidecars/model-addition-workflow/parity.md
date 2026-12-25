@@ -119,7 +119,7 @@ gate of skellytracker compares the package with these files
 ### Manifest
 
 ```yaml
-parity_format: 1
+parity_format: 2
 exporter: <exporter repo>
 commit: <40 hex>                  # the commit of the script
 script: <path of the parity script in the exporter repo>
@@ -144,6 +144,19 @@ files:
     inputs: {<item key>: <64 hex>}
 ```
 
+- `parity_format` is the number of the format of the reference files. It increases by one when
+  the keys or the arrays of the reference files change, or change their meaning, after a program
+  release read the old number
+  ([ADR-18SZ](../../decisions/entries/18SZ-the-sidecars-and-pipelines-branches-count-as-a-program-release.md);
+  [ADR-5F2Q](../../decisions/entries/5F2Q-the-format-number-of-a-parity-file-is-2.md)).
+  A checker refuses each other value. The value 2 holds these changes against 1:
+  - the value of `raw_limit` of a `packed_detections` output can be a mapping from the kind of a
+    column to its limit
+    ([ADR-5DVQ](../decisions/entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md));
+  - the arrays `<image key>__final_row_keypoints` and `<image key>__final_row_keypoint_scores`,
+    and the keys `keypoint` and `keypoint_score` of `final_limit` (ADR-5DVQ);
+  - only the 100 rows with the highest score for a model with both roles and packed keypoints
+    ([ADR-90PV](../decisions/entries/90PV-parity-rows-of-a-model-with-packed-keypoints.md)).
 - No image goes into a bundle or into git. The manifest names each image. The reviewer gets a
   dataset image from its local copy of the dataset, and it makes a made image.
 - A dataset image of the manifest must be an image of [`parity-images.yaml`](parity-images.yaml),

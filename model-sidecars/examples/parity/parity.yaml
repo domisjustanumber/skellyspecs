@@ -1,4 +1,4 @@
-parity_format: 1
+parity_format: 2
 exporter: Example-Exporter
 commit: '0000000000000000000000000000000000000000'
 script: parity/run_parity.py

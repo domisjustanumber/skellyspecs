@@ -86,8 +86,8 @@ def parity_problems(folder: Path, repo: Path = REPO_ROOT) -> list[str]:
     data, problem = read_yaml(folder, "parity.yaml") if "parity.yaml" in names else (None, "parity.yaml is missing")
     if problem:
         return [problem]
-    if not isinstance(data, dict) or set(data) != PARITY_KEYS or data["parity_format"] != 1:
-        return [f"parity.yaml must have exactly the keys {sorted(PARITY_KEYS)}, with parity_format 1"]
+    if not isinstance(data, dict) or set(data) != PARITY_KEYS or data["parity_format"] != 2:
+        return [f"parity.yaml must have exactly the keys {sorted(PARITY_KEYS)}, with parity_format 2"]
     problems = [] if SHA40.match(str(data["commit"])) else ["parity.yaml commit must be 40 hex digits"]
     if not isinstance(data["images"], list) or not isinstance(data["files"], list):
         return [*problems, "parity.yaml images and files must be lists"]
