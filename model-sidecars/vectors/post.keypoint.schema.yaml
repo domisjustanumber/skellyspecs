@@ -12,7 +12,9 @@ notes:
     the keypoint columns of the row, in source-image pixels: the case has no
     unprojection. A keypoint with no `score` component has no score source. `expect`
     holds `x, y`, or `x, y, z`, and the score of each keypoint after the missing rule.
-    The case has no score map."
+    The case has no score map. `params.clamp_keypoints` is
+    `keypoint.decode.clamp_keypoints`. When a case gives it, `input.src_w` and
+    `input.src_h` are the width and the height of the source image."
 tolerance: 0
 unverified: "The independent implementations ran only some cases. Each of these cases lists them
   in verified_against."
@@ -155,3 +157,95 @@ cases:
     expect:
       coordinates: [[1, 2], [.nan, .nan], [.nan, .nan], [.nan, .nan], [.nan, .nan], [.nan, .nan]]
       scores: [0.5, 0, 0, 0, 0, 0]
+  - id: clamp-keypoints-is-not-a-boolean
+    note: "clamp_keypoints is the text yes. It must be a boolean."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+        keypoint:
+          estimator_type: top_down
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate, clamp_keypoints: "yes"}
+    expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-12]}
+  - id: clamp-keypoints-true-is-valid
+    note: "clamp_keypoints is true. The rule V-post.keypoint.schema-12 passes."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+        keypoint:
+          estimator_type: top_down
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate, clamp_keypoints: true}
+    expect: {failed: [V-post.keypoint.schema-10]}
+  - id: packed-row-clamp-true
+    note: "the source image is 640 wide and 427 high. Keypoint 0 has x below 0: x becomes 0.
+      Keypoint 1 is on the upper bounds and keypoint 2 is in the image: they do not
+      change. Keypoint 3 is above the two upper bounds: it becomes (640, 427), also with
+      its low score 0.01, and the score does not change. Keypoint 4 has y below 0: y
+      becomes 0. Keypoint 5 is NaN: it stays NaN, and the missing rule then makes it
+      missing. Keypoint 6 is (positive infinity, negative infinity): it becomes (640, 0)
+      before the missing rule, so it is not missing. These are the results of the
+      clip_coords function of ultralytics 8.4.234 for a 640x640 model input with the pad
+      (0, 106)"
+    params: {components: [x, "y", score], clamp_keypoints: true}
+    input:
+      src_w: 640
+      src_h: 427
+      row:
+        - -3
+        - 0
+        - 0.5
+        - 640
+        - 427
+        - 0.5
+        - 639.5
+        - 426.5
+        - 0.5
+        - 700
+        - 794
+        - 0.01
+        - 0
+        - -1
+        - 0.5
+        - .nan
+        - .nan
+        - 0.5
+        - .inf
+        - -.inf
+        - 0.5
+    expect:
+      coordinates: [[0, 0], [640, 427], [639.5, 426.5], [640, 427], [0, 0], [.nan, .nan], [640, 0]]
+      scores: [0.5, 0.5, 0.5, 0.01, 0.5, 0, 0.5]
+  - id: packed-row-clamp-false
+    note: "clamp_keypoints is false, so the host does not change the coordinates. Keypoints 0
+      and 1 stay outside the image. Keypoint 2 has an infinite coordinate: it is missing"
+    params: {components: [x, "y", score], clamp_keypoints: false}
+    input: {src_w: 640, src_h: 427, row: [-3, 0, 0.5, 700, 794, 0.01, .inf, -.inf, 0.5]}
+    expect: {coordinates: [[-3, 0], [700, 794], [.nan, .nan]], scores: [0.5, 0.01, 0]}
+  - id: packed-row-3d-clamp-true
+    note: "the clamp does not change z. Keypoint 0 gets x = 640 and y = 0 and keeps z = -2.5.
+      Keypoint 1 has z positive infinity: the clamp does not change it, and the keypoint
+      is missing"
+    params: {components: [x, "y", z], clamp_keypoints: true}
+    input: {src_w: 640, src_h: 427, row: [700, -5, -2.5, 10, 20, .inf]}
+    expect: {coordinates: [[640, 0, -2.5], [.nan, .nan, .nan]], scores: [1, 0]}
