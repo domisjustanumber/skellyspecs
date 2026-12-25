@@ -49,9 +49,19 @@
   axis-aligned bounds of 12 landmarks and then gives that box a rotation
   ([`hand_detections_to_rects_calculator.cc:77-90`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/graphs/hand_tracking/calculators/hand_detections_to_rects_calculator.cc#L77-L90)).
   The size rule `bounds` measures in the rotated frame, as the newer calculator does.
-  Qualcomm-Exporter reports, on 324 crops, a box of 1.03 times the size (median; 0.93 to 1.22
-  from 5 to 95 %) and a centre that moves by 2.6 % of the box size (median). Its script is not
-  tracked yet, so these numbers are not evidence of this entry.
+  Secondary, entry 1Z5W of Qualcomm-Exporter (`1z5w_geometry.py`, 5,000 images; branch `v2`,
+  local): this step alone moves the 21 points by 8.5 / 32.9 / 102.0 pixels of the model input
+  (median / 95 % / maximum, 3,507 hands), and by 5.6 / 19.6 / 53.0 for 334 clear hands. It has
+  an effect only in a pipeline with the loop of the next frame. A feature is in design
+  (decision of the user of 2026-12-25): this box, with the loop for more than one hand
+  ([ADR-7HRC](7HRC-side-and-absent-instance-of-a-top-down-keypoint-model.md)).
+- With the size rule `box` and no `points`, a row with no present point is not empty: the rule
+  reads no point (vector `box-rule-with-no-present-point`).
+- The size rule `box` reads the box after the sidecar decode. The sidecar default
+  `clamp_boxes: true` changes the centre and the size of a box over the image edge, and the
+  2020 graph does not clamp. A Qualcomm-Exporter session reports 17 of 2,359 palms over the
+  edge; for the 8 with a hand, the points move by 6.6 / 19.2 / 21.8 pixels of the model input.
+  Its script is not tracked: the numbers are not evidence of this entry.
 
 ## Alternatives rejected
 

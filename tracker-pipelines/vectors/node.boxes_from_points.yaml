@@ -422,3 +422,12 @@ cases:
       keypoints: null
       boxes: null
     expect: {error: V-node.boxes_from_points-4}
+  - id: box-rule-with-no-present-point
+    note: "no point of the row is present. The size rule box with no rotation needs no point:
+      the box keeps the centre of the input box and gets the expand ratio"
+    params: {size_rule: box, expand_ratio: 2}
+    input:
+      point_names: [palm/wrist_center, palm/index_mcp, palm/middle_mcp]
+      keypoints: {xy: [[[100, 220], [90, 190], [100, 180]]], score: [[0, 0, 0]], present: [true]}
+      boxes: [[100, 200, 40, 50, 0.5]]
+    expect: {boxes: [[100, 200, 80, 100, 0]]}

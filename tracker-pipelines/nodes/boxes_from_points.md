@@ -94,7 +94,8 @@ place of `keypoint_bbox` in a pipeline, but it does not reproduce `keypoint_bbox
    empty. Let `(x0, y0)` be the point `alignment_start` and `(x1, y1)` the point `alignment_end`.
    When `points` is empty, the resolved points are the present points of row `i` of the input, and
    no point of the input is required. If no point of the input is present, row `i` of `boxes` is
-   empty. `alignment_start` and `alignment_end` stay required when the node uses them.
+   empty. The size rule `box` is the exception: it reads no point of `points`, so the row is not
+   empty for this cause. `alignment_start` and `alignment_end` stay required when the node uses them.
 6. **Rotation.** If `target_rotation_deg` is empty, `rotation = 0`. Else:
 
    ```text

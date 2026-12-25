@@ -121,7 +121,7 @@ def row_box(
     if params["points"] is None:
         # Each present point of the input; no point is required (step 5).
         points = [found[name] for name in names if name in found]
-        if not points:
+        if not points and params["size_rule"] != "box":  # the size rule box reads no point of `points`
             return None
     for entry in params["points"] or []:
         aliases = [entry] if isinstance(entry, str) else entry
