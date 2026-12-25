@@ -292,7 +292,9 @@ The reviewer does these steps in skellytracker for each array file. The package 
      smaller. There is no rule for the largest distance: one changed bin inside the export error
      can move a keypoint far.
 4. The reference files do not check a GPU EP. `certify` compares each GPU EP with the CPU run of
-   the package, with the thresholds of the EP catalog.
+   the package, with the thresholds of the EP catalog. The exporter compares each fp16 file with
+   its fp32 file on a GPU EP before the hand-over
+   ([Opset and GPU placement](validation-and-publishing.md#opset-and-gpu-placement)).
 
 The model PR puts `parity/` in `skellytracker/tests/sidecar/fixtures/parity/<model_id>/` of the
 skellytracker repository, with no change ([Submit a model](submit-your-work.md#submit-a-model)).

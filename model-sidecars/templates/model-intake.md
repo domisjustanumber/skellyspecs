@@ -522,6 +522,8 @@ each field. Put the output folder in your payload as `batch/`.
 | Reason for an older opset, or `none` | |
 | Nodes on the CPU EP for each fp16 file, GPU EP and batch form (count and op types), or `to run` with the reason | |
 | How you got the counts (tool, ONNX Runtime version, EP pack version) | |
+| fp16 against fp32 for each fp16 file and GPU EP: the EP key, the inputs, the largest and the median difference of the raw values and of the decoded outputs, or `to run` with the reason | |
+| Result of fp16 against fp32 for each fp16 file and GPU EP: `passes` or `fails`, with the `raw_limit` and the `final_limit` of the fp16 array file | |
 
 ## Proposals and reference files
 
