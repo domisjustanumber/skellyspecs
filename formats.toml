@@ -46,7 +46,7 @@ rules = [
     "model-sidecars/post/**/*.md",
 ]
 rules_version = "2.0.0-alpha.1"
-rules_sha256 = "d478556afdf53ec874d2043c5f93fa54894db8b54aaa86cca5e6ef18b725c95a"
+rules_sha256 = "93c98fe9e43a0a5e88941e57848606bbb597fda6e3ddea4a7db259dc20bba14a"
 rules_note = "No program release wrote 2.0.0-alpha.1 yet, so the version stays. Changes of the review of 2026-12-23: ADR-GAE1, ADR-1P7G, ADR-D1JC. On the branch dom/sidecars-pipelines, links to proposal records are permalinks: ADR-4NR5. The fit procedure of the score map applies to each landmark schema: ADR-741C. The role of a sidecar under detectors/ gives its branch of the storage layout, with the new rule V-common.identity-9: ADR-708M. A keypoint with no score source has the score 1.0, and a keypoint with a coordinate that is not finite is missing: ADR-3H63. The format of score_map.fit changed: fit is required and has the new required key unannotated_points. The version stays, because no program release wrote 2.0.0-alpha.1: ADR-741C. New optional key keypoint.decode.clamp_keypoints with the new rule V-post.keypoint.schema-12; the version stays, because no program release wrote 2.0.0-alpha.1: ADR-T862."
 scan = [
     "model-sidecars/*.md",
