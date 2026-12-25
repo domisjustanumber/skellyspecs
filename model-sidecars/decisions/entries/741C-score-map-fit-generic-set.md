@@ -9,13 +9,12 @@
 - Change: the fit procedure applies to each landmark schema, and each size has a fit record.
   1. Step 1: the labelled set is a dataset of the landmark schema of the model, or a mapped
      dataset: a dataset of another schema with a mapping of one dataset point to one schema point.
-     The dataset annotates a point when each person record has a position field for it, and one
-     or more person records of the set have `v > 0` for it. A point that the dataset does not
-     annotate, or that the mapping does not give, is an unannotated point. A set of each kind can
-     have such points. The dataset must give a box, `area` and an integer `image_id` for each
+     The set is the persons that the fit uses. It annotates a point when one or more of them
+     have `v > 0` for it. A point that the set does not annotate, or that the mapping does not
+     give, is an unannotated point. A dataset of each kind can have such points. The dataset must give a box, `area` and an integer `image_id` for each
      person, and OKS sigmas must exist for the schema of the model. Otherwise the writer stops.
-     The sigmas are those of the source dataset of the schema. When two published sets of these
-     sigmas differ, the values of the evaluation tool of the dataset apply.
+     The sigmas are those published for the schema. When two published lists differ, the values
+     of the evaluation tool of the dataset that defines the schema apply.
   2. Step 3: the annotated points of one validity flag are one part. The annotated points of one
      schema group with no flag are also one part. A part with a flag is labelled for a person
      only when the flag is true. A part with no flag is labelled only when one or more of its
@@ -27,7 +26,7 @@
      the dataset and, for a mapped dataset, the schema of the model.
   5. `V-post.keypoint.score_map-2` requires `fit`. `V-post.keypoint.score_map-5` gives the four
      keys of `fit`. New `V-post.keypoint.score_map-7`: each item of `unannotated_points` is a
-     point name of the schema, one time. New `V-post.keypoint.score_map-8`: a group has no pair
+     point name of the schema, one time, and not each point of the schema. New `-8`: a group has no pair
      in `groups` when each of its points is in the list, or when each point outside the group is
      in the list.
   6. Step 11: the writer gives the source of the sigmas, the flags and the mapping in row K12 of
@@ -93,6 +92,4 @@ Python 3.13.18, standard library, one run of each script. The counts are exact.
 - Plan decision: `V-post.keypoint.score_map-8` and its two conditions.
 - Plan decision: the spec-forced edit of item 8 adds a value. The change gives the value from the
   count of the Evidence. The next export copy of the example replaces it.
-- The source of the difference between two published sets of sigmas is not in this entry.
-- `exporter-guide/libraries/openmmlab.md` names only a set of `COCO_WholeBody` for the fit. This
-  change does not edit it.
+- The guidance of the section gives the two published lists of sigmas of `Halpe26`.
