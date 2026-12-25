@@ -84,6 +84,7 @@ from vector_form import (
     same_case,
 )
 from vector_formulas import (  # noqa: F401 - `formula_module` finds a module by its name
+    post_keypoint_schema,
     post_object_decode,
     post_object_selection_nms,
     post_object_selection_none,

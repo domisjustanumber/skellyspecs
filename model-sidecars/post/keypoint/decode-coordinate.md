@@ -32,7 +32,7 @@ status: {spec: stable, validate: implemented, decode: missing}
   - single-person — one output with `semantic: keypoint_coordinates`. The shape is `(B, P, 2)` (`x, y`), or `(B, P, 3)` (`x, y, z`) when `keypoint.geometry: 3d` (skellytracker ADR-90CE). `z` is root-relative depth (in `depth_unit`).
   - bottom-up, separate tensors — a primary detection output plus an `instance_keypoints` output.
   - bottom-up, packed — a `packed_detections` output that carries `packed_keypoints`.
-- Score range ([Decoded keypoints](schema.md#decoded-keypoints)). A packed keypoint `score` is in `[0, 1]`, because the model activates it ([`packed_keypoints`](bottom-up.md#packed_keypoints-bottom-up-packed-rows)). The `score` value of an `instance_keypoints` tensor is in `[0, 1]` ([Bottom-up keypoints](bottom-up.md#fields)). A `keypoint_coordinates` output has no score: each keypoint with finite coordinates has the score `1.0`.
+- Score range ([Decoded keypoints](schema.md#decoded-keypoints)). A packed keypoint `score` is in `[0, 1]`, because the model activates it ([`packed_keypoints`](bottom-up.md#packed_keypoints-bottom-up-packed-rows)). The `score` value of an `instance_keypoints` tensor is in `[0, 1]` ([Bottom-up keypoints](bottom-up.md#fields)). [Decoded keypoints](schema.md#decoded-keypoints) gives the score of a keypoint with no score source.
 
 [Shape key](schema.md#shape-key)
 

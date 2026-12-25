@@ -50,7 +50,7 @@ Rules:
 
 - This object is valid only when `role` includes both roles, when `keypoint.estimator_type: bottom_up`, and when `keypoint.decode.method: coordinate`.
 - The condition `offset + P * len(components) == shape[-1]` must hold, where `P = len(keypoint.point_names)`. Component `c` of keypoint `k` is in column `offset + k * len(components) + index(c)`.
-- Keypoint coordinates are in the space that `object.decode.box_space` sets. `keypoint.decode.coordinate_space` must not be present (skellytracker ADR-90CE). The model already activates each keypoint `score`. Thus a packed keypoint score is in `[0, 1]`.
+- Keypoint coordinates are in the space that `object.decode.box_space` sets. `keypoint.decode.coordinate_space` must not be present (skellytracker ADR-90CE). When `components` has `score`, the model already activates each keypoint `score`. Thus a packed keypoint score is in `[0, 1]`. [Decoded keypoints](schema.md#decoded-keypoints) gives the score of a keypoint with no score source.
 
 ## Behaviour
 

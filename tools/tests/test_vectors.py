@@ -201,7 +201,7 @@ FILE_TOLERANCE = {
     "common.identity": 0,  # data-only validator cases
     "common.license": 0,  # data-only validator cases
     "post.object.outputs": 0,  # data-only validator cases
-    "post.keypoint.schema": 0,  # data-only validator cases
+    "post.keypoint.schema": 0,  # data-only validator cases, and scores that are exactly 0 or 1
     "post.keypoint.bottom_up": 0,  # data-only validator cases
     # Pipeline glue nodes (ADR-3SF2 item 4): the box geometry, and the filters, which run in float64.
     "node.boxes_from_points": 1e-6,

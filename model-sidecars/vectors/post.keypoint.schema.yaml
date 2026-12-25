@@ -3,13 +3,19 @@
 section: post.keypoint.schema
 notes:
   - "Normative text: model-sidecars/post/keypoint/schema.md."
-  - "Each case is a data-only validator case (`function: none`): `input.sidecar` is the
+  - "A case with `function: none` is a data-only validator case: `input.sidecar` is the
     sidecar, and `expect.failed` lists the rules of this section that it fails. A
     sidecar shows only the blocks that these rules read. Face_Pair is not a schema of
-    the registry, so each case also fails V-post.keypoint.schema-10."
+    the registry, so each of these cases also fails V-post.keypoint.schema-10."
+  - "A case with no `function` runs the heading Decoded keypoints on the keypoints of one
+    packed row. `params.components` is `packed_keypoints.components`. `input.row` holds
+    the keypoint columns of the row, in source-image pixels: the case has no
+    unprojection. A keypoint with no `score` component has no score source. `expect`
+    holds `x, y`, or `x, y, z`, and the score of each keypoint after the missing rule.
+    The case has no score map."
 tolerance: 0
-verified_against:
-  - skellytracker/core/model_spec/rules.py::check_sidecar
+unverified: "The independent implementations ran only some cases. Each of these cases lists them
+  in verified_against."
 cases:
   - id: edge-names-an-unknown-point
     note: "an edge names right_eye. point_names and derived_points do not have it."
@@ -31,6 +37,8 @@ cases:
           skeletons: [{name: face, edges: [[nose, right_eye]]}]
           decode: {method: coordinate}
     expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-5]}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: weights-sum-to-one
     note: "the weights of a derived point sum to 0.9."
     function: none
@@ -52,6 +60,8 @@ cases:
           skeletons: [{name: face, edges: [[nose, left_eye]]}]
           decode: {method: coordinate}
     expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-6]}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: simcc-has-one-output-for-each-axis
     note: "a simcc decoder has a simcc_x output and no simcc_y output."
     function: none
@@ -68,6 +78,8 @@ cases:
           skeletons: [{name: face, edges: [[nose, left_eye]]}]
           decode: {method: simcc}
     expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-7]}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: keypoint-count-equals-the-point-names
     note: "keypoint_count is 3, and point_names has 2 names."
     function: none
@@ -89,6 +101,8 @@ cases:
           skeletons: [{name: face, edges: [[nose, left_eye]]}]
           decode: {method: coordinate}
     expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-8]}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: depth-unit-is-required-for-3d
     note: "geometry is 3d, and depth_unit is absent."
     function: none
@@ -109,3 +123,35 @@ cases:
           skeletons: [{name: face, edges: [[nose, left_eye]]}]
           decode: {method: coordinate}
     expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-9]}
+    verified_against:
+      - skellytracker/core/model_spec/rules.py::check_sidecar
+  - id: packed-row-with-no-score-component
+    note: "components has no score, so each keypoint has no score source. Keypoints 0, 1 and 2
+      have finite coordinates: the score is 1, also for the zero coordinates of keypoint 1
+      and for the negative x and the large y of keypoint 2. Keypoint 3 has x NaN, keypoint
+      4 has y positive infinity and keypoint 5 has x negative infinity: each is missing,
+      with NaN coordinates and the score 0"
+    params: {components: [x, "y"]}
+    input: {row: [12.5, 40, 0, 0, -3, 5000, .nan, 7, 8, .inf, -.inf, 9]}
+    expect:
+      coordinates: [[12.5, 40], [0, 0], [-3, 5000], [.nan, .nan], [.nan, .nan], [.nan, .nan]]
+      scores: [1, 1, 1, 0, 0, 0]
+  - id: packed-row-3d-with-no-score-component
+    note: "z is a coordinate of a 3D keypoint. Keypoints 0 and 3 have three finite coordinates:
+      the score is 1. Keypoint 1 has z positive infinity and keypoint 2 has z NaN: each is
+      missing"
+    params: {components: [x, "y", z]}
+    input: {row: [1, 2, 0.5, 1, 2, .inf, 1, 2, .nan, 0, 0, 0]}
+    expect:
+      coordinates: [[1, 2, 0.5], [.nan, .nan, .nan], [.nan, .nan, .nan], [0, 0, 0]]
+      scores: [1, 0, 0, 1]
+  - id: packed-row-with-a-score-component
+    note: "components has score, so each keypoint has a score source. Keypoint 0 keeps its
+      score 0.5. Keypoint 1 has x NaN and keypoint 2 has y positive infinity: each is
+      missing, also with the score 0.75. Keypoint 3 has the score 0, keypoint 4 has a NaN
+      score and keypoint 5 has a negative score: each is missing"
+    params: {components: [x, "y", score]}
+    input: {row: [1, 2, 0.5, .nan, 5, 0.75, 3, .inf, 0.75, 4, 5, 0, 6, 7, .nan, 8, 9, -0.25]}
+    expect:
+      coordinates: [[1, 2], [.nan, .nan], [.nan, .nan], [.nan, .nan], [.nan, .nan], [.nan, .nan]]
+      scores: [0.5, 0, 0, 0, 0, 0]

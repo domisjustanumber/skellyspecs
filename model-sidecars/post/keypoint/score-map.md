@@ -62,7 +62,7 @@ For each crop n and each keypoint k of a size with a score_map:
   g      = the landmark-schema group of k
   (a, b) = score_map.groups[g]          when groups has the key g
            (score_map.a, score_map.b)   otherwise
-  missing = raw is NaN or raw <= 0      (the rule of "Decoded keypoints" in post.keypoint.schema)
+  missing = raw is NaN or raw <= 0      (the score conditions of "Decoded keypoints" in post.keypoint.schema)
   score  = 0                            when missing
            1 / (1 + exp(-(a * raw + b)))  otherwise, in float64, then stored as float32
 ```
@@ -71,7 +71,7 @@ For each crop n and each keypoint k of a size with a score_map:
 - The host keeps the raw score of each keypoint with the mapped score.
 - The map is monotonic: `a > 0`, so a higher raw score gives a mapped score that is higher or equal.
 - Range: the mapped score is in the closed range `[0, 1]`. The logistic function gives this range, so the host applies no clamp. In float32 a score can round to exactly `0.0` or `1.0`. Both values are valid.
-- A missing keypoint has the score `0.0` exactly. The map does not run on it. This is the rule of [Decoded keypoints](schema.md#decoded-keypoints): a missing keypoint gets the score `0`. The rule does not change.
+- A missing keypoint has the score `0.0` exactly. The map does not run on it. This is the rule of [Decoded keypoints](schema.md#decoded-keypoints): a missing keypoint gets the score `0`. The rule does not change. The host gives the map the scores after the missing rule. Thus a keypoint that is missing for a coordinate that is not finite has the raw score `0` here, and it stays missing ([ADR-3H63](../../decisions/entries/3H63-score-of-a-keypoint-with-no-score-source.md)).
 - NaN: a NaN raw score is missing, so its score is `0`. inf: `raw = +inf` gives `1`. `raw = -inf` is `<= 0`, so it is missing. Overflow: the host must compute the map without overflow, for example as `0.5 * (1 + tanh(z / 2))`, or with `z` limited before `exp`. A very large `z = a * raw + b` gives `1.0` and a very small `z` gives `0.0`, never NaN or inf, and never a value that depends on a floating-point warning. Tie: out of scope (the map has no comparison except `raw <= 0`). Empty input: a crop count of 0 gives an empty result.
 - The score map of a size applies to each precision of that size. A writer must check that the pair of the fp32 artifact also serves the fp16 artifact ("Fit procedure", step 9).
 - The mapped score estimates the probability that the keypoint is within the "correct" radius of the fit procedure (an OKS term `>= 0.5`). Two sidecars that use the same recipe give comparable scores.
