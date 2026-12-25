@@ -76,7 +76,8 @@ Each item is reported, not verified. Find it again in your own raw graph
 
 - A `simcc` model needs the score map of each size, from the
   [fit procedure](../../model-sidecars/post/keypoint/score-map.md#fit-procedure). The fit needs a
-  labelled validation set of `COCO_WholeBody` that the weights did not train on.
+  labelled validation set that the weights did not train on: a dataset of the landmark schema of
+  the model, or a mapped dataset (step 1 of the fit procedure).
 - The flip test of `mmpose` and the keypoint visibility of `mmpose` are `out of scope` rows
   ([Verdicts](../../model-sidecars/model-addition-workflow/phase-1-intake.md#verdicts)).
 - The reference files of a SimCC model hold the peak bins and the values of each output

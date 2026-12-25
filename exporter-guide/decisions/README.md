@@ -30,6 +30,7 @@ These entries wait for a decision of the user. Section is `none`.
 
 | # | Decision | Section | Status |
 |---|----------|---------|--------|
+| [9FK6](entries/9FK6-three-corrections-of-the-guide.md) | `CERTIFY_REPO` stays; `onnxruntime` can be in a second export environment; the fit set of a score map is generic | `none` | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).

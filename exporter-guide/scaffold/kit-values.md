@@ -47,8 +47,9 @@ For each skipped unit, do these steps before the first `pull`:
    `AGENTS.md`, also delete the heading directly above the block. When the file then holds no unit,
    for example `certify-tree-rule.toml`, delete the file.
 4. Delete the row of a skipped skill from the skills table of `AGENTS.md`.
-5. Delete each line of `[values]` in `kit.toml` that only skipped units use: `SELF_TEST`, `CERTIFY_SPEC`,
-   `CERTIFY_REPO` and each `UI_` value.
+5. Delete each line of `[values]` in `kit.toml` that only skipped units use: `SELF_TEST`, `CERTIFY_SPEC`
+   and each `UI_` value. Keep `CERTIFY_REPO`: the block `file-formats` of `AGENTS.md` uses it, and
+   an exporter keeps that block ([ADR-9FK6](../decisions/entries/9FK6-three-corrections-of-the-guide.md)).
 
 Do not delete a table of `kit.toml`, also when its tool is skipped. A tool stops when a table is
 missing.
@@ -72,6 +73,7 @@ gives it. Ask the user for each placeholder that this table does not give.
 | The normative documents | The answer of the user |
 | A sibling path example (`SIBLING_PATH`) | The kit default. An exporter reads no sibling folder. |
 | The values of the self-test, the certify contract and the UI | None, when the user skips their units ([Skipped units](#skipped-units)). Else **ask the user.** |
+| The repository of the file format specs (`CERTIFY_REPO`) | `skellyspecs` |
 | The allowed email addresses | **Ask the user.** Only a public contact address of the project. |
 | The golden paths | none, unless the user names a folder of golden reference files |
 

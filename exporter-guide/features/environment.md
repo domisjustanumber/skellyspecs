@@ -37,6 +37,11 @@ the source of each family.
 - The export environment can be the exporter environment, when the versions agree. When the upstream
   library needs other versions of a shared package (for example `onnx` or `numpy`), use a second
   environment with its own `pyproject.toml` and `uv.lock`. Record the choice in your decision log.
+- The rule against an `onnxruntime*` dependency
+  ([Run the skellytracker tools](../sidecars/README.md#run-the-skellytracker-tools)) applies to the
+  exporter environment: it runs skellytracker, the parity comparisons and each check. A second
+  export environment can hold each package that the upstream exporter needs, also `onnxruntime`.
+  It makes only the ONNX files and the upstream reference values ([ADR-9FK6](../decisions/entries/9FK6-three-corrections-of-the-guide.md)).
 - The ONNX file of the export environment must load in the ONNX Runtime of skellytracker. The
   `batch` check refuses a file that its onnx and onnxruntime cannot load (V0b of
   [Batch-conversion check](../../model-sidecars/model-addition-workflow/batch-conversion-check.md#steps)).
@@ -65,6 +70,6 @@ the source of each family.
 
 - The exporter environment runs Python 3.13.18. The export environment runs it too, or it is a
   container of [Rules](#rules). Each dependency has an exact pin.
-- The exporter has no `onnxruntime*` dependency.
+- The exporter environment has no `onnxruntime*` dependency.
 - Each family has a decision entry for its source.
 - A strict load of each checkpoint passed.
