@@ -6,8 +6,8 @@
 
 - Section: `post.keypoint.schema`, the heading
   [Decoded keypoints](../../post/keypoint/schema.md#decoded-keypoints). The sections
-  `post.keypoint.bottom_up`, `post.keypoint.decode.coordinate` and `post.keypoint.score_map` link
-  to it.
+  `post.keypoint.bottom_up`, `post.keypoint.decode.coordinate`, `post.keypoint.decode.simcc` and
+  `post.keypoint.score_map` link to it.
 - Change: the heading gives the score of a keypoint with no score source, and the missing rule
   gets one condition.
   1. A keypoint has a score source when its decode takes the score from the model output: the
@@ -23,7 +23,7 @@
      The rule applies to each keypoint, with or without a score source.
   5. The order does not change: the decode, the unprojection, the missing rule, the score map,
      then `derived_points`. The score map gets the scores after the missing rule.
-  6. Only "Decoded keypoints" states the two rules. The three other sections link to it.
+  6. Only "Decoded keypoints" states the two rules. The four other sections link to it.
   7. No key and no `V-` rule changes. The vector file of the section gets three numeric cases.
      Their producer is the new formula module `tools/vector_formulas/post_keypoint_schema.py`.
      No reference module changes: none has the coordinates of a keypoint and its score.

@@ -61,8 +61,8 @@ y = bin_y * input_height / Y_bins
     never gives a NaN position.
 - The decoded keypoints are in the model-input pixels of the crop. The host unprojects them to the
   source image ([Unprojection](../unprojection.md)).
-- After the unprojection, the [Decoded keypoints](schema.md#decoded-keypoints) rule makes each
-  keypoint with a score `<= 0` or a NaN score missing.
+- After the unprojection, the rule of [Decoded keypoints](schema.md#decoded-keypoints) gives the
+  missing keypoints ([ADR-3H63](../../decisions/entries/3H63-score-of-a-keypoint-with-no-score-source.md)).
 - The SimCC decode is 2D only. `V-post.keypoint.schema-7` requires `keypoint.geometry: 2d` with `method: simcc`. A 3D SimCC model adds a new section with its own contract (skellytracker ADR-9HBB).
 
 [Shape key](schema.md#shape-key)
