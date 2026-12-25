@@ -107,7 +107,7 @@ detectors/keypoint_detectors/yolo26/coco17/   # both roles
 
 ### Sidecar roots
 
-A sidecar root (`{sidecar_root}`) is a folder that holds sidecars, their ONNX files and their fragments. Each sidecar root must follow the [Storage layout](#storage-layout). These folders are sidecar roots:
+A sidecar root (`{sidecar_root}`) is a folder that holds sidecars, their ONNX files and their fragments. The [Storage layout](#storage-layout) is required only for a sidecar whose path under its sidecar root starts with `detectors/` ([`V-common.identity-9`](../common/identity.md#validation-rules)). A sidecar at another path of a sidecar root is valid: for example, one sidecar file at the top of a folder that a user adds. The [discovery rule](#discovery) finds it by its keys. These folders are sidecar roots:
 
 - the package root, `skellytracker/core/model_zoo`;
 - each local folder that a user adds;

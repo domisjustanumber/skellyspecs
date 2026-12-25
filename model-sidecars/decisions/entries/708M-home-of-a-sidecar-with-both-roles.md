@@ -19,7 +19,9 @@
      that a validator gets with no path under a sidecar root. `V-common.identity-7` and
      `V-common.identity-8` check only a sidecar with the role `keypoint_detector` that a
      `{family}/{group}/` folder of the keypoint branch holds. For each other sidecar of that
-     branch, only `V-common.identity-9` fails.
+     branch, only `V-common.identity-9` fails. "Sidecar roots" of `format.file_layout` requires
+     the storage layout only under `detectors/`: one sidecar file at the top of a folder that a
+     user adds is valid (the user, 2026-12-25).
   3. A sidecar has both roles only when it declares the keypoints of each object: a
      `packed_keypoints` object or an `instance_keypoints` output. A detector that gives points
      with each box and does not declare them has the `role` `[object_detector]`: the author names
@@ -97,7 +99,3 @@ Parity: none. A folder and a name change no tensor and no decoded output.
   declare as keypoints.
 - The spec-defect item waits for an open bundle of a model with both roles. None is here: the
   work on YOLO26 pose is the reason for the change now.
-- Open point: "Sidecar roots" of `format.file_layout` says that each sidecar root must follow
-  the storage layout, and no `V-` rule checks a sidecar outside `detectors/`. The user decides
-  whether one sidecar file at the top of a user folder stays valid. This entry does not change
-  that sentence.
