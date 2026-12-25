@@ -61,9 +61,29 @@ These rules are in skellytracker ADR-NPX6.
   - The comparison and its limits are not decided yet
     ([open work](../decisions/open-work.md#points-that-wait-for-the-user)). Until then, record in
     the intake, for each fp16 file and each EP: the EP key, the inputs, the largest and the median
-    difference for each kind of value, the rows that only one side keeps, and the largest
-    absolute value of a tensor between the nodes of the fp32 run.
+    difference for each kind of value, and the rows that only one side keeps.
   - Do not hand over an fp16 file that shows a systematic score shift.
+- Test each fp16 file for an overflow before the hand-over
+  ([ADR-D5SZ](../decisions/entries/D5SZ-overflow-test-of-an-fp16-file-before-the-hand-over.md)):
+  - A checked tensor is each tensor that has the element type float16 in the fp16 file: each
+    output of a node and each initializer. A tensor that stays float32 in the fp16 file is not
+    checked. Thus a file that keeps one layer in float32 can pass.
+  - The twin of a checked tensor is the tensor of the same name in the fp32 file of the same
+    size. For the output of a Cast node that the conversion added, the twin is the tensor that
+    the Cast node reads. Where the conversion renamed the output of the last node before a
+    final Cast, the twin is the output of that Cast. Write each checked tensor with no twin in
+    the intake.
+  - Run the fp32 file on the CPU EP, with the graph optimization off and each twin that is not
+    an initializer as an output: a GPU EP fuses nodes and does not give each value. Use the
+    input tensors of the items of the parity run. Run in the environment that holds
+    skellytracker
+    ([ADR-9FK6](../../exporter-guide/decisions/entries/9FK6-onnxruntime-in-a-second-export-environment.md)).
+  - The largest absolute value of each twin must be 32752 or smaller. This is half of 65504, the
+    largest finite float16 number. The limit is the half because the result changes with the
+    inputs.
+  - Write the largest value and its tensor in the intake.
+  - Do not hand over a file that fails as it is. Change the conversion, for example keep the
+    node in float32, and export again.
 - If you cannot run a GPU EP, write `to run` with the reason. Then the opset rule is the minimum.
 
 ## Publishing

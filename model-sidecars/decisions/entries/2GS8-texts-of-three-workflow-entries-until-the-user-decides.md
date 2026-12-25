@@ -13,9 +13,10 @@ The rules that stay are in the headings below.
 1. [Opset and GPU placement](../../model-addition-workflow/validation-and-publishing.md#opset-and-gpu-placement),
    in place of items 4 and 5 of ADR-P55N: the comparison of fp16 with fp32 and its limits are
    not decided. Until the user decides, the exporter records the EP key, the inputs, the largest
-   and the median difference for each kind of value, the rows that only one side keeps, and the
-   largest absolute value of a tensor between the nodes of the fp32 run. The exporter hands
-   over no fp16 file that shows a systematic score shift. The intake has one row for the record.
+   and the median difference for each kind of value, and the rows that only one side keeps. The
+   exporter hands over no fp16 file that shows a systematic score shift. The intake has one
+   row for the record. The overflow test is a rule of its own
+   ([ADR-D5SZ](D5SZ-overflow-test-of-an-fp16-file-before-the-hand-over.md)).
 2. [Output](../../model-addition-workflow/batch-conversion-check.md#output), in place of the last
    sentence of item 4 of ADR-492R: a different hash of a file of input B is not a failure. The
    reviewer records the difference and runs the check with the files that its own run of the
@@ -36,8 +37,8 @@ The rules that stay are in the headings below.
 
 ## Consequences
 
-- Each point that waits for the user is in the open work. It holds a form of the comparison of
-  item 1, with two sets of limits.
+- Each point that waits for the user is in the open work. ADR-D5SZ gives the forms of the
+  comparison of item 1 that the sessions tested, and why each one failed.
 - A fact of [ADR-2XB7](2XB7-rounding-allowance-of-the-final-check.md), with no change of a text.
   Its sentence "The condition holds" is a finding of the coordinating session of 2026-12-25, not
   a judgement of the user: the package has one float64 function for the points and one for the

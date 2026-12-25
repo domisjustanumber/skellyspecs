@@ -65,20 +65,11 @@ of a session that the question did not hold. The user confirms it or changes it.
 
 - **fp16 against fp32 on a GPU EP: the comparison and its limits**
   ([ADR-P55N](entries/P55N-fp16-against-fp32-on-a-gpu-ep-before-the-hand-over.md)). Not decided.
-  A form for the user: compare the decoded final values, fp16 against fp32 on the same EP. Pair
-  the object rows by class and largest IoU, and the items of a top-down model by item.
-  - Option A, the limits of `certify` (IoU 0.9, a keypoint within 0.01 of the box diagonal, a
-    score margin of 0.1): a decision that is more than 0.1 from its threshold with fp32 must not
-    change, and the two geometry limits apply. The healthy files of a detector and of a top-down
-    model pass (1.0 px is 0.003 of the diagonal). The defect of the entry fails (0.29 against
-    0.52). Not shown: small boxes (4.45 px) and a score difference of 0.158.
-  - Option B, new numbers: also a mean score shift of 0.01 and medians of 0.5 px. Healthy files
-    have 0.0032 and 0.17 at most. The defect has 0.23.
-  - A defect in less than 1 % of the items shows in no statistic. A check of the inner values
-    finds it: the largest value between the nodes against 65504, with a factor that the user
-    sets. Healthy files have 902 and 1177.
-  - Also not confirmed: the words "each GPU EP that you can run", the inputs, the record in the
-    intake, and the sentence on a systematic score shift.
+  The limits are withdrawn until one rule passes each healthy file of the three exporters.
+  [ADR-D5SZ](entries/D5SZ-overflow-test-of-an-fp16-file-before-the-hand-over.md) gives the overflow
+  test, which is a rule, and the forms of the comparison that failed. Also not confirmed: the
+  words "each GPU EP that you can run", the inputs, the record in the intake, and the sentence
+  on a systematic score shift.
 - **A different hash of input B**
   ([ADR-492R](../../decisions/entries/492R-the-bundle-holds-the-script-and-the-hashes-of-input-b.md)).
   Not confirmed: the keys of `inputs.yaml`, the sentence "The script must give the same bytes on
@@ -91,7 +82,11 @@ of a session that the question did not hold. The user confirms it or changes it.
 - **The keypoint gate in whole bins**
   ([ADR-DF79](entries/DF79-the-keypoint-gate-compares-whole-bins.md)). Not confirmed: the
   inverse in float64, the rounding to the nearest index, and the failure of a result that is
-  more than 0.01 from an integer.
+  more than 0.01 from an integer. An exporter asks for a second source of the upstream index:
+  the raw output of the upstream library, which needs no geometry. For 7,049 points in each of
+  five sizes, the index from the stored final value is within 0.0036 bins of an integer and
+  equals that index. The array file has no array for it: `<person key>__peak_bin_<output name>`
+  is the bin of the ONNX file. A new array is a change of the parity file format.
 - **The parity arrays of a one-stage model**
   ([ADR-5DVQ](entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md)). Not
   confirmed: with no score array, a keypoint that is missing on one side fails (item 6); a

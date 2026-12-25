@@ -23,6 +23,7 @@ These entries are `accepted`.
 | [2XB7](entries/2XB7-rounding-allowance-of-the-final-check.md) | The final check of a coordinate permits one float32 step at the model input size more than the limit | accepted |
 | [P55N](entries/P55N-fp16-against-fp32-on-a-gpu-ep-before-the-hand-over.md) | An exporter compares each fp16 file with its fp32 file on a GPU EP, with real inputs, before the hand-over | accepted |
 | [DF79](entries/DF79-the-keypoint-gate-compares-whole-bins.md) | The keypoint gate compares the bin index of the two sides as integers | accepted |
+| [D5SZ](entries/D5SZ-overflow-test-of-an-fp16-file-before-the-hand-over.md) | The largest value of each float16 tensor of an fp16 file must be 32752 or smaller in the fp32 run on the parity inputs, before the hand-over | accepted |
 
 ### Proposed
 
