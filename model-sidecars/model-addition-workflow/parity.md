@@ -185,6 +185,7 @@ files:
   upstream final values. An export error of the raw outputs does not show a change of the row that
   the NMS keeps. `final_limit` is the measured value, with no margin
   ([ADR-MJ9R](../decisions/entries/MJ9R-final-limit-in-the-final-quantity.md)).
+  Do not add the rounding allowance of [the gate](#the-gate-on-the-reference-files) to it.
   The measured `score` includes each row that the export error moves across `min_score`: only
   one side keeps such a row. To measure it, compare its score with the score of the same row of
   the other side before the score threshold ([ADR-5DVQ](../decisions/entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md)).
@@ -258,12 +259,22 @@ The reviewer does these steps in skellytracker for each array file. The package 
    - Not equal: the reviewer reports "raw check not run: input differs" for the item. This is not
      a failure. A crop of two OpenCV builds can differ.
 3. Compare the final output of the package with the final values, for each item.
+   - Rounding allowance: the upstream library computes a final coordinate in float32, and the
+     package computes it in float64 ([Precision](../pre/interpolation.md#precision)). Thus the
+     check of a coordinate permits one float32 step at the model input size more than the
+     limit. The rounding allowance is `spacing(float32(max(T_w, T_h)))` in model-input pixels:
+     the distance from the larger side of the model input to the next float32 number. It is
+     `2^-15` (0.000030517578125) for a larger side from 256 to 511, `2^-14` (0.00006103515625)
+     from 512 to 1023, and `2^-13` (0.0001220703125) from 1024 to 2047. It is a fixed value: it
+     is not a field of `parity.yaml`, and it is not a part of `final_limit`. A score has no
+     rounding allowance ([ADR-2XB7](../decisions/entries/2XB7-rounding-allowance-of-the-final-check.md)).
    - `object_detector`: pair each stored row with the package row of the same class that has the
-     largest IoU. Each box coordinate must be within `box` times the resize scale of the image,
+     largest IoU. Each box coordinate must be within `box` plus the rounding allowance, times the
+     resize scale of the image,
      and each score within `score`. A row that only one side keeps passes in two cases: its score
      is within `score` of `min_score` or of `nms.score_threshold`; or its IoU with a kept box can
      be on the other side of `nms.iou_threshold` when each coordinate of the two boxes moves by at
-     most `box`. There is no other margin.
+     most `box`. Apart from the rounding allowance, there is no other margin.
    - A model with both roles and packed keypoints: do the `object_detector` check. Then compare
      the keypoints of each pair of a stored row and a package row. First apply the missing rule
      of [Decoded keypoints](../post/keypoint/schema.md#decoded-keypoints) to the stored
@@ -271,7 +282,8 @@ The reviewer does these steps in skellytracker for each array file. The package 
      on the two sides passes. A keypoint that is missing on one side passes only when the score
      of the other side is `keypoint_score` or smaller: the export error can move such a score to
      `0`. With no score array, a keypoint that is missing on one side fails. Each coordinate of
-     each other keypoint must be within `keypoint` times the resize scale of the image, and its
+     each other keypoint must be within `keypoint` plus the rounding allowance, times the resize
+     scale of the image, and its
      score within `keypoint_score`. The keypoints of a row that only one side keeps are not
      compared: the `object_detector` check decides that row.
    - `keypoint_detector`: a keypoint is an outlier when it is more than `bins` bins of the SimCC
