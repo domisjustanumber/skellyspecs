@@ -281,3 +281,24 @@ cases:
       path: models/pose/my-pose.yaml
       sidecar: {model_id: my-pose, role: [keypoint_detector], keypoint: {point_names: [a, b]}}
     expect: {failed: []}
+  - id: keypoint-role-above-the-group-folder
+    note: "a sidecar with the role [keypoint_detector] in a {family} folder of
+      detectors/keypoint_detectors/, with no {group} folder. Only V-common.identity-9
+      fails: V-common.identity-7 and V-common.identity-8 check only a sidecar that is in a
+      {family}/{group}/ folder. The case checks only these three rules."
+    function: none
+    params: {}
+    input:
+      path: detectors/keypoint_detectors/demo/demo-hand.yaml
+      sidecar: {model_id: demo-hand, role: [keypoint_detector], keypoint: {point_names: [a, b]}}
+    expect: {failed: [V-common.identity-9]}
+  - id: keypoint-role-below-the-group-folder
+    note: "a sidecar with the role [keypoint_detector] in a folder below the {group} folder.
+      Only V-common.identity-9 fails. The case checks only V-common.identity-7,
+      V-common.identity-8 and V-common.identity-9."
+    function: none
+    params: {}
+    input:
+      path: detectors/keypoint_detectors/demo/hand/extra/demo-hand.yaml
+      sidecar: {model_id: demo-hand, role: [keypoint_detector], keypoint: {point_names: [a, b]}}
+    expect: {failed: [V-common.identity-9]}

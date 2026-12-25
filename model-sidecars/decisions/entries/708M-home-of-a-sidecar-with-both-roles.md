@@ -16,7 +16,9 @@
      must be in `detectors/object_detectors/{family}/`.
   2. `V-common.identity-7`, `V-common.identity-8` and `V-common.identity-9` do not check a
      sidecar whose path under its sidecar root does not start with `detectors/`, or a sidecar
-     that a validator gets with no path under a sidecar root.
+     that a validator gets with no path under a sidecar root. `V-common.identity-7` and
+     `V-common.identity-8` check only a sidecar that is in a `{family}/{group}/` folder of the
+     keypoint branch. At another depth of that branch, only `V-common.identity-9` fails.
   3. A sidecar has both roles only when it declares the keypoints of each object: a
      `packed_keypoints` object or an `instance_keypoints` output. A detector that gives points
      with each box and does not declare them has the `role` `[object_detector]`: the author names
@@ -26,7 +28,7 @@
      ([ADR-52NQ](52NQ-model-id-suffix.md)).
   5. `{family}` is the model line, for example `yolo26`. A model line can have a sidecar in each
      branch. The family invariant applies to the sizes of one sidecar.
-  6. The vector file of `common.identity` gets eight validator cases for the new rule.
+  6. The vector file of `common.identity` gets ten validator cases for the new rule.
   7. No key changes. The discovery rule does not change: it reads the keys of a file, not its
      folder.
 - Target spec version: `2.0.0`.
@@ -38,8 +40,8 @@
 
 The storage layout gave `object_detectors/` to the role `object_detector` and
 `keypoint_detectors/` to the role `keypoint_detector`. It gave no folder to a sidecar with both
-roles. This was the first item of the [spec defects](../open-work.md#spec-defects). The content
-commit of this entry removes the item.
+roles. This was the first [spec defect](../open-work.md#spec-defects) of the open work. This
+entry removes the item.
 
 - The two one-stage pose exporters already write such a sidecar under `keypoint_detectors/`:
   Ultralytics-Exporter
@@ -61,8 +63,7 @@ keypoint set, `body` is a body region, and the two ids obey `V-common.identity-7
 `common.identity`: write the keypoint set as `{group}` in each new sidecar, with the set name of
 the other sidecars of that landmark schema. [ADR-52NQ](52NQ-model-id-suffix.md) added the
 keypoint-set group because two keypoint sets of one body region got one id in one family. The
-landed ids use it: `rtmw-wholebody133` and `rtmo-coco17-body7`. `V-common.identity-8` checks the
-count of a keypoint set. It checks nothing for a body region.
+landed ids use it: `rtmw-wholebody133` and `rtmo-coco17-body7`.
 
 ## Consequences
 
@@ -72,12 +73,9 @@ count of a keypoint set. It checks nothing for a body region.
   the package root and of the user root
   ([Landmark schema](../../post/keypoint/landmark-schema.md#behaviour), item 1). The spec gives no
   way to read a schema file from another sidecar root. This entry does not change that.
-- The heading "Sidecar roots" of `format.file_layout` says that each sidecar root must follow
-  the storage layout. No `V-` rule checks a sidecar outside `detectors/`. This entry does not
-  change that sentence.
 - Ultralytics-Exporter writes `yolo26-body` in `yolo26/body/`. That sidecar obeys the rules.
-- The validator of skellytracker has no `V-common.identity-9`. Until it has the rule, the eight new
-  cases have no `verified_against`.
+- skellytracker, to do: `V-common.identity-7` and `V-common.identity-8` only at the depth of
+  item 2. The ten cases have no `verified_against`.
 
 ## Evidence
 
@@ -87,8 +85,6 @@ Parity: none. A folder and a name change no tensor and no decoded output.
 
 - `detectors/object_detectors/` for a sidecar with both roles: that branch has no `{group}`
   folder, and the two exporters write the other branch.
-- A third branch for one-stage models: the `role` already tells that a model has both roles.
-- A rule that starts from the folder: see "Reason".
 - A rule on each path of a sidecar root: it fails one sidecar file at the top of a user folder.
 - A rule that forbids a body region as the group: it changes the grammar of
   [ADR-52NQ](52NQ-model-id-suffix.md), and no model needs it.
@@ -99,5 +95,9 @@ Parity: none. A folder and a name change no tensor and no decoded output.
 - Plan decision: the group of YOLO26 pose is advice (`yolo26-coco17`), not a rule.
 - Plan decision: item 3 has no `V-` rule. A validator cannot see columns that a sidecar does not
   declare as keypoints.
-- The spec-defect item waits for an open bundle of a model with both roles. This repository
-  shows no bundle for YOLO26 pose. The work on that model is the reason for the change now.
+- The spec-defect item waits for an open bundle of a model with both roles. None is here: the
+  work on YOLO26 pose is the reason for the change now.
+- Open point: "Sidecar roots" of `format.file_layout` says that each sidecar root must follow
+  the storage layout, and no `V-` rule checks a sidecar outside `detectors/`. The user decides
+  whether one sidecar file at the top of a user folder stays valid. This entry does not change
+  that sentence.
