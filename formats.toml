@@ -46,7 +46,7 @@ rules = [
     "model-sidecars/post/**/*.md",
 ]
 rules_version = "2.0.0-alpha.1"
-rules_sha256 = "c6ee4a5faf04457eb7c7735767d607aa735bdbca3d2ef8f97a37fa5542cab84e"
+rules_sha256 = "a4bd273ab5a5ff403341c0a80cf78b351df460a6fc279310522fd4c4bc86fd97"
 rules_note = "No program release wrote 2.0.0-alpha.1 yet, so the version stays. Changes of the review of 2026-12-23: ADR-GAE1, ADR-1P7G, ADR-D1JC. On the branch dom/sidecars-pipelines, links to proposal records are permalinks: ADR-4NR5. The fit procedure of the score map applies to each landmark schema: ADR-741C. The role of a sidecar gives its branch of the storage layout, with the new rule V-common.identity-9: ADR-708M."
 scan = [
     "model-sidecars/*.md",

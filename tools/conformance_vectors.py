@@ -12,7 +12,7 @@ from plain_data import ROUND_DIGITS, clean
 from vector_form import DATA_ONLY, NO_RULE, agrees, exact_unless_fractional
 
 RULE = re.compile(r"V-[a-z][a-z0-9_.]*[a-z0-9]-\d+")
-PATH_RULES = {"V-common.identity-7", "V-common.identity-8"}  # the rules of the path under the sidecar root
+PATH_RULES = {"V-common.identity-7", "V-common.identity-8", "V-common.identity-9"}  # the rules of the path under the sidecar root
 # The adapter gets only what the function needs: no answer, and no name of an implementation.
 GIVEN_KEYS = ("id", "function", "params", "input")
 

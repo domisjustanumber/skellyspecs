@@ -178,7 +178,7 @@ field that is not a per-size field, they are two families. Write one intake for 
 
 | # | Property | Upstream evidence (file and line, or config key) | Section ID (the `id` in the section file's front matter) | Sidecar value | Verdict | What differs or what is missing |
 |---|---|---|---|---|---|---|
-| F1 | `model_id`. An object detector uses the family (`yolo26`). A keypoint detector uses `{family}-{group}` or `{family}-{group}-{variant}` (`rtmw-wholebody133`, `rtmo-coco17-body7`; `common.identity`, heading "Keypoint detector id"). Write that id: the verdict is `exact`. If the exporter writes another id, write that id in the last column. A name is never a `near-miss`. A new role with no `model_id` rule is a `gap`. | | `common.identity` | | | |
+| F1 | `model_id`. An object detector uses the family (`yolo26`). A keypoint detector, also a model with both roles, uses `{family}-{group}` or `{family}-{group}-{variant}` (`rtmw-wholebody133`, `rtmo-coco17-body7`, `yolo26-coco17`; `common.identity`, heading "Keypoint detector id"). Write that id: the verdict is `exact`. If the exporter writes another id, write that id in the last column. A name is never a `near-miss`. A new role with no `model_id` rule is a `gap`. | | `common.identity` | | | |
 | F2 | `role`: `object_detector`, `keypoint_detector`, or both | | `common.identity` | | | |
 | F3 | Sizes, and what differs between them. A size sets only `input.shape`, `input.resize.target_size`, `onnx` and, for a `simcc` model, `score_map` (skellytracker ADR-F067). Use the upstream size name, also for a family with one size. If the upstream has no size name, choose a lowercase token and give the reason. | | `common.sizes_and_artifacts` | | | |
 | F4 | One contract for all sizes: channel order, normalization, resize method, output semantics, selection mode, NMS parameters, classes | | `common.sizes_and_artifacts` (family invariant) | | | |
@@ -331,7 +331,7 @@ role. Write the path under the export root.
 
 | # | Property | Evidence (exporter code that writes the file) | Section ID (the `id` in the section file's front matter) | Sidecar value | Verdict | What differs or what is missing |
 |---|---|---|---|---|---|---|
-| L1 | Sidecar path: `<export root>/detectors/object_detectors/{family}/{model_id}.yaml`, where `{family}` is the `model_id`; or `<export root>/detectors/keypoint_detectors/{family}/{group}/{model_id}.yaml`, where `{group}` is `hand`, `face`, `body`, `wholebody` or a keypoint set with its keypoint count (`wholebody133`) | | `format.file_layout` (Storage layout) | | | |
+| L1 | Sidecar path: `<export root>/detectors/object_detectors/{family}/{model_id}.yaml` for the `role` `[object_detector]`, where `{family}` is the `model_id`; or `<export root>/detectors/keypoint_detectors/{family}/{group}/{model_id}.yaml` for a `role` with `keypoint_detector`, also with both roles (`V-common.identity-9`), where `{group}` is `hand`, `face`, `body`, `wholebody` or a keypoint set with its keypoint count (`wholebody133`) | | `format.file_layout` (Storage layout) | | | |
 | L2 | The ONNX files are in the same folder as the sidecar | | `format.file_layout` (File pairing rules) | | | |
 
 A folder that is not a group, for example `body7`, does not conform: 7 is not a keypoint count of RTMO. If the exporter writes to such a

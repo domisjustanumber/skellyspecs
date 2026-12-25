@@ -61,13 +61,12 @@ starts at `{sidecar_root}`. In your repo, the export root (the folder that holds
 files) has that role. Thus the sidecar goes to `<export root>/detectors/...`. For example, the
 export root can be `exports/`.
 
-- `object_detectors/{family}/{model_id}.yaml` for an object detector. `{family}` is the `model_id`.
-- `keypoint_detectors/{family}/{group}/{model_id}.yaml` for a pose estimator. `{group}` is `hand`,
-  `face`, `body` or `wholebody`, or a keypoint set with its keypoint count, for example
+- `object_detectors/{family}/{model_id}.yaml` for a sidecar whose `role` is `[object_detector]`.
+  `{family}` is the `model_id`.
+- `keypoint_detectors/{family}/{group}/{model_id}.yaml` for a sidecar whose `role` includes
+  `keypoint_detector`, also for a sidecar with both roles (`V-common.identity-9`). `{group}` is
+  `hand`, `face`, `body` or `wholebody`, or a keypoint set with its keypoint count, for example
   `wholebody133` (`V-common.identity-8`).
-
-The spec does not say where a sidecar with both roles goes. The one-stage pose exporters write it
-under `keypoint_detectors/` ([Spec defects](../decisions/open-work.md#spec-defects)).
 
 If the storage layout has no branch for the role of the model (a new role), row L1 of the intake is
 a `gap`. The proposal that adds the role also adds the branch (`format.file_layout`).

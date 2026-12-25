@@ -139,8 +139,10 @@ TOKENS = r"[a-z0-9]+(-[a-z0-9]+)*"  # the pattern of {family} and {variant} (V-c
 
 @pytest.mark.parametrize("path", example_paths(), ids=example_key)
 def test_example_follows_the_storage_layout(adapter: Any, path: Path) -> None:
-    """The folder and the keypoint detector id (V-common.identity-7, V-common.identity-8)."""
+    """The folder, its `role` and the keypoint detector id (V-common.identity-7, V-common.identity-8, V-common.identity-9)."""
     parts = path.relative_to(EXAMPLES_ROOT / "detectors").parts
+    role = adapter.resolve_sidecar(path, EXAMPLES_ROOT)["role"]
+    assert ("keypoint_detector" in role) == (parts[0] == "keypoint_detectors"), (role, parts)
     if parts[0] == "object_detectors":
         assert len(parts) == 3, parts
         return
