@@ -11,28 +11,33 @@
   1. `z` is relative to a root of the same instance: a keypoint, or a position that is not a
      keypoint. The model sets the root, the sign and the scale. `z` is not a distance from the
      camera, and a host must not use it as an input of a triangulation.
-  2. With `depth_unit: pixel`, the host changes `z` only in the conversion to model-input
-     pixels, with the scale factor of `x` and no shift: `pixel` 1, `normalized_01` the model
-     input width, `normalized_11` half of that width.
-  3. The inverse of the resize method does not change `z`. A decoded `z` is in model-input
-     pixels, and `x` and `y` are in source-image pixels.
-  4. The rule applies to a `keypoint_coordinates` output, an `instance_keypoints` tensor and a
-     packed `z`. With `m` or `mm`, the host does not change `z`.
+  2. New value `depth_unit: input_pixel`, a pixel of the model input. The host changes `z`
+     only in the conversion to model-input pixels, with the scale factor of `x` and no shift:
+     `pixel` 1, `normalized_01` the model input width, `normalized_11` half of that width.
+  3. The inverse of the resize method does not change `z`. With `input_pixel`, a decoded `z`
+     is in model-input pixels, and `x` and `y` are in source-image pixels.
+  4. `depth_unit: pixel` is a pixel of the source image: `z` is in the scale of `x` of the
+     decoded keypoint. With `pixel`, `m` or `mm`, the model gives `z` in that unit, and the
+     host does not change `z`. The rules apply to a `keypoint_coordinates` output, an
+     `instance_keypoints` tensor and a packed `z`.
   5. The `depth_unit` row no longer names a vendor.
-  6. No key and no `V-` rule changes. Vectors: four numeric cases with the new function `depth`
-     of `tools/vector_formulas/post_keypoint_schema.py`.
+  6. `V-post.keypoint.schema-9` permits `m`, `mm`, `pixel` and `input_pixel`. Vectors: five
+     numeric cases with the new function `depth` of
+     `tools/vector_formulas/post_keypoint_schema.py`.
 - Target spec version: `2.0.0`.
 - Models: the hand landmark model of MediaPipe, weights of 2020, as Qualcomm-Exporter exports it.
 
 ## Reason
 
 - The measured file gives `x`, `y` and `z` divided by the model input width 256. With item 2,
-  `coordinate_space: normalized_01` and `depth_unit: pixel` describe that output with no change
-  of the graph.
+  `coordinate_space: normalized_01` and `depth_unit: input_pixel` describe that output with no
+  change of the graph.
 - Item 3 is the graph of the measured weights: its two projection steps copy `z`. The user
   decided on 2026-12-25 that this model follows the 2020 graph exactly. A newer graph has other
   weights and other steps, and it is a separate export.
 - The old text gave no rule for `z` in the unprojection.
+- Item 4: one label must not have two scales. `pixel` keeps the meaning of the old text, a
+  depth with the scale of the image, which an output of the node `mediapipe_tasks` has.
 - The spec gives no field for the root. The intake records it (row K16).
 
 ## Evidence
@@ -50,16 +55,18 @@
   ([`landmark_projection_calculator.cc:95-96`](https://github.com/google-ai-edge/mediapipe/blob/e41c6b6251f5a469f031e876ccd7d287568b0e2b/mediapipe/calculators/util/landmark_projection_calculator.cc#L95-L96)).
   The node `mediapipe_tasks` of the pipeline spec gives `z` times the image width
   ([Node: MediaPipe Tasks](../../../tracker-pipelines/nodes/mediapipe_tasks.md#behaviour)).
-  Thus `z` of a hand of that node and `z` of this rule do not have the same unit.
+  Thus that node gives `pixel`, and the measured model gives `input_pixel`.
 - Not measured: the sign of `z`, and whether `z` has the scale of `x`. Only the case
-  `normalized_01` with `affine_crop` has a model. The other spaces follow item 2.
+  `normalized_01` with `affine_crop` has a model. The other spaces follow item 2. No measured
+  model gives `pixel`.
 - No landed vector value changes. No landed sidecar has `geometry: 3d`.
 
 ## Consequences
 
 - skellytracker, to do: `z` of the `coordinate` decode, with the conversion of item 2 only.
-- A consumer that needs `z` in the scale of the source image multiplies it by the crop width
-  divided by the model input width. The spec has no rule for it.
+- A consumer that needs `z` in the scale of the source image multiplies an `input_pixel`
+  value by the crop width divided by the model input width. The spec has no rule for it, and
+  an output holds no crop width.
 
 ## Alternatives rejected
 
@@ -73,3 +80,5 @@
 - The user must accept or refuse the change.
 - The user decided on 2026-12-25: the form of the 2020 graph, not the scaled form.
 - Plan decision: `normalized_11` follows item 2 with no measured model.
+- Plan decision: the name `input_pixel`. `pixel` stays a value of a sidecar with no measured
+  model and no conversion of the host.

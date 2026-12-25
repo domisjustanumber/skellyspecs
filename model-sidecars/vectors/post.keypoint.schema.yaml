@@ -26,8 +26,8 @@ notes:
   - "A case with `function: depth` runs the heading Depth on `z` of one keypoint.
     `params.depth_unit` is `keypoint.decode.depth_unit`. `params.scale` is the space of
     the decoded coordinates. `params.input_size` is [height, width] of the model input.
-    `params.resize_method` is `input.resize.method`. `model_z` is `z` in model-input
-    pixels. `source_z` is `z` after the inverse of the resize method."
+    `params.resize_method` is `input.resize.method`. `expect.z` is `z` of the decoded
+    keypoint, after the inverse of the resize method."
 tolerance: 0
 unverified: "The independent implementations ran only some cases. Each of these cases lists them
   in verified_against."
@@ -690,28 +690,32 @@ cases:
       affine crop does not change z, and the sign stays"
     function: depth
     params:
-      depth_unit: pixel
+      depth_unit: input_pixel
       scale: normalized_01
       input_size: [256, 256]
       resize_method: affine_crop
     input: {z: -0.25}
-    expect: {model_z: -64, source_z: -64}
+    expect: {z: -64}
   - id: depth-pixel-letterbox
     note: "z is in model-input pixels. The inverse of the letterbox does not change it"
     function: depth
-    params: {depth_unit: pixel, scale: pixel, input_size: [640, 640], resize_method: letterbox}
+    params:
+      depth_unit: input_pixel
+      scale: pixel
+      input_size: [640, 640]
+      resize_method: letterbox
     input: {z: 10}
-    expect: {model_z: 10, source_z: 10}
+    expect: {z: 10}
   - id: depth-normalized-11-stretch
     note: "normalized_11 gives the factor 96, half of the model input width 192, and no shift"
     function: depth
     params:
-      depth_unit: pixel
+      depth_unit: input_pixel
       scale: normalized_11
       input_size: [256, 192]
       resize_method: stretch
     input: {z: 0.5}
-    expect: {model_z: 48, source_z: 48}
+    expect: {z: 48}
   - id: depth-in-mm-does-not-change
     note: "depth_unit is mm: the host does not change z, also with normalized_01"
     function: depth
@@ -721,4 +725,15 @@ cases:
       input_size: [256, 256]
       resize_method: affine_crop
     input: {z: 0.25}
-    expect: {model_z: 0.25, source_z: 0.25}
+    expect: {z: 0.25}
+  - id: depth-in-source-pixels-does-not-change
+    note: "depth_unit is pixel: the model gives z in source-image pixels, and the host does not
+      change it, also with normalized_01"
+    function: depth
+    params:
+      depth_unit: pixel
+      scale: normalized_01
+      input_size: [256, 256]
+      resize_method: affine_crop
+    input: {z: 0.25}
+    expect: {z: 0.25}

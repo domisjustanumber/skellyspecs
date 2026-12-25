@@ -67,15 +67,14 @@ def crop_instance(params: dict[str, Any], input: dict[str, Any]) -> dict[str, An
 
 
 def depth(params: dict[str, Any], input: dict[str, Any]) -> dict[str, float]:
-    """Depth: `z` of one keypoint in model-input pixels and after the inverse of the resize method.
+    """Depth: `z` of one decoded keypoint, after the inverse of the resize method.
 
     `params.depth_unit` is `keypoint.decode.depth_unit`. `params.scale` is the space of the
     decoded coordinates. `params.input_size` is [height, width] of the model input.
     `params.resize_method` is `input.resize.method`: no method changes `z`.
     """
     z = input["z"]
-    if params["depth_unit"] != "pixel":
-        return {"model_z": z, "source_z": z}
+    if params["depth_unit"] != "input_pixel":
+        return {"z": z}
     t_w = params["input_size"][1]
-    model_z = z * {"pixel": 1, "normalized_01": t_w, "normalized_11": t_w / 2}[params["scale"]]
-    return {"model_z": model_z, "source_z": model_z}
+    return {"z": z * {"pixel": 1, "normalized_01": t_w, "normalized_11": t_w / 2}[params["scale"]]}
