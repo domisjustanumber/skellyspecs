@@ -14,7 +14,9 @@
      of the sidecar spec when the sidecar does not have the field.
   4. New rule `V-node.onnx_model-7`: each name in `keypoint_decode` must be `clamp_keypoints`,
      and its value must be a boolean. When `keypoint_decode` is not empty, the `role` of the
-     sidecar must include `keypoint_detector`.
+     sidecar must include `keypoint_detector`. With the value of `keypoint_decode`, the sidecar
+     must obey `V-post.keypoint.schema-13` of the sidecar spec: a pipeline cannot set `true` for
+     a resize method that the sidecar spec refuses.
   5. No value changes during a run.
   6. The reference model checks the names and the type of each value. The host checks the role
      at load, because that check needs the sidecar.

@@ -89,7 +89,7 @@ An `onnx_model` node runs one ONNX model of the sidecar spec: an object detector
 - [ ] `V-node.onnx_model-4` `size` must be a size key of the `sizes` of the sidecar. When `precision` is present, `sizes.<size>.onnx.precision_artifacts` must have that precision.
 - [ ] `V-node.onnx_model-5` `max_instances` must not be more than the limit of the model ([Fields](#fields)).
 - [ ] `V-node.onnx_model-6` The input `run_if` must name a port of the type `flag` (skellytracker ADR-9HTX item 7).
-- [ ] `V-node.onnx_model-7` Each name in `keypoint_decode` must be `clamp_keypoints`, and its value must be `true` or `false`. A number or a text is not a boolean. When `keypoint_decode` is not empty, the `role` of the sidecar must include `keypoint_detector` ([ADR-S1BF](../decisions/entries/S1BF-keypoint-decode-changes-of-an-onnx-model-node.md)).
+- [ ] `V-node.onnx_model-7` Each name in `keypoint_decode` must be `clamp_keypoints`, and its value must be `true` or `false`. A number or a text is not a boolean. When `keypoint_decode` is not empty, the `role` of the sidecar must include `keypoint_detector`. With the value of `keypoint_decode`, the sidecar must obey [`V-post.keypoint.schema-13`](../../model-sidecars/post/keypoint/schema.md#validation-rules) of the sidecar spec ([ADR-S1BF](../decisions/entries/S1BF-keypoint-decode-changes-of-an-onnx-model-node.md)).
 
 ## Implementer guidance
 
