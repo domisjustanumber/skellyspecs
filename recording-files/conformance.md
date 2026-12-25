@@ -1708,3 +1708,96 @@ Input: four copies of G1, changed at test time, with a correct CRC in each chang
 camera 0 with a `sample_ns` has bit 5; bit 6; both bits; bit 5 and bit 6 in turn.
 Pass: each file has the state and the warnings that it has in G1. The rule for a difference between two
 times is for the tests of each program that uses such a difference (external: skellycam, freemocap).
+
+### H.264 camera files (section 6, continued)
+
+Status: **gate 1 approved on 2026-12-25, draft form until gate 2**
+([ADR-J3Y3](decisions/entries/J3Y3-h264-camera-files-one-rule-for-two-forms.md)). Gate 2 writes the runnable tests, the
+stage rows (`stage1a`; SFT-788 is `stage3`) and the golden folder G19. G19 is one finished take of 3
+cameras and 40 rows, with synthetic frames that each show their position as a mark:
+
+- camera 0: all-intra H.264, with a `missing` row at positions 0, 5 and 6 and at the last position;
+- camera 1: H.264 with a key frame every 15 frames, with an `encoder` key and a `missing` row at
+  position 20, whose placeholder is not a key frame;
+- camera 2: JPEG.
+
+Gate 2 also decides how `TakeWriter` gets H.264 frames, and the member of `camera_details` that
+gives the codec. The reader result gets no new member, so no committed result changes.
+
+**Draft SFT-782** Writer: the H.264 camera file
+Checks: SFF-909, SFF-910
+Input: a capture run with a synthetic all-intra stream whose parameter sets signal no colour range,
+for a camera of full range; a conversion run that encodes 40 frames of 1920x1080; a capture run
+whose camera sends no frame.
+Pass: each camera file has one `V_MPEG4/ISO/AVC` track, and `CodecPrivate` is a configuration record
+with 4-byte lengths. `Range` is 2 in the capture run and 1 for the camera that sends no frame.
+`MatrixCoefficients` is 5 in the conversion run. `PixelHeight` is 1080 in the conversion run. Each
+block is one unlaced `SimpleBlock` that the lengths divide with no byte left. A block has the
+keyframe flag when, and only when, its picture is an IDR picture. The first block has it, and at
+most 14 blocks without it follow each other. The stream is 8-bit 4:2:0 and progressive, and has no
+B-frame. A range that the stream signals agrees with `Range`. The timestamps are those of SFF-736.
+`CodecPrivate` holds the parameter sets of each block. PyAV (pinned) decodes each block, and gives
+as many pictures as the sidecar has rows. The file of the camera with no frame has a placeholder of
+the mode size for each row, and each row of its sidecar has the flags `missing` and `key`. The
+manifest has `camera_dead` with `last_frame=none` for it.
+
+**Draft SFT-783** Writer: the capture of H.264
+Checks: SFF-910, SFF-911, SFF-913
+Input: a synthetic all-intra stream of full range with start codes of 3 and 4 bytes, zero bytes
+after a NAL unit, and the parameter sets in each frame. Three frames come before the take, and only
+the first of them has the parameter sets. The capture reports lost data in frame 0, frame 4 is a
+P-frame, frame 7 has other parameter sets, frame 8 has no parameter sets, and the camera stops after
+frame 9 of 12. Also three cameras that the writer refuses: one that is set to send P-frames, one
+with 4:2:2 frames and one with 10-bit frames.
+Pass: each NAL unit of each block of a camera frame has the bytes that the test sent, and the order
+of the NAL units is the same. No start code is in a block as a separator. The camera file has 12
+blocks, and the timestamp of each is that of its position. Rows 0, 4, 7, 10 and 11 have the flags
+`missing` and `key`, and their byte fields give 5 equal placeholders. Rows 0, 4 and 7 hold the times
+that the test gave. PyAV (pinned) and OpenCV (pinned) each read 12 pictures in order, and a
+placeholder is black: each luma sample is at most 2, and each chroma sample is 126 to 130. The
+parameter sets of the placeholder have IDs that the camera does not use. Its sequence parameter set
+is equal to that of the camera, except for the ID. `capture_format` is `H264`. The manifest has
+`camera_dead` and no `camera_file_short`. The writer refuses each of the three other cameras.
+
+**Draft SFT-784** Writer: the sidecar of an H.264 camera file
+Checks: SFF-912, SFF-913
+Input: the runs of SFT-782 and SFT-783; a JPEG run.
+Pass: `video_codec` is `h264` after `display_rotation`. Only the conversion run has `encoder`, as
+the last header key. Bit 8 of a row is equal to the keyframe flag of its block, also in a
+`missing` row. The counts of the `# end` line do not include it. The JPEG sidecar has neither key
+and no bit 8.
+
+**Draft SFT-785** Reader: an H.264 pair
+Checks: SFF-914
+Input: G19; a copy with a run of 20 blocks that hold no key frame; a copy with another text in
+`encoder`.
+Pass: each pair has the state `finished`. `records` holds each row, also the `missing` rows.
+`read_frame` gives the bytes of the block of the row. For each row of the two H.264
+pairs, the frame that PyAV (pinned) decodes from the last key row to that row shows the mark of that
+position, or is black for a `missing` row. The two copies have the result of G19.
+
+**Draft SFT-786** Reader: refused H.264 pairs
+Checks: SFF-914
+Input: copies of G19, changed at test time, with a correct CRC in each changed row: camera 0 with
+`video_codec=h265`; camera 1 with no `video_codec`; camera 2 with `video_codec=h264` and the flag
+`key` in each row; camera 0 with no flag `key` in its first row; camera 0 without its last block,
+with empty byte fields, the flag `missing` and the flag `key` in the last row.
+Pass: each changed pair is `invalid` with `bad_metadata`. The other pairs of the take do not change.
+
+**Draft SFT-787** Reader and writer: a cut H.264 pair
+Checks: SFF-914, SFF-915
+Input: copies of G19 with no footer lines, cut at test time: camera 0 in the block of row 8; camera
+0 in the placeholder of row 6; camera 1 in the middle of a group of 15 frames; then the repair of
+each. Also a copy of camera 0 that ends 2 blocks early and that a program completed (SFF-894): the
+last 2 rows have the flag `missing`, no flag `key`, empty byte fields and empty times. Then its tail
+repair.
+Pass: before the repair, `records` holds each row before the cut block, and each frame of it
+decodes. The repair changes no byte before its cut and appends nothing to the camera file. The pairs
+are `repaired`. The tail repair appends 2 placeholders that decode as black, and their rows have the
+flag `key`. Or the program refuses the tail repair and changes nothing.
+
+**Draft SFT-788** (external: freemocap) Writer: the annotated video of an H.264 camera file
+Checks: SFF-916
+Input: a run on G19 that does not process the last frame of each camera.
+Pass: each annotated video has one `V_MJPEG` track and one block for each row. The block of row 5 of
+camera 0 is a black JPEG. The annotated sidecar has no `video_codec`, no `encoder` and no bit 8.

@@ -3087,6 +3087,151 @@ difference between two values of `sample_ns` as the time between two frames only
 have the same known kind
 ([ADR-8G5Y](decisions/entries/8G5Y-the-kind-of-the-sample-time-in-the-row-flags.md) item 2).
 
+### Section 6, continued: H.264 camera files
+
+Status: **gate 1 approved on 2026-12-25, draft form until gate 2** ([ADR-J3Y3](decisions/entries/J3Y3-h264-camera-files-one-rule-for-two-forms.md)).
+SFF-909 to SFF-916 belong to sections 6, 7, 8, 12 and 18.2. Each one has the draft form of section 2.
+Until gate 2, the other sections describe JPEG camera files only.
+
+A camera file has one of three forms:
+
+| Form | Frames | Who writes it |
+|---|---|---|
+| JPEG | One JPEG for each frame (section 6) | A capture writer or a conversion writer |
+| H.264, all-intra | Each frame is a key frame | A capture writer, from a camera that sends H.264 |
+| H.264, 15-frame | A key frame at least every 15 frames | A writer that encodes stored frames, for example a conversion writer |
+
+The two H.264 forms obey the same rules. A reader needs no field that tells them apart. Each camera
+file of a take has its own form, so a take can hold JPEG camera files and H.264 camera files. A rule
+of this spec applies to an H.264 camera file, except where SFF-909 to SFF-916 give another rule.
+
+Terms: a **key frame** is an IDR picture of H.264 (ITU-T H.264). A **key row** is a row whose block
+holds a key frame.
+
+**Draft SFF-909** (writer) This requirement belongs to section 6 and replaces SFF-732 for an H.264
+camera file. The file has exactly one track: a video track with CodecID `V_MPEG4/ISO/AVC` and a
+track number below 128. `CodecPrivate` is the `AVCDecoderConfigurationRecord` of ISO/IEC 14496-15,
+with 4-byte NAL unit lengths [@matroskaCodecMappings]. The stream is 8-bit 4:2:0 and progressive.
+Its frame size does not change. The frame size is the size after the cropping of the parameter sets,
+and `PixelWidth` and `PixelHeight` hold it. The element `Range` of the track gives the colour range:
+1 for limited, 2 for full. When the stream also signals a range, the two agree. When a camera does
+not signal its range, the writer takes the value from what it knows of the camera, and does not
+change the stream. The element `MatrixCoefficients` gives the colour matrix with the values of
+ITU-T H.273, and 2 (unspecified) when the writer does not know it. A writer that encodes stored JPEG
+frames signals the matrix of the JPEG (5) in the stream and in the track. `CodecPrivate` holds the
+parameter sets of each frame and each placeholder of the file. The sets of the camera or of the
+encoder come first, and the profile, compatibility and level bytes of the record are theirs. A file
+with no block can have no `CodecPrivate`, no `Range` and no `MatrixCoefficients`.
+
+**Draft SFF-910** (writer) This requirement belongs to section 6 and replaces SFF-733 for an H.264
+camera file. Each block holds one frame or one placeholder (SFF-913) in one `SimpleBlock`: its NAL
+units, each with its 4-byte length before it, and no start code. No block is laced. The blocks are
+in position order. The stream has no B-frame, and its output order is equal to its decode order, so
+both are the position order. The `SimpleBlock` of a key frame has the keyframe flag, and no other
+block has it. The first block holds a key frame. At most 14 blocks that hold no key frame follow
+each other. The parameter sets of `CodecPrivate` apply to each block. A key frame can repeat them,
+with the same bytes. Two IDR pictures that follow each other can have the same `idr_pic_id`, for
+example after a lost frame. The writer does not change it. This is an exception to ITU-T H.264. One
+block is one picture, so a reader MUST NOT find the limits of a picture from `idr_pic_id`.
+
+**Draft SFF-911** (writer) This requirement belongs to section 6 and replaces SFF-734 for a camera
+that sends H.264. A capture writer stores the bytes of each NAL unit that the camera sent, unchanged
+and in order. It replaces each start code with the length of SFF-910, and removes the zero bytes
+after each NAL unit, up to the next start code or the end of the frame. The only other exception to
+"unchanged" is the placeholder of SFF-913. The writer does not decode or encode a frame of the
+camera. It captures only all-intra H.264: it refuses a camera that is set to send frames that are
+not key frames.
+
+The parameter sets of a camera are the last ones that it sent before the take, in a frame or between
+frames. A capture writer refuses a camera whose parameter sets do not give the stream of SFF-909. It
+starts a take when it has the parameter sets of each H.264 camera, or when the time that it waits
+for them ends. A camera that sent none by then is a camera that stopped before the take: each of its
+rows is a `missing` row, and the `detail` of its warning `camera_dead` has `last_frame=none`. The
+writer stores no later frame of that camera in the take.
+
+A frame has a capture error when it is not complete, when a slice of it is not of an IDR picture, or
+when it holds a parameter set that is not equal to one of the camera in `CodecPrivate`. A frame is
+not complete when the capture reports lost data in it, or when it has no slice. A frame with a
+capture error gets a `missing` row, and the capture continues. A frame that holds no parameter set
+has no error for that reason. The `capture_format` of the camera config (section 13) is `H264`.
+
+**Draft SFF-912** (writer) This requirement belongs to sections 7 and 8. The header of the sidecar
+of an H.264 camera file has these keys after `display_rotation`, in this order:
+
+| Key | Value |
+|---|---|
+| `video_codec` | `h264` |
+| `encoder` | Only when the writer encoded the frames: the name, the version and the settings of the encoder, for example `libx264 165 crf=23 preset=medium keyint=15 bframes=0` |
+
+With no `encoder`, the frames are the frames that the camera sent. The sidecar of a JPEG camera file
+has neither key. Bit 8 (256) of `flags` (SFF-756) is `key`: the row is a key row. It agrees with the
+keyframe flag of the block. In the sidecar of a JPEG camera file, it is 0. The `# end` line and the
+manifest do not count it (SFF-758). `byte_offset` and `byte_size` give the block payload of the row.
+
+**Draft SFF-913** (writer) This requirement belongs to section 8. SFF-754 applies to an H.264 camera
+file: it has one block for each row, with the same two exceptions. The block of a `missing` row is a
+placeholder: one coded picture of one colour, black, with the frame size of the file. Each decoded
+luma sample is at most 2 steps from black: 0 when `Range` is 2, and 16 when `Range` is 1. Each
+chroma sample is at most 2 steps from 128. The other rules of SFF-756 for a `missing` row apply.
+
+A capture writer makes the placeholder before it writes the first row, and uses the same bytes for
+each `missing` row of the file. The placeholder is a key frame and starts with its own parameter
+sets. Their IDs are not IDs that the camera uses. Except for its ID, the sequence parameter set is
+equal to that of the camera. So a decoder keeps its settings, and shows each picture before the
+placeholder. How the writer makes the placeholder is its choice: a black picture needs no encoder
+([ADR-J3Y3](decisions/entries/J3Y3-h264-camera-files-one-rule-for-two-forms.md), its script). When
+the writer has no parameter sets of the camera, the frame size is the mode size of SFF-756, `Range`
+is 1, `MatrixCoefficients` is 2, and the writer chooses the profile and the level.
+
+A writer that encodes stored frames gives its encoder a black picture for the row. That placeholder
+can be a key frame or not.
+
+**Draft SFF-914** (reader) This requirement belongs to sections 6, 8 and 23. A reader refuses a pair
+(state `invalid`, reason `bad_metadata`) in each of these cases:
+
+- `video_codec` has a value other than `h264`;
+- the camera file has a block, and its CodecID is not the CodecID of the form that the header gives:
+  `V_MPEG4/ISO/AVC` with `video_codec=h264`, `V_MJPEG` with no `video_codec`;
+- in the sidecar of an H.264 camera file, the first row with byte fields does not have the flag
+  `key`, or a row with empty byte fields has it.
+
+To decode the frame of row k, a reader starts at the last key row at or before k. It gives the
+decoder each block from that row to row k, in order. The frame of row k is the picture that the
+decoder makes from the block of row k. It is not always the next picture that the decoder gives,
+because a decoder can hold pictures back. The parameter sets can change at a key row, to those of a
+placeholder and back. When the stream signals no colour range or no matrix, a reader uses `Range`
+and `MatrixCoefficients` of the track. A reader does not refuse a file because more than 14 blocks
+that hold no key frame follow each other. A reader MUST NOT change its behaviour because of
+`encoder`.
+
+**Draft SFF-915** (writer) This requirement belongs to section 12. SFF-795 and SFF-797 apply to an
+H.264 pair, and the placeholder of the tail repair is that of SFF-913. Its parameter sets are in the
+`CodecPrivate` of the file, because a repair does not change a byte before its cut. Each placeholder
+of the tail repair is a key frame, and the row that the repair appends for it gets the flag `key`. A
+program that cannot make such a placeholder does not make the tail repair. The completion of SFF-894
+does not change.
+
+**Draft SFF-916** (writer) This requirement belongs to section 18.2. The annotated video of an H.264
+camera file is an MJPEG file, as SFF-850 gives, with one block for each block of the camera file.
+The writer decodes each frame and encodes it to JPEG, also for a position that the run did not
+process. A picture of limited range becomes a full-range JPEG. The block of a `missing` row is the
+placeholder of SFF-756, with the layout of the other JPEGs of the file. The annotated sidecar
+(SFF-896) has no `video_codec` and no `encoder`, and its rows have no flag `key`.
+
+**Changes to other text at gate 2.** The commit that removes the word "Draft" also makes these
+changes. None of them changes a rule for a JPEG camera file:
+
+| Place | Change |
+|---|---|
+| Section 1, SFF-728 (`stored_px`), section 15 (`size`), SFF-808, SFF-829, SFF-872 (`dimensions`) | "stored JPEG" becomes "stored frame". The term "camera file" names the three forms, and the term "placeholder" the black picture of each form. The list of standards gets ITU-T H.264, ITU-T H.273 and ISO/IEC 14496-15 |
+| SFF-732, SFF-733, SFF-734, SFF-738 | They say that they are for a JPEG camera file. SFF-734 loses the refusal of H.264 capture |
+| Section 8, SFF-756, SFF-757, SFF-795, SFF-850, SFF-896 | They link to the rule for an H.264 camera file. In SFF-757 and in the rows `byte_offset` and `byte_size` of the column table, "JPEG payload" becomes "payload". Section 8 gets the two header keys, and SFF-756 gets bit 8 |
+| SFF-742, SFF-748 | `video_codec` and `encoder` are present only as SFF-912 gives. A reader does not refuse a sidecar because one of them is absent |
+| `parts/parquet-descriptor.md` (the image frame) | "stored JPEG" becomes "stored frame" |
+| Section 13 (`capture_format`), SFT-735 | They get the value `H264` |
+| SFT-712 | It loses the request for H.264 capture |
+| `README.md`, `AGENTS.md` (the purpose) | They name the three forms |
+
 ## Appendix A. Golden folders
 
 Gate 2 makes these folders. Each is committed with its SHA-256 sums and the script that made it,
