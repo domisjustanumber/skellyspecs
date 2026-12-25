@@ -121,6 +121,13 @@ class OnnxModelParams(Strict):
         set_during_run=False,
         source="ADR-7NY2 item 11; ADR-88WQ item 7",
     )
+    # The allowed names are a closed list (V-node.onnx_model-7): a new name is a spec change.
+    keypoint_decode: dict[Literal["clamp_keypoints"], bool] = param(
+        default_factory=dict,
+        description="Changes of the fields of the `keypoint.decode` block of the sidecar. The only field that it can hold is `clamp_keypoints`.",
+        set_during_run=False,
+        source="ADR-S1BF",
+    )
 
 
 class MediapipeTasksParams(Strict):

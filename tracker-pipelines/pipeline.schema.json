@@ -1292,6 +1292,19 @@
           "title": "Key",
           "type": "string"
         },
+        "keypoint_decode": {
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "description": "Changes of the fields of the `keypoint.decode` block of the sidecar. The only field that it can hold is `clamp_keypoints`.",
+          "propertyNames": {
+            "const": "clamp_keypoints"
+          },
+          "set_during_run": false,
+          "source": "ADR-S1BF",
+          "title": "Keypoint Decode",
+          "type": "object"
+        },
         "max_instances": {
           "default": 1,
           "description": "The number of instance rows `I` that this node makes (object detector or one-stage model).",

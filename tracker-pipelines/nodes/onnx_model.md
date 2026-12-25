@@ -25,6 +25,7 @@ An `onnx_model` node runs one ONNX model of the sidecar spec: an object detector
 | `ep_options` | `dict[str, str]` |  | `{}` | no | EP options for this node: option names and values that the EP catalog allows for its EP. Empty: the EP options of the run when the node uses the EP of the run, else none. | ADR-9NW0 item 2 |
 | `max_instances` | `int` | >= 1 | `1` | no | The number of instance rows `I` that this node makes (object detector or one-stage model). | ADR-ZYS9 item 1 |
 | `object_decode` | `dict[str, Any]` |  | `{}` | no | Changes of the fields of the `object.decode` block of the sidecar. The load checks each name against the sidecar. | ADR-7NY2 item 11; ADR-88WQ item 7 |
+| `keypoint_decode` | `dict[Literal['clamp_keypoints'], bool]` |  | `{}` | no | Changes of the fields of the `keypoint.decode` block of the sidecar. The only field that it can hold is `clamp_keypoints`. | ADR-S1BF |
 <!-- /node-table:params -->
 
 <!-- node-table:ports -->
@@ -44,7 +45,8 @@ An `onnx_model` node runs one ONNX model of the sidecar spec: an object detector
 - `precision` has no fixed default. When `precision` is empty, the node uses `fp16` on a GPU EP and `fp32` on the CPU EP. When the size has no `fp16` artifact, the node uses `fp32` (skellytracker ADR-7NY2 item 10).
 - `execution_provider` is a key of the EP catalog, for example `cuda`, `trt-rtx` or `cpu`. When it is empty, the node uses the EP of the run. There is no EP policy (skellytracker ADR-7NY2 item 12; skellytracker ADR-9NW0 item 1).
 - `ep_options` holds the EP options of the node. The EP catalog lists the allowed names and values of its EP. When it is empty and the node uses the EP of the run, the node uses the EP options of the run (skellytracker ADR-9NW0 item 2).
-- `object_decode` holds only the fields of the sidecar block [`object.decode`](../../model-sidecars/post/object/decode.md#objectdecode) that the file changes. The mapping nests as the sidecar block nests, for example `object_decode: {nms: {post_nms_top_k: 1}}`. Each other field keeps the value of the sidecar. The defaults come from the sidecar, because a threshold is tuned to one model and one size (skellytracker ADR-7NY2 item 11). In v1, no value changes during a run (item 1). There is no param for the fields of `keypoint.decode` until a keypoint field can be tuned (skellytracker ADR-88WQ item 7).
+- `object_decode` holds only the fields of the sidecar block [`object.decode`](../../model-sidecars/post/object/decode.md#objectdecode) that the file changes. The mapping nests as the sidecar block nests, for example `object_decode: {nms: {post_nms_top_k: 1}}`. Each other field keeps the value of the sidecar. The defaults come from the sidecar, because a threshold is tuned to one model and one size (skellytracker ADR-7NY2 item 11). In v1, no value changes during a run (item 1).
+- `keypoint_decode` holds only the fields of the sidecar block [`keypoint.decode`](../../model-sidecars/post/keypoint/schema.md#keypointdecode) that the file changes. The only field that it can hold is `clamp_keypoints`. Each other field of that block gives the meaning of the model outputs, and a pipeline file cannot change it. A field that `keypoint_decode` does not hold keeps the value of the sidecar, or the default of the sidecar spec when the sidecar does not have the field. No value changes during a run ([ADR-S1BF](../decisions/entries/S1BF-keypoint-decode-changes-of-an-onnx-model-node.md)).
 - `max_instances` is the row count `I` of the outputs of a node that makes instances: an object detector or a model with both roles. A top-down keypoint model takes its rows from its `boxes` input (skellytracker ADR-ZYS9 item 1).
 - The limit of `max_instances` comes from the selection mode of the sidecar, after the changes of `object_decode` (skellytracker ADR-ZYS9 item 7):
   - `selection: nms` with `nms.post_nms_top_k`: `post_nms_top_k`. A change of `post_nms_top_k` in `object_decode` sets the limit.
@@ -87,6 +89,7 @@ An `onnx_model` node runs one ONNX model of the sidecar spec: an object detector
 - [ ] `V-node.onnx_model-4` `size` must be a size key of the `sizes` of the sidecar. When `precision` is present, `sizes.<size>.onnx.precision_artifacts` must have that precision.
 - [ ] `V-node.onnx_model-5` `max_instances` must not be more than the limit of the model ([Fields](#fields)).
 - [ ] `V-node.onnx_model-6` The input `run_if` must name a port of the type `flag` (skellytracker ADR-9HTX item 7).
+- [ ] `V-node.onnx_model-7` Each name in `keypoint_decode` must be `clamp_keypoints`, and its value must be a boolean. When `keypoint_decode` is not empty, the `role` of the sidecar must include `keypoint_detector` ([ADR-S1BF](../decisions/entries/S1BF-keypoint-decode-changes-of-an-onnx-model-node.md)).
 
 ## Implementer guidance
 

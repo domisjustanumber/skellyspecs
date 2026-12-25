@@ -23,6 +23,7 @@ section of the change, or `none` when the change has no one section.
 
 | # | Decision | Section | Status |
 |---|----------|---------|--------|
+| [S1BF](entries/S1BF-keypoint-decode-changes-of-an-onnx-model-node.md) | Spec change: the param `keypoint_decode` of `onnx_model` changes `clamp_keypoints` of a sidecar for one node | `node.onnx_model` | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).
