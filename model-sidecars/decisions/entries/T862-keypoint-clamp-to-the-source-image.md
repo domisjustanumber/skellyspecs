@@ -20,15 +20,17 @@
      that keypoint missing.
   5. When the field is `false` or absent, the host does not change the coordinates.
      `object.decode.clamp_boxes` does not clamp a keypoint.
-  6. Scope: the field applies with each decode method and each output form (`simcc`,
-     `keypoint_coordinates`, `instance_keypoints`, `packed_keypoints`). The clamp reads only the
-     unprojected position and the size of the source image. Thus one rule states it, and no rule
-     must refuse the field for a decode. Only packed keypoints were measured.
+  6. Scope: the field applies with each decode method and each output form. New rule
+     `V-post.keypoint.schema-13`: the value `true` is valid only with the resize method
+     `letterbox`, `stretch` or `none`. For `fit` and `affine_crop`, a coordinate is a pixel
+     index ([Pixel centres](../../pre/interpolation.md#pixel-centres)), so `0`, `W` and `H` are
+     not the edges of the image. A top-down model has `affine_crop`, so it cannot have `true`
+     now. A clamp for that convention needs a model whose upstream clamp is measured.
   7. The two sentences of the missing rule name the clamp: "After the decode, the unprojection
      and the keypoint clamp" and "after the unprojection and the keypoint clamp". With the field
      `false`, the rule of [ADR-3H63](3H63-score-of-a-keypoint-with-no-score-source.md) does not
      change.
-  8. The vector file of the section gets two validator cases and three numeric cases. The
+  8. The vector file of the section gets six validator cases and three numeric cases. The
      formula module `tools/vector_formulas/post_keypoint_schema.py` gets the clamp.
 - Target spec version: `2.0.0`.
 - Models: YOLO26 pose of Ultralytics-Exporter. It is in the
@@ -59,15 +61,8 @@
   subtracts the pad, divides by the gain, then calls `clip_coords`.
   [`ultralytics/utils/ops.py:322-326`](https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/ultralytics/utils/ops.py#L322-L326)
   clamps `x` to `[0, w]` and `y` to `[0, h]`. It does not read the third value, the score.
-- The Ultralytics-Exporter session ran `scale_coords` of that release on a 640x427 image with
-  the model input 640x640 (gain 1, pad `(0, 106)`). Model-input position, then result:
-  `(-3, 106)` gives `(0, 0)`; `(640, 533)` gives `(640, 427)`; `(639.5, 532.5)` gives
-  `(639.5, 426.5)`; `(700, 900)` gives `(640, 427)`; `(0, 105)` gives `(0, 0)`; `(NaN, NaN)`
-  gives `(NaN, NaN)`; `(+inf, -inf)` gives `(640, 0)` (secondary: the run is not in a tracked
-  script). The case `packed-row-clamp-true` holds these positions after the inverse.
-- A run of that session with ultralytics 8.4.184 on one image: 6 of 34 keypoints were outside
-  the image, with a largest difference of 25.3 px with no clamp and 0.0002 px with the clamp
-  (secondary: the script is not committed).
+- The case `packed-row-clamp-true` holds a position below, on and above each bound, NaN and the
+  two infinities. Its results follow from the two `clamp_` calls of `clip_coords`.
 - Parity: with the field `true`, the existing parity rules apply. A clamped coordinate is equal
   to the bound on the two sides. Each other coordinate keeps the normal limit. The workflow does
   not change.
@@ -76,15 +71,17 @@
 
 - skellytracker, to do: the field in its keypoint decode model, the rule
   `V-post.keypoint.schema-12`, and one step after the unprojection and before `mark_missing`,
-  for each decode. The five new cases have no `verified_against`.
+  for each decode. The rule `V-post.keypoint.schema-13`. The nine new cases have no
+  `verified_against`.
 - Ultralytics-Exporter writes `clamp_keypoints: true` in the YOLO26 pose sidecar. Each other
   sidecar does not change.
 - No landed example changes, and no expected value of a landed vector changes.
 
 ## Alternatives rejected
 
-- The field only for `packed_keypoints`: it needs a second rule that refuses the field for each
-  other output form, and the clamp does not depend on the decode.
+- The field only for `packed_keypoints`: the clamp does not depend on the decode. It depends on
+  the coordinate convention of the resize method, and item 6 limits it by that.
+- The bounds `-0.5` and `W - 0.5` for `fit` and `affine_crop` now: no measured model has them.
 - `clamp_boxes` also clamps keypoints: its default is `true`, so each landed sidecar with both
   roles changes.
 - The algorithm in `post.unprojection`: the missing rule gives the order of the steps after the
@@ -95,6 +92,6 @@
 ## Before acceptance
 
 - The user must accept or refuse the text. The user decided the field on 2026-12-25.
-- Plan decision: the field applies with each decode method, not only with packed keypoints.
+- Plan decision: the field applies with each decode method, and the resize method limits it.
 - Open question of the user: whether the YOLO26 pose pipeline of skellytracker sets the field to
   `false`.

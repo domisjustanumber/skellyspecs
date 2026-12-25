@@ -178,12 +178,14 @@ cases:
           decode: {method: coordinate, clamp_keypoints: "yes"}
     expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-12]}
   - id: clamp-keypoints-true-is-valid
-    note: "clamp_keypoints is true. The rule V-post.keypoint.schema-12 passes."
+    note: "clamp_keypoints is true, and the resize method is letterbox. The rules
+      V-post.keypoint.schema-12 and V-post.keypoint.schema-13 pass."
     function: none
     params: {}
     input:
       sidecar:
         role: keypoint_detector
+        input: {resize: {method: letterbox}}
         outputs:
           - name: points
             dtype: {fp32: float32}
@@ -249,3 +251,88 @@ cases:
     params: {components: [x, "y", z], clamp_keypoints: true}
     input: {src_w: 640, src_h: 427, row: [700, -5, -2.5, 10, 20, .inf]}
     expect: {coordinates: [[640, 0, -2.5], [.nan, .nan, .nan]], scores: [1, 0]}
+  - id: clamp-keypoints-true-with-fit
+    note: "clamp_keypoints is true, and the resize method is fit. A coordinate of fit is a
+      pixel index, so the bounds 0 and W are not the edges of the image."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        input: {resize: {method: fit}}
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+        keypoint:
+          estimator_type: top_down
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate, clamp_keypoints: true}
+    expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-13]}
+  - id: clamp-keypoints-true-with-affine-crop
+    note: "clamp_keypoints is true, and the resize method is affine_crop."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        input: {resize: {method: affine_crop}}
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+        keypoint:
+          estimator_type: top_down
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate, clamp_keypoints: true}
+    expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-13]}
+  - id: clamp-keypoints-false-with-affine-crop
+    note: "clamp_keypoints is false, so V-post.keypoint.schema-13 does not check the resize method."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        input: {resize: {method: affine_crop}}
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+        keypoint:
+          estimator_type: top_down
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate, clamp_keypoints: false}
+    expect: {failed: [V-post.keypoint.schema-10]}
+  - id: clamp-keypoints-true-with-no-resize
+    note: "clamp_keypoints is true, and the resize method is none."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        input: {resize: {method: none}}
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+        keypoint:
+          estimator_type: top_down
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate, clamp_keypoints: true}
+    expect: {failed: [V-post.keypoint.schema-10]}
