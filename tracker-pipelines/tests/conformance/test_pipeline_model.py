@@ -1,7 +1,7 @@
 """The pipeline model of the implementation agrees with the spec (ADR-3SF2 item 3)."""
 
 import json
-import re
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -17,8 +17,9 @@ def test_the_shipped_schema_file_is_a_copy(adapter: Any) -> None:
     assert adapter.pipeline_schema_file().read_bytes() == SCHEMA.read_bytes(), "copy tracker-pipelines/pipeline.schema.json"
 
 
-def test_the_versions_are_the_versions_of_the_changelog(adapter: Any) -> None:
-    """V-pipeline.file-1: the version headings and the pre-release lines."""
-    revisions = (MODULE / "changelog.md").read_text(encoding="utf-8").split("\n## Revisions\n")[1]
-    versions = re.findall(r"^### (\d+\.\d+\.\d+)$", revisions, re.M) + re.findall(r"^- Pre-release (\S+):", revisions, re.M)
-    assert versions and sorted(adapter.pipeline_versions()) == sorted(versions)
+def test_the_versions_are_the_released_versions_and_the_current_one(adapter: Any) -> None:
+    """V-pipeline.file-6: a host implements no older pre-release, because its rules changed (ADR-2T62)."""
+    formats = tomllib.loads((MODULE.parent / "formats.toml").read_text(encoding="utf-8"))["format"]
+    pipelines = next(fmt for fmt in formats if fmt["id"] == "tracker-pipelines")
+    versions = {pipelines["current"], *(item["version"] for item in pipelines.get("version", []))}
+    assert sorted(adapter.pipeline_versions()) == sorted(versions)
