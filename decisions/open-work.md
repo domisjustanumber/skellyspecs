@@ -64,12 +64,12 @@ task. Delete an item when its work is done. The PR that closes an item records t
     `"2.0.0-alpha.2"` and the pipeline version `"2.0.0-alpha.3"`, with its two package sidecars
     and their `sidecar_sha256` values
     ([ADR-18SZ](entries/18SZ-the-sidecars-and-pipelines-branches-count-as-a-program-release.md)).
-  - Points of ADR-18SZ that wait for the user. The user ruled only its item 1.
-    - Item 5: the `schema_version` edit of the example sidecars `rtmw-wholebody133` and
-      `yolox-person`. The user confirms the edit or asks for a new export copy.
+  - Points of ADR-18SZ that wait for the user. The user ruled its items 1 and 5.
+    - The `schema_version` edit of the seven example pipeline files
+      ([ADR-2T62](entries/2T62-a-host-reads-no-older-pre-release-whose-rules-changed.md) item 7):
+      the same kind of edit as the one of the two example sidecars, to confirm.
     - Items 2 to 4: which values a program release wrote (confirmed only for skellytracker), one
       increase for all changes of a branch, and no later increase on the same branch.
-    - The pipeline spec has no rule on the older pre-release values that a host reads.
     - `parity_format` of `parity.yaml` stays 1, though
       [ADR-5DVQ](../model-sidecars/decisions/entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md)
       changed the type of `raw_limit` and added arrays and keys of `final_limit`. No text says

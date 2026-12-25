@@ -52,6 +52,7 @@ A **name** is a string that matches `^[a-z][a-z0-9_-]*$`.
    - resolved: each param of each node, with its default when the config does not give it. A param that does not apply is absent, for example `size` of a `mediapipe_tasks` node with the variant `hand`. The param `keypoint_decode` of an `onnx_model` node is absent when it is empty, and the param `side_from_class` of that node is absent when the config does not give it. Thus the `pipeline_sha256` and the `upstream_sha256` of a pipeline that gives none of the two are those of the same pipeline before the params ([Timing](timing.md#behaviour) item 5; [ADR-S1BF](decisions/entries/S1BF-keypoint-decode-changes-of-an-onnx-model-node.md); [ADR-7HRC](decisions/entries/7HRC-side-and-absent-instance-of-a-top-down-keypoint-model.md)).
 
    A host loads each form. The resolved form of a config that was loaded from a resolved form is that same form ([ADR-1YZ5](decisions/entries/1YZ5-the-resolved-export-of-a-pipeline-loads-again.md)).
+9. **Versions.** A host loads only the `schema_version` values that it implements, and it rejects a pipeline file with another value. The error names the version. Each pipeline file has one reading: the current text of this spec. A host does not implement a value when a rule or the meaning of a field changed after that value. These are the rules of a sidecar ([Schema versioning](../model-sidecars/format/versioning.md#semantics); [ADR-2T62](../decisions/entries/2T62-a-host-reads-no-older-pre-release-whose-rules-changed.md)).
 
 ## Validation rules
 
@@ -60,6 +61,7 @@ A **name** is a string that matches `^[a-z][a-z0-9_-]*$`.
 - [ ] `V-pipeline.file-3` The config must have no unknown key at any level.
 - [ ] `V-pipeline.file-4` The config must have `schema_version`, `pipeline_id`, `source`, `nodes` with at least one node, and `outputs` with at least one entry.
 - [ ] `V-pipeline.file-5` A YAML pipeline file must have no duplicate key in a mapping.
+- [ ] `V-pipeline.file-6` A host must reject a pipeline file with a `schema_version` that it does not implement, with an error that names the version. A host must not implement a value when a rule or the meaning of a field changed after that value ([ADR-2T62](../decisions/entries/2T62-a-host-reads-no-older-pre-release-whose-rules-changed.md)).
 
 ## Implementer guidance
 

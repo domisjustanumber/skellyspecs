@@ -61,7 +61,7 @@ The reference model of commit `3bf40f1` of this repository is the model before t
 each of the seven pipeline files of `tracker-pipelines/examples/`, it gives the same
 `pipeline_sha256` as the reference model of this entry, for example
 `7ed8af46774bdc831a3018ac244b2dd902d0f14d6ce8104189705c820520878e` for
-`yolox-rtmw-wholebody.pipeline.yaml`. The test
+`yolox-rtmw-wholebody.pipeline.yaml` with its `schema_version` of that commit. The test
 `test_an_empty_keypoint_decode_is_absent_and_keeps_the_pipeline_hash` holds the hash that the
 model before the param gave for its small config.
 

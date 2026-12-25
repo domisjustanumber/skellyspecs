@@ -46,8 +46,8 @@ rules = [
     "model-sidecars/post/**/*.md",
 ]
 rules_version = "2.0.0-alpha.2"
-rules_sha256 = "103e6daea62993770da540ec9798b4f1a05061c4c2a443b3e797cb0098ad0aaf"
-rules_note = "Pre-release increase of 2026-12-25 for the changes of the branch dom/more-models, after the ruling that a program release wrote the value before: ADR-18SZ. After the increase, no program release wrote 2.0.0-alpha.2 yet, so the version stays: the inverse of the resize does not change z of a keypoint (ADR-VW9V). The depth unit has the new value input_pixel for a z in model-input pixels, and pixel is a pixel of the source image (ADR-VW9V). The guidance names input_pixel (ADR-VW9V)."
+rules_sha256 = "46dc9692f210444e897e2987f652fff57c450e8063a6d0c8c879304e4b727376"
+rules_note = "Pre-release increase of 2026-12-25 for the changes of the branch dom/more-models, after the ruling that a program release wrote the value before: ADR-18SZ. After the increase, no program release wrote 2.0.0-alpha.2 yet, so the version stays: the inverse of the resize does not change z of a keypoint (ADR-VW9V). The depth unit has the new value input_pixel for a z in model-input pixels, and pixel is a pixel of the source image (ADR-VW9V). The guidance names input_pixel (ADR-VW9V). A host does not implement a value whose rules changed later (ADR-2T62)."
 scan = [
     "model-sidecars/*.md",
     "model-sidecars/common/*.md",
@@ -84,8 +84,8 @@ rules = [
     "tracker-pipelines/nodes/*.md",
 ]
 rules_version = "2.0.0-alpha.3"
-rules_sha256 = "02c8f06aaf9337cc2351319a39dc67f9d23d7e1f455ca0e751bbfa95a5a7b634"
-rules_note = "Pre-release increase of 2026-12-25 for the changes of the branch dom/more-models, after the ruling that a program release wrote the value before: ADR-18SZ. After the increase, no program release wrote 2.0.0-alpha.3 yet, so the version stays: the depth unit of an output names its scale (ADR-A3HW). Corrections of the padding rows, the side and the crop score threshold of an onnx_model node (ADR-7HRC). The size rule box needs no present point (ADR-NG47). The guidance names two sidecar values for the hand box (ADR-NG47)."
+rules_sha256 = "b42d3bd9cd421ba7d0fc37b5e63bb8ce53b27fb12490a13990f2ae91dcd624a5"
+rules_note = "Pre-release increase of 2026-12-25 for the changes of the branch dom/more-models, after the ruling that a program release wrote the value before: ADR-18SZ. After the increase, no program release wrote 2.0.0-alpha.3 yet, so the version stays: the depth unit of an output names its scale (ADR-A3HW). Corrections of the padding rows, the side and the crop score threshold of an onnx_model node (ADR-7HRC). The size rule box needs no present point (ADR-NG47). The guidance names two sidecar values for the hand box (ADR-NG47). A host does not implement a value whose rules changed later, with the new rule V-pipeline.file-6 (ADR-2T62)."
 scan = [
     "tracker-pipelines/*.md",
     "tracker-pipelines/nodes/*.md",

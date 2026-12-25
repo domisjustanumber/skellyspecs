@@ -168,8 +168,11 @@ from skellyspecs. It does not set a format version
   with no format change makes no format version. A format version is not the release number of a
   program.
 - **Writer.** A writer writes the newest format version that it implements.
-- **Reader.** A reader declares the majors that it reads. It reads each version of these majors and
-  skips the fields that it does not know. It refuses a file of each other major.
+- **Reader.** A reader declares the majors that it reads. It reads each released version of these
+  majors and skips the fields that it does not know. It refuses a file of each other major. A
+  pre-release is not such a version: a reader reads only the pre-release values that the spec of
+  the format lets it read, and it refuses a file of each other pre-release value
+  ([ADR-2T62](decisions/entries/2T62-a-host-reads-no-older-pre-release-whose-rules-changed.md)).
 - **Old majors.** A program can stop to read an old major. It drops the oldest major first, and only
   in a new major version of the program ([ADR-5EC2](decisions/entries/5EC2-recording-format-major-follows-the-app-major.md)).
 - **Registry.** [`formats.toml`](formats.toml) lists each format, its version field, its current

@@ -1,7 +1,9 @@
 # 18SZ — The state of the sidecars and pipelines branches counts as a program release
 
-**Status:** accepted, 2026-12-25 (user: item 1; a session chose items 2 to 6 and the sentence on a
-host of Consequences).
+**Status:** accepted, 2026-12-25 (user: item 1, and item 5 by a later answer of that day; a session
+chose items 2 to 4 and 6 and the sentence on a host of Consequences;
+[2T62](2T62-a-host-reads-no-older-pre-release-whose-rules-changed.md) replaces item 6 and gives the rule
+that Consequences names as open).
 
 ## Decision
 
