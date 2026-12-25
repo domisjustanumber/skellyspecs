@@ -353,7 +353,7 @@ def test_the_reference_model_accepts_the_new_optional_forms() -> None:
 
 
 @needs_model
-def test_keypoint_decode_holds_only_a_boolean_clamp_keypoints() -> None:
+def test_keypoint_decode_holds_only_its_two_fields() -> None:
     """`V-node.onnx_model-7`: the reference model checks the name and the value type. The host checks the role."""
     model = mps.load_model().PipelineConfig
 
@@ -362,9 +362,29 @@ def test_keypoint_decode_holds_only_a_boolean_clamp_keypoints() -> None:
         return _config([{"id": "pose", "type": "onnx_model", "inputs": {"image": "frame.image"}, "params": params}])
 
     assert model.model_validate(config({"clamp_keypoints": False})).nodes[-1].params.keypoint_decode == {"clamp_keypoints": False}
-    for changes in ({"method": "simcc"}, {"clamp_keypoints": "yes"}, {"clamp_keypoints": 1}):
+    assert model.model_validate(config({"min_crop_score": 0})).nodes[-1].params.keypoint_decode == {"min_crop_score": 0}
+    refused = ({"method": "simcc"}, {"clamp_keypoints": "yes"}, {"clamp_keypoints": 1}, {"min_crop_score": True},
+               {"min_crop_score": "0.1"}, {"min_crop_score": 1}, {"min_crop_score": math.nan})
+    for changes in refused:
         with pytest.raises(ValueError):
             model.model_validate(config(changes))
+
+
+@needs_model
+def test_side_from_class_needs_two_class_names_and_is_absent_when_not_given() -> None:
+    """`V-node.onnx_model-8`: the reference model checks the keys and that the names differ (ADR-7HRC)."""
+    model = mps.load_model().PipelineConfig
+
+    def config(sides: dict) -> dict:
+        params = {"key": "h@x", "size": "m", "side_from_class": sides}
+        return _config([{"id": "hand", "type": "onnx_model", "inputs": {"image": "frame.image", "boxes": "person.boxes"}, "params": params}])
+
+    dump = model.model_validate(config({"left": "right", "right": "left"})).model_dump(mode="json")
+    assert [node["params"].get("side_from_class") for node in dump["nodes"]] == [None, None, {"left": "right", "right": "left"}]
+    assert "side_from_class" not in dump["nodes"][0]["params"]
+    for sides in ({"left": "left"}, {"left": "a", "right": "a"}, {"left": "", "right": "b"}, {"left": "a", "right": "b", "both": "c"}):
+        with pytest.raises(ValueError):
+            model.model_validate(config(sides))
 
 
 @needs_model
