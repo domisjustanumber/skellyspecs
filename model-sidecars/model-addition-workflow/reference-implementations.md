@@ -112,7 +112,7 @@ proposed section ID.
   is the gate (skellytracker ADR-AD33).
 - One exception: part 3 of a proposal for a new profile of `common.batch_conversion` is a standalone
   module that uses onnx and NumPy. It has the signature of `model_batch_convert` in
-  `skellytracker/core/sessions/batch_conversion.py`. The implementation stage ports it
+  `skellytracker/core/detectors/generic/batch_conversion.py`. The implementation stage ports it
   (skellytracker ADR-JAA4). This module
   reads its source model and writes its target model only through onnx. The static check allows
   only that file access, and only in `common_batch_conversion.py`

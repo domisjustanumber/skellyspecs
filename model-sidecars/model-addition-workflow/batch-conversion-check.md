@@ -4,8 +4,9 @@ The `batch` sub-command checks if the profile `static-batch-v1` converts the bat
 family to the batches 1, 2 and 6 ([`common.batch_conversion`](../common/batch-conversion.md);
 skellytracker ADR-JAA4). Do it
 in step 1b of [phase 1](phase-1-intake.md). It gives the evidence of row G6b of the intake and the
-value of `batch_conversion` in the manifest ([Manifest](hand-over.md#manifest)). The converter is
-`skellytracker/core/sessions/batch_conversion.py::model_batch_convert`.
+value of `batch_conversion` in the manifest ([Manifest](hand-over.md#manifest)). The tool calls the converter of the
+`skellytracker` clone that runs it:
+`skellytracker/core/detectors/generic/batch_conversion.py::model_batch_convert`.
 
 ## Run the tool
 
@@ -60,7 +61,7 @@ uv run --project <skellytracker> --no-sync python -B <skellytracker>/skellytrack
 | V0b | It checks that the onnx and onnxruntime of the environment can load each file: `ir_version`, each `opset_import` version and an onnxruntime CPU session. If not: `to run` with the reason `host-runtime-cannot-load`. |
 | V1 | It compares the native batch 3 graph with each native batch `N` graph (`differences.json`). This is evidence only. |
 | V2 | It makes the fragment `batching.batch_conversion: {profile_id: static-batch-v1}`. |
-| V3 | It converts batch 3 to `N` = 1, 2 and 6 with `model_batch_convert`. It records the summary or the `ValueError` text. |
+| V3 | It converts batch 3 to `N` = 1, 2 and 6 with `model_batch_convert`. It records the result `pass`, or the result `fail` with the `ValueError` text. `report.json` holds no summary of the conversion. |
 | V4 | It compares each converted graph with the native graph of the same batch. This is evidence only. |
 | V5 | Numeric parity on onnxruntime CPU, with input A and the first `N` items of input B: the same output names, dtypes and shapes, with the tolerance of the [Authoring guidance](../common/batch-conversion.md#authoring-guidance). A run in which each output is empty does not count. A converted file that does not run fails V5. A native file that does not run gives `to run` with the reason `host-runtime-cannot-load`. |
 | V6 | The dynamic check, for each `dynamic` file. (a) It compares the `dynamic` file with each static file of the same size and precision at the batches 1, 2 and 3 that exists. A missing static file of these batches does not block V6. (b) It runs the `dynamic` file at batch 1 on three items, then at the batches 2 and 3 on the same items. Row `i` must equal the batch 1 output of item `i`. An output with no leading batch dim gets `no check`. If V6 compares no output that is not empty, the result is `to run` with the reason `no-signal`. If `batch` cannot feed the file, the result is `to run` and the reason gives the error. |
