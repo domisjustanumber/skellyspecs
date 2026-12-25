@@ -23,6 +23,14 @@ notes:
     output values of the crop, as float32. `input.keypoints` holds `x, y, z` of each
     keypoint after the unprojection. `expect.class` is null when the instance has no
     class."
+  - "A case with `function: depth` runs the heading Depth on `z` of one keypoint.
+    `params.depth_unit` is `keypoint.decode.depth_unit`. `params.scale` is the space of
+    the decoded coordinates. `params.input_size` is [height, width] of the model input.
+    `params.resize` holds the `input.resize` fields that the depth factor uses. `input`
+    holds `z` and the values of the resize of the image: `src_w` and `n_w` of the
+    letterbox, `src_w` of the stretch, `s` of the fit, or the ROI `(c_x, c_y, w, h,
+    rotation)` of the affine crop. `model_z` is `z` in model-input pixels. `source_z` is
+    `z` in source-image pixels."
 tolerance: 0
 unverified: "The independent implementations ran only some cases. Each of these cases lists them
   in verified_against."
@@ -680,3 +688,89 @@ cases:
       class: null
       coordinates: [[10, 20, -3], [.nan, .nan, .nan]]
       scores: [1, 0]
+  - id: depth-normalized-01-affine-crop
+    note: "z is -0.25 of the model input width 256: -64 model-input pixels. The ROI is 100
+      wide, and the crop is 250 wide after expand_ratio 2.5: the depth factor is 250 /
+      256. The sign stays"
+    function: depth
+    params:
+      depth_unit: pixel
+      scale: normalized_01
+      input_size: [256, 256]
+      resize: {method: affine_crop, expand_ratio: 2.5, maintain_aspect_ratio: true}
+    input: {z: -0.25, roi: [320, 240, 100, 80, 0]}
+    expect: {model_z: -64, source_z: -62.5}
+  - id: depth-affine-crop-with-a-rotation-of-90-degrees
+    note: "the same ROI with a rotation of 90 degrees. The depth factor does not read the
+      rotation: source_z is the same"
+    function: depth
+    params:
+      depth_unit: pixel
+      scale: normalized_01
+      input_size: [256, 256]
+      resize: {method: affine_crop, expand_ratio: 2.5, maintain_aspect_ratio: true}
+    input: {z: -0.25, roi: [320, 240, 100, 80, 1.5707963267948966]}
+    expect: {model_z: -64, source_z: -62.5}
+  - id: depth-affine-crop-width-from-the-aspect-step
+    note: "the ROI is 80 wide and 100 high. With maintain_aspect_ratio true and a square model
+      input, the aspect step makes the crop 250 wide: the depth factor is 250 / 256"
+    function: depth
+    params:
+      depth_unit: pixel
+      scale: normalized_01
+      input_size: [256, 256]
+      resize: {method: affine_crop, expand_ratio: 2.5, maintain_aspect_ratio: true}
+    input: {z: 0.25, roi: [320, 240, 80, 100, 0]}
+    expect: {model_z: 64, source_z: 62.5}
+  - id: depth-affine-crop-with-no-aspect-step
+    note: "the same ROI with maintain_aspect_ratio false: the crop is 200 wide, and the depth
+      factor is 200 / 256"
+    function: depth
+    params:
+      depth_unit: pixel
+      scale: normalized_01
+      input_size: [256, 256]
+      resize: {method: affine_crop, expand_ratio: 2.5, maintain_aspect_ratio: false}
+    input: {z: 0.25, roi: [320, 240, 80, 100, 0]}
+    expect: {model_z: 64, source_z: 50}
+  - id: depth-pixel-letterbox
+    note: "z is in model-input pixels. The letterbox makes a source image of 1280 px wide 640
+      px wide: the depth factor is 2. The pad does not change z"
+    function: depth
+    params: {depth_unit: pixel, scale: pixel, input_size: [640, 640], resize: {method: letterbox}}
+    input: {z: 10, src_w: 1280, n_w: 640}
+    expect: {model_z: 10, source_z: 20}
+  - id: depth-normalized-11-stretch
+    note: "normalized_11 gives the factor 96, half of the model input width 192, and no shift:
+      z 0.5 is 48 model-input pixels. The stretch of a source of 384 px gives the depth
+      factor 2"
+    function: depth
+    params:
+      depth_unit: pixel
+      scale: normalized_11
+      input_size: [256, 192]
+      resize: {method: stretch}
+    input: {z: 0.5, src_w: 384}
+    expect: {model_z: 48, source_z: 96}
+  - id: depth-pixel-fit
+    note: "the fit has s = 0.5: the depth factor is 2"
+    function: depth
+    params: {depth_unit: pixel, scale: pixel, input_size: [256, 256], resize: {method: fit}}
+    input: {z: 3, s: 0.5}
+    expect: {model_z: 3, source_z: 6}
+  - id: depth-pixel-no-resize
+    note: "the method none has the depth factor 1"
+    function: depth
+    params: {depth_unit: pixel, scale: pixel, input_size: [256, 256], resize: {method: none}}
+    input: {z: 3}
+    expect: {model_z: 3, source_z: 3}
+  - id: depth-in-mm-does-not-change
+    note: "depth_unit is mm: the host does not change z, also with normalized_01 and an affine crop"
+    function: depth
+    params:
+      depth_unit: mm
+      scale: normalized_01
+      input_size: [256, 256]
+      resize: {method: affine_crop, expand_ratio: 2.5, maintain_aspect_ratio: true}
+    input: {z: 12.5, roi: [320, 240, 100, 80, 0]}
+    expect: {model_z: 12.5, source_z: 12.5}

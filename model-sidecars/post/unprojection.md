@@ -37,6 +37,8 @@ Then the host maps the coordinates back to the source image. This list gives the
 - `none`: [No resize](../pre/resize-none.md#inverse)
 - `affine_crop`: [Affine crop](../pre/resize-affine-crop.md#inverse)
 
+The two steps change `x` and `y`. [Depth](keypoint/schema.md#depth) gives what they do to `z` of a keypoint.
+
 ## Implementer guidance
 
 - The reference decoder of OpenMMLab-Exporter applies the exact letterbox inverse.

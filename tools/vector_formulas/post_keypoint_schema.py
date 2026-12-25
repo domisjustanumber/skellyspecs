@@ -5,7 +5,7 @@ calling convention of a reference module: `run(params, input) -> expect`, and a
 refusal of the spec raises `ValueError`. `run` reads only the heading "Decoded
 keypoints": the score of a keypoint with no score source, the keypoint clamp and
 the missing rule. It has no unprojection and no score map. `crop_instance` reads
-the heading "Crop score and binary class".
+the heading "Crop score and binary class", and `depth` reads the heading "Depth".
 """
 
 from __future__ import annotations
@@ -64,3 +64,39 @@ def crop_instance(params: dict[str, Any], input: dict[str, Any]) -> dict[str, An
         coordinates.append([math.nan] * len(point) if missing else point)
         scores.append(0.0 if missing else 1.0)
     return {"present": present, "class": name, "coordinates": coordinates, "scores": scores}
+
+
+def depth(params: dict[str, Any], input: dict[str, Any]) -> dict[str, float]:
+    """Depth: `z` of one keypoint in model-input pixels and in source-image pixels.
+
+    `params.depth_unit` is `keypoint.decode.depth_unit`. `params.scale` is the space of the
+    decoded coordinates. `params.input_size` is [height, width] of the model input.
+    `params.resize` holds the `input.resize` fields that the depth factor uses. `input` holds
+    `z` and the values of the resize of the image: `src_w` and `n_w` (letterbox), `src_w`
+    (stretch), `s` (fit) or `roi` (affine_crop).
+    """
+    z = input["z"]
+    if params["depth_unit"] != "pixel":
+        return {"model_z": z, "source_z": z}
+    t_w = params["input_size"][1]
+    model_z = z * {"pixel": 1, "normalized_01": t_w, "normalized_11": t_w / 2}[params["scale"]]
+    resize = params["resize"]
+    method = resize["method"]
+    if method == "letterbox":
+        factor = input["src_w"] / input["n_w"]
+    elif method == "stretch":
+        factor = input["src_w"] / t_w
+    elif method == "fit":
+        factor = 1 / input["s"]
+    elif method == "none":
+        factor = 1
+    else:
+        # The crop size of the affine crop, in float32, as its normative steps give it.
+        w, h = (np.float32(value) for value in input["roi"][2:4])
+        e = np.float32(resize["expand_ratio"])
+        w, h = w * e, h * e
+        a = np.float32(t_w / params["input_size"][0])
+        if resize["maintain_aspect_ratio"] and not w > h * a:
+            w = h * a
+        factor = float(w) / t_w
+    return {"model_z": model_z, "source_z": model_z * factor}
