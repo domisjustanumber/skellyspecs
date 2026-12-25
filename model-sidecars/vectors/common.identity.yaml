@@ -302,3 +302,16 @@ cases:
       path: detectors/keypoint_detectors/demo/hand/extra/demo-hand.yaml
       sidecar: {model_id: demo-hand, role: [keypoint_detector], keypoint: {point_names: [a, b]}}
     expect: {failed: [V-common.identity-9]}
+  - id: object-role-in-a-keypoint-set-group-folder
+    note: "a sidecar with the role [object_detector] in
+      detectors/keypoint_detectors/demo/coco17/. It has no keypoint block, so the number
+      17 of the group has no point count to equal. V-common.identity-7 and
+      V-common.identity-8 check only a sidecar whose role includes keypoint_detector, so
+      only V-common.identity-9 fails. The sidecar shows only model_id and role. The case
+      checks only V-common.identity-7, V-common.identity-8 and V-common.identity-9."
+    function: none
+    params: {}
+    input:
+      path: detectors/keypoint_detectors/demo/coco17/demo-coco17.yaml
+      sidecar: {model_id: demo-coco17, role: [object_detector]}
+    expect: {failed: [V-common.identity-9]}

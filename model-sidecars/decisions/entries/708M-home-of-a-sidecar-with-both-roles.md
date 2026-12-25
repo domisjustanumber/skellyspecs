@@ -17,8 +17,9 @@
   2. `V-common.identity-7`, `V-common.identity-8` and `V-common.identity-9` do not check a
      sidecar whose path under its sidecar root does not start with `detectors/`, or a sidecar
      that a validator gets with no path under a sidecar root. `V-common.identity-7` and
-     `V-common.identity-8` check only a sidecar that is in a `{family}/{group}/` folder of the
-     keypoint branch. At another depth of that branch, only `V-common.identity-9` fails.
+     `V-common.identity-8` check only a sidecar with the role `keypoint_detector` that a
+     `{family}/{group}/` folder of the keypoint branch holds. For each other sidecar of that
+     branch, only `V-common.identity-9` fails.
   3. A sidecar has both roles only when it declares the keypoints of each object: a
      `packed_keypoints` object or an `instance_keypoints` output. A detector that gives points
      with each box and does not declare them has the `role` `[object_detector]`: the author names
@@ -28,9 +29,8 @@
      ([ADR-52NQ](52NQ-model-id-suffix.md)).
   5. `{family}` is the model line, for example `yolo26`. A model line can have a sidecar in each
      branch. The family invariant applies to the sizes of one sidecar.
-  6. The vector file of `common.identity` gets ten validator cases for the new rule.
-  7. No key changes. The discovery rule does not change: it reads the keys of a file, not its
-     folder.
+  6. The vector file of `common.identity` gets eleven validator cases.
+  7. No key changes. Discovery does not change: it reads the keys of a file.
 - Target spec version: `2.0.0`.
 - Models: YOLO26 pose of Ultralytics-Exporter needs the change. RTMO of OpenMMLab-Exporter has the
   same form.
