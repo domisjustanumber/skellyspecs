@@ -84,7 +84,7 @@ rules = [
     "tracker-pipelines/nodes/*.md",
 ]
 rules_version = "2.0.0-alpha.2"
-rules_sha256 = "6907e9eb665f15e7519478a33ab75b2cdbb1890c8ee71dcc0a0e71d90e762a40"
+rules_sha256 = "9119ab3a1dc8bbf10d234bab93e9b5d341bc4ad12521e855a711911a528df749"
 rules_note = "No program release wrote a file of 2.0.0-alpha.2 yet, so the version stays. Changes of the review of 2026-12-23: ADR-C8W9, ADR-2P5T, ADR-26NH, ADR-1YZ5. On the branch dom/sidecars-pipelines, links to a proposal record are permalinks: ADR-4NR5. New optional param keypoint_decode of the onnx_model node with the new rule V-node.onnx_model-7, absent from the resolved form when it is empty; the version stays, because no program release wrote a file of 2.0.0-alpha.2: ADR-S1BF. New input boxes and new size rule box of the boxes_from_points node with the new rule V-node.boxes_from_points-8; the version stays, because no program release wrote a file of 2.0.0-alpha.2: ADR-NG47."
 scan = [
     "tracker-pipelines/*.md",

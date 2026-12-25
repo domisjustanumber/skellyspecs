@@ -159,6 +159,8 @@ place of `keypoint_bbox` in a pipeline, but it does not reproduce `keypoint_bbox
 ## Implementer guidance
 
 - Compute in float64. The vectors use a tolerance of `1e-6`.
+- For the size rule `box`, take only the centre and the size of the input box. The shift of step 9
+  uses the width and the height of the input box, before `square_long`.
 - The point positions are in source-image pixels. Thus `square_long` uses the pixel sizes, as
   MediaPipe does after it multiplies a normalised rect by the image size. (MediaPipe-Exporter
   [`docs/mediapipe-whole-body.md:58-60`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L58-L60))
@@ -198,6 +200,18 @@ place of `keypoint_bbox` in a pipeline, but it does not reproduce `keypoint_bbox
   wrist to that point with `target_rotation_deg: 90`, then `shift_y: -0.1`, `square_long: true` and
   `expand_ratio: 2.0`. (MediaPipe-Exporter
   [`docs/mediapipe-whole-body.md:395-399`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L395-L399))
+- To make the hand box from a palm detection, as the hand graph of 2020 does, connect the `boxes`
+  and the `keypoints` of the palm detector and use the size rule `box`, the alignment from the wrist
+  point to the middle finger MCP point with `target_rotation_deg: 90`, then `shift_y: -0.5`,
+  `square_long: true` and `expand_ratio: 2.6`. (google-ai-edge/mediapipe
+  [`graphs/hand_tracking/subgraphs/multi_hand_detection_cpu.pbtxt:162-192`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/graphs/hand_tracking/subgraphs/multi_hand_detection_cpu.pbtxt#L162-L192))
+- For the hand landmark weights of 2020, the box from the previous hand landmarks has
+  `shift_y: -0.1`, `square_long: true` and `expand_ratio: 2.1`, not `2.0`. That graph takes the
+  axis-aligned bounds of the 12 points and then gives the box a rotation. The size rule `bounds`
+  measures in the rotated frame, so the box of this node is not equal to the box of that graph.
+  (google-ai-edge/mediapipe
+  [`graphs/hand_tracking/subgraphs/hand_landmark_cpu.pbtxt:217-230`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/graphs/hand_tracking/subgraphs/hand_landmark_cpu.pbtxt#L217-L230),
+  [`graphs/hand_tracking/calculators/hand_detections_to_rects_calculator.cc:77-90`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/graphs/hand_tracking/calculators/hand_detections_to_rects_calculator.cc#L77-L90))
 - To make the loose Holistic face box, use the size rule `bounds` with the pose points 0 to 10, the
   alignment from the right eye to the left eye with `target_rotation_deg: 0`, then
   `square_long: true` and `expand_ratio: 3.0`. (MediaPipe-Exporter
