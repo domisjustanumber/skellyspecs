@@ -60,15 +60,15 @@ finite coordinates or with a NaN coordinate keeps the result of the old text.
 
 ## Consequences
 
-- skellytracker, to do: `mark_missing` of
-  `skellytracker/core/detectors/processing/post/keypoint_schema.py` reads only the score. It
-  needs the condition on the coordinates.
-- skellytracker gives the result of items 3 and 4 only for 2D packed keypoints with no `score`
-  today: `read_packed_keypoints` of `skellytracker/core/detectors/generic/object_detector.py`
-  gives the score 1 for finite `x` and `y`, else NaN, at commit
-  `fff5f36c92eee330173ba36c36348f087b002f3e` of its branch `dom/more-models` (secondary).
-- The three numeric cases have no `verified_against`. The suite of skellytracker skips them
-  until its adapter has a runner for `post.keypoint.schema`.
+- skellytracker has the two rules at commit `788c8f10216d424cad14d4f3f36706ec4162f8f1` of its
+  branch `dom/more-models` (secondary): `mark_missing` of
+  `skellytracker/core/detectors/processing/post/keypoint_schema.py` has the condition on the
+  coordinates, and `read_packed_keypoints` of
+  `skellytracker/core/detectors/generic/object_detector.py` gives the score 1 to each packed
+  keypoint with no `score` component.
+- The three numeric cases have no `verified_against`. The suite of skellytracker runs two of
+  them. It skips `packed-row-3d-with-no-score-component`, because the package reads no packed
+  `z`. skellytracker, to do: remove that skip when the package reads a packed `z`.
 
 ## Alternatives rejected
 
