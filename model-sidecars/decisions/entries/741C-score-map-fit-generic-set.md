@@ -33,7 +33,9 @@
      the intake.
   7. The recipe name stays `score-map-fit-v1` (Evidence).
   8. Spec-forced edit: the example `rtmw-wholebody133` gets `unannotated_points: []` in the `fit`
-     of each size (`V-post.keypoint.score_map-5`; Evidence).
+     of each size (`V-post.keypoint.score_map-5`; Evidence). The edit adds a value, which the
+     change gives from the count of the Evidence. The user confirmed this edit on 2026-12-25.
+     The next export copy of the example replaces it.
   9. Ten validator cases of the vector file get a `fit` record, and eight cases are new. No
      decode behaviour and no reference module changes.
 - Target spec version: `2.0.0`. The format of `score_map.fit` changes. The pre-release value
@@ -90,6 +92,4 @@ Python 3.13.18, standard library, one run of each script. The counts are exact.
 
 - The user must accept or refuse the change.
 - Plan decision: `V-post.keypoint.score_map-8` and its two conditions.
-- Plan decision: the spec-forced edit of item 8 adds a value. The change gives the value from the
-  count of the Evidence. The next export copy of the example replaces it.
 - The guidance of the section gives the two published lists of sigmas of `Halpe26`.
