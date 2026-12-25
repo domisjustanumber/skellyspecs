@@ -72,8 +72,13 @@ task. Delete an item when its work is done. The PR that closes an item records t
       increase for all changes of a branch, and no later increase on the same branch.
     - `parity_format` of `parity.yaml` stays 1, though
       [ADR-5DVQ](../model-sidecars/decisions/entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md)
-      changed the type of `raw_limit` and added arrays and keys of `final_limit`. No text says
-      when this number increases, and `formats.toml` does not hold this format.
+      changed the type of `raw_limit` and added arrays and keys of `final_limit`, and
+      [ADR-90PV](../model-sidecars/decisions/entries/90PV-parity-rows-of-a-model-with-packed-keypoints.md)
+      changed the rows of one kind of model. The user ruled that each deviation gets a new
+      version number. No text says when this number increases, and `formats.toml` does not hold
+      this format. The options: the value 2 for the two changes of this branch, with the edit
+      of `parity.md`, `tools/parity_check.py`, `tools/make_parity_sample.py` and the example
+      `parity.yaml`; or an entry of `formats.toml` with a SemVer value.
   - The Blender addon and skellyforge: the formats with no spec yet write `1.0.0-alpha.1` as
     text in their version field ([ADR-3P3G](entries/3P3G-formats-with-no-spec-yet.md)).
 - **The specs of the planned formats** ([ADR-3P3G](entries/3P3G-formats-with-no-spec-yet.md)):

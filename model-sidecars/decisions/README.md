@@ -24,6 +24,7 @@ These entries are `accepted`.
 | [P55N](entries/P55N-fp16-against-fp32-on-a-gpu-ep-before-the-hand-over.md) | An exporter compares each fp16 file with its fp32 file on a GPU EP, with real inputs, before the hand-over | accepted |
 | [DF79](entries/DF79-the-keypoint-gate-compares-whole-bins.md) | The keypoint gate compares the bin index of the two sides as integers | accepted |
 | [D5SZ](entries/D5SZ-overflow-test-of-an-fp16-file-before-the-hand-over.md) | The largest value of each float16 tensor of an fp16 file must be 32752 or smaller in the fp32 run on the parity inputs, before the hand-over | accepted |
+| [90PV](entries/90PV-parity-rows-of-a-model-with-packed-keypoints.md) | The parity file of a model with both roles and packed keypoints holds only the 100 rows with the highest score; a tie goes to the lower index | accepted |
 
 ### Proposed
 

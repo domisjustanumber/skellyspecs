@@ -209,7 +209,7 @@ For each image of an `object_detector` model:
 
 | Array | Content |
 |---|---|
-| `<image key>__raw_rows` | int32. The 100 rows with the highest score, then 200 other rows chosen with `seed`. With 300 rows or fewer, each row. |
+| `<image key>__raw_rows` | int32. The 100 rows with the highest score, then 200 other rows chosen with `seed`. With 300 rows or fewer, each row. For a model with both roles and packed keypoints: only the 100 rows with the highest score, also when the output has 300 rows or fewer, and each row when it has 100 rows or fewer. Rows with the same score go in the order of their index, the lower index first ([ADR-90PV](../decisions/entries/90PV-parity-rows-of-a-model-with-packed-keypoints.md)). |
 | `<image key>__raw_<output name>` | The values of the output at these rows. |
 | `<image key>__final_boxes` | float32, (K, 4). The boxes of the upstream library, `xyxy`, in source pixels, with the `min_score` of the sidecar. |
 | `<image key>__final_scores`, `<image key>__final_classes` | float32 and int32, (K). |
