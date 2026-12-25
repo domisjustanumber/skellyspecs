@@ -66,8 +66,12 @@
 
 - skellytracker, to do: the two semantics, the three rules, the check of each crop and the
   class of each instance.
-- The exporter writes `min_crop_score: 0.1` and the two class names. Its measurement of the
-  polarity has no tracked script yet. It must track the script before the sidecar lands.
+- The exporter writes `min_crop_score: 0.1` and the two class names. Secondary, its entry 1Z5W
+  with the script `decisions/scripts/1z5w_handedness.py` (Qualcomm-Exporter, branch `v2`,
+  local): in images that are not mirrored, a value above 0.5 is the right hand of the person
+  for 91 of 97 right hands, and 5 of 59 left hands have such a value.
+- The other steps of the 2020 graph that the sidecar steps do not have are in the
+  [open work](../open-work.md#choices-to-revisit), with their measured effect.
 
 ## Alternatives rejected
 

@@ -103,6 +103,40 @@ of a session that the question did not hold. The user confirms it or changes it.
   skellytracker ADR-XXZ8 gives
   both options, the evidence and the edits of a change.
 
+- **The steps of the hand graph of MediaPipe of 2020 that the sidecar steps do not have.** The
+  user decided that the hand models follow that graph, and that a step becomes a feature only
+  when the user says so. No feature is added now. Each line is a known difference of a hand
+  pipeline of this spec from that graph. The numbers are secondary: entry 1Z5W of
+  Qualcomm-Exporter with the script `1z5w_geometry.py` (branch `v2`, local), all 5,000 images of
+  COCO val2017, each step alone against a Python port of the graph. They give how far the 21
+  points of a hand move, in pixels of the 256 px model input, as median / 95 % / maximum: for
+  3,507 hands, then for 334 clear hands. The measurement has no true positions.
+  - Plain NMS of the palm rows ([NMS](../post/object/selection-nms.md#behaviour)), not the
+    weighted NMS of the graph: 7.1 / 36.5 / 81.8, then 4.2 / 14.8 / 55.0.
+  - One linear warp ([Affine crop](../pre/resize-affine-crop.md#behaviour)), not an ROI in whole
+    pixels with nearest sampling and a resize: 7.5 / 33.3 / 92.5, then 2.3 / 11.9 / 50.6.
+  - The constant border of the crop, not a replicate border: 0.0 / 2.7 / 49.6, then
+    0.0 / 11.7 / 49.6. Only a crop over the image edge moves: 389 of 3,505 hands. The row
+    `crop_policy.border_mode` of
+    [Considered and deliberately not added](../changelog.md#considered-and-deliberately-not-added)
+    says that only constant borders are used. That graph has a replicate border
+    ([`hand_landmark_cpu.pbtxt:20`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/graphs/hand_tracking/subgraphs/hand_landmark_cpu.pbtxt#L20)).
+  - ROI corners at `W`, not at `W - 1`: 8.0 / 34.3 / 78.6, then 3.0 / 12.0 / 37.2.
+  - The unprojection of the letterbox of the palm detector
+    ([Unprojection](../post/unprojection.md#behaviour)): 0.7 / 18.7 / 72.3, then
+    0.0 / 6.2 / 44.5. The pixels of the letterbox are the same.
+  - For comparison, an ROI that moves by 1 source pixel: 7.2 / 30.5 / 84.5, then
+    3.0 / 11.0 / 45.8.
+  - A palm with a score equal to the threshold 0.7: the graph keeps it, and `min_score` is
+    strict ([ADR-Q6W6](entries/Q6W6-strict-score-comparisons.md)).
+  - Not decided, and no rule: the input range of the palm detector. The graph gives values from
+    -1 to 1, and the application of Qualcomm AI Hub Models gives values from 0 to 1.
+  - The differences of the pipeline are in the entries of the pipeline log
+    ([ADR-7HRC](../../tracker-pipelines/decisions/entries/7HRC-side-and-absent-instance-of-a-top-down-keypoint-model.md),
+    [ADR-NG47](../../tracker-pipelines/decisions/entries/NG47-boxes-from-points-takes-the-box-of-the-instance-source.md)),
+    and the depth is in
+    [ADR-VW9V](entries/VW9V-depth-of-a-keypoint-in-pixels.md).
+
 ## Spec defects
 
 Spec defects found during the spec-build stage. Each one needs a content change to the spec:
