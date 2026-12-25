@@ -66,12 +66,12 @@ def uses_alignment(params: dict[str, Any]) -> bool:
 
 
 def check_rules(params: dict[str, Any], names: list[str]) -> None:
-    """Refuse params that break V-node.boxes_from_points-1 to -4, with ValueError (node.boxes_from_points)."""
+    """Refuse params that break V-node.boxes_from_points-1 to -5, with ValueError (node.boxes_from_points)."""
     start, end = params["alignment_start"], params["alignment_end"]
     if params["size_rule"] == "alignment" and (start is None or end is None):
         raise ValueError("V-node.boxes_from_points-1: the size rule alignment needs alignment_start and alignment_end")
-    if params["size_rule"] == "bounds" and params["target_rotation_deg"] is not None and (start is None or end is None):
-        raise ValueError("V-node.boxes_from_points-4: bounds with a target rotation needs alignment_start and alignment_end")
+    if params["size_rule"] != "alignment" and params["target_rotation_deg"] is not None and (start is None or end is None):
+        raise ValueError("V-node.boxes_from_points-4: bounds or box with a target rotation needs alignment_start and alignment_end")
     derived = list(params["derived_points"])
     if any(re.match(NAME, name) is None or name in names for name in derived):
         raise ValueError(f"V-node.boxes_from_points-3: a derived point name is not a name: {derived!r}")
@@ -95,12 +95,15 @@ def row_box(
     score: list[float],
     previous: list[float] | None = None,
     reference: list[float] | None = None,
+    box: list[float] | None = None,
 ) -> list[float] | None:
     """Return the box of one present row, or None for an empty row (node.boxes_from_points, steps 3 to 10).
 
     previous and reference are the rows of previous_boxes and reference_boxes, or None for a row that is
-    not present.
+    not present. box is the row of boxes, for the size rule box.
     """
+    if params["size_rule"] == "box" and box is None:
+        return None
     found = {
         name: (x, y)
         for name, (x, y), value in zip(names, xy, score)  # noqa: B905 (one row of one input)
@@ -138,6 +141,8 @@ def row_box(
         (x0, y0), (x1, y1) = found[start], found[end]
         cx, cy = x0, y0
         w = h = 2 * math.hypot(x1 - x0, y1 - y0)
+    elif params["size_rule"] == "box":
+        cx, cy, w, h = box[:4]  # the rotation of the input box is not used (step 8)
     else:
         us = [x * c + y * s for x, y in points]
         vs = [-x * s + y * c for x, y in points]
@@ -169,7 +174,7 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
     also holds instance_score: the value of the keypoints row for each box row, 0 for an empty row
     (pipeline.graph, Behaviour item 8). input can hold previous_boxes and reference_boxes: None for an
     empty input, else one [cx, cy, w, h, rotation] or None for each row. An input with no such key has
-    that port not connected.
+    that port not connected. input holds boxes, in the same form, only for the size rule box.
     """
     params = {**DEFAULTS, **params}
     names, keypoints = input["point_names"], input["keypoints"]
@@ -177,15 +182,18 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
     for name, port in FLOOR_INPUTS.items():
         if params[name] is not None and port not in input:
             raise ValueError(f"V-node.boxes_from_points-6: {name} needs the input {port}")
+    if ("boxes" in input) != (params["size_rule"] == "box"):
+        raise ValueError("V-node.boxes_from_points-8: the input boxes and the size rule box need each other")
     if keypoints is None:
         return {"boxes": None}
     count = len(keypoints["present"])
+    given = input.get("boxes") or [None] * count
     previous = input.get("previous_boxes") or [None] * count
     reference = input.get("reference_boxes") or [None] * count
-    rows = zip(keypoints["xy"], keypoints["score"], keypoints["present"], previous, reference)  # noqa: B905 (one length I)
+    rows = zip(keypoints["xy"], keypoints["score"], keypoints["present"], previous, reference, given)  # noqa: B905 (one length I)
     boxes = [
-        row_box(params, names, xy, score, before, detected) if present else None
-        for xy, score, present, before, detected in rows
+        row_box(params, names, xy, score, before, detected, box) if present else None
+        for xy, score, present, before, detected, box in rows
     ]
     if "instance_score" not in keypoints:
         return {"boxes": boxes}

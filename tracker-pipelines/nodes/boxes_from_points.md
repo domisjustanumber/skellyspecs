@@ -10,9 +10,9 @@ status: {spec: draft}
 
 > This section is a draft. Its fields and rules can change before the section becomes `stable`.
 
-The node `boxes_from_points` makes one box from the keypoints of each present instance row. A later
+The node `boxes_from_points` makes one box from the keypoints of each present instance row. With the size rule `box`, it takes the centre and the size from the box of the same row of its instance source. A later
 `onnx_model` node crops each box with its rotation ([Node: ONNX model](onnx_model.md#behaviour)). The node uses the MediaPipe rect rules: a rotation from two points, a
-box around the points or a box from the alignment points, and then one rect transformation
+box around the points, a box from the alignment points or the box of a detection, and then one rect transformation
 (skellytracker ADR-7NY2 item 6). It takes the
 place of `keypoint_bbox` in a pipeline, but it does not reproduce `keypoint_bbox`
 (skellytracker ADR-7NY2 item 13).
@@ -24,7 +24,7 @@ place of `keypoint_bbox` in a pipeline, but it does not reproduce `keypoint_bbox
 |---|---|---|---|---|---|---|
 | `points` | `list[str \| list[str]] \| None` | length >= 1 | `null` | no | The points of the box. A list of names is one point with aliases: the first present name counts. Empty: each present point of the input. | ADR-7NY2 item 6; ADR-RA0E item 2 |
 | `derived_points` | `dict[str, str \| list[str] \| dict[str, float]]` |  | `{}` | no | Derived point name to derivation, in the map form of the sidecar `keypoint.derived_points`: passthrough, mean or weighted. | ADR-7NY2 item 6; ADR-88WQ item 6 |
-| `size_rule` | `Literal['bounds', 'alignment']` |  | `"bounds"` | no | `bounds`: the box around the points. `alignment`: centre at the start point, size 2 × the distance from start to end. | MediaPipe AlignmentPointsRectsCalculator; ADR-7NY2 item 6 |
+| `size_rule` | `Literal['bounds', 'alignment', 'box']` |  | `"bounds"` | no | `bounds`: the box around the points. `alignment`: centre at the start point, size 2 × the distance from start to end. `box`: the centre and the size of the row of the input `boxes`. | MediaPipe AlignmentPointsRectsCalculator; ADR-7NY2 item 6 |
 | `alignment_start` | `str \| None` |  | `null` | no | The start point of the alignment rule. | ADR-7NY2 item 6 |
 | `alignment_end` | `str \| None` |  | `null` | no | The end point of the alignment rule. | ADR-7NY2 item 6 |
 | `target_rotation_deg` | `float \| None` |  | `null` | no | The rotation target in degrees. Empty: rotation `none`, an axis-aligned box. | MediaPipe rect rotation; ADR-7NY2 item 6 |
@@ -42,6 +42,7 @@ place of `keypoint_bbox` in a pipeline, but it does not reproduce `keypoint_bbox
 | Port | Direction | Type |
 |---|---|---|
 | `keypoints` | input | `keypoints` |
+| `boxes` | input | `boxes` |
 | `previous_boxes` | input | `boxes` |
 | `reference_boxes` | input | `boxes` |
 | `boxes` | output | `boxes` |
@@ -55,8 +56,11 @@ place of `keypoint_bbox` in a pipeline, but it does not reproduce `keypoint_bbox
 - A name in `points`, `alignment_start` and `alignment_end` is a point name of the input,
   `<group>/<point>`, for example `body/left_wrist`, or the name of a derived point
   (skellytracker ADR-4MP6). A source of a derived point is a point name of the input.
-- `alignment_start` and `alignment_end` are used by the size rule `alignment`, and by the size rule
-  `bounds` when `target_rotation_deg` is given. In other cases the node does not use them.
+- `alignment_start` and `alignment_end` are used by the size rule `alignment`, and by the size rules
+  `bounds` and `box` when `target_rotation_deg` is given. In other cases the node does not use them.
+- `boxes` is the input of the size rule `box`. It is connected only with that size rule
+  (`V-node.boxes_from_points-8`). Row `i` of `boxes` goes with row `i` of `keypoints`
+  (`V-node.boxes_from_points-7`; [ADR-NG47](../decisions/entries/NG47-boxes-from-points-takes-the-box-of-the-instance-source.md)).
 - `points` can be empty. The node then uses each present point of the input
   (Behaviour step 5; skellytracker ADR-RA0E item 2).
 - `previous_boxes` and `reference_boxes` are optional inputs. An empty optional input does not stop
@@ -115,6 +119,11 @@ place of `keypoint_bbox` in a pipeline, but it does not reproduce `keypoint_bbox
    ```
 
    With `rotation = 0` this is the axis-aligned box around the points.
+
+   **Size rule `box`.** If row `i` of `boxes` is not present, row `i` of the output is empty. Else
+   `cx`, `cy`, `w` and `h` are the centre and the size of row `i` of `boxes`. The node does not use
+   the rotation of that row: `rotation` is the result of step 6. The resolved points of `points` do
+   not change the box ([ADR-NG47](../decisions/entries/NG47-boxes-from-points-takes-the-box-of-the-instance-source.md)).
 9. **Transform.** Apply these three steps in this order, with `c` and `s` of step 6:
    1. Shift along the box axes: `cx = cx + w · shift_x · c - h · shift_y · s` and
       `cy = cy + w · shift_x · s + h · shift_y · c`.
@@ -133,17 +142,19 @@ place of `keypoint_bbox` in a pipeline, but it does not reproduce `keypoint_bbox
 
     Row `i` of `boxes` is `(cx, cy, w, h, rotation)`, present. It has the `instance_score` of row `i`
     of `keypoints` ([Graph](../graph.md#behaviour) item 8). Its `class_index` is -1, because a
-    keypoints row has no class (skellytracker ADR-2RWC).
+    keypoints row has no class (skellytracker ADR-2RWC). With the size rule `box`, its `class_index`
+    is the `class_index` of row `i` of the input `boxes`.
 
 ## Validation rules
 
 - [ ] `V-node.boxes_from_points-1` The size rule `alignment` needs `alignment_start` and `alignment_end`.
 - [ ] `V-node.boxes_from_points-2` Each name in `points`, `alignment_start` and `alignment_end` must be a point name of the input or a key of `derived_points`. Each source of a derived point must be a point name of the input. The host checks this at load, against the output schema of the input port.
 - [ ] `V-node.boxes_from_points-3` Each key of `derived_points` must be a name. A name has no `/`, so it is not a point name of the input (skellytracker ADR-4MP6).
-- [ ] `V-node.boxes_from_points-4` The size rule `bounds` with a `target_rotation_deg` needs `alignment_start` and `alignment_end`.
+- [ ] `V-node.boxes_from_points-4` The size rule `bounds` or `box` with a `target_rotation_deg` needs `alignment_start` and `alignment_end`.
 - [ ] `V-node.boxes_from_points-5` A mean derived point must have at least one source. The weights of a weighted derived point must sum to 1, within an absolute tolerance of `1e-6`, as in the sidecar rule `V-post.keypoint.schema-6`.
 - [ ] `V-node.boxes_from_points-6` `min_previous_ratio` needs a connected `previous_boxes` input. `min_reference_ratio` needs a connected `reference_boxes` input (skellytracker ADR-RA0E item 3).
-- [ ] `V-node.boxes_from_points-7` `previous_boxes` and `reference_boxes` must have the instance source and the number of rows `I` of `keypoints`. The host checks this at load, from the instance sources of the connected outputs.
+- [ ] `V-node.boxes_from_points-7` `previous_boxes`, `reference_boxes` and `boxes` must have the instance source and the number of rows `I` of `keypoints`. The host checks this at load, from the instance sources of the connected outputs.
+- [ ] `V-node.boxes_from_points-8` The size rule `box` needs a connected `boxes` input. The input `boxes` must not be connected with another size rule ([ADR-NG47](../decisions/entries/NG47-boxes-from-points-takes-the-box-of-the-instance-source.md)).
 
 ## Implementer guidance
 

@@ -466,10 +466,11 @@
         },
         "size_rule": {
           "default": "bounds",
-          "description": "`bounds`: the box around the points. `alignment`: centre at the start point, size 2 \u00d7 the distance from start to end.",
+          "description": "`bounds`: the box around the points. `alignment`: centre at the start point, size 2 \u00d7 the distance from start to end. `box`: the centre and the size of the row of the input `boxes`.",
           "enum": [
             "bounds",
-            "alignment"
+            "alignment",
+            "box"
           ],
           "set_during_run": false,
           "source": "MediaPipe AlignmentPointsRectsCalculator; ADR-7NY2 item 6",

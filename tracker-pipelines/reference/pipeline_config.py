@@ -227,9 +227,10 @@ class BoxesFromPointsParams(Strict):
         set_during_run=False,
         source="ADR-7NY2 item 6; ADR-88WQ item 6",
     )
-    size_rule: Literal["bounds", "alignment"] = param(
+    size_rule: Literal["bounds", "alignment", "box"] = param(
         "bounds",
-        description="`bounds`: the box around the points. `alignment`: centre at the start point, size 2 × the distance from start to end.",
+        description="`bounds`: the box around the points. `alignment`: centre at the start point, size 2 × the distance from start to end. "
+        "`box`: the centre and the size of the row of the input `boxes`.",
         set_during_run=False,
         source="MediaPipe AlignmentPointsRectsCalculator; ADR-7NY2 item 6",
     )
@@ -284,9 +285,9 @@ class BoxesFromPointsParams(Strict):
                 raise ValueError(f"V-node.boxes_from_points-5: the derived point {name!r} has no source")
             if isinstance(derivation, dict) and abs(math.fsum(derivation.values()) - 1.0) > WEIGHT_SUM_TOLERANCE:
                 raise ValueError(f"V-node.boxes_from_points-5: the weights of {name!r} do not sum to 1")
-        if self.size_rule == "bounds" and self.target_rotation_deg is not None and no_alignment:
+        if self.size_rule != "alignment" and self.target_rotation_deg is not None and no_alignment:
             raise ValueError(
-                "V-node.boxes_from_points-4: the size rule bounds with a target rotation needs alignment_start and alignment_end"
+                "V-node.boxes_from_points-4: the size rule bounds or box with a target rotation needs alignment_start and alignment_end"
             )
         return self
 
@@ -676,7 +677,8 @@ class BoxesFromPointsNode(NodeBase):
     type: Literal["boxes_from_points"]
     params: BoxesFromPointsParams = Field(default_factory=BoxesFromPointsParams)
     # `previous_boxes` and `reference_boxes` are optional: they give the sizes of two size floors.
-    input_ports = {"keypoints": ("keypoints",), "previous_boxes": ("boxes",), "reference_boxes": ("boxes",)}
+    # `boxes` gives the centre and the size of the size rule `box` (V-node.boxes_from_points-8).
+    input_ports = {"keypoints": ("keypoints",), "boxes": ("boxes",), "previous_boxes": ("boxes",), "reference_boxes": ("boxes",)}
     output_ports = {"boxes": ("boxes",)}
     required_inputs = ("keypoints",)
 
@@ -694,6 +696,8 @@ class BoxesFromPointsNode(NodeBase):
         for name, port in (("min_previous_ratio", "previous_boxes"), ("min_reference_ratio", "reference_boxes")):
             if getattr(self.params, name) is not None and port not in self.inputs:
                 raise ValueError(f"V-node.boxes_from_points-6: {self.id}: {name} needs the input {port}")
+        if ("boxes" in self.inputs) != (self.params.size_rule == "box"):
+            raise ValueError(f"V-node.boxes_from_points-8: {self.id}: the input boxes and the size rule box need each other")
 
 
 class HoldBoxesNode(NodeBase):
