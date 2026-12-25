@@ -21,6 +21,7 @@ when there are no examples.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -361,9 +362,23 @@ def test_keypoint_decode_holds_only_a_boolean_clamp_keypoints() -> None:
         return _config([{"id": "pose", "type": "onnx_model", "inputs": {"image": "frame.image"}, "params": params}])
 
     assert model.model_validate(config({"clamp_keypoints": False})).nodes[-1].params.keypoint_decode == {"clamp_keypoints": False}
-    for changes in ({"method": "simcc"}, {"clamp_keypoints": "no value"}):
+    for changes in ({"method": "simcc"}, {"clamp_keypoints": "yes"}, {"clamp_keypoints": 1}):
         with pytest.raises(ValueError):
             model.model_validate(config(changes))
+
+
+@needs_model
+def test_an_empty_keypoint_decode_is_absent_and_keeps_the_pipeline_hash() -> None:
+    """The resolved form of a config with no `keypoint_decode` has the hash that it had before the param (ADR-S1BF).
+
+    The reference model of the commit before the param gave the hash below for `_config([])`:
+    `tracker-pipelines/reference/pipeline_config.py` at 3bf40f1.
+    """
+    dump = mps.load_model().PipelineConfig.model_validate(_config([])).model_dump(mode="json")
+    assert all("keypoint_decode" not in node["params"] for node in dump["nodes"])
+    hashed = {key: dump[key] for key in ("schema_version", "nodes", "outputs")}
+    canonical = json.dumps(hashed, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    assert hashlib.sha256(canonical).hexdigest() == "8b6aa517d8aa7700d056d41e7e657c064822c88c40abbcd43dd1a3ac0c009695"
 
 
 @needs_model
