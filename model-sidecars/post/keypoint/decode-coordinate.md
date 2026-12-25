@@ -6,7 +6,7 @@ selectors:
   - keypoint.decode.method=coordinate
   - outputs[].semantic=keypoint_coordinates
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   decode: missing
 external_impl: []
 tests:

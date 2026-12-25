@@ -4,7 +4,7 @@ title: Fit resize
 kind: preprocessor
 selectors: [input.resize.method=fit]
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   forward: skellytracker/core/detectors/processing/pre/resize_fit.py::fit
   inverse: skellytracker/core/detectors/processing/pre/resize_fit.py::inverse_points
 external_impl: []

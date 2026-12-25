@@ -5,7 +5,7 @@ kind: postprocessor
 selectors:
   - object.decode.selection=none
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   decode: skellytracker/core/detectors/processing/object_detection_decode.py::decode_nms_baked_in  # partial: the score is column 4; no class filter, clamp or size filter; the caller gives the threshold
 external_impl: []
 tests:

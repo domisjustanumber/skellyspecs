@@ -4,7 +4,7 @@ title: Sizes and artifacts
 kind: common
 selectors: []
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar  # check_artifact_hash in skellytracker/core/model_spec/artifacts.py checks V-common.sizes_and_artifacts-10 on a present ONNX file, and the catalog calls it. download_artifact in skellytracker/core/detectors/generic/download.py checks url_sha256 and V-common.sizes_and_artifacts-10 after a download.
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar  # check_artifact_hash in skellytracker/core/model_spec/artifacts.py checks V-common.sizes_and_artifacts-10 on a present ONNX file, and the catalog calls it. download_artifact in skellytracker/core/detectors/generic/download.py checks url_sha256 and V-common.sizes_and_artifacts-10 after a download.
   load: skellytracker/core/model_spec/model.py::SidecarModel.artifact  # Reads a size entry with no merge, by size and precision. The catalog finds the file that filename names and checks its sha256. ensure_artifact in skellytracker/core/detectors/generic/session.py downloads a url artifact that is not present.
 external_impl: []
 tests:

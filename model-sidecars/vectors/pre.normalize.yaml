@@ -165,7 +165,7 @@ cases:
     input: {sidecar: {input: {name: input, dtype: {fp32: float32}, normalization: imagenet}}}
     expect: {failed: [V-pre.normalize-1]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: custom-has-no-color-format
     note: "a custom object holds only mode, scale, mean and std. It uses input.color_format.
       The sidecar shows only its input block. The case checks only the rules of this
@@ -181,7 +181,7 @@ cases:
           normalization: {mode: custom, color_format: bgr, mean: [0, 0, 0], std: [1, 1, 1]}
     expect: {failed: [V-pre.normalize-1]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: custom-std-is-above-zero
     note: "one std is 0. The division gives infinite or NaN pixels. The sidecar shows only its
       input block. The case checks only the rules of this section."
@@ -209,7 +209,7 @@ cases:
           normalization: {mode: custom, mean: [0, .nan, 0]}
     expect: {failed: [V-pre.normalize-1]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: custom-scale-is-finite
     note: "scale is infinite. The sidecar shows only its input block. The case checks only the
       rules of this section."
@@ -224,7 +224,7 @@ cases:
           normalization: {mode: custom, scale: .inf}
     expect: {failed: [V-pre.normalize-1]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: normalization-is-required
     note: "input.normalization is absent, and there is no default. The sidecar shows only its
       input block. The case checks only the rules of this section."
@@ -233,7 +233,7 @@ cases:
     input: {sidecar: {input: {name: input, dtype: {fp32: float32}, color_format: bgr}}}
     expect: {failed: [V-pre.normalize-1]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: precision-override
     note: "normalization_by_precision wins over the top-level normalization"
     params:
@@ -346,7 +346,7 @@ cases:
           normalization: imagenet
     expect: {failed: [V-pre.normalize-3]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: uint8-with-override-none-is-valid
     note: "the override gives none to the uint8 precision. The fp32 precision keeps unit_float"
     function: none
@@ -361,7 +361,7 @@ cases:
           normalization_by_precision: {fp16: none}
     expect: {failed: []}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: uint8-needs-an-8-bit-resize
     note: "a float32 resize gives fractional values. Their cast to a uint8 input is not
       defined, also with normalization none"
@@ -383,7 +383,7 @@ cases:
             compute_dtype: float32
     expect: {failed: [V-pre.normalize-3]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: top-level-is-required-with-an-override
     note: "the override covers the only precision, but input.normalization is absent. The rule
       requires it with no condition"
@@ -398,7 +398,7 @@ cases:
           normalization_by_precision: {fp32: none}
     expect: {failed: [V-pre.normalize-1]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: top-level-is-checked-with-an-override
     note: "the override covers the only precision, but the top-level custom object has a scale
       that is not positive"
@@ -414,7 +414,7 @@ cases:
           normalization_by_precision: {fp32: none}
     expect: {failed: [V-pre.normalize-1]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: custom-mean-and-std-defaults
     note: "mean and std are absent: they are [0, 0, 0] and [1, 1, 1]. The result is pixel * scale"
     params: {normalization: {mode: custom, scale: 0.5}, color_format: rgb, dtype: float32}
@@ -454,4 +454,4 @@ cases:
           normalization_by_precision: {float16: unit_float}
     expect: {failed: [V-pre.normalize-2]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar

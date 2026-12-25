@@ -8,7 +8,7 @@ selectors:
   - input.normalization=imagenet
   - input.normalization.mode=custom
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   forward: skellytracker/core/detectors/processing/pre/normalize.py::normalize
 external_impl: []
 tests:

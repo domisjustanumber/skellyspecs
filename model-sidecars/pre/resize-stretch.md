@@ -4,7 +4,7 @@ title: Stretch resize
 kind: preprocessor
 selectors: [input.resize.method=stretch]
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   forward: skellytracker/core/detectors/processing/pre/resize_stretch.py::stretch
   inverse: skellytracker/core/detectors/processing/pre/resize_stretch.py::inverse_points
 external_impl: []

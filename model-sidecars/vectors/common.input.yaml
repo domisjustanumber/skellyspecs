@@ -7,7 +7,7 @@ notes:
     sidecar, and `expect.failed` lists the rules of this section that it fails."
 tolerance: 0.0001
 verified_against:
-  - skellytracker/core/model_spec/rules.py::check_sidecar
+  - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
 cases:
   - id: uint8-is-an-input-dtype
     note: "float32 and uint8 are values of input.dtype. The sidecar shows only its input block.

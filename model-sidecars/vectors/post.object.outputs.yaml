@@ -8,7 +8,7 @@ notes:
     sidecar shows only the blocks that these rules read."
 tolerance: 0
 verified_against:
-  - skellytracker/core/model_spec/rules.py::check_sidecar
+  - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
 cases:
   - id: open-last-dimension-has-no-length-check
     note: "an RTMO graph can have an open last dimension. The output has no packed_keypoints,

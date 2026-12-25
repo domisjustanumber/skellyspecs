@@ -5,7 +5,7 @@ kind: postprocessor
 selectors:
   - object.decode.selection=top_k
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   decode: skellytracker/core/detectors/processing/post/object_selection_top_k.py::decode_top_k
 external_impl: []
 tests:

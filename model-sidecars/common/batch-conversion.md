@@ -4,7 +4,7 @@ title: Batch conversion
 kind: common
 selectors: [batching.batch_conversion]
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   load: skellytracker/core/detectors/generic/batch_conversion.py::model_batch_convert  # open_session in skellytracker/core/detectors/generic/session.py does items 1, 2, 3 and 7 of Behaviour at the start of a session. The host keeps no cache of generated artifacts (item 6).
 external_impl: []
 tests:

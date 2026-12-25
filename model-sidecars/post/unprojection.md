@@ -4,7 +4,7 @@ title: Unprojection
 kind: postprocessor
 selectors: [role=object_detector, role=keypoint_detector]
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   decode: skellytracker/core/detectors/processing/post/unprojection.py::unproject_points
 external_impl:
   - OpenMMLab-Exporter: onnx_runtime/unprojection.py::unproject_points

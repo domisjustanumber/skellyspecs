@@ -4,7 +4,7 @@ title: Affine crop
 kind: preprocessor
 selectors: [input.resize.method=affine_crop]
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   forward: skellytracker/core/detectors/processing/pre/resize_affine_crop.py::affine_crop
   inverse: skellytracker/core/detectors/processing/pre/resize_affine_crop.py::unproject
 external_impl: []

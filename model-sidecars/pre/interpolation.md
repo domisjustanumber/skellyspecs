@@ -8,7 +8,7 @@ selectors:
   - input.resize.method=fit
   - input.resize.method=affine_crop
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   forward: skellytracker/core/detectors/processing/pre/resize_interpolation.py::to_compute_dtype
 external_impl:
   - OpenMMLab-Exporter: onnx_runtime/preprocess.py::letterbox

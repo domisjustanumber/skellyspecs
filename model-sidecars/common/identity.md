@@ -4,7 +4,7 @@ title: Identity
 kind: common
 selectors: []
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar  # load_sidecar gives it the path under the sidecar root for V-common.identity-1, -7 and -8.
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar  # load_sidecar gives it the path under the sidecar root for V-common.identity-1, -7 and -8.
   load: skellytracker/core/model_spec/model.py::SidecarModel
 external_impl: []
 tests:

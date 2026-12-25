@@ -7,14 +7,14 @@ selectors:
   - outputs[].semantic=instance_keypoints
   - outputs[].packed_keypoints
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar
-  decode: missing
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
+  decode: skellytracker/core/detectors/generic/object_detector.py::read_packed_keypoints  # partial: packed keypoints with `x`, `y` and an optional `score`. No `instance_keypoints` tensor and no packed `z`.
 external_impl: []
 tests:
   - skellytracker/tests/sidecar/test_model_validation.py
   - skellytracker/tests/model_spec/test_model_validation.py
 vectors: vectors/post.keypoint.bottom_up.yaml
-status: {spec: stable, validate: implemented, decode: missing}
+status: {spec: stable, validate: implemented, decode: partial}
 ---
 
 # Bottom-up keypoints

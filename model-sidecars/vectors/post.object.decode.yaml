@@ -10,7 +10,7 @@ notes:
     `post.object.selection.*` files hold the cases of the decode steps."
 tolerance: 0.00001
 verified_against:
-  - skellytracker/core/model_spec/rules.py::check_sidecar
+  - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
 cases:
   - id: min-box-size-is-not-negative
     note: "object.decode.min_box_size is -1. A size must be 0 or more. The sidecar shows only

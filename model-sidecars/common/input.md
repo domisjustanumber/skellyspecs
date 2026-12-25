@@ -4,7 +4,7 @@ title: Input
 kind: common
 selectors: []
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   load: skellytracker/core/detectors/processing/pre/preprocess.py::preprocess_image
 external_impl: []
 tests:

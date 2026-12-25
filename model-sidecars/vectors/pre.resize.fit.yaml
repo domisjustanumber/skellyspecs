@@ -217,4 +217,4 @@ cases:
         sizes: {nano: {input: {shape: [-1, 3, 416, 416], resize: {target_size: [416, 416]}}}}
     expect: {failed: [V-pre.resize.fit-1]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar

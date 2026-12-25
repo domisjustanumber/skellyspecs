@@ -8,7 +8,7 @@ notes:
     fails. Each case checks only the rules of this section."
 tolerance: 0
 verified_against:
-  - skellytracker/core/model_spec/rules.py::check_sidecar
+  - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
 cases:
   - id: complete-block
     note: "a model license and one training dataset with a LicenseRef id and its url."

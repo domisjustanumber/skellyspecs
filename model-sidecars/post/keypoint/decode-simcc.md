@@ -7,7 +7,7 @@ selectors:
   - outputs[].semantic=simcc_x
   - outputs[].semantic=simcc_y
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   decode: skellytracker/core/detectors/processing/post/keypoint_decode_simcc.py::decode_simcc
 external_impl: []
 tests:

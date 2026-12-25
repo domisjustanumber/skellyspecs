@@ -5,7 +5,7 @@ kind: schema
 selectors:
   - role=keypoint_detector
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar  # load_sidecar gives it the landmark schema registry for V-post.keypoint.schema-10.
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar  # load_sidecar gives it the landmark schema registry for V-post.keypoint.schema-10.
   load: skellytracker/core/model_spec/model.py::KeypointSpec  # skellytracker/core/detectors/processing/post/keypoint_schema.py applies the run-time rules: mark_missing and derived_points.
 external_impl: []
 tests:

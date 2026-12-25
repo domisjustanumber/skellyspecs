@@ -276,4 +276,4 @@ cases:
           decode: {selection: none, score_field: score, max_detections: 100}
     expect: {failed: [V-post.object.selection.none-1]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar

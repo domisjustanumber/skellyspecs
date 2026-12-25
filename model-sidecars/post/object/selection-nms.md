@@ -5,7 +5,7 @@ kind: postprocessor
 selectors:
   - object.decode.selection=nms
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   decode: skellytracker/core/detectors/processing/post/object_selection_nms.py::decode_nms
 external_impl:
   - OpenMMLab-Exporter: onnx_runtime/decode_nms.py::NmsDecoder

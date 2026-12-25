@@ -455,7 +455,7 @@ cases:
             box_space: pixel
     expect: {failed: [V-post.object.selection.nms-1]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: nms-has-no-top-k
     note: "object.decode.top_k is present with selection nms. top_k is the pair count of
       selection top_k. A candidate limit before the NMS (mmdet nms_pre) has no field. The
@@ -480,7 +480,7 @@ cases:
             box_space: pixel
     expect: {failed: [V-post.object.selection.nms-1]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: nms-has-no-class-logits-output
     note: "object.decode.class_logits_output is present with selection nms. class_logits_output
       is valid only with selection top_k. The class_logits output is the class source, so
@@ -584,4 +584,4 @@ cases:
             box_space: pixel
     expect: {failed: [V-post.object.selection.nms-1]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar

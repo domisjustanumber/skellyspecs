@@ -159,4 +159,4 @@ cases:
             nms: {iou_threshold: 0.5, score_threshold: 0.1}
     expect: {failed: [V-post.object.selection.top_k-1]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar

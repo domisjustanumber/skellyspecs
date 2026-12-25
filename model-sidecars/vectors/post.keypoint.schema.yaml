@@ -40,7 +40,7 @@ cases:
           decode: {method: coordinate}
     expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-5]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: weights-sum-to-one
     note: "the weights of a derived point sum to 0.9."
     function: none
@@ -63,7 +63,7 @@ cases:
           decode: {method: coordinate}
     expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-6]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: simcc-has-one-output-for-each-axis
     note: "a simcc decoder has a simcc_x output and no simcc_y output."
     function: none
@@ -81,7 +81,7 @@ cases:
           decode: {method: simcc}
     expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-7]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: keypoint-count-equals-the-point-names
     note: "keypoint_count is 3, and point_names has 2 names."
     function: none
@@ -104,7 +104,7 @@ cases:
           decode: {method: coordinate}
     expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-8]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: depth-unit-is-required-for-3d
     note: "geometry is 3d, and depth_unit is absent."
     function: none
@@ -126,7 +126,7 @@ cases:
           decode: {method: coordinate}
     expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-9]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: packed-row-with-no-score-component
     note: "components has no score, so each keypoint has no score source. Keypoints 0, 1 and 2
       have finite coordinates: the score is 1, also for the zero coordinates of keypoint 1

@@ -5,7 +5,7 @@ kind: postprocessor
 selectors:
   - keypoint.decode.method=simcc
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   decode: skellytracker/core/detectors/processing/post/keypoint_score_map.py::map_scores
 external_impl: []
 tests:

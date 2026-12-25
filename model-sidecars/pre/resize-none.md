@@ -4,7 +4,7 @@ title: No resize
 kind: preprocessor
 selectors: [input.resize.method=none]
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   forward: skellytracker/core/detectors/processing/pre/preprocess.py::resize_image
   inverse: skellytracker/core/detectors/processing/post/unprojection.py::resize_inverse
 external_impl: []

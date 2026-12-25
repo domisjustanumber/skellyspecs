@@ -28,7 +28,7 @@ cases:
         keypoint: {point_names: [a, b, c]}
     expect: {failed: []}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: group-is-a-keypoint-set
     note: "the keypoint set hand5 has 5 points. The sidecar shows only model_id, role and
       keypoint. The case checks only V-common.identity-7, V-common.identity-8 and
@@ -43,7 +43,7 @@ cases:
         keypoint: {point_names: [a, b, c, d, e]}
     expect: {failed: []}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: variant-after-the-group
     note: "a variant token after the group, with one - between them. The sidecar shows only
       model_id, role and keypoint. The case checks only V-common.identity-7,
@@ -58,7 +58,7 @@ cases:
         keypoint: {point_names: [a, b, c, d, e]}
     expect: {failed: []}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: two-variant-tokens
     note: "a variant can have more than one token. The sidecar shows only model_id, role and
       keypoint. The case checks only V-common.identity-7, V-common.identity-8 and
@@ -73,7 +73,7 @@ cases:
         keypoint: {point_names: [a, b]}
     expect: {failed: []}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: variant-needs-a-hyphen
     note: "rtmo-body7 in rtmo/body/: the id does not start with rtmo-body- and is not
       rtmo-body. The sidecar shows only model_id, role and keypoint. The case checks only
@@ -88,7 +88,7 @@ cases:
         keypoint: {point_names: [a, b, c, d, e, f, g, h, i, j, k, l, m, "n", o, p, q]}
     expect: {failed: [V-common.identity-7]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: count-of-the-group-must-match
     note: "rtmo-body7 in rtmo/body7/: body7 reads as a keypoint set with 7 points, but the
       model has 17. The sidecar shows only model_id, role and keypoint. The case checks
@@ -103,7 +103,7 @@ cases:
         keypoint: {point_names: [a, b, c, d, e, f, g, h, i, j, k, l, m, "n", o, p, q]}
     expect: {failed: [V-common.identity-8]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: keypoint-set-and-variant
     note: "rtmo-coco17-body7 in rtmo/coco17/ with 17 points. The sidecar shows only model_id,
       role and keypoint. The case checks only V-common.identity-7, V-common.identity-8 and
@@ -118,7 +118,7 @@ cases:
         keypoint: {point_names: [a, b, c, d, e, f, g, h, i, j, k, l, m, "n", o, p, q]}
     expect: {failed: []}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: id-must-start-with-the-group-folder
     note: "rtmw-wholebody133 in rtmw/wholebody/: the id is not rtmw-wholebody or
       rtmw-wholebody-<variant>. The sidecar shows only model_id, role and keypoint. The
@@ -133,7 +133,7 @@ cases:
         keypoint: {point_names: [a, b, c]}
     expect: {failed: [V-common.identity-7]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: id-must-start-with-the-family-folder
     note: "rtmw-wholebody in rtmpose/wholebody/: the family folder is rtmpose. The sidecar
       shows only model_id, role and keypoint. The case checks only V-common.identity-7,
@@ -148,7 +148,7 @@ cases:
         keypoint: {point_names: [a, b, c]}
     expect: {failed: [V-common.identity-7]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: group-with-no-count
     note: "hands is not a part, and it has no keypoint count. The sidecar shows only model_id,
       role and keypoint. The case checks only V-common.identity-7, V-common.identity-8 and
@@ -160,7 +160,7 @@ cases:
       sidecar: {model_id: demo-hands, role: [keypoint_detector], keypoint: {point_names: [a, b]}}
     expect: {failed: [V-common.identity-8]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: count-with-a-leading-zero
     note: "hand05 does not match ^[a-z]+[1-9][0-9]*$. The sidecar shows only model_id, role and
       keypoint. The case checks only V-common.identity-7, V-common.identity-8 and
@@ -175,7 +175,7 @@ cases:
         keypoint: {point_names: [a, b, c, d, e]}
     expect: {failed: [V-common.identity-8]}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: object-detector-keeps-the-family-id
     note: "V-common.identity-7 and V-common.identity-8 apply only under
       detectors/keypoint_detectors/. A sidecar with the role [object_detector] is in
@@ -188,7 +188,7 @@ cases:
       sidecar: {model_id: rtmdet-person, role: [object_detector]}
     expect: {failed: []}
     verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+      - skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   - id: both-roles-in-the-keypoint-branch
     note: "yolo26-coco17 in yolo26/coco17/ with 17 points and both roles: a sidecar with both
       roles is in detectors/keypoint_detectors/. The sidecar shows only model_id, role and

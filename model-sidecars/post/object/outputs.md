@@ -8,7 +8,7 @@ selectors:
   - outputs[].semantic=scores
   - outputs[].semantic=class_logits
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   decode: skellytracker/core/detectors/generic/object_detector.py::read_object_outputs  # packed_keypoints is the work of post.keypoint.bottom_up.
 external_impl: []
 tests:

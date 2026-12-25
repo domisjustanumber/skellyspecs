@@ -4,7 +4,7 @@ title: Outputs
 kind: common
 selectors: []
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar  # V-common.outputs-4 holds by the form: a size entry has no output (V-common.sizes_and_artifacts-3).
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar  # V-common.outputs-4 holds by the form: a size entry has no output (V-common.sizes_and_artifacts-3).
   load: skellytracker/core/detectors/generic/inference.py::run_batches  # It reads each output by its name. The detectors of skellytracker/core/detectors/generic/ select the tensors by semantic.
 external_impl: []
 tests:

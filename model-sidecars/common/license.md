@@ -4,7 +4,7 @@ title: License and training data
 kind: common
 selectors: []
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar  # is_spdx_expression (spdx.py) checks an id against the SPDX License List 3.29.0.
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar  # is_spdx_expression (spdx.py) checks an id against the SPDX License List 3.29.0.
   load: skellytracker/core/model_spec/model.py::LicenseSpec  # partial. The model holds the block. No code shows it to a user: stage 1.6.
 external_impl: []
 tests:

@@ -5,7 +5,7 @@ kind: schema
 selectors:
   - keypoint.overlay
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   load: skellytracker/core/detectors/generic/overlay.py::overlay_groups
 external_impl: []
 tests:

@@ -4,7 +4,7 @@ title: Batching
 kind: common
 selectors: []
 implemented_by:
-  validate: skellytracker/core/model_spec/rules.py::check_sidecar
+  validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
   load: skellytracker/core/model_spec/model.py::BatchingSpec.supports_dynamic_batch
 external_impl: []
 tests:
