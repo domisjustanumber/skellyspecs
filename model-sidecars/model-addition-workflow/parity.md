@@ -161,8 +161,8 @@ files:
     `round(w * height / h)`, side by side in the order of `from`.
   - `vconcat`, with `width`: each image of `from`, resized to the width `width` and the height
     `round(h * width / w)`, one below the other in the order of `from`.
-- An item is one image of an `object_detector` model, or one person of a top-down
-  `keypoint_detector` model. The key of a person is `<image key>_<name>`. `inputs` lists the
+- An item is one image of a model whose `role` includes `object_detector`, or one person of a
+  top-down `keypoint_detector` model. The key of a person is `<image key>_<name>`. `inputs` lists the
   items in the order of the run. Each value is the SHA-256 of the bytes of the input tensor of the
   item: the tensor of your host preprocessing, in the `input.dtype` of the precision, with no batch
   axis, in C order.
@@ -170,15 +170,32 @@ files:
   for a box output in pixels and 0.0001 for a score output with fp32. Use 1.0 and 0.002 with fp16.
   Use 0.01 for a SimCC output. Write a different value only with a measurement, and give the
   measurement in the intake.
+- For a `packed_detections` output, the value of `raw_limit` can be a mapping from the kind of a
+  column to its limit: `{box: <number>, score: <number>, keypoint: <number>,
+  keypoint_score: <number>}`. `box` is the four box columns. `score` is the column of
+  `object.decode.score_field`. `keypoint` is each `x` and `y` column of a packed keypoint, and
+  `keypoint_score` is each `score` column of a packed keypoint. The mapping has one key for each
+  kind that the output has. Use the box values above for `box` and `keypoint`, and the score
+  values above for `score` and `keypoint_score`. A column of no kind uses the smallest limit of
+  the mapping. One number is also valid: it is then the limit of each column of the output
+  ([ADR-5DVQ](../decisions/entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md)).
 - `final_limit` of an `object_detector` gives the export error of step 3 for this size and
   precision, measured in the final quantity: `box` in model-input pixels and `score`. Run the
   upstream decode on the ONNX outputs of the upstream tensors, and compare the result with the
   upstream final values. An export error of the raw outputs does not show a change of the row that
   the NMS keeps. `final_limit` is the measured value, with no margin
   ([ADR-MJ9R](../decisions/entries/MJ9R-final-limit-in-the-final-quantity.md)).
+  The measured `score` includes each row that the export error moves across `min_score`: only
+  one side keeps such a row. To measure it, compare its score with the score of the same row of
+  the other side before the score threshold ([ADR-5DVQ](../decisions/entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md)).
   `final_limit` of a `keypoint_detector` is
   `{bins: 1, outlier_fraction: 0.15}`, unless your parity run set a different measured gate with
   its negative controls.
+- `final_limit` of a model with both roles and packed keypoints has `box` and `score`, as an
+  `object_detector` has. It also has `keypoint`: the export error of the keypoint coordinates in
+  model-input pixels, measured as `box` is. It has `keypoint_score`, measured as `score` is, only
+  when the array file has the keypoint scores. The `final_limit` of a `keypoint_detector` does
+  not apply to this model ([ADR-5DVQ](../decisions/entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md)).
 
 ### Array files
 
@@ -195,6 +212,18 @@ For each image of an `object_detector` model:
 | `<image key>__raw_<output name>` | The values of the output at these rows. |
 | `<image key>__final_boxes` | float32, (K, 4). The boxes of the upstream library, `xyxy`, in source pixels, with the `min_score` of the sidecar. |
 | `<image key>__final_scores`, `<image key>__final_classes` | float32 and int32, (K). |
+
+For each image of a model with both roles and packed keypoints, the arrays of an
+`object_detector` model and these arrays ([ADR-5DVQ](../decisions/entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md)):
+
+| Array | Content |
+|---|---|
+| `<image key>__final_row_keypoints` | float32, (K, P, 2). The keypoints of the upstream library for the K rows of `<image key>__final_boxes`, in the order of these rows. Each row has `x` and `y` of its P points, in source pixels, in the order of `keypoint.point_names`. The values are the final values of the upstream library, after its clamp when it has one. A point that the upstream library does not give is NaN. |
+| `<image key>__final_row_keypoint_scores` | float32, (K, P). The score of each keypoint. The file has this array only when the keypoints have a score source ([Decoded keypoints](../post/keypoint/schema.md#decoded-keypoints)). |
+
+The raw keypoint values are columns of the `packed_detections` output. The array
+`<image key>__raw_<output name>` of that output holds them, with no other array. A model with a
+packed `z` needs a proposal for its arrays.
 
 For each person of a top-down `keypoint_detector` model with SimCC outputs:
 
@@ -235,6 +264,16 @@ The reviewer does these steps in skellytracker for each array file. The package 
      is within `score` of `min_score` or of `nms.score_threshold`; or its IoU with a kept box can
      be on the other side of `nms.iou_threshold` when each coordinate of the two boxes moves by at
      most `box`. There is no other margin.
+   - A model with both roles and packed keypoints: do the `object_detector` check. Then compare
+     the keypoints of each pair of a stored row and a package row. First apply the missing rule
+     of [Decoded keypoints](../post/keypoint/schema.md#decoded-keypoints) to the stored
+     keypoints, with the score `1.0` when the file has no score array. A keypoint that is missing
+     on the two sides passes. A keypoint that is missing on one side passes only when the score
+     of the other side is `keypoint_score` or smaller: the export error can move such a score to
+     `0`. With no score array, a keypoint that is missing on one side fails. Each coordinate of
+     each other keypoint must be within `keypoint` times the resize scale of the image, and its
+     score within `keypoint_score`. The keypoints of a row that only one side keeps are not
+     compared: the `object_detector` check decides that row.
    - `keypoint_detector`: a keypoint is an outlier when it is more than `bins` bins of the SimCC
      output away on an axis, in the model-input space of the person, or when only one side gives
      it. The median over the persons of the fraction of outliers must be `outlier_fraction` or

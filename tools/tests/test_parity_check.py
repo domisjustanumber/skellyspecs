@@ -42,6 +42,18 @@ def test_the_parity_check_reads_the_manifest_and_each_array_file(tmp_path: Path)
     ]
 
 
+def test_the_keypoint_arrays_of_a_one_stage_model_pass(tmp_path: Path) -> None:
+    """The check reads no array name: 7 points with no score array (ADR-5DVQ) need no change of the tool."""
+    keypoints = np.full((2, 7, 2), np.nan, dtype=np.float32)
+    folder = parity_folder(tmp_path, a__final_row_keypoints=keypoints)
+    assert parity_check.parity_problems(folder) == []
+    # A raw limit for each kind of column of a packed output is a mapping, and the check reads no key of it.
+    manifest = yaml.safe_load((folder / "parity.yaml").read_text(encoding="utf-8"))
+    manifest["files"][0]["raw_limit"] = {"output0": {"box": 0.05, "score": 0.0001, "keypoint": 0.05}}
+    (folder / "parity.yaml").write_text(yaml.safe_dump(manifest), encoding="utf-8")
+    assert parity_check.parity_problems(folder) == []
+
+
 def test_an_array_file_of_300_kib_is_in_the_limit(tmp_path: Path) -> None:
     """ADR-5NVK: the limit of a parity array file is 512 KiB, not 256 KiB."""
     folder = parity_folder(tmp_path)
