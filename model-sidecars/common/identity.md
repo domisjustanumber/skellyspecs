@@ -69,7 +69,7 @@ model_id  = {family}-{group}
 - [ ] `V-common.identity-6` `source.name` must match the pattern `^[a-z0-9]+(-[a-z0-9]+)*$`.
 - [ ] `V-common.identity-7` A sidecar in `detectors/keypoint_detectors/{family}/{group}/` must have the `model_id` `{family}-{group}`, or `{family}-{group}-{variant}`. `{family}` and `{variant}` must match `^[a-z0-9]+(-[a-z0-9]+)*$`.
 - [ ] `V-common.identity-8` The `{group}` folder of a sidecar in `detectors/keypoint_detectors/` must be `hand`, `face`, `body` or `wholebody`, or match `^[a-z]+[1-9][0-9]*$`. The number of such a group must equal `len(keypoint.point_names)`.
-- [ ] `V-common.identity-9` A sidecar whose `role` includes `keypoint_detector` must be in `detectors/keypoint_detectors/{family}/{group}/`. Each other sidecar must be in `detectors/object_detectors/{family}/`. A validator that has no path under a sidecar root skips `V-common.identity-7`, `V-common.identity-8` and `V-common.identity-9` ([ADR-708M](../decisions/entries/708M-home-of-a-sidecar-with-both-roles.md)).
+- [ ] `V-common.identity-9` A sidecar whose path under its sidecar root starts with `detectors/` must be in `detectors/keypoint_detectors/{family}/{group}/` when its `role` includes `keypoint_detector`. Otherwise it must be in `detectors/object_detectors/{family}/`. `V-common.identity-7`, `V-common.identity-8` and `V-common.identity-9` do not check a sidecar whose path under its sidecar root does not start with `detectors/`. They also do not check a sidecar that a validator gets with no path under a sidecar root ([ADR-708M](../decisions/entries/708M-home-of-a-sidecar-with-both-roles.md)).
 
 See also [Outputs](outputs.md#validation-rules).
 

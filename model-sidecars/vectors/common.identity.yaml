@@ -8,7 +8,7 @@ notes:
     V-common.identity-7, V-common.identity-8 and V-common.identity-9 read. Each case
     checks only these three rules. The other rules of this section need fields that the
     cases do not show. `expect.failed` lists the rules of these three that the sidecar
-    fails."
+    fails. The three rules do not check a path that does not start with `detectors/`."
   - "The family `demo` is not a real model. It gives short keypoint lists."
 tolerance: 0
 unverified: "The independent implementations ran only some cases. Each of these cases lists them
@@ -238,11 +238,11 @@ cases:
       sidecar: {model_id: demo-body, role: [object_detector]}
     expect: {failed: [V-common.identity-9]}
   - id: both-roles-outside-the-two-branches
-    note: "a sidecar with both roles in detectors/pose/: its role includes keypoint_detector,
-      so it must be in detectors/keypoint_detectors/. V-common.identity-7 and
-      V-common.identity-8 do not apply outside that folder. The sidecar shows only
-      model_id, role and keypoint. The case checks only V-common.identity-7,
-      V-common.identity-8 and V-common.identity-9."
+    note: "a sidecar with both roles in detectors/pose/: its path starts with detectors/ and
+      its role includes keypoint_detector, so it must be in detectors/keypoint_detectors/.
+      V-common.identity-7 and V-common.identity-8 do not apply outside that folder. The
+      sidecar shows only model_id, role and keypoint. The case checks only
+      V-common.identity-7, V-common.identity-8 and V-common.identity-9."
     function: none
     params: {}
     input:
@@ -253,10 +253,31 @@ cases:
         keypoint: {point_names: [a, b, c, d, e, f, g, h, i, j, k, l, m, "n", o, p, q]}
     expect: {failed: [V-common.identity-9]}
   - id: object-role-outside-the-two-branches
-    note: "a sidecar with the role [object_detector] that is not in
+    note: "a sidecar with the role [object_detector] under detectors/ that is not in
       detectors/object_detectors/. The sidecar shows only model_id and role. The case
       checks only V-common.identity-7, V-common.identity-8 and V-common.identity-9."
     function: none
     params: {}
     input: {path: detectors/demo/demo.yaml, sidecar: {model_id: demo, role: [object_detector]}}
     expect: {failed: [V-common.identity-9]}
+  - id: object-role-on-a-flat-path
+    note: "one sidecar file at the top of its sidecar root, for example in a folder that a user
+      adds: the path does not start with detectors/, so the three rules do not check it.
+      The sidecar shows only model_id and role. The case checks only V-common.identity-7,
+      V-common.identity-8 and V-common.identity-9."
+    function: none
+    params: {}
+    input: {path: my-model.yaml, sidecar: {model_id: my-model, role: [object_detector]}}
+    expect: {failed: []}
+  - id: keypoint-role-outside-detectors
+    note: "a sidecar with the role [keypoint_detector] in models/pose/: the path does not start
+      with detectors/, so the three rules do not check it. The id has no group folder, and
+      the group pose is not a valid group. The sidecar shows only model_id, role and
+      keypoint. The case checks only V-common.identity-7, V-common.identity-8 and
+      V-common.identity-9."
+    function: none
+    params: {}
+    input:
+      path: models/pose/my-pose.yaml
+      sidecar: {model_id: my-pose, role: [keypoint_detector], keypoint: {point_names: [a, b]}}
+    expect: {failed: []}

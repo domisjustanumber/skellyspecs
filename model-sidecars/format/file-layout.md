@@ -81,7 +81,7 @@ A sidecar and its ONNX files are under a sidecar root (`{sidecar_root}`, see [Si
 | `detectors/keypoint_detectors/{family}/{group}/` | includes `keypoint_detector` | Keypoint models, also a one-stage model that gives boxes and keypoints. `{group}` is a body region (`hand`, `face`, `body`, `wholebody`) or a keypoint set with its keypoint count (for example `wholebody133`). Each sidecar in the folder has the `model_id` `{family}-{group}` or `{family}-{group}-{variant}` ([Keypoint detector id](../common/identity.md#keypoint-detector-id) in [Identity](../common/identity.md)). |
 | `detectors/shared/` | — | Shared `$ref` fragments. This branch is optional. The fragments carry no `schema_version`. |
 
-The `role` of a sidecar gives its branch ([ADR-708M](../decisions/entries/708M-home-of-a-sidecar-with-both-roles.md)). A sidecar whose `role` includes `keypoint_detector` must be in `detectors/keypoint_detectors/{family}/{group}/`, also when its `role` includes `object_detector`. A sidecar whose `role` is `[object_detector]` must be in `detectors/object_detectors/{family}/` (`V-common.identity-9`). `{family}` is the model line, for example `yolo26`. A model line can have a sidecar in each branch. The [family invariant](../common/sizes-and-artifacts.md#sizes) applies to the sizes of one sidecar.
+The `role` of a sidecar gives its branch ([ADR-708M](../decisions/entries/708M-home-of-a-sidecar-with-both-roles.md)). A sidecar whose path under its sidecar root starts with `detectors/` must be in `detectors/keypoint_detectors/{family}/{group}/` when its `role` includes `keypoint_detector`, also when its `role` includes `object_detector`. Otherwise it must be in `detectors/object_detectors/{family}/` (`V-common.identity-9`). The rule does not check a sidecar whose path under its sidecar root does not start with `detectors/`, for example one sidecar file at the top of a folder that a user adds. `{family}` is the model line, for example `yolo26`. A model line can have a sidecar in each branch. The [family invariant](../common/sizes-and-artifacts.md#sizes) applies to the sizes of one sidecar.
 
 ```text
 detectors/object_detectors/yolo26/
@@ -145,7 +145,7 @@ The catalog key of a sidecar is `<model_id>@<source.name>` ([Identity](../common
 
 ## Validation rules
 
-See [Identity](../common/identity.md#validation-rules) (`V-common.identity-7` and `V-common.identity-8` check the folder of a sidecar in `detectors/keypoint_detectors/`, and `V-common.identity-9` checks the branch of each sidecar against its `role`) and [File composition](composition.md#validation-rules).
+See [Identity](../common/identity.md#validation-rules) (`V-common.identity-7` and `V-common.identity-8` check the folder of a sidecar in `detectors/keypoint_detectors/`, and `V-common.identity-9` checks the branch of each sidecar under `detectors/` against its `role`) and [File composition](composition.md#validation-rules).
 
 ## Implementer guidance
 
