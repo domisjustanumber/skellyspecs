@@ -30,7 +30,17 @@ import re
 from collections.abc import Callable
 from typing import Annotated, Any, ClassVar, Literal, get_args
 
-from pydantic import BaseModel, ConfigDict, Field, SerializerFunctionWrapHandler, StrictBool, model_serializer, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    StrictBool,
+    StrictFloat,
+    StrictInt,
+    model_serializer,
+    model_validator,
+)
 
 # The port types (pipeline.graph, Fields). A `flag` is one boolean for one camera on one frame.
 PORT_TYPES = ("image", "boxes", "keypoints", "flag")
@@ -122,19 +132,40 @@ class OnnxModelParams(Strict):
         source="ADR-7NY2 item 11; ADR-88WQ item 7",
     )
     # The allowed names are a closed list (V-node.onnx_model-7): a new name is a spec change.
-    keypoint_decode: dict[Literal["clamp_keypoints"], StrictBool] = param(
+    keypoint_decode: dict[Literal["clamp_keypoints", "min_crop_score"], StrictBool | StrictInt | StrictFloat] = param(
         default_factory=dict,
-        description="Changes of the fields of the `keypoint.decode` block of the sidecar. The only field that it can hold is `clamp_keypoints`.",
+        description="Changes of the fields of the `keypoint.decode` block of the sidecar. It can hold `clamp_keypoints` and `min_crop_score`.",
         set_during_run=False,
-        source="ADR-S1BF",
+        source="ADR-S1BF; ADR-7HRC",
+    )
+    side_from_class: dict[Literal["left", "right"], str] | None = param(
+        None,
+        description="The class name of the sidecar `keypoint.binary_class` that is the left side, and the one that is the right side. "
+        "Present: the node sets the `side` of each row.",
+        set_during_run=False,
+        source="ADR-7HRC",
     )
 
+    @model_validator(mode="after")
+    def _keypoint_rules(self) -> OnnxModelParams:
+        changes = self.keypoint_decode
+        if not isinstance(changes.get("clamp_keypoints", False), bool):
+            raise ValueError("V-node.onnx_model-7: the value of clamp_keypoints must be true or false")
+        score = changes.get("min_crop_score", 0.0)
+        if isinstance(score, bool) or not (math.isfinite(score) and 0 <= score < 1):
+            raise ValueError("V-node.onnx_model-7: min_crop_score must be a finite number that is >= 0 and < 1")
+        sides = self.side_from_class
+        if sides is not None and (set(sides) != {"left", "right"} or not sides["left"] or sides["left"] == sides["right"]):
+            raise ValueError("V-node.onnx_model-8: side_from_class needs the keys left and right with two different class names")
+        return self
+
     @model_serializer(mode="wrap")
-    def _no_empty_keypoint_decode(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
-        """Leave out an empty `keypoint_decode`, so that the hashes of a pipeline that does not use it stay (pipeline.file, Behaviour item 8)."""
+    def _no_empty_keypoint_params(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        """Leave out an empty `keypoint_decode` and `side_from_class`, so that the hashes of a pipeline that does not use them stay (pipeline.file, Behaviour item 8)."""
         data = handler(self)
-        if not self.keypoint_decode:
-            data.pop("keypoint_decode", None)
+        for name in ("keypoint_decode", "side_from_class"):
+            if not getattr(self, name):
+                data.pop(name, None)
         return data
 
 

@@ -1295,14 +1295,27 @@
         },
         "keypoint_decode": {
           "additionalProperties": {
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
           },
-          "description": "Changes of the fields of the `keypoint.decode` block of the sidecar. The only field that it can hold is `clamp_keypoints`.",
+          "description": "Changes of the fields of the `keypoint.decode` block of the sidecar. It can hold `clamp_keypoints` and `min_crop_score`.",
           "propertyNames": {
-            "const": "clamp_keypoints"
+            "enum": [
+              "clamp_keypoints",
+              "min_crop_score"
+            ]
           },
           "set_during_run": false,
-          "source": "ADR-S1BF",
+          "source": "ADR-S1BF; ADR-7HRC",
           "title": "Keypoint Decode",
           "type": "object"
         },
@@ -1341,6 +1354,30 @@
           "set_during_run": false,
           "source": "ADR-7NY2 item 10",
           "title": "Precision"
+        },
+        "side_from_class": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "left",
+                  "right"
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The class name of the sidecar `keypoint.binary_class` that is the left side, and the one that is the right side. Present: the node sets the `side` of each row.",
+          "set_during_run": false,
+          "source": "ADR-7HRC",
+          "title": "Side From Class"
         },
         "sidecar_sha256": {
           "anyOf": [
