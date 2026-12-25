@@ -1,6 +1,7 @@
 # DF79 — Workflow change: the keypoint gate compares whole bins
 
-**Status:** accepted, 2026-12-25 (user).
+**Status:** accepted, 2026-12-25 (user: the question of the whole bins; a session chose the float64
+inverse and the rounding of item 2).
 
 ## Decision
 

@@ -291,7 +291,8 @@ The reviewer does these steps in skellytracker for each array file. The package 
      ([SimCC decode](../post/keypoint/decode-simcc.md#behaviour)). A stored final value is in
      source pixels: apply the exact inverse of the unprojection of the person and of the
      coordinate rule of the SimCC decode, in float64, and round the result to the nearest
-     index. A keypoint is an outlier when the two indices differ by more than `bins` on an axis,
+     index. A result that is more than 0.01 from an integer is not a bin of the output: the
+     check of that item fails. A keypoint is an outlier when the two indices differ by more than `bins` on an axis,
      or when only one side gives it. Thus a float rounding does not make an outlier of a
      difference of exactly `bins` ([ADR-DF79](../decisions/entries/DF79-the-keypoint-gate-compares-whole-bins.md)). The median over the persons of the fraction of outliers must be `outlier_fraction` or
      smaller. There is no rule for the largest distance: one changed bin inside the export error

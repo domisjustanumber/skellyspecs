@@ -57,6 +57,47 @@ No item is open. The item "Rebuild of each example" closed when the content comm
 "Re-export of `rtmw-wholebody133`" closed when the commit "Land the face edges and the face overlay
 part of the rtmw-wholebody133 example" landed version 5 of its bundle.
 
+## Points that wait for the user
+
+The user accepted one question for each of these entries on 2026-12-25. Each point below is text
+of a session that the question did not hold. The user confirms it or changes it.
+[ADR-2GS8](entries/2GS8-texts-of-three-workflow-entries-until-the-user-decides.md) holds the texts that changed after the reviews.
+
+- **fp16 against fp32 on a GPU EP: the comparison and its limits**
+  ([ADR-P55N](entries/P55N-fp16-against-fp32-on-a-gpu-ep-before-the-hand-over.md)). Not decided.
+  A form for the user: compare the decoded final values, fp16 against fp32 on the same EP. Pair
+  the object rows by class and largest IoU, and the items of a top-down model by item.
+  - Option A, the limits of `certify` (IoU 0.9, a keypoint within 0.01 of the box diagonal, a
+    score margin of 0.1): a decision that is more than 0.1 from its threshold with fp32 must not
+    change, and the two geometry limits apply. The healthy files of a detector and of a top-down
+    model pass (1.0 px is 0.003 of the diagonal). The defect of the entry fails (0.29 against
+    0.52). Not shown: small boxes (4.45 px) and a score difference of 0.158.
+  - Option B, new numbers: also a mean score shift of 0.01 and medians of 0.5 px. Healthy files
+    have 0.0032 and 0.17 at most. The defect has 0.23.
+  - A defect in less than 1 % of the items shows in no statistic. A check of the inner values
+    finds it: the largest value between the nodes against 65504, with a factor that the user
+    sets. Healthy files have 902 and 1177.
+  - Also not confirmed: the words "each GPU EP that you can run", the inputs, the record in the
+    intake, and the sentence on a systematic score shift.
+- **A different hash of input B**
+  ([ADR-492R](../../decisions/entries/492R-the-bundle-holds-the-script-and-the-hashes-of-input-b.md)).
+  Not confirmed: the keys of `inputs.yaml`, the sentence "The script must give the same bytes on
+  each run", the sentence on an open bundle, and the result of a different hash (now: not a
+  failure).
+- **The rounding allowance and the IoU case**
+  ([ADR-2XB7](entries/2XB7-rounding-allowance-of-the-final-check.md)). Not confirmed: the
+  allowance does not apply to the IoU case of a row that only one side keeps. The user did not
+  judge the condition of the acceptance after the fact that ADR-2GS8 gives.
+- **The keypoint gate in whole bins**
+  ([ADR-DF79](entries/DF79-the-keypoint-gate-compares-whole-bins.md)). Not confirmed: the
+  inverse in float64, the rounding to the nearest index, and the failure of a result that is
+  more than 0.01 from an integer.
+- **The parity arrays of a one-stage model**
+  ([ADR-5DVQ](entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md)). Not
+  confirmed: with no score array, a keypoint that is missing on one side fails (item 6); a
+  column of no kind uses the smallest limit, and one number stays valid (item 8); the rows that
+  cross `min_score` (item 9).
+
 ## Choices to revisit
 
 - **The float32 score activation.** The host computes `score_activation` in float32

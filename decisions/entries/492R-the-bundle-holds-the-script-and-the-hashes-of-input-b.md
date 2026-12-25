@@ -1,10 +1,11 @@
 # 492R — Workflow change: the bundle holds the script and the hashes of input B
 
-**Status:** accepted, 2026-12-25 (user).
+**Status:** accepted, 2026-12-25 (user: the bundle holds the script and a hash of each file, and not the
+files; a session chose the keys of `inputs.yaml` and items 3 and 4).
 
 ## Decision
 
-The text is in [Output](../../model-addition-workflow/batch-conversion-check.md#output).
+The text is in [Output](../../model-sidecars/model-addition-workflow/batch-conversion-check.md#output).
 
 1. The bundle folder `batch/` does not hold the files `inputs/<size>.npy` of input B.
 2. It holds `inputs.yaml` with two keys. `script` is the script that writes the files from public
@@ -34,3 +35,5 @@ The text is in [Output](../../model-addition-workflow/batch-conversion-check.md#
 
 - The files in the bundle: the size, and copies of images in a repository.
 - A script with no hash: the reviewer cannot tell a different input from a different result.
+
+_Edited 2026-12-25 (this branch): link repair._

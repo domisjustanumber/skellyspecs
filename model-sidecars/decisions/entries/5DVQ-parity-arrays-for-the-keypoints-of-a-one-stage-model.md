@@ -2,7 +2,8 @@
 
 **Status:** accepted, 2026-12-25 (user: the answer to the question on the two arrays, the limit
 for each kind of column and the keypoint that is missing on one side; findings of two exporter
-sessions).
+sessions; a session chose the case with no score array of item 6, the last two sentences of item 8
+and item 9).
 
 ## Decision
 

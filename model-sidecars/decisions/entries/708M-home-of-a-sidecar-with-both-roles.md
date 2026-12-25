@@ -94,8 +94,10 @@ Parity: none. A folder and a name change no tensor and no decoded output.
 ## Before acceptance
 
 - The user must accept or refuse the change.
+- The user said yes to one sidecar file at the top of a user folder. The rule is wider: each
+  path that is not under `detectors/`.
 - Plan decision: the group of YOLO26 pose is advice (`yolo26-coco17`), not a rule.
 - Plan decision: item 3 has no `V-` rule. A validator cannot see columns that a sidecar does not
   declare as keypoints.
-- The spec-defect item waits for an open bundle of a model with both roles. None is here: the
-  work on YOLO26 pose is the reason for the change now.
+- The spec-defect item waits for an open bundle of a model with both roles. None is here:
+  YOLO26 pose is the reason now.

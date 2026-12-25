@@ -53,20 +53,17 @@ These rules are in skellytracker ADR-NPX6.
 - Compare each fp16 file with the fp32 file of the same size on each GPU EP that you can run,
   before the hand-over. The batch-conversion check and the reference files run on the CPU EP.
   They do not show a defect that an fp16 file has only on a GPU EP ([ADR-P55N](../decisions/entries/P55N-fp16-against-fp32-on-a-gpu-ep-before-the-hand-over.md)):
-  - Use real inputs: the input tensors of the items of the parity run
+  - Use real inputs, for example the input tensors of the items of the parity run
     ([Manifest](parity.md#manifest)). Do not use zeros or random values.
   - Run the two files on the same EP with the package and its EP pack, in the environment that
     holds skellytracker. This run runs ONNX files, so it is not a run of the environment of the
     upstream library.
-  - The fp16 file passes on an EP when its run passes the two comparisons of
-    [the gate on the reference files](parity.md#the-gate-on-the-reference-files) against the
-    fp32 run of that EP. Each raw value must be within the `raw_limit` of the fp16 array file
-    (step 2). The decoded outputs must pass the final check with the `final_limit` of the fp16
-    array file (step 3). The check has no other limit.
-  - Record in the intake, for each fp16 file and each EP: the EP key, the inputs, the largest and
-    the median difference of the raw values and of the decoded outputs, and the result.
-  - Do not hand over an fp16 file that fails as it is. Correct the conversion and export again.
-    If no change makes the file pass, tell the user.
+  - The comparison and its limits are not decided yet
+    ([open work](../decisions/open-work.md#points-that-wait-for-the-user)). Until then, record in
+    the intake, for each fp16 file and each EP: the EP key, the inputs, the largest and the median
+    difference for each kind of value, the rows that only one side keeps, and the largest
+    absolute value of a tensor between the nodes of the fp32 run.
+  - Do not hand over an fp16 file that shows a systematic score shift.
 - If you cannot run a GPU EP, write `to run` with the reason. Then the opset rule is the minimum.
 
 ## Publishing

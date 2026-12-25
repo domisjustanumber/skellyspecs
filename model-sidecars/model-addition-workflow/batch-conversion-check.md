@@ -93,12 +93,16 @@ fix the export.
 writer code writes `inputs/<size>.npy` before the run.
 
 The bundle folder `batch/` does not hold the files of input B. It holds `inputs.yaml`, with two
-keys ([ADR-492R](../decisions/entries/492R-the-bundle-holds-the-script-and-the-hashes-of-input-b.md)):
+keys ([ADR-492R](../../decisions/entries/492R-the-bundle-holds-the-script-and-the-hashes-of-input-b.md);
+[ADR-2GS8](../decisions/entries/2GS8-texts-of-three-workflow-entries-until-the-user-decides.md)):
 
 - `script`: the script that writes the files of input B from public images. The value is the path
   of a file in `batch/`, or a repository, a full commit SHA and a path in that repository.
 - `sha256`: a mapping from each file name `<size>.npy` to the SHA-256 of the bytes of that file.
 
 The script must give the same bytes on each run. A reviewer that runs the check writes the files
-with the script, compares the SHA-256 of each file with `inputs.yaml`, and gives the folder to
-`batch` with `--inputs`. When a hash is different, the reviewer requests changes.
+with the script, compares the SHA-256 of each
+file with `inputs.yaml`, and gives the folder to `batch` with `--inputs`. A different hash is not
+a failure: another build of a library can give other pixels, as for an input tensor of
+[the gate on the reference files](parity.md#the-gate-on-the-reference-files). The reviewer
+records the difference and runs the check with the files that its own run of the script gives.

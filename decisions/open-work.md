@@ -59,9 +59,21 @@ task. Delete an item when its work is done. The PR that closes an item records t
   - A set of frames that freemocap records replaces the COCO images.
 - **File format versions** ([ADR-YA05](entries/YA05-skellyspecs-owns-each-file-format-version.md)).
   The code repositories change in their own tasks:
-  - skellytracker: the branch `dom/sidecars-pipelines` takes the sidecar version `"2.0.0-alpha.1"`,
-    the two package sidecars of that version and their `sidecar_sha256` values. The branch
-    `dom/sidecars-pipelines-jpegs` has them.
+  - skellytracker: the branch `dom/sidecars-pipelines` has the sidecar version `"2.0.0-alpha.1"`.
+    The branch that takes the changes of `dom/more-models` writes and reads the sidecar version
+    `"2.0.0-alpha.2"` and the pipeline version `"2.0.0-alpha.3"`, with its two package sidecars
+    and their `sidecar_sha256` values
+    ([ADR-18SZ](entries/18SZ-the-sidecars-and-pipelines-branches-count-as-a-program-release.md)).
+  - Points of ADR-18SZ that wait for the user. The user ruled only its item 1.
+    - Item 5: the `schema_version` edit of the example sidecars `rtmw-wholebody133` and
+      `yolox-person`. The user confirms the edit or asks for a new export copy.
+    - Items 2 to 4: which values a program release wrote (confirmed only for skellytracker), one
+      increase for all changes of a branch, and no later increase on the same branch.
+    - The pipeline spec has no rule on the older pre-release values that a host reads.
+    - `parity_format` of `parity.yaml` stays 1, though
+      [ADR-5DVQ](../model-sidecars/decisions/entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md)
+      changed the type of `raw_limit` and added arrays and keys of `final_limit`. No text says
+      when this number increases, and `formats.toml` does not hold this format.
   - The Blender addon and skellyforge: the formats with no spec yet write `1.0.0-alpha.1` as
     text in their version field ([ADR-3P3G](entries/3P3G-formats-with-no-spec-yet.md)).
 - **The specs of the planned formats** ([ADR-3P3G](entries/3P3G-formats-with-no-spec-yet.md)):

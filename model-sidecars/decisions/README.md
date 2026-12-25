@@ -20,7 +20,6 @@ These entries are `accepted`.
 | [5NVK](entries/5NVK-parity-array-file-limit-512-kib.md) | A parity array file must be 512 KiB or smaller; a vector file stays at 256 KiB | accepted |
 | [7QDA](entries/7QDA-pack-runs-in-the-checkout-environment.md) | `pack` runs in the environment of the `skellyspecs` checkout, as `pack --dry-run` | accepted |
 | [5DVQ](entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md) | Parity arrays `__final_row_keypoints` and `__final_row_keypoint_scores` of a one-stage model; a `raw_limit` for each kind of column | accepted |
-| [492R](entries/492R-the-bundle-holds-the-script-and-the-hashes-of-input-b.md) | The bundle folder `batch/` holds the script and the SHA-256 of each file of input B, and not the files | accepted |
 | [2XB7](entries/2XB7-rounding-allowance-of-the-final-check.md) | The final check of a coordinate permits one float32 step at the model input size more than the limit | accepted |
 | [P55N](entries/P55N-fp16-against-fp32-on-a-gpu-ep-before-the-hand-over.md) | An exporter compares each fp16 file with its fp32 file on a GPU EP, with real inputs, before the hand-over | accepted |
 | [DF79](entries/DF79-the-keypoint-gate-compares-whole-bins.md) | The keypoint gate compares the bin index of the two sides as integers | accepted |
@@ -39,6 +38,7 @@ proposals of a section here.
 | [T862](entries/T862-keypoint-clamp-to-the-source-image.md) | Spec change: the optional `keypoint.decode.clamp_keypoints` clamps each unprojected keypoint to the source image | `post.keypoint.schema` | proposed |
 | [RRP1](entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md) | Spec change: the output semantics `crop_score` and `binary_class` of a top-down coordinate model, with a required threshold | `post.keypoint.schema` | proposed |
 | [VW9V](entries/VW9V-depth-of-a-keypoint-in-pixels.md) | Spec change: `z` of a keypoint with `depth_unit: pixel` is in model-input pixels, and the inverse of the resize does not change it | `post.keypoint.schema` | proposed |
+| [2GS8](entries/2GS8-texts-of-three-workflow-entries-until-the-user-decides.md) | Workflow change: fp16 against fp32 has no limits yet, a different hash of input B is not a failure, a result between two bins fails | none | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).

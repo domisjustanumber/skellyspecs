@@ -1,6 +1,7 @@
 # 18SZ — The state of the sidecars and pipelines branches counts as a program release
 
-**Status:** accepted, 2026-12-25 (user).
+**Status:** accepted, 2026-12-25 (user: item 1; a session chose items 2 to 6 and the sentence on a
+host of Consequences).
 
 ## Decision
 

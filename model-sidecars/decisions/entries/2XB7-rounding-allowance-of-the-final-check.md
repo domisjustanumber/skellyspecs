@@ -1,6 +1,7 @@
 # 2XB7 — Workflow change: the final check of a coordinate has a rounding allowance
 
-**Status:** accepted, 2026-12-25 (user).
+**Status:** accepted, 2026-12-25 (user: yes, on one condition; a session found the fact for that
+condition and chose the IoU case).
 
 ## Decision
 
