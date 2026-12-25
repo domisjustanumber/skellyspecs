@@ -154,6 +154,8 @@ class OnnxModelParams(Strict):
         score = changes.get("min_crop_score", 0.0)
         if isinstance(score, bool) or not (math.isfinite(score) and 0 <= score < 1):
             raise ValueError("V-node.onnx_model-7: min_crop_score must be a finite number that is >= 0 and < 1")
+        if "min_crop_score" in changes:
+            changes["min_crop_score"] = float(score)  # the resolved form holds a float, as each number param: 0 and 0.0 give one hash
         sides = self.side_from_class
         if sides is not None and (set(sides) != {"left", "right"} or not sides["left"] or sides["left"] == sides["right"]):
             raise ValueError("V-node.onnx_model-8: side_from_class needs the keys left and right with two different class names")

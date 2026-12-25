@@ -363,6 +363,8 @@ def test_keypoint_decode_holds_only_its_two_fields() -> None:
 
     assert model.model_validate(config({"clamp_keypoints": False})).nodes[-1].params.keypoint_decode == {"clamp_keypoints": False}
     assert model.model_validate(config({"min_crop_score": 0})).nodes[-1].params.keypoint_decode == {"min_crop_score": 0}
+    whole, real = (model.model_validate(config({"min_crop_score": value})).model_dump_json() for value in (0, 0.0))
+    assert whole == real  # one resolved form, so one `pipeline_sha256`
     refused = ({"method": "simcc"}, {"clamp_keypoints": "yes"}, {"clamp_keypoints": 1}, {"min_crop_score": True},
                {"min_crop_score": "0.1"}, {"min_crop_score": 1}, {"min_crop_score": math.nan})
     for changes in refused:

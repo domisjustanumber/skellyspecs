@@ -84,8 +84,8 @@ rules = [
     "tracker-pipelines/nodes/*.md",
 ]
 rules_version = "2.0.0-alpha.3"
-rules_sha256 = "2d1ffe16f7aeb7a67b934f9711724a190831bf0f34525690bc5d5eee3510cd44"
-rules_note = "Pre-release increase of 2026-12-25 for the changes of the branch dom/more-models, after the ruling that a program release wrote the value before: ADR-18SZ. After the increase, no program release wrote 2.0.0-alpha.3 yet, so the version stays: the depth unit of an output names its scale (ADR-A3HW)."
+rules_sha256 = "d8a7f97eeb6d8d6915ffeaa3c9a9f40902392162480821e89454ee09f81da6c2"
+rules_note = "Pre-release increase of 2026-12-25 for the changes of the branch dom/more-models, after the ruling that a program release wrote the value before: ADR-18SZ. After the increase, no program release wrote 2.0.0-alpha.3 yet, so the version stays: the depth unit of an output names its scale (ADR-A3HW). Corrections of the padding rows, the side and the crop score threshold of an onnx_model node (ADR-7HRC)."
 scan = [
     "tracker-pipelines/*.md",
     "tracker-pipelines/nodes/*.md",

@@ -35,9 +35,8 @@
   [ADR-2P5T](2P5T-a-box-with-no-valid-crop-gives-a-row-that-is-not-present.md).
 - Without item 1, a tracking loop does not see a lost hand: each point of a coordinate model
   with no score source has the score 1.0.
-- The side needs an explicit param: the class names are labels of the author of the sidecar,
-  and a pipeline for mirrored images must swap them. A node with no param keeps its old
-  outputs.
+- The side needs an explicit param: the class names are labels of the author of the sidecar.
+  A node with no param keeps its old outputs.
 - The sided port was a property of the instance source. A hand model after a palm detector is
   not an instance source, and the palm port has no side. Thus the property follows the rows.
 - The entry is in this log, as
@@ -59,6 +58,18 @@
   with `side_from_class`.
 - Known difference: the hand graph of 2020 drops a hand that is not present from its list.
   This spec keeps the row.
+- Known difference: the 2020 graph gives the handedness with its score. A pipeline output
+  holds the `side` and no score of the class.
+- Known difference: the 2020 graph tracks 2 hands. The planned pipeline has 4.
+- A feature is in design (decision of the user of 2026-12-25): the loop of the 2020 graph
+  for more than one hand. `V-pipeline.graph-11` permits an `@prev` input only with `I` = 1,
+  so a pipeline with 4 hands runs the detector on each frame, and the crop comes from the
+  detector box, not from the landmarks of the last frame. A Qualcomm-Exporter session reports
+  that this moves the 21 points by 13.2 / 46.1 / 81.9 pixels of the 256 px model input
+  (median / 95 % / maximum, 3,507 hands). Its script is not tracked: the numbers are not
+  evidence of this entry.
+- `keypoint_decode.min_crop_score` is a float in the resolved form: `0` and `0.0` give one
+  `pipeline_sha256`. `object_decode` has no such step.
 - [Node: MediaPipe Tasks](../../nodes/mediapipe_tasks.md#behaviour) keeps its sentences on the
   label of MediaPipe: they give a measurement of that label.
 
