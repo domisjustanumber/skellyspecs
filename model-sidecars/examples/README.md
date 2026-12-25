@@ -5,7 +5,7 @@ Revision: [Changes in this revision](../changelog.md#changes-in-this-revision).
 Each example is a byte copy of a sidecar that an exporter wrote for this revision
 ([Reference examples](../model-addition-workflow/reference-examples.md)). The provenance of each
 example is in [`inventory.yaml`](../inventory.yaml). Each example is of spec 2.0.0
-(skellytracker ADR-6GE2) and has the `schema_version` value `"2.0.0-alpha.1"`
+(skellytracker ADR-6GE2) and has the `schema_version` value `"2.0.0-alpha.2"`
 ([ADR-YA05](../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)). Each
 example has the top-level
 [`source`](../common/identity.md#fields), the real `sha256` of each artifact, the

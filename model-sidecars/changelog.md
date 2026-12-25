@@ -125,6 +125,7 @@ The rules of this list:
 | 71 | Outputs, keypoint schema | Two new output semantics for a top-down model with the `coordinate` decode. `crop_score` holds one value in `[0, 1]` for each crop, and the new field `keypoint.decode.min_crop_score` is required with it: an instance is present only when its crop score is `>` the threshold, and each keypoint of an instance that is not present is missing. `binary_class` holds one value in `[0, 1]` for each crop, and the new field `keypoint.binary_class` gives the class names `high` and `low`: `> 0.5` gives `high`. New rules `V-post.keypoint.schema-14`, `-15` and `-16`. `V-common.outputs-3` lists the two semantics. | a hand landmark model gives a score of its crop and a value for the side ([ADR-RRP1](decisions/entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md)) | [Outputs](common/outputs.md#fields), [Crop score and binary class](post/keypoint/schema.md#crop-score-and-binary-class) |
 | 72 | Keypoint schema, unprojection, coordinate decode | New heading "Depth": `z` of a keypoint is relative to a root of the same instance, and a host must not use it as an input of a triangulation. With `depth_unit: pixel`, `z` takes the scale factor of `x` of each step of the unprojection, with no pad, no translation and no rotation: the conversion to model-input pixels (`normalized_01` the model input width, `normalized_11` half of it), then the depth factor of the resize method (`letterbox` `src_w / n_w`, `stretch` `src_w / T_w`, `fit` `1 / s`, `none` 1, `affine_crop` the crop width after the aspect step `/ T_w`). With `m` or `mm`, `z` does not change. The `depth_unit` row no longer names a vendor. | a hand landmark model gives `z` as a fraction of its input width, and the spec had no rule for `z` in the unprojection ([ADR-VW9V](decisions/entries/VW9V-depth-of-a-keypoint-in-pixels.md)) | [Depth](post/keypoint/schema.md#depth) |
 | 73 | File layout | "Sidecar roots" no longer says that each sidecar root must follow the storage layout. The storage layout is required only for a sidecar whose path under its sidecar root starts with `detectors/`, which is the scope of `V-common.identity-9`. A sidecar at another path of a sidecar root is valid, for example one sidecar file at the top of a folder that a user adds. No `V-` rule changes. | the sentence and the scope of the rule did not agree, and the user decided that a lone sidecar in a user folder stays valid ([ADR-708M](decisions/entries/708M-home-of-a-sidecar-with-both-roles.md)) | [File layout](format/file-layout.md#sidecar-roots) |
+| 74 | Versioning | A sidecar writes `"2.0.0-alpha.2"`. The pre-release increases one time for rows 60 to 73: a program release wrote sidecars of `"2.0.0-alpha.1"` before these rows. This replaces the sentence of row 65 that the value stays. `"2.0.0-alpha.1"` stays a recorded value of `V-format.versioning-1`, and the examples keep it. A host lists the values that it implements. | user decision of 2026-12-25 ([ADR-18SZ](../decisions/entries/18SZ-the-sidecars-and-pipelines-branches-count-as-a-program-release.md); [ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)) | [Schema versioning](format/versioning.md#semantics) |
 
 ### Considered and deliberately not added
 
@@ -167,6 +168,7 @@ value changes only with a spec change. It does not follow the release number of 
 | `schema_version` | Status |
 |------------------|--------|
 | `"2.0.0-alpha.1"` | A pre-release of `2.0.0`, from row 56. |
+| `"2.0.0-alpha.2"` | A pre-release of `2.0.0`, from row 60. |
 
 ## Revisions
 
@@ -251,6 +253,8 @@ The rules of the versions
 - Row 71: `ea8f65a9220855de81acbba618a769a2bd0204eac6a118aa4136fc77ae8e4ec6`.
 - Row 72: `6478ef4f6d950daa4114fb7722141ff4327f30c5f5d98d616bfe13d3c7db7017`.
 - Row 73: `6478ef4f6d950daa4114fb7722141ff4327f30c5f5d98d616bfe13d3c7db7017`.
+- Row 74: `e7180bc0c3f887986d8d2c92009dae590ae4a0b56c84fdc44e5554c169bbd23e`.
+- Pre-release 2.0.0-alpha.2: row 74.
 
 Version `2.0.0` is the first version. It replaces the revision `1.0` and the `schema_version`
 history before it. No release shipped a sidecar of that history

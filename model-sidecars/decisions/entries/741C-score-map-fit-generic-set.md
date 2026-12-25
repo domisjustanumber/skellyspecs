@@ -39,8 +39,8 @@
   9. Ten validator cases of the vector file get a `fit` record, and eight cases are new. No
      decode behaviour and no reference module changes.
 - Target spec version: `2.0.0`. The format of `score_map.fit` changes. The pre-release value
-  stays `2.0.0-alpha.1`, because no program release wrote it
-  ([Schema versioning](../../format/versioning.md#semantics)).
+  increases to `2.0.0-alpha.2` with the other changes of the branch
+  ([ADR-18SZ](../../../decisions/entries/18SZ-the-sidecars-and-pipelines-branches-count-as-a-program-release.md)).
 - Models: RTMPose with `COCO17` and RTMPose with `Halpe26` need the change.
 - Supersedes: none. [ADR-F067](F067-simcc-score-map.md) gave an optional `fit` with three keys.
   `fit` is now required and has four keys. Each other rule of that entry stays.

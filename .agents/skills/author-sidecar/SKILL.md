@@ -194,7 +194,7 @@ Do this step when no row is blocking (step 5 of
 1. Let the sidecar writer code of the exporter write the sidecar. Do not write the sidecar by hand.
    Follow [Sidecar YAML](../../../model-sidecars/model-addition-workflow/sidecar-files.md#sidecar-yaml).
    The writer writes `schema_version` as a quoted string: the current version of `model-sidecars`
-   in [`formats.toml`](../../../formats.toml), today `"2.0.0-alpha.1"`
+   in [`formats.toml`](../../../formats.toml), today `"2.0.0-alpha.2"`
    ([Schema versioning](../../../model-sidecars/format/versioning.md#behaviour);
    [ADR-YA05](../../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
 2. If you cannot change the writer code yet, write the exact YAML as a draft in

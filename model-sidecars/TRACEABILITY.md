@@ -50,8 +50,8 @@ The `post.keypoint.bottom_up` row shows `packed` when an output packs the keypoi
 
 | Key | File | `schema_version` | `role` |
 |---|---|---|---|
-| `rtmw-wholebody133@openmmlab-exporter` | `model-sidecars/examples/detectors/keypoint_detectors/rtmw/wholebody133/rtmw-wholebody133.yaml` | `2.0.0-alpha.1` | `keypoint_detector` |
-| `yolox-person@openmmlab-exporter` | `model-sidecars/examples/detectors/object_detectors/yolox-person/yolox-person.yaml` | `2.0.0-alpha.1` | `object_detector` |
+| `rtmw-wholebody133@openmmlab-exporter` | `model-sidecars/examples/detectors/keypoint_detectors/rtmw/wholebody133/rtmw-wholebody133.yaml` | `2.0.0-alpha.2` | `keypoint_detector` |
+| `yolox-person@openmmlab-exporter` | `model-sidecars/examples/detectors/object_detectors/yolox-person/yolox-person.yaml` | `2.0.0-alpha.2` | `object_detector` |
 
 ## Implementation status
 

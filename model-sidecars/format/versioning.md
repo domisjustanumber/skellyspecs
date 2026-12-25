@@ -26,8 +26,8 @@ status: {spec: stable, validate: implemented, load: implemented}
 |--------|------|
 | Field | `schema_version` |
 | Type | string |
-| Value | `"2.0.0-alpha.1"`, the current pre-release of the open target `2.0.0` |
-| Pattern | SemVer `MAJOR.MINOR.PATCH`, with an optional pre-release tag `alpha.N`, for example `"2.0.0-alpha.1"` |
+| Value | `"2.0.0-alpha.2"`, the current pre-release of the open target `2.0.0` |
+| Pattern | SemVer `MAJOR.MINOR.PATCH`, with an optional pre-release tag `alpha.N`, for example `"2.0.0-alpha.2"` |
 
 Write the value in quotes. An unquoted value can load as a number: YAML reads an unquoted `2.0` as a float. A number is not a valid `schema_version` (`V-format.versioning-1`; [ADR-YA05](../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
 
@@ -35,9 +35,9 @@ See also [`schema_version` history](../changelog.md#schema_version-history).
 
 ### Semantics
 
-- **`schema_version` on a sidecar** names the spec version that the sidecar follows. The open target is `2.0.0`. Until a final release of a program writes `2.0.0`, a sidecar has the current pre-release `"2.0.0-alpha.1"` of `formats.toml`. Each spec change targets the open target until it is released (skellytracker ADR-6GE2; [ADR-YA05](../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
+- **`schema_version` on a sidecar** names the spec version that the sidecar follows. The open target is `2.0.0`. Until a final release of a program writes `2.0.0`, a sidecar has the current pre-release `"2.0.0-alpha.2"` of `formats.toml`. Each spec change targets the open target until it is released (skellytracker ADR-6GE2; [ADR-YA05](../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
 - **Implemented versions only** — A host loads only the `schema_version` values that it implements. Each skellytracker release lists the versions that it implements in `[tool.skellyspecs]` of its `pyproject.toml` ([ADR-YA05](../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)). It is not necessary for a release to implement an older version (skellytracker ADR-6GE2). Each sidecar has one reading: the current text of the spec. The spec has no legacy reading of an older `schema_version` (skellytracker ADR-0QKK).
-- **Pre-release version** — A pre-release value `X.Y.Z-alpha.N` names the open target and a state of its draft. `N` increases at the first spec change after a program release (a pre-release too) wrote sidecars of `alpha.N`. `tools/format_versions.py bump model-sidecars alpha` increases it, and the changelog records each value. A host lists the pre-release values that it implements. A final host implements no pre-release value. Thus the final `2.0.0` does not load a `"2.0.0-alpha.1"` sidecar ([ADR-YA05](../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
+- **Pre-release version** — A pre-release value `X.Y.Z-alpha.N` names the open target and a state of its draft. `N` increases at the first spec change after a program release (a pre-release too) wrote sidecars of `alpha.N`. `tools/format_versions.py bump model-sidecars alpha` increases it, and the changelog records each value. A host lists the pre-release values that it implements. A final host implements no pre-release value. Thus the final `2.0.0` does not load a `"2.0.0-alpha.2"` sidecar ([ADR-YA05](../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
 - **Unknown version** — A host rejects a sidecar with a `schema_version` that it does not implement. The error names the version (skellytracker ADR-6GE2).
 
 ### Version-aware compatibility
@@ -46,7 +46,7 @@ Removed. The spec has no legacy reading of an older `schema_version` (skellytrac
 
 ## Validation rules
 
-- [ ] `V-format.versioning-1` `schema_version` must be a string that is a released version heading of the [changelog](../changelog.md#revisions) or a pre-release of the open target that the changelog records. Until `2.0.0` is released, only the recorded pre-releases of `2.0.0` are valid, for example `"2.0.0-alpha.1"` ([ADR-YA05](../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
+- [ ] `V-format.versioning-1` `schema_version` must be a string that is a released version heading of the [changelog](../changelog.md#revisions) or a pre-release of the open target that the changelog records. Until `2.0.0` is released, only the recorded pre-releases of `2.0.0` are valid, for example `"2.0.0-alpha.2"` ([ADR-YA05](../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
 - [ ] `V-format.versioning-2` A host must reject a `schema_version` that it does not implement, with an error that names the version (skellytracker ADR-6GE2).
 
 ## Implementer guidance
@@ -65,7 +65,7 @@ skellytracker (skellytracker ADR-0016):
 ## Authoring guidance
 
 - Do not publish a sidecar to a shared or remote sidecar root until a final skellytracker release loads its `schema_version`. A pre-release does not end this ban. The private Hugging Face test repo of the implementation stage is the one exception. A sidecar with a pre-release value never meets this rule, so the ban ends only for `"2.0.0"` after the release of `2.0.0` (skellytracker ADR-6GE2; skellytracker ADR-0016; [ADR-YA05](../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
-- A sidecar with a pre-release value, for example `"2.0.0-alpha.1"`, is a test sidecar. Put it only in the private test repo and in the spec examples. After the release of its version, export the sidecar again with the released value ([ADR-YA05](../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
+- A sidecar with a pre-release value, for example `"2.0.0-alpha.2"`, is a test sidecar. Put it only in the private test repo and in the spec examples. After the release of its version, export the sidecar again with the released value ([ADR-YA05](../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
 - An exporter writes the current value as a constant of its writer, and declares it in `[tool.skellyspecs]` of its `pyproject.toml` ([implementer guide](../../implementer-guide.md)). A placeholder fails `V-format.versioning-1`. The value `"2.0.0"` fails it too, until `2.0.0` is released ([ADR-YA05](../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)). (OpenMMLab-Exporter [`openmmlab_exporter/sidecar/writer.py:26`](https://github.com/domisjustanumber/OpenMMLab-Exporter/blob/64d500e0a1dc2823a138df36b54f75f6b238d427/openmmlab_exporter/sidecar/writer.py#L26))
   - Ultralytics-Exporter writes the release string `v2024.09.1019`. It also fails `V-format.versioning-1`. (Ultralytics-Exporter [`yolo_sidecar.py:19`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/69499e7d292e6f3583ab9429c45a334af3377097/yolo_sidecar.py#L19))
 - A validation claim needs a committed check.

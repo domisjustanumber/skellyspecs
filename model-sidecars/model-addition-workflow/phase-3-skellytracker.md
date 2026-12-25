@@ -15,7 +15,7 @@ the user. The user decides each merge.
 2. **The model.** You write the sidecar with the new fields at the new pin, finish phase 1 and
    [submit the model](submit-your-work.md#submit-a-model).
 3. **A model PR.** The maintainer reviews it in skellytracker. Its preconditions: your writer code writes the
-   sidecar itself (not by hand), with `schema_version: "2.0.0-alpha.1"` (the current version in
+   sidecar itself (not by hand), with `schema_version: "2.0.0-alpha.2"` (the current version in
    [`formats.toml`](../../formats.toml)) and only the keys that the spec defines; your checks pass; parity
    passes for at least one size. Nobody corrects the sidecar by hand. If it breaks a spec rule, fix your
    writer code or open a spec change issue.

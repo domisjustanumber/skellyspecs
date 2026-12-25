@@ -63,7 +63,7 @@ These rules are in skellytracker ADR-NPX6.
 - skellytracker `2.0.0` ships the SemVer loader. The release of the spec version `2.0.0` ends the
   ban for `"2.0.0"`. The old package loader `skellytracker/core/sidecar/` requires a CalVer string
   and rejects SemVer.
-- A sidecar with a pre-release `schema_version`, for example `"2.0.0-alpha.1"`, is a test sidecar.
+- A sidecar with a pre-release `schema_version`, for example `"2.0.0-alpha.2"`, is a test sidecar.
   Put it only in the private test repo and in the spec examples. Only a host that lists that
   pre-release loads it. After the release of its version, export the sidecar again ([ADR-YA05](../../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)).
 - Each spec change and each proposal targets the open target. Until its release, the open target

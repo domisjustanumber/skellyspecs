@@ -72,7 +72,7 @@ commit = "<full SHA>"                            # optional: the pin of this sui
 
 [[tool.skellyspecs.format]]
 id = "tracker-pipelines"                         # an id of formats.toml
-writes = "2.0.0-alpha.1"                         # the version that the code writes
+writes = "2.0.0-alpha.3"                         # the version that the code writes
 reads = [2]                                      # the majors that the code reads
 written_in = ["package/pipelines/a.yaml"]        # optional: the files whose text holds that version
 ```

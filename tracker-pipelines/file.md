@@ -18,7 +18,7 @@ A **name** is a string that matches `^[a-z][a-z0-9_-]*$`.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `schema_version` | string | yes | The pipeline spec version, in SemVer, in quotes, for example `"2.0.0-alpha.2"`. skellyspecs gives the version in [`formats.toml`](../formats.toml) ([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)). The [changelog](changelog.md#revisions) gives the versions. |
+| `schema_version` | string | yes | The pipeline spec version, in SemVer, in quotes, for example `"2.0.0-alpha.3"`. skellyspecs gives the version in [`formats.toml`](../formats.toml) ([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)). The [changelog](changelog.md#revisions) gives the versions. |
 | `pipeline_id` | name | yes | The id of the pipeline. The file name is `<pipeline_id>.pipeline.yaml`. |
 | `name` | string | no | The name of the pipeline for people, on one line, for example `RF-DETR+RTMW`. A host shows it in a list of pipelines, and shows `pipeline_id` when it is empty. It is not a part of the key. Default: empty. |
 | `source` | mapping | yes | Who made the file, as the sidecar [`source`](../model-sidecars/common/identity.md#fields): `{name, version}`, for example `{name: skellytracker, version: "2.0.0"}`. The key of the pipeline is `<pipeline_id>@<source.name>`. |
@@ -76,7 +76,7 @@ A **name** is a string that matches `^[a-z][a-z0-9_-]*$`.
 ## Examples
 
 ```yaml
-schema_version: "2.0.0-alpha.2"
+schema_version: "2.0.0-alpha.3"
 pipeline_id: mediapipe-holistic-tasks
 name: MediaPipe Holistic
 source: {name: skellytracker, version: "2.0.0"}

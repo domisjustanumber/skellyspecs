@@ -45,7 +45,7 @@ Replace the example when the copy of its exporter obeys each rule
 1. **Preconditions.**
    - The writer code of the exporter writes the sidecar. A sidecar that is written by hand is not
      a candidate.
-   - The sidecar has `schema_version: "2.0.0-alpha.1"`, the current version in
+   - The sidecar has `schema_version: "2.0.0-alpha.2"`, the current version in
      [`formats.toml`](../../formats.toml), and only the keys that the spec
      defines. An export with another `schema_version` is not a candidate.
    - The checks of the exporter pass.
