@@ -9,7 +9,7 @@
   1. `keypoint_decode` is a mapping. Its default is `{}`. It holds the fields of the sidecar
      block `keypoint.decode` that the pipeline file changes for one node.
   2. The allowed names are a closed list. The list has one name: `clamp_keypoints`. Its value is
-     a boolean.
+     `true` or `false`. A number or a text is not a boolean.
   3. A field that `keypoint_decode` does not hold keeps the value of the sidecar, or the default
      of the sidecar spec when the sidecar does not have the field.
   4. New rule `V-node.onnx_model-7`: each name in `keypoint_decode` must be `clamp_keypoints`,
@@ -21,6 +21,9 @@
   7. The section no longer says that there is no param for the fields of `keypoint.decode`. That
      sentence came from skellytracker ADR-88WQ item 7, with the condition "until a keypoint
      field can be tuned". `clamp_keypoints` is such a field.
+  8. The resolved form of an export does not hold an empty `keypoint_decode`
+     ([File](../../file.md#behaviour) item 8). The `pipeline_sha256` and the `upstream_sha256` of a
+     pipeline with no field in `keypoint_decode` thus do not change.
 - Target spec version: `2.0.0`.
 - Source: the user decided on 2026-12-25 that a pipeline can change the clamp field of a sidecar.
 - Depends on: the field `keypoint.decode.clamp_keypoints` of the sidecar spec
@@ -41,10 +44,8 @@
 
 ## Consequences
 
-- `pipeline_sha256` and `upstream_sha256` change for each pipeline with an `onnx_model` node. The
-  hash holds each param with its default
-  ([Timing](../../timing.md#behaviour) item 5), and each such node gets `keypoint_decode: {}`. A
-  tap that an earlier host recorded for such a pipeline does not replay (`V-pipeline.taps-3`).
+- The hashes of a pipeline change only when its file gives a field in `keypoint_decode`. A tap
+  that an earlier host recorded for each other pipeline still replays.
 - No pipeline file changes. Each landed example stays valid.
 - skellytracker, to do: the param, the rule, and the change of `clamp_keypoints` before the
   decode of the node.
@@ -52,7 +53,20 @@
   names and the value type.
 - A new name in the list is a spec change of this section.
 
+## Evidence
+
+The reference model of commit `3bf40f1` of this repository is the model before the param. For
+each of the seven pipeline files of `tracker-pipelines/examples/`, it gives the same
+`pipeline_sha256` as the reference model of this entry, for example
+`7ed8af46774bdc831a3018ac244b2dd902d0f14d6ce8104189705c820520878e` for
+`yolox-rtmw-wholebody.pipeline.yaml`. The test
+`test_an_empty_keypoint_decode_is_absent_and_keeps_the_pipeline_hash` holds the hash that the
+model before the param gave for its small config.
+
 ## Alternatives rejected
+
+- `keypoint_decode: {}` in the resolved form, as `object_decode: {}`: the hashes of each pipeline
+  with an `onnx_model` node then change, and each recorded tap of such a pipeline is lost.
 
 - Each field of `keypoint.decode`, with a check at load, as `object_decode` does: see "Reason".
 - A boolean param `clamp_keypoints` of the node: a second field that a pipeline can change then
@@ -64,5 +78,3 @@
 - The user must accept or refuse the text. The user decided the override on 2026-12-25.
 - Open question of the user: whether the YOLO26 pose pipeline of skellytracker sets
   `clamp_keypoints` to `false`. This entry adds no pipeline file.
-- Plan decision: the resolved form holds `keypoint_decode: {}`, as it holds `object_decode: {}`.
-  The alternative is a param that is absent when it is empty: the hashes then do not change.

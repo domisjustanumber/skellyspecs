@@ -49,7 +49,7 @@ A **name** is a string that matches `^[a-z][a-z0-9_-]*$`.
    In each root, the folder `pipelines/` is beside the folder `detectors/` of the sidecar [storage layout](../model-sidecars/format/file-layout.md#storage-layout). The sidecar discovery never takes a pipeline file, because a pipeline file has no `model_id` ([Discovery](../model-sidecars/format/file-layout.md#discovery)).
 8. **Export.** An export writes the config in one of two forms (skellytracker ADR-7NY2 item 3):
    - as written: only the keys and the params that the config gives;
-   - resolved: each param of each node, with its default when the config does not give it. A param that does not apply is absent, for example `size` of a `mediapipe_tasks` node with the variant `hand`.
+   - resolved: each param of each node, with its default when the config does not give it. A param that does not apply is absent, for example `size` of a `mediapipe_tasks` node with the variant `hand`. The param `keypoint_decode` of an `onnx_model` node is absent when it is empty. Thus the `pipeline_sha256` and the `upstream_sha256` of a pipeline with no field in `keypoint_decode` are those of the same pipeline before the param ([Timing](timing.md#behaviour) item 5; [ADR-S1BF](decisions/entries/S1BF-keypoint-decode-changes-of-an-onnx-model-node.md)).
 
    A host loads each form. The resolved form of a config that was loaded from a resolved form is that same form ([ADR-1YZ5](decisions/entries/1YZ5-the-resolved-export-of-a-pipeline-loads-again.md)).
 

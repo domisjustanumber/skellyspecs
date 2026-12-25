@@ -30,7 +30,7 @@ import re
 from collections.abc import Callable
 from typing import Annotated, Any, ClassVar, Literal, get_args
 
-from pydantic import BaseModel, ConfigDict, Field, SerializerFunctionWrapHandler, model_serializer, model_validator
+from pydantic import BaseModel, ConfigDict, Field, SerializerFunctionWrapHandler, StrictBool, model_serializer, model_validator
 
 # The port types (pipeline.graph, Fields). A `flag` is one boolean for one camera on one frame.
 PORT_TYPES = ("image", "boxes", "keypoints", "flag")
@@ -122,12 +122,20 @@ class OnnxModelParams(Strict):
         source="ADR-7NY2 item 11; ADR-88WQ item 7",
     )
     # The allowed names are a closed list (V-node.onnx_model-7): a new name is a spec change.
-    keypoint_decode: dict[Literal["clamp_keypoints"], bool] = param(
+    keypoint_decode: dict[Literal["clamp_keypoints"], StrictBool] = param(
         default_factory=dict,
         description="Changes of the fields of the `keypoint.decode` block of the sidecar. The only field that it can hold is `clamp_keypoints`.",
         set_during_run=False,
         source="ADR-S1BF",
     )
+
+    @model_serializer(mode="wrap")
+    def _no_empty_keypoint_decode(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        """Leave out an empty `keypoint_decode`, so that the hashes of a pipeline that does not use it stay (pipeline.file, Behaviour item 8)."""
+        data = handler(self)
+        if not self.keypoint_decode:
+            data.pop("keypoint_decode", None)
+        return data
 
 
 class MediapipeTasksParams(Strict):
