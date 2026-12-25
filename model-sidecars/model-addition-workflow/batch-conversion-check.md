@@ -89,6 +89,16 @@ fix the export.
 - `conversion.yaml`: the fragment, only for `converts`;
 - `residual-diff.json`: only for `does not convert`.
 
-`batch` first removes these four files from an earlier run. The bundle folder `batch/` also holds
-`inputs/<size>.npy`: input B. `batch` does not write it. Your writer code writes it before the run.
-If you gave `--inputs`, copy that folder to `batch/inputs/`.
+`batch` first removes these four files from an earlier run. `batch` does not write input B: your
+writer code writes `inputs/<size>.npy` before the run.
+
+The bundle folder `batch/` does not hold the files of input B. It holds `inputs.yaml`, with two
+keys ([ADR-492R](../decisions/entries/492R-the-bundle-holds-the-script-and-the-hashes-of-input-b.md)):
+
+- `script`: the script that writes the files of input B from public images. The value is the path
+  of a file in `batch/`, or a repository, a full commit SHA and a path in that repository.
+- `sha256`: a mapping from each file name `<size>.npy` to the SHA-256 of the bytes of that file.
+
+The script must give the same bytes on each run. A reviewer that runs the check writes the files
+with the script, compares the SHA-256 of each file with `inputs.yaml`, and gives the folder to
+`batch` with `--inputs`. When a hash is different, the reviewer requests changes.

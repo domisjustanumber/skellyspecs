@@ -58,7 +58,7 @@ Get these inputs before you fill in the property table.
 | Input | Path, URL or command | Status (`found` or `missing`) |
 |---|---|---|
 | The ONNX files: every size and precision, at the verification batches 1, 2, 3 and 6. The `dynamic` export, if you plan to publish it. "Publishing" in `model-sidecars/model-addition-workflow/validation-and-publishing.md` gives the exceptions | | |
-| Input B of the batch-conversion check: `batch/inputs/<size>.npy` for each size, with 6 different preprocessed images. "Publishing" in `model-sidecars/model-addition-workflow/validation-and-publishing.md` tells when the check does not run | | |
+| Input B of the batch-conversion check: `batch/inputs.yaml` with the script that writes `<size>.npy` for each size, with 6 different preprocessed images, and the SHA-256 of each file. The bundle does not hold the files. "Publishing" in `model-sidecars/model-addition-workflow/validation-and-publishing.md` tells when the check does not run | | |
 | The upstream inference config (the test pipeline, not the training pipeline) | | |
 | The upstream preprocessing code | | |
 | The upstream postprocessing code | | |

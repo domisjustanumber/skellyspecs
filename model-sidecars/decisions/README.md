@@ -20,6 +20,7 @@ These entries are `accepted`.
 | [5NVK](entries/5NVK-parity-array-file-limit-512-kib.md) | A parity array file must be 512 KiB or smaller; a vector file stays at 256 KiB | accepted |
 | [7QDA](entries/7QDA-pack-runs-in-the-checkout-environment.md) | `pack` runs in the environment of the `skellyspecs` checkout, as `pack --dry-run` | accepted |
 | [5DVQ](entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md) | Parity arrays `__final_row_keypoints` and `__final_row_keypoint_scores` of a one-stage model; a `raw_limit` for each kind of column | accepted |
+| [492R](entries/492R-the-bundle-holds-the-script-and-the-hashes-of-input-b.md) | The bundle folder `batch/` holds the script and the SHA-256 of each file of input B, and not the files | accepted |
 
 ### Proposed
 

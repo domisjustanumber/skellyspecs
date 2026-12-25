@@ -36,7 +36,7 @@ tracked file can give an old bundle ID as provenance text. It never gives a path
 
 | Kind | Required files | Optional files |
 |---|---|---|
-| `model` | `intake.md` | `example/detectors/...` and `example/provenance.yaml` (verdict `describes`); `reference/<section_module>.py`; `vector-runs.yaml`; `batch/` (the files of the [batch-conversion check](batch-conversion-check.md#batch-conversion-check)); `landmark_schemas/<name>.yaml` (row K11 is `new`); `parity/` (the [reference files](parity.md#reference-files)) |
+| `model` | `intake.md` | `example/detectors/...` and `example/provenance.yaml` (verdict `describes`); `reference/<section_module>.py`; `vector-runs.yaml`; `batch/` (the [output files](batch-conversion-check.md#output) of the batch-conversion check and `inputs.yaml`, without the files of input B); `landmark_schemas/<name>.yaml` (row K11 is `new`); `parity/` (the [reference files](parity.md#reference-files)) |
 | `proposal` | `proposal.md` | `reference/<section_module>.py` and `vectors/<section ID>.yaml` for each changed section that has an algorithm; `evidence.md`; `example/` |
 | `pipeline` | `pipeline.md`, `<pipeline_id>.pipeline.yaml` | `run/` (a reference run output) |
 

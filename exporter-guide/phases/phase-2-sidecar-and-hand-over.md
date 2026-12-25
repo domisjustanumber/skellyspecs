@@ -40,6 +40,8 @@ this phase.
      scope of phase 1.
    - Step 3 of the skill runs the batch-conversion check. Do the safety check first. Then run
      `batch` ([Commands](../features/sidecars.md#commands)). Your writer code writes input B.
+     The bundle holds `batch/inputs.yaml` and not the files of input B
+     ([Output](../../model-sidecars/model-addition-workflow/batch-conversion-check.md#output)).
 4. **Sidecar and parity.** When no row is blocking, do step 5 of the skill
    [`author-sidecar`](../../.agents/skills/author-sidecar/SKILL.md#step-5-write-and-check-the-sidecar),
    with these exporter additions:
