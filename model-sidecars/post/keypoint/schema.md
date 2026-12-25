@@ -41,6 +41,7 @@ The `keypoint` block is required when `role` includes `keypoint_detector`. It de
 | `keypoint.skeletons` | array[Skeleton] or `$ref` | yes | The named skeletons. Each skeleton joins `point_names` into a different skeleton. |
 | `keypoint.derived_points` | object | no | An optional map of derived point name → derivation. The skeleton edges can reference these points. |
 | `keypoint.decode` | object | yes | It sets how the host decodes raw model outputs into keypoints (see below). Required for all `keypoint_detector` models. |
+| `keypoint.binary_class` | object | conditional | The two class names of the output with the semantic `binary_class`: `{high: <class name>, low: <class name>}`. It is required when the sidecar has such an output, and it is invalid without one ([Crop score and binary class](#crop-score-and-binary-class)). |
 | `keypoint.overlay` | object | no | How a host draws the keypoints and a skeleton ([Overlay](overlay.md#fields)). |
 
 ### `outputs` (keypoint)
@@ -53,6 +54,8 @@ Additional fields on keypoint output tensors:
 |-------|------|----------|-------------|
 | `keypoint_axis` | int | conditional | The axis that holds the keypoints in a keypoint output. The default is `1` for `(B, P, …)` tensors (`simcc_x`/`simcc_y`/`keypoint_coordinates`). For `instance_keypoints` `(B, I, P, …)`, the field is required and its value is `2`. |
 | `keypoint_count` | int | no | The number of keypoints in a keypoint output. If the author sets this field, it must equal `len(point_names)`. If the author omits it, its value is `len(point_names)`. |
+
+An output with the semantic `crop_score` or `binary_class` holds one value for each crop. Its shape is `(B)` or `(B, 1)`. It has no `keypoint_axis` and no `keypoint_count` ([Crop score and binary class](#crop-score-and-binary-class)).
 
 `instance_keypoints` tensor layout: [Bottom-up keypoints](bottom-up.md#fields).
 
@@ -94,6 +97,7 @@ This field declares how the raw output tensors of the model become keypoints.
 | `keypoint.decode.method` | enum | yes | The value is `simcc` or `coordinate`. |
 | `keypoint.decode.depth_unit` | enum | required when `keypoint.geometry: 3d` (skellytracker ADR-90CE) | The unit of the root-relative depth coordinate: `m`, `mm` or `pixel` (MediaPipe, scaled by the image width). |
 | `keypoint.decode.clamp_keypoints` | bool | no | The default is `false`. When `true`, the host clamps each unprojected keypoint to the source image: `x` to `[0, W]` and `y` to `[0, H]`, with `W` and `H` the width and the height of the source image. The clamp applies with each decode method. The value `true` is valid only with the resize method `letterbox`, `stretch` or `none` (`V-post.keypoint.schema-13`; see [Decoded keypoints](#decoded-keypoints); [ADR-T862](../../decisions/entries/T862-keypoint-clamp-to-the-source-image.md)). |
+| `keypoint.decode.min_crop_score` | float | conditional | The threshold of the crop score. An instance is present only when its crop score is `>` this value. It is required when the sidecar has an output with the semantic `crop_score`, and it is invalid without one. This spec gives no default ([Crop score and binary class](#crop-score-and-binary-class)). |
 
 Method-specific field: [`keypoint.decode.coordinate_space`](decode-coordinate.md#fields).
 
@@ -121,6 +125,14 @@ Each decode method gives a score for each keypoint. Each decode method states th
 
 After the decode, the unprojection and the keypoint clamp, a keypoint is missing when its score is `<= 0`, when its score is NaN, or when one or more of its coordinates are not finite. A coordinate is not finite when it is NaN, positive infinity or negative infinity. The coordinates are `x` and `y` after the unprojection and the keypoint clamp and, for `keypoint.geometry: 3d`, `z`. This rule applies to each keypoint, with or without a score source ([ADR-3H63](../../decisions/entries/3H63-score-of-a-keypoint-with-no-score-source.md)). The host sets `x`, `y` and, for 3D, `z` of a missing keypoint to NaN and its score to `0`. A host compares the keypoint scores with its thresholds after this rule (skellytracker ADR-88WQ). When the size has a `score_map`, the host maps the score of each keypoint that is not missing after this rule ([Keypoint score map](score-map.md#behaviour); [ADR-F067](../../decisions/entries/F067-simcc-score-map.md)). A missing keypoint keeps the score `0`. The host compares the mapped score with its thresholds. The raw score stays available. The score of a derived point is the minimum of the mapped scores of its sources.
 
+### Crop score and binary class
+
+A top-down model can have two more outputs, each with one value for each crop. This spec has the two outputs only for a model with `keypoint.estimator_type: top_down` and `keypoint.decode.method: coordinate` ([ADR-RRP1](../../decisions/entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md)).
+
+**Crop score.** The crop score is the score of the model that its crop holds an instance. The output with the semantic `crop_score` holds it. The value is in `[0, 1]`: the graph applies the activation, and the host applies none. The host compares the crop score with `keypoint.decode.min_crop_score`. The comparison is strict and in float32, as each score comparison of the [object decode](../object/decode.md#selection-behaviour). An instance is present when its crop score is `>` the threshold. An instance is not present when its crop score is equal to the threshold, when it is less than the threshold, and when it is NaN. Each keypoint of an instance that is not present is a missing keypoint: the host sets `x`, `y` and, for 3D, `z` to NaN and the score to `0`, as the missing rule does ([Decoded keypoints](#decoded-keypoints)). The crop score does not change a keypoint of a present instance: a keypoint with no score source keeps the score `1.0`. The crop score is not the score of a keypoint, and it is not the score of the box or the ROI that gave the crop. A sidecar with no `crop_score` output has no instance that is not present.
+
+**Binary class.** The output with the semantic `binary_class` holds one value in `[0, 1]` for each crop: the graph applies the activation, and the host applies none. `keypoint.binary_class` gives the two class names. The class of an instance is `high` when the value is `> 0.5`. It is `low` when the value is `0.5` or less. The comparison is in float32. An instance has no class when the value is NaN, and when the instance is not present. The author writes the two names, and no rule takes a class from the position of a name in a list. When the two classes are the left and the right of a body part, each name is the side of the anatomy as the model input shows it: on an image that is not mirrored, it is the side of the subject. The author must find which name is `high` by a measurement on labelled images that are not mirrored.
+
 ## Validation rules
 
 ### Keypoint (`keypoint_detector`)
@@ -137,6 +149,9 @@ After the decode, the unprojection and the keypoint clamp, a keypoint is missing
 - [ ] `V-post.keypoint.schema-11` A name in `keypoint.point_names` must not contain `/` or a whitespace character (skellytracker ADR-23F5).
 - [ ] `V-post.keypoint.schema-12` If `keypoint.decode.clamp_keypoints` is present, it must be a boolean ([ADR-T862](../../decisions/entries/T862-keypoint-clamp-to-the-source-image.md)).
 - [ ] `V-post.keypoint.schema-13` `keypoint.decode.clamp_keypoints` must not be `true` unless `input.resize.method` is `letterbox`, `stretch` or `none` ([ADR-T862](../../decisions/entries/T862-keypoint-clamp-to-the-source-image.md)).
+- [ ] `V-post.keypoint.schema-14` A sidecar must not have more than one output with the semantic `crop_score`, and it must not have more than one output with the semantic `binary_class`. A sidecar with such an output must have `keypoint.estimator_type: top_down` and `keypoint.decode.method: coordinate`. If such an output has a `shape`, the shape must have one axis, or two axes with the second axis `1`. Such an output must not have `keypoint_axis` or `keypoint_count` ([ADR-RRP1](../../decisions/entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md)).
+- [ ] `V-post.keypoint.schema-15` `keypoint.decode.min_crop_score` must be present when an output has the semantic `crop_score`. It must not be present when no output has that semantic. It must be a finite number that is `>= 0` and `< 1`. A boolean is not a number ([ADR-RRP1](../../decisions/entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md)).
+- [ ] `V-post.keypoint.schema-16` `keypoint.binary_class` must be present when an output has the semantic `binary_class`. It must not be present when no output has that semantic. It must have exactly the keys `high` and `low`. Each value must be a non-empty string, and the two values must be different ([ADR-RRP1](../../decisions/entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md)).
 
 See also [Affine crop](../../pre/resize-affine-crop.md#validation-rules), [Landmark schema](landmark-schema.md#validation-rules), [Canonical mapping](canonical-mapping.md#validation-rules) and [Bottom-up keypoints](bottom-up.md#validation-rules).
 

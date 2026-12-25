@@ -33,6 +33,7 @@ proposals of a section here.
 | [708M](entries/708M-home-of-a-sidecar-with-both-roles.md) | Spec change: the `role` of a sidecar gives its branch of the storage layout (`V-common.identity-9`); when a sidecar has both roles | none | proposed |
 | [3H63](entries/3H63-score-of-a-keypoint-with-no-score-source.md) | Spec change: a keypoint with no score source has the score `1.0`; a keypoint with a coordinate that is not finite is missing | `post.keypoint.schema` | proposed |
 | [T862](entries/T862-keypoint-clamp-to-the-source-image.md) | Spec change: the optional `keypoint.decode.clamp_keypoints` clamps each unprojected keypoint to the source image | `post.keypoint.schema` | proposed |
+| [RRP1](entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md) | Spec change: the output semantics `crop_score` and `binary_class` of a top-down coordinate model, with a required threshold | `post.keypoint.schema` | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).

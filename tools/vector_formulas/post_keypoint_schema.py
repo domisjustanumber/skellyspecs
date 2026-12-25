@@ -2,15 +2,18 @@
 
 `tools/make_vectors.py` computes the vectors of the section with it. It has the
 calling convention of a reference module: `run(params, input) -> expect`, and a
-refusal of the spec raises `ValueError`. It reads only the heading "Decoded
+refusal of the spec raises `ValueError`. `run` reads only the heading "Decoded
 keypoints": the score of a keypoint with no score source, the keypoint clamp and
-the missing rule. It has no unprojection and no score map.
+the missing rule. It has no unprojection and no score map. `crop_instance` reads
+the heading "Crop score and binary class".
 """
 
 from __future__ import annotations
 
 import math
 from typing import Any
+
+import numpy as np
 
 
 def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, list[Any]]:
@@ -37,3 +40,27 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, list[Any]]:
         coordinates.append([math.nan] * len(point) if missing else point)
         scores.append(0.0 if missing else score)
     return {"coordinates": coordinates, "scores": scores}
+
+
+def crop_instance(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
+    """Crop score and binary class: one instance of a top-down model with no keypoint score source.
+
+    `params.min_crop_score` is `keypoint.decode.min_crop_score`, and `params.binary_class` is
+    `keypoint.binary_class`. Each is present only when the sidecar has the output.
+    `input.crop_score` and `input.class_value` are the two output values of the crop.
+    `input.keypoints` holds the coordinates of each keypoint after the unprojection.
+    """
+    present = True
+    if "min_crop_score" in params:
+        present = bool(np.float32(input["crop_score"]) > np.float32(params["min_crop_score"]))  # false for NaN
+    name = None
+    if present and "binary_class" in params:
+        value = np.float32(input["class_value"])
+        if not np.isnan(value):
+            name = params["binary_class"]["high" if value > np.float32(0.5) else "low"]
+    coordinates, scores = [], []
+    for point in input["keypoints"]:
+        missing = not present or not all(math.isfinite(value) for value in point)
+        coordinates.append([math.nan] * len(point) if missing else point)
+        scores.append(0.0 if missing else 1.0)
+    return {"present": present, "class": name, "coordinates": coordinates, "scores": scores}

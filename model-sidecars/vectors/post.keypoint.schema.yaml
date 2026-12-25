@@ -15,6 +15,14 @@ notes:
     The case has no score map. `params.clamp_keypoints` is
     `keypoint.decode.clamp_keypoints`. When a case gives it, `input.src_w` and
     `input.src_h` are the width and the height of the source image."
+  - "A case with `function: crop_instance` runs the heading Crop score and binary class
+    on one instance of a top-down model with no keypoint score source.
+    `params.min_crop_score` is `keypoint.decode.min_crop_score`, and
+    `params.binary_class` is `keypoint.binary_class`: each is present only when the
+    sidecar has the output. `input.crop_score` and `input.class_value` are the two
+    output values of the crop, as float32. `input.keypoints` holds `x, y, z` of each
+    keypoint after the unprojection. `expect.class` is null when the instance has no
+    class."
 tolerance: 0
 unverified: "The independent implementations ran only some cases. Each of these cases lists them
   in verified_against."
@@ -336,3 +344,339 @@ cases:
           skeletons: [{name: face, edges: [[nose, left_eye]]}]
           decode: {method: coordinate, clamp_keypoints: true}
     expect: {failed: [V-post.keypoint.schema-10]}
+  - id: crop-score-and-binary-class-are-valid
+    note: "a top-down coordinate model with one crop_score output and one binary_class output.
+      The rules V-post.keypoint.schema-14, -15 and -16 pass."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+          - {name: presence, dtype: {fp32: float32}, shape: [-1], semantic: crop_score}
+          - {name: side, dtype: {fp32: float32}, shape: [-1], semantic: binary_class}
+        keypoint:
+          estimator_type: top_down
+          geometry: "3d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate, depth_unit: pixel, min_crop_score: 0.1}
+          binary_class: {high: right, low: left}
+    expect: {failed: [V-post.keypoint.schema-10]}
+  - id: crop-score-with-the-shape-b-1
+    note: "the two outputs have the shape [B, 1]. The rule V-post.keypoint.schema-14 passes."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+          - {name: presence, dtype: {fp32: float32}, shape: [-1, 1], semantic: crop_score}
+          - {name: side, dtype: {fp32: float32}, shape: [-1, 1], semantic: binary_class}
+        keypoint:
+          estimator_type: top_down
+          geometry: "3d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate, depth_unit: pixel, min_crop_score: 0.1}
+          binary_class: {high: right, low: left}
+    expect: {failed: [V-post.keypoint.schema-10]}
+  - id: two-crop-score-outputs
+    note: "two outputs have the semantic crop_score."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+          - {name: presence, dtype: {fp32: float32}, shape: [-1], semantic: crop_score}
+          - {name: presence_2, dtype: {fp32: float32}, shape: [-1], semantic: crop_score}
+        keypoint:
+          estimator_type: top_down
+          geometry: "3d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate, depth_unit: pixel, min_crop_score: 0.1}
+    expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-14]}
+  - id: crop-score-of-a-bottom-up-model
+    note: "estimator_type is bottom_up. A crop_score output needs a top-down model. The sidecar
+      has no detection output, so it also fails V-post.keypoint.schema-7."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+          - {name: presence, dtype: {fp32: float32}, shape: [-1], semantic: crop_score}
+        keypoint:
+          estimator_type: bottom_up
+          geometry: "3d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate, depth_unit: pixel, min_crop_score: 0.1}
+    expect:
+      failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-14, V-post.keypoint.schema-7]
+  - id: crop-score-with-three-axes
+    note: "the crop_score output has the shape [B, 1, 1]."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+          - {name: presence, dtype: {fp32: float32}, shape: [-1, 1, 1], semantic: crop_score}
+        keypoint:
+          estimator_type: top_down
+          geometry: "3d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate, depth_unit: pixel, min_crop_score: 0.1}
+    expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-14]}
+  - id: crop-score-with-no-threshold
+    note: "the sidecar has a crop_score output and no min_crop_score. The spec gives no default."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+          - {name: presence, dtype: {fp32: float32}, shape: [-1], semantic: crop_score}
+        keypoint:
+          estimator_type: top_down
+          geometry: "3d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate, depth_unit: pixel}
+    expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-15]}
+  - id: threshold-with-no-crop-score-output
+    note: "min_crop_score is present, and no output has the semantic crop_score."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+        keypoint:
+          estimator_type: top_down
+          geometry: "3d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate, depth_unit: pixel, min_crop_score: 0.1}
+    expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-15]}
+  - id: threshold-of-1
+    note: "min_crop_score is 1. No score in [0, 1] is above it."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+          - {name: presence, dtype: {fp32: float32}, shape: [-1], semantic: crop_score}
+        keypoint:
+          estimator_type: top_down
+          geometry: "3d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate, depth_unit: pixel, min_crop_score: 1}
+    expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-15]}
+  - id: binary-class-with-no-names
+    note: "the sidecar has a binary_class output and no keypoint.binary_class."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+          - {name: side, dtype: {fp32: float32}, shape: [-1], semantic: binary_class}
+        keypoint:
+          estimator_type: top_down
+          geometry: "3d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate, depth_unit: pixel}
+    expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-16]}
+  - id: binary-class-names-with-no-output
+    note: "keypoint.binary_class is present, and no output has the semantic binary_class."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+        keypoint:
+          estimator_type: top_down
+          geometry: "3d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate, depth_unit: pixel}
+          binary_class: {high: right, low: left}
+    expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-16]}
+  - id: binary-class-names-are-equal
+    note: "high and low have the same name."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+          - {name: side, dtype: {fp32: float32}, shape: [-1], semantic: binary_class}
+        keypoint:
+          estimator_type: top_down
+          geometry: "3d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate, depth_unit: pixel}
+          binary_class: {high: right, low: right}
+    expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-16]}
+  - id: binary-class-with-a-third-key
+    note: "keypoint.binary_class has the key output. It must have exactly the keys high and low."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+          - {name: side, dtype: {fp32: float32}, shape: [-1], semantic: binary_class}
+        keypoint:
+          estimator_type: top_down
+          geometry: "3d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: coordinate, depth_unit: pixel}
+          binary_class: {output: side, high: right, low: left}
+    expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-16]}
+  - id: crop-score-above-the-threshold
+    note: "the crop score 0.5 is above 0.1: the instance is present. The value 0.9 is above
+      0.5: the class is high. Each keypoint keeps its coordinates and has the score 1.0"
+    function: crop_instance
+    params: {min_crop_score: 0.1, binary_class: {high: right, low: left}}
+    input: {crop_score: 0.5, class_value: 0.9, keypoints: [[10, 20, -3], [30, 40, 5]]}
+    expect: {present: true, class: right, coordinates: [[10, 20, -3], [30, 40, 5]], scores: [1, 1]}
+  - id: crop-score-equal-to-the-threshold
+    note: "the crop score is the float32 value of 0.1. The comparison is strict: the instance
+      is not present. Each keypoint is missing, and the instance has no class"
+    function: crop_instance
+    params: {min_crop_score: 0.1, binary_class: {high: right, low: left}}
+    input: {crop_score: 0.1, class_value: 0.9, keypoints: [[10, 20, -3], [30, 40, 5]]}
+    expect:
+      present: false
+      class: null
+      coordinates: [[.nan, .nan, .nan], [.nan, .nan, .nan]]
+      scores: [0, 0]
+  - id: crop-score-next-float32-above-the-threshold
+    note: "the crop score is the next float32 value above the float32 value of 0.1: the
+      instance is present"
+    function: crop_instance
+    params: {min_crop_score: 0.1, binary_class: {high: right, low: left}}
+    input:
+      crop_score: 0.10000000894069672
+      class_value: 0.2
+      keypoints: [[10, 20, -3], [30, 40, 5]]
+    expect: {present: true, class: left, coordinates: [[10, 20, -3], [30, 40, 5]], scores: [1, 1]}
+  - id: crop-score-is-nan
+    note: "a crop score NaN is not above the threshold: the instance is not present"
+    function: crop_instance
+    params: {min_crop_score: 0.1, binary_class: {high: right, low: left}}
+    input: {crop_score: .nan, class_value: 0.9, keypoints: [[10, 20, -3], [30, 40, 5]]}
+    expect:
+      present: false
+      class: null
+      coordinates: [[.nan, .nan, .nan], [.nan, .nan, .nan]]
+      scores: [0, 0]
+  - id: binary-class-equal-to-0-5
+    note: "the value is exactly 0.5: the class is low"
+    function: crop_instance
+    params: {min_crop_score: 0.1, binary_class: {high: right, low: left}}
+    input: {crop_score: 0.99, class_value: 0.5, keypoints: [[10, 20, -3], [30, 40, 5]]}
+    expect: {present: true, class: left, coordinates: [[10, 20, -3], [30, 40, 5]], scores: [1, 1]}
+  - id: binary-class-next-float32-above-0-5
+    note: "the value is the next float32 value above 0.5: the class is high"
+    function: crop_instance
+    params: {min_crop_score: 0.1, binary_class: {high: right, low: left}}
+    input:
+      crop_score: 0.99
+      class_value: 0.5000000596046448
+      keypoints: [[10, 20, -3], [30, 40, 5]]
+    expect: {present: true, class: right, coordinates: [[10, 20, -3], [30, 40, 5]], scores: [1, 1]}
+  - id: binary-class-is-nan
+    note: "the value is NaN: the instance is present and has no class"
+    function: crop_instance
+    params: {min_crop_score: 0.1, binary_class: {high: right, low: left}}
+    input: {crop_score: 0.99, class_value: .nan, keypoints: [[10, 20, -3], [30, 40, 5]]}
+    expect: {present: true, class: null, coordinates: [[10, 20, -3], [30, 40, 5]], scores: [1, 1]}
+  - id: binary-class-with-no-crop-score-output
+    note: "the sidecar has no crop_score output: each instance is present"
+    function: crop_instance
+    params: {binary_class: {high: right, low: left}}
+    input: {class_value: 0.01, keypoints: [[10, 20, -3], [30, 40, 5]]}
+    expect: {present: true, class: left, coordinates: [[10, 20, -3], [30, 40, 5]], scores: [1, 1]}
+  - id: present-instance-with-a-coordinate-that-is-not-finite
+    note: "the instance is present. Keypoint 1 has z NaN, so it is missing by the missing rule"
+    function: crop_instance
+    params: {min_crop_score: 0.1}
+    input: {crop_score: 0.99, keypoints: [[10, 20, -3], [30, 40, .nan]]}
+    expect:
+      present: true
+      class: null
+      coordinates: [[10, 20, -3], [.nan, .nan, .nan]]
+      scores: [1, 0]
