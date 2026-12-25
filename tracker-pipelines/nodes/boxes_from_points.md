@@ -204,7 +204,13 @@ place of `keypoint_bbox` in a pipeline, but it does not reproduce `keypoint_bbox
 - To make the hand box from a palm detection, as the hand graph of 2020 does, connect the `boxes`
   and the `keypoints` of the palm detector and use the size rule `box`, the alignment from the wrist
   point to the middle finger MCP point with `target_rotation_deg: 90`, then `shift_y: -0.5`,
-  `square_long: true` and `expand_ratio: 2.6`. (google-ai-edge/mediapipe
+  `square_long: true` and `expand_ratio: 2.6`. The size rule `box` reads the box after the sidecar
+  decode: write `clamp_boxes: false` in `object.decode` of the palm detector, because that graph
+  does not clamp the palm box
+  ([Object decode](../../model-sidecars/post/object/decode.md#selection-behaviour) step 4). Write
+  `crop_policy.expand_ratio: 1.0` in the sidecar of the hand model: the default `1.25` multiplies
+  the box one more time ([Affine crop](../../model-sidecars/pre/resize-affine-crop.md#fields)).
+  (google-ai-edge/mediapipe
   [`graphs/hand_tracking/subgraphs/multi_hand_detection_cpu.pbtxt:162-192`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/graphs/hand_tracking/subgraphs/multi_hand_detection_cpu.pbtxt#L162-L192))
 - For the hand landmark weights of 2020, the box from the previous hand landmarks has
   `shift_y: -0.1`, `square_long: true` and `expand_ratio: 2.1`, not `2.0`. That graph takes the
