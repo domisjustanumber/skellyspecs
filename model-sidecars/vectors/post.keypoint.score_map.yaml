@@ -5,10 +5,13 @@ notes:
   - "Normative text: model-sidecars/post/keypoint/score-map.md."
   - "`raw` is the raw decode score of post.keypoint.decode.simcc, with the shape (B, P).
     The host reads it as float32. The map computes in float64. `scores` is float32."
-  - "`score_map` is the block of one size (sizes.<size>.score_map). `point_groups` gives
+  - "In a numeric case, `score_map` holds the keys of the block of one size
+    (sizes.<size>.score_map) that the map reads. It has no `fit`. `point_groups` gives
     the landmark-schema group of each keypoint. A case without `groups` has no
     `point_groups`."
   - "A missing keypoint (raw NaN or raw <= 0) gets the score 0."
+  - "A case with `function: none` is a data-only validator case. The point names and the
+    groups of COCO_WholeBody come from the landmark schema registry."
 tolerance: 0.000001
 unverified: "The OpenMMLab-Exporter host function map_scores gives the same scores for each
   numeric case. It is not an independent implementation: the same exporter wrote the
@@ -108,8 +111,8 @@ cases:
       - skellytracker/core/detectors/processing/post/keypoint_score_map.py::map_scores
   - id: validator-valid-map
     note: "a data-only validator case with a partial sidecar (only keypoint or role, and
-      sizes). It checks only the rules V-post.keypoint.score_map-1 to -6. The sidecar
-      shows only keypoint and sizes. A valid map with a face pair and fit."
+      sizes). It checks only the rules V-post.keypoint.score_map-1 to -8. A valid map with
+      a face pair and a fit record with an empty unannotated_points."
     function: none
     params: {}
     input:
@@ -122,103 +125,165 @@ cases:
               a: 8.12
               b: -4.12
               groups: {face: {a: 11.7, b: -7.6}}
-              fit: {dataset: "COCO-WholeBody v1.0", split: val, recipe: score-map-fit-v1}
+              fit:
+                dataset: "COCO-WholeBody v1.0"
+                split: val
+                recipe: score-map-fit-v1
+                unannotated_points: []
     expect: {failed: []}
-    verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: validator-size-without-map
     note: "a data-only validator case with a partial sidecar (only keypoint or role, and
-      sizes). It checks only the rules V-post.keypoint.score_map-1 to -6. The size l has
+      sizes). It checks only the rules V-post.keypoint.score_map-1 to -8. The size l has
       no score_map."
     function: none
     params: {}
     input:
       sidecar:
         keypoint: {landmark_schema: COCO_WholeBody, decode: {method: simcc}}
-        sizes: {m: {score_map: {method: logistic, a: 8, b: -4}}, l: {}}
+        sizes:
+          m:
+            score_map:
+              method: logistic
+              a: 8
+              b: -4
+              fit:
+                dataset: "COCO-WholeBody v1.0"
+                split: val
+                recipe: score-map-fit-v1
+                unannotated_points: []
+          l: {}
     expect: {failed: [V-post.keypoint.score_map-1]}
-    verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: validator-method-not-logistic
     note: "a data-only validator case with a partial sidecar (only keypoint or role, and
-      sizes). It checks only the rules V-post.keypoint.score_map-1 to -6. method linear is
+      sizes). It checks only the rules V-post.keypoint.score_map-1 to -8. method linear is
       not an allowed value."
     function: none
     params: {}
     input:
       sidecar:
         keypoint: {landmark_schema: COCO_WholeBody, decode: {method: simcc}}
-        sizes: {m: {score_map: {method: linear, a: 2, b: 1}}}
+        sizes:
+          m:
+            score_map:
+              method: linear
+              a: 2
+              b: 1
+              fit:
+                dataset: "COCO-WholeBody v1.0"
+                split: val
+                recipe: score-map-fit-v1
+                unannotated_points: []
     expect: {failed: [V-post.keypoint.score_map-2]}
-    verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: validator-extra-key
     note: "a data-only validator case with a partial sidecar (only keypoint or role, and
-      sizes). It checks only the rules V-post.keypoint.score_map-1 to -6. The key c is not
+      sizes). It checks only the rules V-post.keypoint.score_map-1 to -8. The key c is not
       allowed."
     function: none
     params: {}
     input:
       sidecar:
         keypoint: {landmark_schema: COCO_WholeBody, decode: {method: simcc}}
-        sizes: {m: {score_map: {method: logistic, a: 2, b: 1, c: 0}}}
+        sizes:
+          m:
+            score_map:
+              method: logistic
+              a: 2
+              b: 1
+              c: 0
+              fit:
+                dataset: "COCO-WholeBody v1.0"
+                split: val
+                recipe: score-map-fit-v1
+                unannotated_points: []
     expect: {failed: [V-post.keypoint.score_map-2]}
-    verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: validator-a-zero
     note: "a data-only validator case with a partial sidecar (only keypoint or role, and
-      sizes). It checks only the rules V-post.keypoint.score_map-1 to -6. a = 0 is not >
+      sizes). It checks only the rules V-post.keypoint.score_map-1 to -8. a = 0 is not >
       0."
     function: none
     params: {}
     input:
       sidecar:
         keypoint: {landmark_schema: COCO_WholeBody, decode: {method: simcc}}
-        sizes: {m: {score_map: {method: logistic, a: 0, b: 1}}}
+        sizes:
+          m:
+            score_map:
+              method: logistic
+              a: 0
+              b: 1
+              fit:
+                dataset: "COCO-WholeBody v1.0"
+                split: val
+                recipe: score-map-fit-v1
+                unannotated_points: []
     expect: {failed: [V-post.keypoint.score_map-3]}
-    verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: validator-b-nan
     note: "a data-only validator case with a partial sidecar (only keypoint or role, and
-      sizes). It checks only the rules V-post.keypoint.score_map-1 to -6. b is NaN."
+      sizes). It checks only the rules V-post.keypoint.score_map-1 to -8. b is NaN."
     function: none
     params: {}
     input:
       sidecar:
         keypoint: {landmark_schema: COCO_WholeBody, decode: {method: simcc}}
-        sizes: {m: {score_map: {method: logistic, a: 2, b: .nan}}}
+        sizes:
+          m:
+            score_map:
+              method: logistic
+              a: 2
+              b: .nan
+              fit:
+                dataset: "COCO-WholeBody v1.0"
+                split: val
+                recipe: score-map-fit-v1
+                unannotated_points: []
     expect: {failed: [V-post.keypoint.score_map-3]}
-    verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: validator-group-a-negative
     note: "a data-only validator case with a partial sidecar (only keypoint or role, and
-      sizes). It checks only the rules V-post.keypoint.score_map-1 to -6. The face pair
+      sizes). It checks only the rules V-post.keypoint.score_map-1 to -8. The face pair
       has a < 0."
     function: none
     params: {}
     input:
       sidecar:
         keypoint: {landmark_schema: COCO_WholeBody, decode: {method: simcc}}
-        sizes: {m: {score_map: {method: logistic, a: 2, b: 1, groups: {face: {a: -1, b: 0}}}}}
+        sizes:
+          m:
+            score_map:
+              method: logistic
+              a: 2
+              b: 1
+              groups: {face: {a: -1, b: 0}}
+              fit:
+                dataset: "COCO-WholeBody v1.0"
+                split: val
+                recipe: score-map-fit-v1
+                unannotated_points: []
     expect: {failed: [V-post.keypoint.score_map-3]}
-    verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: validator-unknown-group
     note: "a data-only validator case with a partial sidecar (only keypoint or role, and
-      sizes). It checks only the rules V-post.keypoint.score_map-1 to -6. tail is not a
+      sizes). It checks only the rules V-post.keypoint.score_map-1 to -8. tail is not a
       group of the schema COCO_WholeBody."
     function: none
     params: {}
     input:
       sidecar:
         keypoint: {landmark_schema: COCO_WholeBody, decode: {method: simcc}}
-        sizes: {m: {score_map: {method: logistic, a: 2, b: 1, groups: {tail: {a: 1, b: 0}}}}}
+        sizes:
+          m:
+            score_map:
+              method: logistic
+              a: 2
+              b: 1
+              groups: {tail: {a: 1, b: 0}}
+              fit:
+                dataset: "COCO-WholeBody v1.0"
+                split: val
+                recipe: score-map-fit-v1
+                unannotated_points: []
     expect: {failed: [V-post.keypoint.score_map-4]}
-    verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: validator-fit-without-recipe
     note: "a data-only validator case with a partial sidecar (only keypoint or role, and
-      sizes). It checks only the rules V-post.keypoint.score_map-1 to -6. fit has no
+      sizes). It checks only the rules V-post.keypoint.score_map-1 to -8. fit has no
       recipe."
     function: none
     params: {}
@@ -231,18 +296,317 @@ cases:
               method: logistic
               a: 2
               b: 1
-              fit: {dataset: "COCO-WholeBody v1.0", split: val}
+              fit: {dataset: "COCO-WholeBody v1.0", split: val, unannotated_points: []}
     expect: {failed: [V-post.keypoint.score_map-5]}
-    verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
   - id: validator-map-without-simcc
     note: "a data-only validator case with a partial sidecar (only keypoint or role, and
-      sizes). It checks only the rules V-post.keypoint.score_map-1 to -6. An object
+      sizes). It checks only the rules V-post.keypoint.score_map-1 to -8. An object
       detector with a score_map in a size."
     function: none
     params: {}
     input:
-      sidecar: {role: [object_detector], sizes: {m: {score_map: {method: logistic, a: 2, b: 1}}}}
+      sidecar:
+        role: [object_detector]
+        sizes:
+          m:
+            score_map:
+              method: logistic
+              a: 2
+              b: 1
+              fit:
+                dataset: "COCO-WholeBody v1.0"
+                split: val
+                recipe: score-map-fit-v1
+                unannotated_points: []
     expect: {failed: [V-post.keypoint.score_map-6]}
-    verified_against:
-      - skellytracker/core/model_spec/rules.py::check_sidecar
+  - id: validator-map-without-fit
+    note: "a data-only validator case with a partial sidecar (only keypoint or role, and
+      sizes). It checks only the rules V-post.keypoint.score_map-1 to -8. The map has no
+      fit."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        keypoint: {landmark_schema: COCO_WholeBody, decode: {method: simcc}}
+        sizes: {m: {score_map: {method: logistic, a: 2, b: 1}}}
+    expect: {failed: [V-post.keypoint.score_map-2]}
+  - id: validator-fit-without-unannotated-points
+    note: "a data-only validator case with a partial sidecar (only keypoint or role, and
+      sizes). It checks only the rules V-post.keypoint.score_map-1 to -8. fit has no
+      unannotated_points."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        keypoint: {landmark_schema: COCO_WholeBody, decode: {method: simcc}}
+        sizes:
+          m:
+            score_map:
+              method: logistic
+              a: 2
+              b: 1
+              fit: {dataset: "COCO-WholeBody v1.0", split: val, recipe: score-map-fit-v1}
+    expect: {failed: [V-post.keypoint.score_map-5]}
+  - id: validator-unannotated-points-not-a-list
+    note: "a data-only validator case with a partial sidecar (only keypoint or role, and
+      sizes). It checks only the rules V-post.keypoint.score_map-1 to -8.
+      unannotated_points is a string, not a list."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        keypoint: {landmark_schema: COCO_WholeBody, decode: {method: simcc}}
+        sizes:
+          m:
+            score_map:
+              method: logistic
+              a: 2
+              b: 1
+              fit:
+                dataset: "COCO-WholeBody v1.0"
+                split: val
+                recipe: score-map-fit-v1
+                unannotated_points: none
+    expect: {failed: [V-post.keypoint.score_map-5]}
+  - id: validator-unannotated-point-not-in-schema
+    note: "a data-only validator case with a partial sidecar (only keypoint or role, and
+      sizes). It checks only the rules V-post.keypoint.score_map-1 to -8. tail is not a
+      point of the schema COCO_WholeBody."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        keypoint: {landmark_schema: COCO_WholeBody, decode: {method: simcc}}
+        sizes:
+          m:
+            score_map:
+              method: logistic
+              a: 2
+              b: 1
+              fit:
+                dataset: "COCO-WholeBody v1.0"
+                split: val
+                recipe: score-map-fit-v1
+                unannotated_points: [tail]
+    expect: {failed: [V-post.keypoint.score_map-7]}
+  - id: validator-unannotated-point-two-times
+    note: "a data-only validator case with a partial sidecar (only keypoint or role, and
+      sizes). It checks only the rules V-post.keypoint.score_map-1 to -8. left_heel is in
+      the list two times."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        keypoint: {landmark_schema: COCO_WholeBody, decode: {method: simcc}}
+        sizes:
+          m:
+            score_map:
+              method: logistic
+              a: 2
+              b: 1
+              fit:
+                dataset: "COCO-WholeBody v1.0"
+                split: val
+                recipe: score-map-fit-v1
+                unannotated_points: [left_heel, left_heel]
+    expect: {failed: [V-post.keypoint.score_map-7]}
+  - id: validator-valid-unannotated-points
+    note: "a data-only validator case with a partial sidecar (only keypoint or role, and
+      sizes). It checks only the rules V-post.keypoint.score_map-1 to -8. Two of the six
+      points of the group feet are unannotated points. The group feet can have a pair."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        keypoint: {landmark_schema: COCO_WholeBody, decode: {method: simcc}}
+        sizes:
+          m:
+            score_map:
+              method: logistic
+              a: 2
+              b: 1
+              groups: {feet: {a: 1, b: 0}}
+              fit:
+                dataset: "COCO-WholeBody v1.0"
+                split: val
+                recipe: score-map-fit-v1
+                unannotated_points: [left_big_toe, left_small_toe]
+    expect: {failed: []}
+  - id: validator-group-with-only-unannotated-points
+    note: "a data-only validator case with a partial sidecar (only keypoint or role, and
+      sizes). It checks only the rules V-post.keypoint.score_map-1 to -8. Each of the six
+      points of the group feet is an unannotated point, and feet has a pair in groups."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        keypoint: {landmark_schema: COCO_WholeBody, decode: {method: simcc}}
+        sizes:
+          m:
+            score_map:
+              method: logistic
+              a: 2
+              b: 1
+              groups: {feet: {a: 1, b: 0}}
+              fit:
+                dataset: "COCO-WholeBody v1.0"
+                split: val
+                recipe: score-map-fit-v1
+                unannotated_points:
+                  - left_big_toe
+                  - left_small_toe
+                  - left_heel
+                  - right_big_toe
+                  - right_small_toe
+                  - right_heel
+    expect: {failed: [V-post.keypoint.score_map-8]}
+  - id: validator-group-that-holds-each-annotated-point
+    note: "a data-only validator case with a partial sidecar (only keypoint or role, and
+      sizes). It checks only the rules V-post.keypoint.score_map-1 to -8. Each of the 127
+      points that are not in the group feet is an unannotated point, and feet has a pair
+      in groups. The fit set of feet is the fit set of the size."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        keypoint: {landmark_schema: COCO_WholeBody, decode: {method: simcc}}
+        sizes:
+          m:
+            score_map:
+              method: logistic
+              a: 2
+              b: 1
+              groups: {feet: {a: 1, b: 0}}
+              fit:
+                dataset: "COCO-WholeBody v1.0"
+                split: val
+                recipe: score-map-fit-v1
+                unannotated_points:
+                  - nose
+                  - left_eye
+                  - right_eye
+                  - left_ear
+                  - right_ear
+                  - left_shoulder
+                  - right_shoulder
+                  - left_elbow
+                  - right_elbow
+                  - left_wrist
+                  - right_wrist
+                  - left_hip
+                  - right_hip
+                  - left_knee
+                  - right_knee
+                  - left_ankle
+                  - right_ankle
+                  - face-0
+                  - face-1
+                  - face-2
+                  - face-3
+                  - face-4
+                  - face-5
+                  - face-6
+                  - face-7
+                  - face-8
+                  - face-9
+                  - face-10
+                  - face-11
+                  - face-12
+                  - face-13
+                  - face-14
+                  - face-15
+                  - face-16
+                  - face-17
+                  - face-18
+                  - face-19
+                  - face-20
+                  - face-21
+                  - face-22
+                  - face-23
+                  - face-24
+                  - face-25
+                  - face-26
+                  - face-27
+                  - face-28
+                  - face-29
+                  - face-30
+                  - face-31
+                  - face-32
+                  - face-33
+                  - face-34
+                  - face-35
+                  - face-36
+                  - face-37
+                  - face-38
+                  - face-39
+                  - face-40
+                  - face-41
+                  - face-42
+                  - face-43
+                  - face-44
+                  - face-45
+                  - face-46
+                  - face-47
+                  - face-48
+                  - face-49
+                  - face-50
+                  - face-51
+                  - face-52
+                  - face-53
+                  - face-54
+                  - face-55
+                  - face-56
+                  - face-57
+                  - face-58
+                  - face-59
+                  - face-60
+                  - face-61
+                  - face-62
+                  - face-63
+                  - face-64
+                  - face-65
+                  - face-66
+                  - face-67
+                  - left_hand_root
+                  - left_thumb1
+                  - left_thumb2
+                  - left_thumb3
+                  - left_thumb4
+                  - left_forefinger1
+                  - left_forefinger2
+                  - left_forefinger3
+                  - left_forefinger4
+                  - left_middle_finger1
+                  - left_middle_finger2
+                  - left_middle_finger3
+                  - left_middle_finger4
+                  - left_ring_finger1
+                  - left_ring_finger2
+                  - left_ring_finger3
+                  - left_ring_finger4
+                  - left_pinky_finger1
+                  - left_pinky_finger2
+                  - left_pinky_finger3
+                  - left_pinky_finger4
+                  - right_hand_root
+                  - right_thumb1
+                  - right_thumb2
+                  - right_thumb3
+                  - right_thumb4
+                  - right_forefinger1
+                  - right_forefinger2
+                  - right_forefinger3
+                  - right_forefinger4
+                  - right_middle_finger1
+                  - right_middle_finger2
+                  - right_middle_finger3
+                  - right_middle_finger4
+                  - right_ring_finger1
+                  - right_ring_finger2
+                  - right_ring_finger3
+                  - right_ring_finger4
+                  - right_pinky_finger1
+                  - right_pinky_finger2
+                  - right_pinky_finger3
+                  - right_pinky_finger4
+    expect: {failed: [V-post.keypoint.score_map-8]}

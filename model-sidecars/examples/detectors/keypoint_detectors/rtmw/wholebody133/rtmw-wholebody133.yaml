@@ -895,6 +895,7 @@ sizes:
         dataset: COCO-WholeBody v1.0
         split: val
         recipe: score-map-fit-v1
+        unannotated_points: []
   l-256:
     input:
       shape:
@@ -936,6 +937,7 @@ sizes:
         dataset: COCO-WholeBody v1.0
         split: val
         recipe: score-map-fit-v1
+        unannotated_points: []
   l-384:
     input:
       shape:
@@ -980,3 +982,4 @@ sizes:
         dataset: COCO-WholeBody v1.0
         split: val
         recipe: score-map-fit-v1
+        unannotated_points: []

@@ -42,10 +42,12 @@ examples:
     exporter_layout_path: null
     tracked: true
     commit: 64d500e0a1dc2823a138df36b54f75f6b238d427
-    edits: []
+    edits:
+      - "spec change 741C: add `unannotated_points: []` to `score_map.fit` of each size"
     notes: >-
-      A byte copy of the sidecar that the writer code of the exporter wrote
-      (openmmlab_exporter.sidecar.writer, branch main). The exporter tracks the file at exporter_path.
+      A copy of the sidecar that the writer code of the exporter wrote
+      (openmmlab_exporter.sidecar.writer, branch main), with the edits above. The exporter tracks the
+      file at exporter_path.
       The commit changed only schema_version, to 2.0.0-alpha.1, and source.version, to 1.1.1-alpha.1,
       against the file of the bundle. The sidecar has the real SHA-256 of each b3 ONNX file and no
       $ref. It has three sizes, m, l-256 and l-384, and the score_map of a fit of each size.
