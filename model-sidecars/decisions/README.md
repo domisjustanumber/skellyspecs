@@ -38,7 +38,7 @@ proposals of a section here.
 | [3H63](entries/3H63-score-of-a-keypoint-with-no-score-source.md) | Spec change: a keypoint with no score source has the score `1.0`; a keypoint with a coordinate that is not finite is missing | `post.keypoint.schema` | proposed |
 | [T862](entries/T862-keypoint-clamp-to-the-source-image.md) | Spec change: the optional `keypoint.decode.clamp_keypoints` clamps each unprojected keypoint to the source image | `post.keypoint.schema` | proposed |
 | [RRP1](entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md) | Spec change: the output semantics `crop_score` and `binary_class` of a top-down coordinate model, with a required threshold | `post.keypoint.schema` | proposed |
-| [VW9V](entries/VW9V-depth-of-a-keypoint-in-pixels.md) | Spec change: `z` of a keypoint with `depth_unit: pixel` takes the scale factor of `x` of each step of the unprojection | `post.keypoint.schema` | proposed |
+| [VW9V](entries/VW9V-depth-of-a-keypoint-in-pixels.md) | Spec change: `z` of a keypoint with `depth_unit: pixel` is in model-input pixels, and the inverse of the resize does not change it | `post.keypoint.schema` | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).

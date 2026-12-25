@@ -126,6 +126,7 @@ The rules of this list:
 | 72 | Keypoint schema, unprojection, coordinate decode | New heading "Depth": `z` of a keypoint is relative to a root of the same instance, and a host must not use it as an input of a triangulation. With `depth_unit: pixel`, `z` takes the scale factor of `x` of each step of the unprojection, with no pad, no translation and no rotation: the conversion to model-input pixels (`normalized_01` the model input width, `normalized_11` half of it), then the depth factor of the resize method (`letterbox` `src_w / n_w`, `stretch` `src_w / T_w`, `fit` `1 / s`, `none` 1, `affine_crop` the crop width after the aspect step `/ T_w`). With `m` or `mm`, `z` does not change. The `depth_unit` row no longer names a vendor. | a hand landmark model gives `z` as a fraction of its input width, and the spec had no rule for `z` in the unprojection ([ADR-VW9V](decisions/entries/VW9V-depth-of-a-keypoint-in-pixels.md)) | [Depth](post/keypoint/schema.md#depth) |
 | 73 | File layout | "Sidecar roots" no longer says that each sidecar root must follow the storage layout. The storage layout is required only for a sidecar whose path under its sidecar root starts with `detectors/`, which is the scope of `V-common.identity-9`. A sidecar at another path of a sidecar root is valid, for example one sidecar file at the top of a folder that a user adds. No `V-` rule changes. | the sentence and the scope of the rule did not agree, and the user decided that a lone sidecar in a user folder stays valid ([ADR-708M](decisions/entries/708M-home-of-a-sidecar-with-both-roles.md)) | [File layout](format/file-layout.md#sidecar-roots) |
 | 74 | Versioning | A sidecar writes `"2.0.0-alpha.2"`. The pre-release increases one time for rows 60 to 73: a program release wrote sidecars of `"2.0.0-alpha.1"` before these rows. This replaces the sentence of row 65 that the value stays. `"2.0.0-alpha.1"` stays a recorded value of `V-format.versioning-1`, and the examples keep it. A host lists the values that it implements. | user decision of 2026-12-25 ([ADR-18SZ](../decisions/entries/18SZ-the-sidecars-and-pipelines-branches-count-as-a-program-release.md); [ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-each-file-format-version.md)) | [Schema versioning](format/versioning.md#semantics) |
+| 75 | Keypoint schema | "Depth": the inverse of the resize method does not change `z`. With `depth_unit: pixel`, the host changes `z` only in the conversion to model-input pixels (`normalized_01` the model input width, `normalized_11` half of it), and a decoded `z` is in model-input pixels. This replaces the depth factor of the resize methods of row 72. The `depth_unit` row follows. The vector file has four `depth` cases, not nine. | the user decided that the hand landmark model follows the graph of its weights, which copies `z` in its projection ([ADR-VW9V](decisions/entries/VW9V-depth-of-a-keypoint-in-pixels.md)) | [Depth](post/keypoint/schema.md#depth) |
 
 ### Considered and deliberately not added
 
@@ -149,7 +150,7 @@ A content change can add each of these later when a model needs it.
 | `>=` for the crop score threshold | Each score comparison of this spec is strict. Known user: the hand application of Qualcomm AI Hub Models, which is not the source of the measured weights. |
 | A regression output of each crop, world landmarks, and a visibility or a presence of each point | No model in scope gives them. Known user: the pose landmark model of MediaPipe. |
 | A `crop_score` or `binary_class` output of a `simcc` model or of a bottom-up model | The one measured model is top-down with the `coordinate` decode. Known user: none. |
-| A `pixel` depth that the host does not scale (`z` stays in model-input pixels) | It needs a new value of `depth_unit`. The rule of the spec scales `z` as `x` ([ADR-VW9V](decisions/entries/VW9V-depth-of-a-keypoint-in-pixels.md)). Known user: the 2020 hand graph of MediaPipe, which copies `z`. |
+| A `pixel` depth that the host scales to the source image: `z` times the scale factor of `x` of the inverse of the resize method | It is not the graph of the measured weights, which copies `z` ([ADR-VW9V](decisions/entries/VW9V-depth-of-a-keypoint-in-pixels.md)). Known user: the newer landmark projection calculator of MediaPipe. The `mediapipe_tasks` node of the pipeline spec gives `z` in that scale. |
 | A field for the root of `z` | No host reads it. The intake records the root. Known user: none. |
 
 ### Compatibility impact
@@ -254,6 +255,7 @@ The rules of the versions
 - Row 72: `6478ef4f6d950daa4114fb7722141ff4327f30c5f5d98d616bfe13d3c7db7017`.
 - Row 73: `6478ef4f6d950daa4114fb7722141ff4327f30c5f5d98d616bfe13d3c7db7017`.
 - Row 74: `e7180bc0c3f887986d8d2c92009dae590ae4a0b56c84fdc44e5554c169bbd23e`.
+- Row 75: `e7180bc0c3f887986d8d2c92009dae590ae4a0b56c84fdc44e5554c169bbd23e`.
 - Pre-release 2.0.0-alpha.2: row 74.
 
 Version `2.0.0` is the first version. It replaces the revision `1.0` and the `schema_version`

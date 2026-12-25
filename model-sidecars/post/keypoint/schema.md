@@ -95,7 +95,7 @@ This field declares how the raw output tensors of the model become keypoints.
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `keypoint.decode.method` | enum | yes | The value is `simcc` or `coordinate`. |
-| `keypoint.decode.depth_unit` | enum | required when `keypoint.geometry: 3d` (skellytracker ADR-90CE) | The unit of the root-relative depth coordinate `z`: `m`, `mm` or `pixel`. With `pixel`, `z` has the scale of `x`, and the host scales it as it scales `x` ([Depth](#depth)). |
+| `keypoint.decode.depth_unit` | enum | required when `keypoint.geometry: 3d` (skellytracker ADR-90CE) | The unit of the root-relative depth coordinate `z`: `m`, `mm` or `pixel`. With `pixel`, `z` is in the scale of `x` of the model input, and the unprojection does not scale it to the source image ([Depth](#depth)). |
 | `keypoint.decode.clamp_keypoints` | bool | no | The default is `false`. When `true`, the host clamps each unprojected keypoint to the source image: `x` to `[0, W]` and `y` to `[0, H]`, with `W` and `H` the width and the height of the source image. The clamp applies with each decode method. The value `true` is valid only with the resize method `letterbox`, `stretch` or `none` (`V-post.keypoint.schema-13`; see [Decoded keypoints](#decoded-keypoints); [ADR-T862](../../decisions/entries/T862-keypoint-clamp-to-the-source-image.md)). |
 | `keypoint.decode.min_crop_score` | float | conditional | The threshold of the crop score. An instance is present only when its crop score is `>` this value. It is required when the sidecar has an output with the semantic `crop_score`, and it is invalid without one. This spec gives no default ([Crop score and binary class](#crop-score-and-binary-class)). |
 
@@ -129,20 +129,11 @@ After the decode, the unprojection and the keypoint clamp, a keypoint is missing
 
 `z` of a keypoint is its depth relative to a root, as the model gives it. The root is the origin of `z`: a keypoint of the same instance, or a position that is not a keypoint. The model sets the root, the sign and the scale of `z`, and this spec does not change them. `z` is relative to one instance. It is not a distance from the camera, and it is not an observation of the camera: a host must not use it as an input of a triangulation.
 
-With `keypoint.decode.depth_unit: pixel`, the model gives `z` in the scale of `x` of its input. The host changes `z` with the scale factor of `x` of each step of the [unprojection](../unprojection.md#behaviour). It adds no pad, no translation and no rotation:
+With `keypoint.decode.depth_unit: pixel`, the model gives `z` in the scale of `x` of its input. The host changes `z` only in the conversion to model-input pixels, with the scale factor of `x` of that conversion and with no shift. For `pixel`, `z` does not change. For `normalized_01`, the host multiplies `z` by the model input width. For `normalized_11`, the host multiplies `z` by half of the model input width. The space is `keypoint.decode.coordinate_space`, or `object.decode.box_space` for a packed `z`.
 
-1. The conversion to model-input pixels. For `pixel`, `z` does not change. For `normalized_01`, the host multiplies `z` by the model input width. For `normalized_11`, the host multiplies `z` by half of the model input width. The space is `keypoint.decode.coordinate_space`, or `object.decode.box_space` for a packed `z`.
-2. The inverse of the resize method. The host multiplies `z` by the depth factor of the method:
+The inverse of the resize method does not change `z`: the host does not multiply `z` by a scale of the resize, and it adds no pad, no translation and no rotation. Thus `z` of a decoded keypoint is in model-input pixels, and its `x` and `y` are in source-image pixels. The size of the instance in the source image does not change `z`.
 
-| Method | Depth factor |
-|--------|--------------|
-| `letterbox` | `src_w / n_w` |
-| `stretch` | `src_w / T_w` |
-| `fit` | `1 / s` |
-| `none` | `1` |
-| `affine_crop` | `w / T_w`, with `w` the crop width after the aspect step of the [affine crop](../../pre/resize-affine-crop.md#behaviour) |
-
-The symbols are those of the Inverse of each resize section. The depth factor of `affine_crop` is not an entry of the matrix `M`: an entry of `M` is near `0` for an ROI with a rotation of 90 degrees. `z` after the two steps is in source-image pixels along the x axis. The rule applies to each `z`: of a `keypoint_coordinates` output, of an `instance_keypoints` tensor and of a packed `z` component. With `depth_unit: m` or `mm`, the host does not change `z`. The keypoint clamp does not change `z` ([ADR-VW9V](../../decisions/entries/VW9V-depth-of-a-keypoint-in-pixels.md)).
+The rule applies to each `z`: of a `keypoint_coordinates` output, of an `instance_keypoints` tensor and of a packed `z` component. With `depth_unit: m` or `mm`, the host does not change `z`. The keypoint clamp does not change `z`.
 
 ### Crop score and binary class
 
