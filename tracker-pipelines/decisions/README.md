@@ -26,6 +26,7 @@ section of the change, or `none` when the change has no one section.
 | [S1BF](entries/S1BF-keypoint-decode-changes-of-an-onnx-model-node.md) | Spec change: the param `keypoint_decode` of `onnx_model` changes `clamp_keypoints` of a sidecar for one node | `node.onnx_model` | proposed |
 | [NG47](entries/NG47-boxes-from-points-takes-the-box-of-the-instance-source.md) | Spec change: `boxes_from_points` gets the input `boxes` and the size rule `box` | `node.boxes_from_points` | proposed |
 | [7HRC](entries/7HRC-side-and-absent-instance-of-a-top-down-keypoint-model.md) | Spec change: an `onnx_model` node gives a padding row for an instance that is not present, and a `side` with the param `side_from_class` | `node.onnx_model` | proposed |
+| [A3HW](entries/A3HW-the-depth-unit-of-an-output-names-its-scale.md) | Spec change: the `depth_unit` of an output has the values of the sidecar; `pixel` is a source pixel, `input_pixel` a pixel of the model input | `pipeline.outputs` | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).
