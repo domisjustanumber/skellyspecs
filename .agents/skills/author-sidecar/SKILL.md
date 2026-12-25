@@ -59,8 +59,7 @@ Get these inputs before you start
 - the license of the weights, the upstream training config, and the config of each checkpoint
   that the training started from (`common.license`);
 - for a `simcc` model, a labelled validation set that the weights did not train on, for the fit of
-  `sizes.<size>.score_map`: a dataset that annotates each point of the landmark schema of the
-  model, or a mapped dataset
+  `sizes.<size>.score_map`: a dataset of the landmark schema of the model, or a mapped dataset
   ([Fit procedure](../../../model-sidecars/post/keypoint/score-map.md#fit-procedure);
   [ADR-F067](../../../model-sidecars/decisions/entries/F067-simcc-score-map.md);
   [ADR-741C](../../../model-sidecars/decisions/entries/741C-score-map-fit-generic-set.md)).

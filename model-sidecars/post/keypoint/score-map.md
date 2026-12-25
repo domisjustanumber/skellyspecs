@@ -114,10 +114,11 @@ A writer must make the numbers with this procedure. `fit.recipe` names its versi
 
 ## Authoring guidance
 
+- Count the person records with `v > 0` for each point before a fit. In the Halpe validation file, each of the 11004 person records has a position field for `neck` and `hip` of `Halpe26`, and no record has `v > 0` for them. The two points are thus unannotated points of a fit on that file ("Fit procedure", step 1). In COCO-WholeBody v1.0 val, each of the 133 points has `v > 0` in 1849 or more person records. ([ADR-741C](../../decisions/entries/741C-score-map-fit-generic-set.md), Evidence)
 - On COCO-WholeBody v1.0 val (6352 persons, ground-truth boxes, no flip test), the raw score with a 50 % chance to be a correct point is 0.51 to 0.53 at 256x192, 2.85 at l-384 and 5.20 at x-384. The check-split ECE of the RTMW sizes is 0.0063 to 0.0230 with one pair for each size and the group rule, and 0.126 to 0.184 with one pair for all five sizes. Each size passes the fp16 check. ([`evidence.md`](../../proposals/simcc-score-map/evidence.md) of the proposal `simcc-score-map` (secondary); OpenMMLab-Exporter `decisions/scripts/simcc_score_map_fit.py` at `3ca1a596ea71c0969fc8ea960f4c2a41a27777d6`)
 - At l-384, the logistic map in `raw` does not fit the group `body` well: the check ECE is 0.048 with its own pair. A map in `ln(raw)` gives 0.029 there, and it is worse at 256x192. The spec keeps the logistic map in `raw`. ([`evidence.md`](../../proposals/simcc-score-map/evidence.md) (secondary))
 - The fit uses ground-truth boxes. The crops of a person detector can give a score that is less well calibrated. ([`proposal.md`](../../proposals/simcc-score-map/proposal.md#27-known-limits-and-items-for-the-user) of the proposal `simcc-score-map`, part 2.7 (secondary))
 
 ## Examples
 
-The example [`rtmw-wholebody133.yaml`](../../examples/detectors/keypoint_detectors/rtmw/wholebody133/rtmw-wholebody133.yaml) has a `score_map` in each of its five sizes, with pairs for some groups of `COCO_WholeBody` and a `fit` record.
+The example [`rtmw-wholebody133.yaml`](../../examples/detectors/keypoint_detectors/rtmw/wholebody133/rtmw-wholebody133.yaml) has a `score_map` in each of its five sizes, with pairs for some groups of `COCO_WholeBody` and a `fit` record with an empty `unannotated_points`.
