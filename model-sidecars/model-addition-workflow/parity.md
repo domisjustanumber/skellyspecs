@@ -286,9 +286,14 @@ The reviewer does these steps in skellytracker for each array file. The package 
      scale of the image, and its
      score within `keypoint_score`. The keypoints of a row that only one side keeps are not
      compared: the `object_detector` check decides that row.
-   - `keypoint_detector`: a keypoint is an outlier when it is more than `bins` bins of the SimCC
-     output away on an axis, in the model-input space of the person, or when only one side gives
-     it. The median over the persons of the fraction of outliers must be `outlier_fraction` or
+   - `keypoint_detector`: compare the bin index of the two sides on each axis of the SimCC
+     output, as integers. The package has the bin index of its decode
+     ([SimCC decode](../post/keypoint/decode-simcc.md#behaviour)). A stored final value is in
+     source pixels: apply the exact inverse of the unprojection of the person and of the
+     coordinate rule of the SimCC decode, in float64, and round the result to the nearest
+     index. A keypoint is an outlier when the two indices differ by more than `bins` on an axis,
+     or when only one side gives it. Thus a float rounding does not make an outlier of a
+     difference of exactly `bins` ([ADR-DF79](../decisions/entries/DF79-the-keypoint-gate-compares-whole-bins.md)). The median over the persons of the fraction of outliers must be `outlier_fraction` or
      smaller. There is no rule for the largest distance: one changed bin inside the export error
      can move a keypoint far.
 4. The reference files do not check a GPU EP. `certify` compares each GPU EP with the CPU run of

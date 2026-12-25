@@ -23,6 +23,7 @@ These entries are `accepted`.
 | [492R](entries/492R-the-bundle-holds-the-script-and-the-hashes-of-input-b.md) | The bundle folder `batch/` holds the script and the SHA-256 of each file of input B, and not the files | accepted |
 | [2XB7](entries/2XB7-rounding-allowance-of-the-final-check.md) | The final check of a coordinate permits one float32 step at the model input size more than the limit | accepted |
 | [P55N](entries/P55N-fp16-against-fp32-on-a-gpu-ep-before-the-hand-over.md) | An exporter compares each fp16 file with its fp32 file on a GPU EP, with real inputs, before the hand-over | accepted |
+| [DF79](entries/DF79-the-keypoint-gate-compares-whole-bins.md) | The keypoint gate compares the bin index of the two sides as integers | accepted |
 
 ### Proposed
 
