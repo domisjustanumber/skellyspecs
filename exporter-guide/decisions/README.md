@@ -30,7 +30,9 @@ These entries wait for a decision of the user. Section is `none`.
 
 | # | Decision | Section | Status |
 |---|----------|---------|--------|
-| [9FK6](entries/9FK6-three-corrections-of-the-guide.md) | `CERTIFY_REPO` stays; `onnxruntime` can be in a second export environment; the fit set of a score map is generic | `none` | proposed |
+| [9FK6](entries/9FK6-onnxruntime-in-a-second-export-environment.md) | `onnxruntime` can be in a second export environment, which must not run an ONNX file for a value of a check | `none` | proposed |
+| [FR38](entries/FR38-certify-repo-stays-in-an-exporter.md) | An exporter keeps the value `CERTIFY_REPO` of `kit.toml` | `none` | proposed |
+| [P8R6](entries/P8R6-generic-fit-set-in-the-openmmlab-page.md) | The OpenMMLab page names the generic fit set of a score map | `none` | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).

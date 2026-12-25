@@ -141,8 +141,9 @@ Phase 2 starts only when each statement is true:
 - The user approved the scope and the skipped units, and answered each kit question.
 - The placeholder search of the kit procedure finds nothing.
 - Each check of the kit procedure passes, without the checks of the skipped units.
-- `pyproject.toml` has `requires-python = "==3.13.18"`, skellytracker from GitHub at a full
-  commit SHA, an exact pin for each dependency, and no `onnxruntime*` dependency.
+- The `pyproject.toml` of the exporter environment has `requires-python = "==3.13.18"`,
+  skellytracker from GitHub at a full commit SHA, an exact pin for each dependency, and no
+  `onnxruntime*` dependency.
 - `import skellytracker` works in the exporter environment.
 - The decision log has the entries of phase 1, and the log check passes.
 

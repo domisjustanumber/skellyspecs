@@ -122,7 +122,8 @@ skellytracker ADR-6J8E item 1.
   release. skellytracker brings ONNX Runtime 1.30.0:
   `onnxruntime` on Linux and macOS, and `onnxruntime-windowsml` on Windows. Do not add
   `onnxruntime`, `onnxruntime-windowsml`, `onnxruntime-gpu` or `onnxruntime-directml` to the
-  exporter. For a GPU,
+  exporter environment. [Environment](../features/environment.md#environments) gives the rule for
+  a second export environment. For a GPU,
   install a plugin EP pack with `skellytracker-eps install cuda` or
   `skellytracker-eps install trt-rtx`. The packs need CUDA 13 and an NVIDIA GPU of the Turing
   generation or newer.

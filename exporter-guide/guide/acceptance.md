@@ -11,7 +11,7 @@ into your progress file, and mark each row with the commit or the decision entry
 | Gate 1 is true, the commit is on your branch, nothing is pushed | [Phase 1: bootstrap](../phases/phase-1-bootstrap.md#done-when) |
 | Each kit question has an answer of the user, each placeholder has a value | [Kit values](../scaffold/kit-values.md#done-when) |
 | `AGENTS.md` has the project rules and the block, and the log check passes | [Agent files and decision log](../features/agent-files-and-decision-log.md#done-when) |
-| Python 3.13.18, exact pins, no `onnxruntime*` dependency | [Environment and source](../features/environment.md#done-when) |
+| In the exporter environment: Python 3.13.18, exact pins, no `onnxruntime*` dependency | [Environment and source](../features/environment.md#done-when) |
 | The folders and their boundaries | [Repository layout](repository-layout.md#done-when) |
 
 ## Phase 2: export

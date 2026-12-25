@@ -49,7 +49,7 @@ For each skipped unit, do these steps before the first `pull`:
 4. Delete the row of a skipped skill from the skills table of `AGENTS.md`.
 5. Delete each line of `[values]` in `kit.toml` that only skipped units use: `SELF_TEST`, `CERTIFY_SPEC`
    and each `UI_` value. Keep `CERTIFY_REPO`: the block `file-formats` of `AGENTS.md` uses it, and
-   an exporter keeps that block ([ADR-9FK6](../decisions/entries/9FK6-three-corrections-of-the-guide.md)).
+   an exporter keeps that block ([ADR-FR38](../decisions/entries/FR38-certify-repo-stays-in-an-exporter.md)).
 
 Do not delete a table of `kit.toml`, also when its tool is skipped. A tool stops when a table is
 missing.

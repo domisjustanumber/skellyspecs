@@ -13,8 +13,10 @@ relative links break in another repo. It must stay under 2,000 characters.
 - Record your progress in `plans/progress.md`. Read it at the start of each session.
 - The exporter environment runs Python 3.13.18. An export environment with an older Python is
   only a container that the decision log records. Pin each dependency with `==`.
-- Do not add `onnxruntime`, `onnxruntime-windowsml`, `onnxruntime-gpu` or `onnxruntime-directml`.
-  skellytracker brings ONNX Runtime.
+- Do not add `onnxruntime`, `onnxruntime-windowsml`, `onnxruntime-gpu` or `onnxruntime-directml`
+  to the exporter environment. skellytracker brings ONNX Runtime. A second export environment can
+  hold `onnxruntime`, but it must not run an ONNX file for a value of a check, a comparison, a
+  report or a bundle.
 - skellytracker is the ONNX host. Until its 2.0.0 pre-release, take it from GitHub at a
   full commit SHA. Then pin the pre-release. Do not write host code for a spec section.
 - Read `skellyspecs` and skellytracker on GitHub. Change them only with a PR, as
