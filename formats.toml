@@ -46,7 +46,7 @@ rules = [
     "model-sidecars/post/**/*.md",
 ]
 rules_version = "2.0.0-alpha.2"
-rules_sha256 = "fe00051cce1c0c094cbe42aaefa451203ea183aff22ce850c02c4566e4db03a6"
+rules_sha256 = "846332802d8451f7fb9dca2b1bf9cd36d7a857511260d6b3508825ca061835dd"
 rules_note = "Pre-release increase of 2026-12-25 for the changes of the branch dom/more-models, after the ruling that a program release wrote the value before: ADR-18SZ. After the increase, no program release wrote 2.0.0-alpha.2 yet, so the version stays: the inverse of the resize does not change z of a keypoint (ADR-VW9V)."
 scan = [
     "model-sidecars/*.md",
