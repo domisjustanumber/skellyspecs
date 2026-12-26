@@ -46,10 +46,16 @@ root [open-work.md](../../decisions/open-work.md).
 - **The hand pipelines** ([ADR-W7YW](entries/W7YW-the-tracked-hand-pipeline-is-form-a.md)). The user accepted three questions on
   2026-12-25. Not confirmed, as text of a session: the nodes and the params of the two files
   (item 4), and the zero rectangle of the 2020 graph, which is not copied (item 5). The
-  exporter session asks the user about the zero rectangle. Item 3 is asked again: the
-  question said "merge", and the node keeps the palm with the lower score of two palms that
-  overlap. `keep: first`, which keeps the higher score, is not added
-  ([ADR-2JKJ](entries/2JKJ-union-boxes-and-prev-with-more-than-one-row.md)); the user has not decided.
+  exporter session asks the user about the zero rectangle.
+  - Item 3 is confirmed. The status of the entry says "asked again". On 2026-12-25 the user
+    answered "Q48 yes" to the corrected question "Should the untracked pipeline use the
+    overlap step as the 2020 graph has it, keeping the weaker palm?", with the table of
+    [Which palm stays](evidence/hand-loop-measurements.md#which-palm-stays-in-the-untracked-pipeline)
+    in view. Thus `keep: first` stays not added, by the decision of the user
+    ([ADR-2JKJ](entries/2JKJ-union-boxes-and-prev-with-more-than-one-row.md)).
+  - The source of "The cost, told to the owner" of item 2: messages of the coordinating
+    session to the user of 2026-12-25 and 2026-12-26. They gave the cost of 3 slots of the
+    limit 3 and the new counts 47 / 30 / 32. The user did not change the answer "Q51 yes".
 
 ## Ideas
 
