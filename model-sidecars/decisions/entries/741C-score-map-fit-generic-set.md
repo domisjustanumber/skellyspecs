@@ -1,6 +1,6 @@
 # 741C — Spec change: score-map-fit-generic-set
 
-**Status:** proposed, 2026-12-25 (OpenMMLab-Exporter; no issue).
+**Status:** accepted, 2026-12-25 (user: "Yes to the clamp field, required fit record, and Qualcomm's switch", to a question on the clamp field, the required fit record and the switch of an exporter; OpenMMLab-Exporter proposed the change, and a session chose the text of the items; the words of the user cover item 4 and the first sentence of item 5; items 1 to 3, the rest of item 5 and items 6 and 7 are to confirm).
 
 ## Decision
 
@@ -88,8 +88,6 @@ Python 3.13.18, standard library, one run of each script. The counts are exact.
 - The unannotated points in the string `fit.dataset`, or an optional `fit`: no rule can check a
   sidecar then (item 4).
 
-## Before acceptance
+## Open work
 
-- The user must accept or refuse the change.
-- Plan decision: `V-post.keypoint.score_map-8` and its two conditions.
-- The guidance of the section gives the two published lists of sigmas of `Halpe26`.
+[open-work.md](../open-work.md)

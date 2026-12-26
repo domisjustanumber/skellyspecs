@@ -108,6 +108,11 @@ of a session that the question did not hold. The user confirms it or changes it.
   and the scope of the field with `V-post.keypoint.schema-13`: each decode method, and only
   the resize methods `letterbox`, `stretch` and `none` (item 6). Open question of the user:
   whether the YOLO26 pose pipeline of skellytracker sets the field to `false`.
+- **The fit record of a score map**
+  ([ADR-741C](entries/741C-score-map-fit-generic-set.md)). The user accepted the required
+  fit record. Not confirmed: the fit set of each landmark schema and its parts (items 1 to
+  3), `V-post.keypoint.score_map-7` and `-8` with the two conditions of `-8` (item 5), and
+  items 6 and 7.
 - **The home of a sidecar with both roles**
   ([ADR-708M](entries/708M-home-of-a-sidecar-with-both-roles.md)). The entry is `proposed`. No
   answer of the user exists for it: the user accepts it or refuses it.
@@ -167,11 +172,7 @@ of a session that the question did not hold. The user confirms it or changes it.
   - A palm with a score equal to the threshold 0.7: the graph keeps it, and
     `nms.score_threshold` is strict ([ADR-Q6W6](entries/Q6W6-strict-score-comparisons.md)).
   - Decided, and no difference: the input of the palm detector has values from -1 to 1, as the
-    graph gives them. On 2026-12-25 the user answered yes to the question "Should the palm
-    detector's sidecar feed the model values from -1 to 1, as the 2020 graph does, even though
-    Qualcomm's library feeds 0 to 1?". The sidecar format does not change: the range is the
-    [normalization](../pre/normalization.md#behaviour) of that one sidecar. The application of
-    Qualcomm AI Hub Models gives values from 0 to 1.
+    graph gives them ([ADR-59Y4](entries/59Y4-input-range-of-the-palm-detector.md)).
   - The differences of the pipeline are in the entries of the pipeline log
     ([ADR-7HRC](../../tracker-pipelines/decisions/entries/7HRC-side-and-absent-instance-of-a-top-down-keypoint-model.md),
     [ADR-NG47](../../tracker-pipelines/decisions/entries/NG47-boxes-from-points-takes-the-box-of-the-instance-source.md)),

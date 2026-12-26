@@ -28,6 +28,8 @@ These entries are `accepted`.
 | [T862](entries/T862-keypoint-clamp-to-the-source-image.md) | Spec change: the optional `keypoint.decode.clamp_keypoints` clamps each unprojected keypoint to the source image | accepted |
 | [AWT7](entries/AWT7-weighted-merge-of-the-nms-selection.md) | Spec change: `nms.method: weighted` gives each survivor the score-weighted mean of the boxes and the keypoints of its cluster | accepted |
 | [F6AT](entries/F6AT-replicate-border-of-an-affine-crop.md) | Spec change: `crop_policy.border_mode: replicate` gives a pixel outside the image the value of the nearest pixel, before the interpolation | accepted |
+| [741C](entries/741C-score-map-fit-generic-set.md) | Spec change: the fit procedure of the score map applies to each landmark schema; `fit` is required and lists the unannotated points | accepted |
+| [59Y4](entries/59Y4-input-range-of-the-palm-detector.md) | The sidecar of the palm detector of the 2020 hand graph gives the model values from -1 to 1; the format does not change | accepted |
 
 ### Proposed
 
@@ -37,7 +39,6 @@ proposals of a section here.
 
 | # | Decision | Section | Status |
 |---|----------|---------|--------|
-| [741C](entries/741C-score-map-fit-generic-set.md) | Spec change: the fit procedure of the score map applies to each landmark schema; `fit` is required and lists the unannotated points | `post.keypoint.score_map` | proposed |
 | [708M](entries/708M-home-of-a-sidecar-with-both-roles.md) | Spec change: the `role` of a sidecar gives its branch of the storage layout (`V-common.identity-9`); when a sidecar has both roles | none | proposed |
 | [3H63](entries/3H63-score-of-a-keypoint-with-no-score-source.md) | Spec change: a keypoint with no score source has the score `1.0`; a keypoint with a coordinate that is not finite is missing | `post.keypoint.schema` | proposed |
 | [RRP1](entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md) | Spec change: the output semantics `crop_score` and `binary_class` of a top-down coordinate model, with a required threshold | `post.keypoint.schema` | proposed |
