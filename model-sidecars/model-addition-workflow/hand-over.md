@@ -373,7 +373,8 @@ covers ([Reference examples](reference-examples.md)). For each
 [accepted near-miss](phase-1-intake.md#accepted-near-misses) of the intake, the reviewer makes sure of
 these things:
 
-- The row names the chain that its difference is against.
+- The row names the chain that its difference is against. A row that differs from the two chains has an
+  acceptance for each difference.
 - The row cites a decision of the user, by entry and item. The words of the user, or the question that
   they answer, name the model, the property, the value of the upstream, the value of the sidecar and the
   measured effect.

@@ -124,8 +124,8 @@ requires. Write an exporter defect in the last column.
 
 For each row that is not `exact`, write what differs or what is missing in the last column. For each
 blocking `near-miss` row and each `gap` row, link its proposal in
-[Proposals and reference files](#proposals-and-reference-files). For each `near-miss` row, name the
-upstream chain that the difference is against. For an accepted near-miss, cite the decision of the
+[Proposals and reference files](#proposals-and-reference-files). A row is `exact` only when it agrees with each upstream
+chain of the model. For each `near-miss` row, name the upstream chain that the difference is against. For an accepted near-miss, cite the decision of the
 user, the measured effect and the primary evidence, as "Accepted near-misses" in
 `model-sidecars/model-addition-workflow/phase-1-intake.md` says.
 

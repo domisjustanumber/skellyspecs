@@ -80,7 +80,9 @@ file `intake.md` of a `model` bundle ([Hand-over bundles](hand-over.md#payload))
 These verdicts apply to each row of the intake
 (skellytracker ADR-ESP4):
 
-- `exact`: the section describes the property with these values.
+- `exact`: the section describes the property with these values, against each upstream chain of
+  the model ([Accepted near-misses](#accepted-near-misses)). A row that agrees with one chain
+  and differs from the other chain is a `near-miss`.
 - `near-miss`: the spec has a section and a field for the property, but no value describes the
   property exactly. A detail differs, for example the rounding, the pixel centres, the arithmetic
   precision, the order of steps or the threshold comparison. A detail that the spec does not define
@@ -130,7 +132,9 @@ A model can have two upstream chains
 
 When a model has one upstream, the two chains are the same chain, and each rule below applies to
 it. Each `near-miss` row names the chain that its difference is against. A row that differs from
-the two chains says so, and it gives the two differences.
+the two chains says so, and it gives the two differences. Each of the two differences needs its
+own acceptance: the words of the user name each one, and each one follows the rules of its
+chain.
 
 An accepted near-miss is a `near-miss` row whose difference the user accepted. A `gap` row
 cannot be an accepted near-miss. The row cites these three things:

@@ -13,7 +13,8 @@ The text is in
    acceptance of a difference does not change the verdict: the row stays `near-miss`.
 2. A model can have two upstream chains: the origin of the weights and the parity reference, the
    library that `upstream` of the parity manifest names. Each `near-miss` row names its chain.
-   With one upstream, the two chains are the same.
+   With one upstream, the two chains are the same. A row is `exact` only when it agrees with
+   each chain. A row that differs from the two chains needs an acceptance for each difference.
 3. An accepted near-miss is a `near-miss` row that cites three things: the decision of the user,
    by entry and item; the measured effect on the final outputs; and primary evidence of the
    upstream value.
