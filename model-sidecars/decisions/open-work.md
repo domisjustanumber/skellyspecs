@@ -134,8 +134,12 @@ of a session that the question did not hold. The user confirms it or changes it.
     3.0 / 11.0 / 45.8.
   - A palm with a score equal to the threshold 0.7: the graph keeps it, and `min_score` is
     strict ([ADR-Q6W6](entries/Q6W6-strict-score-comparisons.md)).
-  - Not decided, and no rule: the input range of the palm detector. The graph gives values from
-    -1 to 1, and the application of Qualcomm AI Hub Models gives values from 0 to 1.
+  - Decided, and no difference: the input of the palm detector has values from -1 to 1, as the
+    graph gives them. On 2026-12-25 the user answered yes to the question "Should the palm
+    detector's sidecar feed the model values from -1 to 1, as the 2020 graph does, even though
+    Qualcomm's library feeds 0 to 1?". The sidecar format does not change: the range is the
+    [normalization](../pre/normalization.md#behaviour) of that one sidecar. The application of
+    Qualcomm AI Hub Models gives values from 0 to 1.
   - The differences of the pipeline are in the entries of the pipeline log
     ([ADR-7HRC](../../tracker-pipelines/decisions/entries/7HRC-side-and-absent-instance-of-a-top-down-keypoint-model.md),
     [ADR-NG47](../../tracker-pipelines/decisions/entries/NG47-boxes-from-points-takes-the-box-of-the-instance-source.md)),
