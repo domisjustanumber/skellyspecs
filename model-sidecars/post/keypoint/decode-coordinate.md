@@ -7,13 +7,14 @@ selectors:
   - outputs[].semantic=keypoint_coordinates
 implemented_by:
   validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
-  decode: missing
+  decode: skellytracker/core/detectors/generic/keypoint_detector.py::GenericKeypointDetector._decode_coordinates  # partial: the single-person form. The packed form is in `post.keypoint.bottom_up`. No `instance_keypoints` tensor.
 external_impl: []
 tests:
   - skellytracker/tests/sidecar/test_model_validation.py
   - skellytracker/tests/model_spec/test_model_validation.py
-vectors: null
-status: {spec: stable, validate: implemented, decode: missing}
+  - skellytracker/tests/pipelines/test_onnx_model_node.py
+vectors: vectors/post.keypoint.decode.coordinate.yaml
+status: {spec: stable, validate: implemented, decode: partial}
 ---
 
 # Coordinate decode

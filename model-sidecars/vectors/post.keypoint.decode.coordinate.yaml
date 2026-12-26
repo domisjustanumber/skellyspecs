@@ -1,0 +1,113 @@
+# tools/make_vectors.py writes `expect`. Edit the other keys, then run it.
+# Hosts ignore `checks`. The names are the self-checks of the generator.
+section: post.keypoint.decode.coordinate
+notes:
+  - "Normative text: model-sidecars/post/keypoint/decode-coordinate.md, the single-person
+    form. It uses the unprojection (model-sidecars/post/unprojection.md) and the
+    headings Depth, Decoded keypoints and Crop score and binary class of
+    model-sidecars/post/keypoint/schema.md."
+  - "A case is one crop. `params.coordinate_space`, `params.clamp_keypoints`,
+    `params.depth_unit` and `params.min_crop_score` are the fields of `keypoint.decode`.
+    `params.geometry` and `params.binary_class` are the fields of `keypoint`. A field
+    that a case does not give is absent in the sidecar. `params.input_size` is [height,
+    width] of the model input. `params.resize` holds the `input.resize` fields that the
+    Inverse uses."
+  - "`input.output` holds `x, y`, or `x, y, z`, of each keypoint of the output
+    `keypoint_coordinates` for the crop. `input.src_w` and `input.src_h` are the size of
+    the source image. `input.bbox_xyxy` is the box of the crop. `input.crop_score` and
+    `input.class_value` are the two output values of the crop, as float32."
+  - "`expect.coordinates` holds `x, y` in source-image pixels and, for 3D, `z`.
+    `expect.scores` is 1 for a keypoint, because it has no score source, and 0 for a
+    missing keypoint. `expect.class` is null when the instance has no class."
+tolerance: 0.00001
+unverified: "No independent implementation has run these cases yet. One host implements the
+  single-person form."
+cases:
+  - id: normalized-01-to-source-pixels-with-no-clamp
+    note: "s = 1/3 and top = 140. 0.5 is 320 in model-input pixels, and (320 - 140) * 3 = 540.
+      The third keypoint is right of the image, and it stays there: the clamp is off. The
+      fourth keypoint has a NaN and is missing"
+    params:
+      coordinate_space: normalized_01
+      input_size: [640, 640]
+      resize:
+        method: letterbox
+        target_size: [640, 640]
+        pad_position: center
+        rounding: half_even
+    input: {src_w: 1920, src_h: 1080, output: [[0.5, 0.5], [0, 0.5], [1.05, 0.5], [.nan, 0.5]]}
+    expect:
+      present: true
+      class: null
+      coordinates: [[960, 540], [0, 540], [2016, 540], [.nan, .nan]]
+      scores: [1, 1, 1, 0]
+  - id: clamp-moves-a-keypoint-to-the-edge-of-the-source-image
+    note: "the case above with clamp_keypoints: the third keypoint gets x = W = 1920, and it
+      keeps its score. The clamp does not change the NaN"
+    params:
+      clamp_keypoints: true
+      coordinate_space: normalized_01
+      input_size: [640, 640]
+      resize:
+        method: letterbox
+        target_size: [640, 640]
+        pad_position: center
+        rounding: half_even
+    input: {src_w: 1920, src_h: 1080, output: [[0.5, 0.5], [0, 0.5], [1.05, 0.5], [.nan, 0.5]]}
+    expect:
+      present: true
+      class: null
+      coordinates: [[960, 540], [0, 540], [1920, 540], [.nan, .nan]]
+      scores: [1, 1, 1, 0]
+  - id: depth-in-input-pixels-of-a-crop
+    note: "a (P, 3) output. The box is 128 x 128 and the model input is 256 x 256. x and y go
+      to the source image. z goes only to model-input pixels: 0.1 * 256 = 25.6. The size
+      of the box does not change z. The crop score 0.9 is above 0.5, and the class value
+      0.8 gives the class high"
+    params:
+      coordinate_space: normalized_01
+      geometry: "3d"
+      depth_unit: input_pixel
+      min_crop_score: 0.5
+      binary_class: {low: left, high: right}
+      input_size: [256, 256]
+      resize:
+        method: affine_crop
+        target_size: [256, 256]
+        expand_ratio: 1
+        maintain_aspect_ratio: true
+    input:
+      bbox_xyxy: [100, 200, 228, 328]
+      crop_score: 0.9
+      class_value: 0.8
+      output: [[0.5, 0.5, 0.1], [0.25, 0.75, -0.05]]
+    expect:
+      present: true
+      class: right
+      coordinates: [[164, 264, 25.6], [132, 296, -12.8]]
+      scores: [1, 1]
+  - id: crop-that-is-not-present
+    note: "the case above with the crop score 0.3, which is not above 0.5: each keypoint is a
+      missing keypoint, and the instance has no class"
+    params:
+      coordinate_space: normalized_01
+      geometry: "3d"
+      depth_unit: input_pixel
+      min_crop_score: 0.5
+      binary_class: {low: left, high: right}
+      input_size: [256, 256]
+      resize:
+        method: affine_crop
+        target_size: [256, 256]
+        expand_ratio: 1
+        maintain_aspect_ratio: true
+    input:
+      bbox_xyxy: [100, 200, 228, 328]
+      crop_score: 0.3
+      class_value: 0.8
+      output: [[0.5, 0.5, 0.1], [0.25, 0.75, -0.05]]
+    expect:
+      present: false
+      class: null
+      coordinates: [[.nan, .nan, .nan], [.nan, .nan, .nan]]
+      scores: [0, 0]

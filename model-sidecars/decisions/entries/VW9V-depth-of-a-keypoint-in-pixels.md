@@ -24,6 +24,8 @@
   6. `V-post.keypoint.schema-9` permits `m`, `mm`, `pixel` and `input_pixel`. Vectors: five
      numeric cases with the new function `depth` of
      `tools/vector_formulas/post_keypoint_schema.py`.
+  7. A derived point has `x` and `y` only, also for a model with `keypoint.geometry: 3d`: the
+     three forms give no rule for `z`. The one host reads the text so.
 - Target spec version: `2.0.0`.
 - Models: the hand landmark model of MediaPipe, weights of 2020, as Qualcomm-Exporter exports it.
 

@@ -119,6 +119,12 @@ of a session that the question did not hold. The user confirms it or changes it.
 - **The home of a sidecar with both roles**
   ([ADR-708M](entries/708M-home-of-a-sidecar-with-both-roles.md)). The entry is `proposed`. No
   answer of the user exists for it: the user accepts it or refuses it.
+- **Two proposed entries that one host implements**:
+  [ADR-RRP1](entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md) (the
+  crop score and the binary class) and
+  [ADR-VW9V](entries/VW9V-depth-of-a-keypoint-in-pixels.md) (the depth, and no `z` for a
+  derived point). Each entry is `proposed`, and each is implemented by one host. No answer of
+  the user exists for them: the user accepts each one or refuses it.
 - **The weighted merge**
   ([ADR-AWT7](entries/AWT7-weighted-merge-of-the-nms-selection.md)). Not confirmed: the names
   `nms.method`, `hard` and `weighted`; the mean of the keypoints, which the question does not
