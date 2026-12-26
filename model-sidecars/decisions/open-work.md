@@ -152,7 +152,9 @@ of a session that the question did not hold. The user confirms it or changes it.
   with an `@prev` input; the pairing rule; the distance of a pair as its largest keypoint
   distance; the rates as shares of the instances of the upstream side; `to run` with no limit;
   a negative control for each value and for each constant of a graph, and the result `fail`
-  when a control fails in no part; the key `chain_check`, with `final_output` as a statement of
+  when a control fails in no part
+  ([ADR-5WFS](entries/5WFS-values-that-the-chain-run-does-not-prove.md) proposes a list of
+  values for that case); the key `chain_check`, with `final_output` as a statement of
   the author that the reviewer checks; that the array file of a model of a model chain has no
   final array, and that the reviewer runs the upstream program and one control; a recording
   outside the standard parity image set. No rule: an upstream program with no mode for single

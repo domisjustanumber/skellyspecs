@@ -45,29 +45,39 @@ hold the text.
   `fail`. A session then wrote this rule. It was not fixed before the run to which it applies
   first, and the reader must know that.
 - A control inside each limit shows that the two forms are equally near to the upstream on
-  these inputs, by the limits of the user. The claim of the run stays true. The proof that
-  the value is correct on other inputs is lost: the source line gives it.
+  these inputs, by the limits of the user. The proof that the value is correct on other
+  inputs is lost: the source line gives it.
 - Without conditions, a weak run can move each control that does not fail into the list and
   get `pass`. The conditions of item 2 and the reviewer of item 3 prevent this.
-- The gate keeps its two results (ADR-BJ1D item 10). The list is in `chain_check` and in the
-  Final verdict table, so that `pass` does not hide it.
+- The gate keeps its two results (ADR-BJ1D item 10): skellytracker needs one of them. The
+  list is in `chain_check` and in the Final verdict table, so that `pass` does not hide it.
 
 ## Evidence
 
-Secondary: MediaPipe-Exporter-v2 ADR-5XP6 and ADR-Y6GT, read at the commit
-`eb43809eda6ac6e4a29e21e187c2e911ff739966` of its branch `v2`, which is local. This session did
-not run its scripts and did not read the upstream lines that they cite.
+Secondary: MediaPipe-Exporter-v2, branch `v2`, which is local: ADR-5XP6 at the commit
+`eb43809eda6ac6e4a29e21e187c2e911ff739966`, and ADR-Y6GT and the two sidecar files at the commit
+`a3bf880006c863f4807ef38ad9350d806f2adfb5`. This session did not run its scripts and did not
+read the upstream lines that they cite.
 
-- ADR-5XP6: 50 of 52 controls fail. The two others are `clamp_boxes` of the palm detector and
-  `square_long` of the node that makes the hand box from the palm.
-- `clamp_boxes: true` in place of `false`: each quantity is inside its limit (the part `image`
-  has 2.15 px at the 95 % point, against 2.02 px). 42 of 3,324 frames have a palm box over the
-  edge of the image. On these frames, the median is 0.24 px with `false` and 0.65 px with
-  `true`, and the 95 % point is 3.1 px and 18.1 px.
-- `square_long: false` in place of `true`: no quantity changes. The palm boxes are square.
-- ADR-Y6GT, with six more controls: 51 of 58 fail. Of the five new controls that fail in no
-  part, two are values that are not the values of the upstream options, and three are labels
-  or skeleton edges. It also lists values for which the package refused each other value.
+- The first run (ADR-5XP6): 50 of 52 controls fail. The two others are `clamp_boxes` of the
+  palm detector and `square_long` of the node that makes the hand box from the palm.
+  - `clamp_boxes: true` in place of `false`: each quantity is inside its limit (the part
+    `image` has 2.15 px at the 95 % point, against 2.02 px). 42 of 3,324 frames have a palm
+    box over the edge of the image. On these frames, the median is 0.24 px with `false` and
+    0.65 px with `true`, and the 95 % point is 3.1 px and 18.1 px.
+  - `square_long: false` in place of `true`: no quantity changes.
+- After that run, the exporter set two sidecar values to the option values of the upstream:
+  `maintain_aspect_ratio: false` of the hand model and `class_agnostic: true` of the palm
+  detector. Before, the sidecars had the opposite values. The wrong value of each of the two
+  controls is now the opposite one.
+- The next run (ADR-Y6GT), with these sidecars: four controls fail in no part, the two of the
+  first run and these two. The numbers of these two come from this run only:
+  - `class_agnostic: false`: no output changes. The model has one class.
+  - `maintain_aspect_ratio: true`: the output of 2,529 frames changes in the part `image`. On
+    them, the 95 % point is 2.019 px with `true` and 2.027 px with `false`.
+- In that run, `square_long: false` changes 2,535 frames of the part `image`: 2.069 px at the
+  95 % point on them, against 2.035 px. Three other controls change no output: they are
+  labels or skeleton edges.
 
 ## Considered and deliberately not added
 
@@ -81,16 +91,15 @@ not run its scripts and did not read the upstream lines that they cite.
 
 - An exporter adds `unproven` to `chain_check`. Without the key, `tools/parity_check.py`
   refuses the manifest.
-- The hand models: `clamp_boxes` and `square_long` can be in the list after the user accepts
-  each one by name. A sidecar value that is not the value of the upstream option cannot.
+- The hand models: four values can be in the list after the user accepts each one by name:
+  `clamp_boxes`, `square_long`, `class_agnostic` and `maintain_aspect_ratio`. The numbers of
+  the last two come from the next run, not from the run of 52 controls. The user has not
+  accepted a value.
 - skellytracker: no code reads `chain_check`. The reviewer does each control of the list.
 
 ## Alternatives rejected
 
 - A second input set that is fixed before a new run, for example hands at the edge of the
-  image: it needs new images, a third part and new limits of the user. On such frames the
-  correct form has 3.1 px at the 95 % point, above the limit of the part `image`. It proves
-  nothing for a value that changes no output.
-- Only the vectors of the step: they prove that the host does the step correctly, not that
-  the upstream has the same value.
-- A third result of the gate: skellytracker needs `pass` or `fail`.
+  image: it needs a third part and new limits of the user, and it proves nothing for a value
+  that changes no output.
+- Only the vectors of the step: they do not prove that the upstream has the same value.
