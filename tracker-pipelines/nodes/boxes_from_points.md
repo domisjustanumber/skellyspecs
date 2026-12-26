@@ -173,6 +173,10 @@ place of `keypoint_bbox` in a pipeline, but it does not reproduce `keypoint_bbox
   `RectTransformationCalculator`. The node has one `expand_ratio` for the width and the height: the
   `scale_x` and `scale_y` of MediaPipe with one value. (MediaPipe-Exporter
   [`docs/mediapipe-whole-body.md:79-90`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L79-L90))
+- The size rule `bounds` uses the true maximum of `u` and `v`. `HandLandmarksToRectCalculator`
+  of MediaPipe 1.2.2 starts each maximum at the smallest positive float, so its maximum is never
+  negative. The two differ only when a true maximum is negative. (google-ai-edge/mediapipe
+  [`modules/hand_landmark/calculators/hand_landmarks_to_rect_calculator.cc:78-112`](https://github.com/google-ai-edge/mediapipe/blob/2c2d4a7454d6358e0d6f0b54e254d231fe4cc78f/mediapipe/modules/hand_landmark/calculators/hand_landmarks_to_rect_calculator.cc#L78-L112))
 - The box of step 8 does not depend on the origin of the pixel frame. An implementation can
   subtract a point near the box before the rotation, for better float precision.
 - A box around one point, or around points on one line, has a width or a height of 0. The node
@@ -197,22 +201,30 @@ place of `keypoint_bbox` in a pipeline, but it does not reproduce `keypoint_bbox
   MediaPipe gates this branch on the wrist visibility only (`> 0.1`). `score_threshold: 0.1` also
   tests the index point and the pinky point, so it is stricter. (MediaPipe-Exporter
   [`docs/mediapipe-whole-body.md:384-389`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L384-L389))
-- To make the hand box from the previous hand landmarks, use the size rule `bounds` with the
-  12 palm points, a derived MCP point with the weights 0.25, 0.25 and 0.5, the alignment from the
-  wrist to that point with `target_rotation_deg: 90`, then `shift_y: -0.1`, `square_long: true` and
-  `expand_ratio: 2.0`. (MediaPipe-Exporter
-  [`docs/mediapipe-whole-body.md:395-399`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L395-L399))
-- To make the hand box from a palm detection, as the hand graph of 2020 does, connect the `boxes`
+- To make the hand box of the next frame from the hand landmarks, as the hand landmarker of
+  MediaPipe 1.2.2 does, use the size rule `bounds` with these 12 of the 21 points: 0, 1, 2, 3, 5,
+  6, 9, 10, 13, 14, 17 and 18. Add a derived point with the weights 0.25 for the index finger MCP,
+  0.5 for the middle finger MCP and 0.25 for the ring finger MCP. Use the alignment from the wrist
+  to that point with `target_rotation_deg: 90`, then `shift_y: -0.1`, `square_long: true` and
+  `expand_ratio: 2.0`. The constants of that calculator have the names of PIP joints, but their
+  indices 4, 6 and 8 of the 12 points are the points 5, 9 and 13: the MCP joints.
+  (google-ai-edge/mediapipe
+  [`modules/hand_landmark/calculators/hand_landmarks_to_rect_calculator.cc:40-68`](https://github.com/google-ai-edge/mediapipe/blob/2c2d4a7454d6358e0d6f0b54e254d231fe4cc78f/mediapipe/modules/hand_landmark/calculators/hand_landmarks_to_rect_calculator.cc#L40-L68),
+  [`:180-181`](https://github.com/google-ai-edge/mediapipe/blob/2c2d4a7454d6358e0d6f0b54e254d231fe4cc78f/mediapipe/modules/hand_landmark/calculators/hand_landmarks_to_rect_calculator.cc#L180-L181);
+  [`tasks/cc/vision/hand_landmarker/hand_landmarks_detector_graph.cc:144-152`](https://github.com/google-ai-edge/mediapipe/blob/2c2d4a7454d6358e0d6f0b54e254d231fe4cc78f/mediapipe/tasks/cc/vision/hand_landmarker/hand_landmarks_detector_graph.cc#L144-L152))
+- To make the hand box from a palm detection, as that hand landmarker does, connect the `boxes`
   and the `keypoints` of the palm detector and use the size rule `box`, the alignment from the wrist
-  point to the middle finger MCP point with `target_rotation_deg: 90`, then `shift_y: -0.5`,
-  `square_long: true` and `expand_ratio: 2.6`. The size rule `box` reads the box after the sidecar
-  decode: write `clamp_boxes: false` in `object.decode` of the palm detector, because that graph
-  does not clamp the palm box
+  point to the middle finger MCP point with `target_rotation_deg: 116.620156177409`, then
+  `shift_y: -0.5`, `square_long: true` and `expand_ratio: 2.6`. That graph sets the target angle
+  to 90, and the field is in radians: 90 radians are the same direction as 116.620156177409 degrees.
+  The size rule `box` reads the box after the sidecar decode: write `clamp_boxes: false` in
+  `object.decode` of the palm detector, because that graph does not clamp the palm box
   ([Object decode](../../model-sidecars/post/object/decode.md#selection-behaviour) step 4). Write
   `crop_policy.expand_ratio: 1.0` in the sidecar of the hand model: the default `1.25` multiplies
   the box one more time ([Affine crop](../../model-sidecars/pre/resize-affine-crop.md#fields)).
   (google-ai-edge/mediapipe
-  [`graphs/hand_tracking/subgraphs/multi_hand_detection_cpu.pbtxt:162-192`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/graphs/hand_tracking/subgraphs/multi_hand_detection_cpu.pbtxt#L162-L192))
+  [`tasks/cc/vision/hand_detector/hand_detector_graph.cc:126-142`](https://github.com/google-ai-edge/mediapipe/blob/2c2d4a7454d6358e0d6f0b54e254d231fe4cc78f/mediapipe/tasks/cc/vision/hand_detector/hand_detector_graph.cc#L126-L142);
+  [`calculators/util/detections_to_rects_calculator.proto:32-33`](https://github.com/google-ai-edge/mediapipe/blob/2c2d4a7454d6358e0d6f0b54e254d231fe4cc78f/mediapipe/calculators/util/detections_to_rects_calculator.proto#L32-L33))
 - To make the loose Holistic face box, use the size rule `bounds` with the pose points 0 to 10, the
   alignment from the right eye to the left eye with `target_rotation_deg: 0`, then
   `square_long: true` and `expand_ratio: 3.0`. (MediaPipe-Exporter
