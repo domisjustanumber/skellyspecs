@@ -1,0 +1,54 @@
+# 1T1X — Spec change: flag-when-count-below
+
+**Status:** proposed, 2026-12-25 (skellyspecs session; facts of a Qualcomm-Exporter session).
+
+## Decision
+
+- Section: `node.flag_when`.
+- Change: the node can test the number of present rows.
+  1. New value `count_below` of `mode`: the test passes when `value` has fewer than `count`
+     present rows. A padding row does not count. An empty `value` has no row.
+  2. New param `count`: an integer, 1 or more, with no default value. `set_params` cannot
+     change it.
+  3. `V-node.flag_when-1` also says: the mode `count_below` needs `count`, and the other modes
+     have none.
+  4. The resolved form of each `flag_when` node has `count`, as it has `threshold` and `points`:
+     `null` when the config does not give it. Thus the `pipeline_sha256` of a file with a
+     `flag_when` node changes. No example file has such a node.
+  5. Vectors: five cases. The reference module and the reference config have the rule.
+- Target spec version: `2.0.0`. The value stays `"2.0.0-alpha.3"`
+  ([ADR-18SZ](../../../decisions/entries/18SZ-the-sidecars-and-pipelines-branches-count-as-a-program-release.md)).
+
+## Reason
+
+- A pipeline that tracks two or more instances runs its detector only while it tracks fewer
+  instances than its maximum, as the hand graph of MediaPipe of 2020 does. `is_empty` passes
+  only with no instance, so a second instance is never found while the first one stays.
+- `count_below` with `count: 1` is `is_empty`. The mode `is_empty` stays.
+
+## Evidence
+
+- The hand graph of MediaPipe of 2020 runs the palm detector when the list of the hand
+  rectangles of the previous frame has fewer than `min_size: 2` items. The test is
+  `input.size() >= min_size_`
+  ([`collection_has_min_size_calculator.h:79-81`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/calculators/util/collection_has_min_size_calculator.h#L79-L81)),
+  and a true result closes the gate of the detector
+  ([`multi_hand_tracking_desktop_live.pbtxt:12-40`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/graphs/hand_tracking/multi_hand_tracking_desktop_live.pbtxt#L12-L40)).
+- No MediaPipe run exists. The vector cases come from the section text.
+
+## Consequences
+
+- skellytracker, to do: the mode and the param in its node.
+- A stored resolved form of a file with a `flag_when` node has another `pipeline_sha256` than
+  before. A record tap of such a file does not replay.
+
+## Alternatives rejected
+
+- A mode with `>=` (the test of the upstream calculator), connected through an inverted flag:
+  the input `run_if` has no inverted form.
+- `count` with the default 1: the mode would then repeat `is_empty` with no visible value.
+
+## Before acceptance
+
+- The user must accept or refuse the change.
+- To confirm: `set_params` cannot change `count`.

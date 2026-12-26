@@ -587,15 +587,32 @@
     "FlagWhenParams": {
       "additionalProperties": false,
       "properties": {
+        "count": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The row count of the mode `count_below`: the test passes when `value` has fewer present rows.",
+          "set_during_run": false,
+          "source": "ADR-1T1X",
+          "title": "Count"
+        },
         "mode": {
-          "description": "The test on all present rows of `value`, as step 2 of `gate`: `is_empty`, `is_present` or `score_above`.",
+          "description": "The test on all present rows of `value`: `is_empty`, `is_present`, `score_above` or `count_below`.",
           "enum": [
             "is_present",
             "is_empty",
-            "score_above"
+            "score_above",
+            "count_below"
           ],
           "set_during_run": false,
-          "source": "ADR-9HTX item 8",
+          "source": "ADR-9HTX item 8; ADR-1T1X",
           "title": "Mode",
           "type": "string"
         },

@@ -84,8 +84,8 @@ rules = [
     "tracker-pipelines/nodes/*.md",
 ]
 rules_version = "2.0.0-alpha.3"
-rules_sha256 = "b42d3bd9cd421ba7d0fc37b5e63bb8ce53b27fb12490a13990f2ae91dcd624a5"
-rules_note = "Pre-release increase of 2026-12-25 for the changes of the branch dom/more-models, after the ruling that a program release wrote the value before: ADR-18SZ. After the increase, no program release wrote 2.0.0-alpha.3 yet, so the version stays: the depth unit of an output names its scale (ADR-A3HW). Corrections of the padding rows, the side and the crop score threshold of an onnx_model node (ADR-7HRC). The size rule box needs no present point (ADR-NG47). The guidance names two sidecar values for the hand box (ADR-NG47). A host does not implement a value whose rules changed later, with the new rule V-pipeline.file-6 (ADR-2T62)."
+rules_sha256 = "1dda673926defa0915d73d0fc93081cfa0dba36ad54763d7f1f03b63875ef1fd"
+rules_note = "Pre-release increase of 2026-12-25 for the changes of the branch dom/more-models, after the ruling that a program release wrote the value before: ADR-18SZ. After the increase, no program release wrote 2.0.0-alpha.3 yet, so the version stays: the depth unit of an output names its scale (ADR-A3HW). Corrections of the padding rows, the side and the crop score threshold of an onnx_model node (ADR-7HRC). The size rule box needs no present point (ADR-NG47). The guidance names two sidecar values for the hand box (ADR-NG47). A host does not implement a value whose rules changed later, with the new rule V-pipeline.file-6 (ADR-2T62). The node flag_when has the new mode count_below with the param count (ADR-1T1X)."
 scan = [
     "tracker-pipelines/*.md",
     "tracker-pipelines/nodes/*.md",

@@ -378,10 +378,10 @@ class GateParams(Strict):
 
 
 class FlagWhenParams(Strict):
-    mode: Literal["is_present", "is_empty", "score_above"] = param(
-        description="The test on all present rows of `value`, as step 2 of `gate`: `is_empty`, `is_present` or `score_above`.",
+    mode: Literal["is_present", "is_empty", "score_above", "count_below"] = param(
+        description="The test on all present rows of `value`: `is_empty`, `is_present`, `score_above` or `count_below`.",
         set_during_run=False,
-        source="ADR-9HTX item 8",
+        source="ADR-9HTX item 8; ADR-1T1X",
     )
     threshold: float | None = param(
         None, description="The score threshold of the mode `score_above`.", set_during_run=True, source="ADR-9HTX item 8", ge=0.0,
@@ -393,11 +393,17 @@ class FlagWhenParams(Strict):
         source="ADR-HB6X",
         min_length=1,
     )
+    count: int | None = param(
+        None, description="The row count of the mode `count_below`: the test passes when `value` has fewer present rows.",
+        set_during_run=False, source="ADR-1T1X", ge=1,
+    )
 
     @model_validator(mode="after")
     def _score_params(self) -> FlagWhenParams:
         if (self.mode == "score_above") != (self.threshold is not None):
             raise ValueError("V-node.flag_when-1: the mode score_above needs a threshold, and the other modes have none")
+        if (self.mode == "count_below") != (self.count is not None):
+            raise ValueError("V-node.flag_when-1: the mode count_below needs a count, and the other modes have none")
         if self.points is not None and self.mode != "score_above":
             raise ValueError("V-node.flag_when-2: points is only for the mode score_above")
         return self
