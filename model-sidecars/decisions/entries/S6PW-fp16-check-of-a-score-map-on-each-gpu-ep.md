@@ -1,6 +1,6 @@
-# S6PW — Spec change: the fp16 check of a score map must pass on each GPU EP that the host offers
+# S6PW — Spec change: the fp16 check of a score map must pass on each deciding GPU EP of the host
 
-**Status:** accepted, 2026-12-26 (user: item 1; a session chose items 2 to 4, which are to confirm).
+**Status:** accepted, 2026-12-26 (user: item 1; a session chose items 2 to 5, which are to confirm; item 5 narrows item 1).
 
 ## Decision
 
@@ -8,17 +8,28 @@
   [Fit procedure](../../post/keypoint/score-map.md#fit-procedure), steps 9 and 11.
 
 1. The user answered "Q55, yes." to this question: "Q55: Must an fp16 file's score check pass on
-   every GPU path the tracker offers?" Thus the writer does step 9 on each GPU EP that the host
-   offers. A size must meet the two limits on each EP: the worst EP result counts. The writer
-   records the two values of each EP in row K12 of the intake.
+   every GPU path the tracker offers?" Thus the writer does step 9 on the GPU EPs of the host. A
+   size must meet the two limits on each of them: the worst result counts. The writer records the
+   two values of each EP in row K12 of the intake. Item 5 tells which GPU EPs count.
 2. To confirm: on one EP, the comparison uses the fp32 artifact and the fp16 artifact on that
    EP.
-3. To confirm: when the writer cannot run an EP, the step has no result for that EP. No result
-   is not a pass. The intake gives `to run` with the reason for that EP, as the rule for a GPU
-   EP that an exporter cannot run
+3. To confirm: when the writer cannot run a deciding EP, the step has no result for that EP. No
+   result is not a pass. The intake gives `to run` with the reason for that EP, as the rule for a
+   GPU EP that an exporter cannot run
    ([Opset and GPU placement](../../model-addition-workflow/validation-and-publishing.md#opset-and-gpu-placement)).
-   Known cases: `directml` and `coreml`.
+   Known case: `coreml`, when the writer has no Mac.
 4. To confirm: the recipe name stays `score-map-fit-v1`.
+5. To confirm: the host names some of its GPU EPs as deciding EPs. Only a result on a deciding EP
+   can stop a map. A result on another GPU EP is a record. The writer gives it with the EP, the
+   model of the GPU, the version of its driver, and the versions of ONNX Runtime and of the EP.
+   It is valid for that GPU only, and it stops no map. For skellytracker, the deciding EPs are
+   `cuda`, `trt-rtx` and `coreml`, and a result on `directml` is a record: the
+   [model intake](../../templates/model-intake.md#batch-conversion-check) holds this list. The
+   user did not answer the question of this item. The user said on 2026-12-26, before the
+   question: "just saying DirectML is good or bad isn't going to really work, because it depends
+   on what hardware is underneath DirectML." and "DirectML testing is only going to be for some
+   very specific scenarios." The text of step 9 follows this item. If the user refuses it, the
+   text returns to each GPU EP that the host offers.
 
 ## Reason
 
@@ -35,23 +46,38 @@
   change is in `2.0.0-alpha.2`, which no program release wrote
   ([ADR-18SZ](../../../decisions/entries/18SZ-the-sidecars-and-pipelines-branches-count-as-a-program-release.md),
   items 3 and 4).
+- Item 5: one EP can run on the GPUs of more than one maker. Its result changes with the GPU and
+  the driver, so one result does not tell that the EP passes or fails (Evidence).
 
 ## Consequences
 
 - A `simcc` size needs a map. Thus the writer does not publish a size with an fp16 file that
-  fails on one EP.
+  fails on one deciding EP.
+- A size can have a map and be above a limit on a GPU EP that is not a deciding EP. The host
+  decides which precision it uses there
+  ([ADR-ZDT1](../../../tracker-pipelines/decisions/entries/ZDT1-the-host-chooses-the-precision-of-a-node-with-no-precision.md)).
 - A sidecar does not tell on which EPs the check ran. Only the intake tells it.
-- A `to run` result of an EP does not stop the hand-over.
+- A `to run` result of a deciding EP does not stop the hand-over.
 
 ## Evidence
 
-- An OpenMMLab-Exporter session reported the 99th percentile of three RTMPose fp16 sizes on
-  `cuda`: 0.0287, 0.0414 and 0.0203, each above the limit 0.02. The same three sizes passed on
-  `trt-rtx`. This session did not read that repository, and git does not track the scripts
-  here (secondary).
+This session read OpenMMLab-Exporter ADR-CQ20, ADR-G0WY and ADR-A3GM at the commit
+`bc7edf3fcdbe6529b4610165d45c625762593f60` of its branch `dom/more-models`, which is not its
+default branch. It did not run their scripts (secondary).
+
+- Three RTMPose fp16 sizes had the 99th percentile 0.0287, 0.0414 and 0.0203 on `cuda`, each
+  above the limit 0.02, and passed on `trt-rtx`. With one more node in float32, they have
+  0.0078, 0.013 and 0.0095 on `cuda` (ADR-CQ20).
+- Each of the 19 sizes of three families passes step 9 on `cuda` and on `trt-rtx`. On `directml`
+  with an NVIDIA GeForce RTX 3070 and the driver 610.88, 5 of the 19 sizes are above 0.02
+  (0.0203 to 0.0291). `coreml` is to run: no Mac was available (ADR-G0WY).
+- On `directml` with an Intel UHD Graphics 770, the fp32 file of one size is also wrong: it
+  loses 62 of 102 persons (ADR-A3GM).
 
 ## Alternatives rejected
 
+- Each GPU EP that the host offers decides (the first text of item 1): a result on one GPU does
+  not hold for another GPU of the same EP (item 5).
 - A new recipe name `score-map-fit-v2`: no number of a map changes (Reason).
 - A key of `fit` that lists the EPs of the check: it changes the format, and no reader of a
   sidecar uses it now.
@@ -59,7 +85,6 @@
 
 ## Open work
 
-- The user confirms items 2 to 4
+- The user confirms items 2 to 5
   ([Points that wait for the user](../open-work.md#points-that-wait-for-the-user)).
-- No record shows that the fp16 files of the example `rtmw-wholebody133` passed step 9 on each
-  GPU EP. Its exporter runs the step again.
+- No size has a result on `coreml`.

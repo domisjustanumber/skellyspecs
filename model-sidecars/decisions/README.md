@@ -15,7 +15,7 @@ These entries are `accepted`.
 
 | # | Decision | Status |
 |---|----------|--------|
-| [S6PW](entries/S6PW-fp16-check-of-a-score-map-on-each-gpu-ep.md) | Spec change: the fp16 check of a score map must pass on each GPU EP that the host offers; the worst EP result counts | accepted |
+| [S6PW](entries/S6PW-fp16-check-of-a-score-map-on-each-gpu-ep.md) | Spec change: the fp16 check of a score map must pass on each deciding GPU EP of the host; a result on another GPU EP is a record | accepted |
 | [MJ9R](entries/MJ9R-final-limit-in-the-final-quantity.md) | `final_limit` of a detector is the export error in the final quantity, with no margin | accepted |
 | [T52S](entries/T52S-package-check-with-the-model-spec-loader.md) | A contributor can check a sidecar with `skellytracker/core/model_spec/` at a recorded commit; the old `core/sidecar/` stays forbidden | accepted |
 | [5NVK](entries/5NVK-parity-array-file-limit-512-kib.md) | A parity array file must be 512 KiB or smaller; a vector file stays at 256 KiB | accepted |
