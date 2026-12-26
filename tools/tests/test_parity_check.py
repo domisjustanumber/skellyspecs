@@ -43,15 +43,23 @@ def test_the_parity_check_reads_the_manifest_and_each_array_file(tmp_path: Path)
 
 
 def test_the_keypoint_arrays_of_a_one_stage_model_pass(tmp_path: Path) -> None:
-    """The check reads no array name: 7 points with no score array (ADR-5DVQ) need no change of the tool."""
+    """7 points with no score array (ADR-5DVQ): `final_limit` needs `keypoint`, and each raw array needs its limit."""
     keypoints = np.full((2, 7, 2), np.nan, dtype=np.float32)
-    folder = parity_folder(tmp_path, a__final_row_keypoints=keypoints)
-    assert parity_check.parity_problems(folder) == []
+    folder = parity_folder(tmp_path, a__final_row_keypoints=keypoints, a__raw_output0=np.zeros((3, 26), dtype=np.float32))
+    assert parity_check.parity_problems(folder) == [
+        "m.fp32.npz: raw_limit must have the key output0: the limit of the array <item key>__raw_output0",
+        "m.fp32.npz: final_limit must have the key keypoint: the limit of the array <item key>__final_row_keypoints",
+    ]
     # A raw limit for each kind of column of a packed output is a mapping, and the check reads no key of it.
     manifest = yaml.safe_load((folder / "parity.yaml").read_text(encoding="utf-8"))
     manifest["files"][0]["raw_limit"] = {"output0": {"box": 0.05, "score": 0.0001, "keypoint": 0.05}}
+    manifest["files"][0]["final_limit"] |= {"keypoint": 0.00003}
     (folder / "parity.yaml").write_text(yaml.safe_dump(manifest), encoding="utf-8")
     assert parity_check.parity_problems(folder) == []
+    # The gate does not look at an image that `inputs` does not list.
+    manifest["files"][0]["inputs"] = {}
+    (folder / "parity.yaml").write_text(yaml.safe_dump(manifest), encoding="utf-8")
+    assert parity_check.parity_problems(folder) == ["m.fp32.npz: the item keys of the arrays are not the keys of inputs: ['a']"]
 
 
 def coordinate_arrays(key: str, crop_score: float) -> dict[str, np.ndarray]:
@@ -80,11 +88,11 @@ def test_a_whole_file_of_a_reference_on_the_input_tensor(tmp_path: Path) -> None
     }
     limits = {"keypoint": 0.00026, "depth": 0.00015, "crop_score": 0.000002}
 
-    def problems(arrays: dict = good, final_limit: dict = limits, inputs: tuple = ("a_roi0", "a_roi1"), **manifest: object) -> list[str]:
+    def problems(arrays: dict = good, final_limit: dict = limits, inputs: tuple = ("a_roi0", "a_roi1"), raw_limit: tuple = ("landmarks", "flag"), **manifest: object) -> list[str]:
         np.savez_compressed(folder / "m.fp32.npz", **arrays)
         base["files"][0] |= {
             "sha256": hashlib.sha256((folder / "m.fp32.npz").read_bytes()).hexdigest(), "final_limit": final_limit,
-            "raw_limit": {"landmarks": 0.0002, "flag": 0.0001}, "inputs": {key: "d" * 64 for key in inputs},
+            "raw_limit": dict.fromkeys(raw_limit, 0.0002), "inputs": {key: "d" * 64 for key in inputs},
         }
         path.write_text(yaml.safe_dump({key: value for key, value in (base | reference | manifest).items() if value is not None}), encoding="utf-8")
         return parity_check.parity_problems(folder)
@@ -104,16 +112,24 @@ def test_a_whole_file_of_a_reference_on_the_input_tensor(tmp_path: Path) -> None
     assert problems(input_check={**reference["input_check"], "accepted_differences": []})[0].startswith("parity.yaml input_check must have exactly the keys")
     # The arrays and the limits of the form.
     assert problems(final_limit={"bins": 1}) == ["m.fp32.npz: final_limit must have exactly the keys ['crop_score', 'depth', 'keypoint']: keypoint, and one for each other kind of final array"]
-    assert problems(inputs=("a_roi0",)) == [
-        "m.fp32.npz: each item of inputs, and no other key, must have the array <item key>__roi: ['a_roi1']",
-        "m.fp32.npz: each item of inputs, and no other key, must have the array <item key>__final_keypoints: ['a_roi1']",
-    ]
-    assert problems({name: array for name, array in good.items() if name != "a_roi1__roi"}) == [
-        "m.fp32.npz: each item of inputs, and no other key, must have the array <item key>__roi: ['a_roi1']"
-    ]
+    assert problems(inputs=("a_roi0",)) == ["m.fp32.npz: the item keys of the arrays are not the keys of inputs: ['a_roi1']"]
+    assert problems(raw_limit=("landmarks",)) == ["m.fp32.npz: raw_limit must have the key flag: the limit of the array <item key>__raw_flag"]
+    for kind in ("roi", "raw_landmarks", "final_depth"):
+        assert problems({name: array for name, array in good.items() if name != f"a_roi1__{kind}"}) == [f"m.fp32.npz: each item must have the array <item key>__{kind}: ['a_roi1']"]
+    assert problems({name: array for name, array in good.items() if not name.endswith("__roi")}) == ["m.fp32.npz: the file must have the array <item key>__roi"]
     assert problems(good | {"a_roi0__roi": good["a_roi0__roi"][:4].astype(np.float32)}) == ["m.fp32.npz: a_roi0__roi must be float64 with the shape (5)"]
     assert problems(good | {"a_roi1__final_keypoints": np.zeros((21, 2), dtype=np.float32)}) == ["m.fp32.npz: a_roi1__final_keypoints must be float64 with the shape (P, 2)"]
     assert problems(good | {"a_roi1__final_keypoints": np.zeros((21, 3))}) == ["m.fp32.npz: a_roi1__final_keypoints must be float64 with the shape (P, 2)"]
+
+
+def test_the_decision_of_the_package_must_be_the_rule_on_the_stored_value() -> None:
+    """Checks 1 and 2 of the gate of a top-down model with the `coordinate` decode (ADR-V2EK)."""
+    passes = parity_check.decision_passes
+    assert passes(0.9, 0.5, 2e-6, True) and passes(0.05, 0.5, 2e-6, False) and passes(float("nan"), 0.5, 2e-6, False)
+    assert not passes(0.05, 0.5, 2e-6, True)  # a package with no padding row: it gives each instance as present
+    assert not passes(0.9, 0.5, 1e-4, False) and not passes(0.1, 0.5, 1e-4, True)  # an inverted class
+    assert passes(0.500001, 0.5, 2e-6, False) and passes(0.500001, 0.5, 2e-6, True)  # within the limit of the threshold
+    assert not passes(0.50001, 0.5, 2e-6, False)
 
 
 def test_an_array_file_of_300_kib_is_in_the_limit(tmp_path: Path) -> None:

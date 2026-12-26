@@ -23,8 +23,10 @@ The text is in [Parity](../../model-addition-workflow/parity.md#a-reference-on-t
    difference from another full chain is a measurement.
 5. To confirm: the gate has the results `fail`, `no result` and `pass`. For a file with
    `upstream_functions`, the result is `fail` when a check of a compared item fails. If not, it
-   is `no result` when an image is not reproduced or an item has another input tensor. It is
-   `pass` only when each item of each image is compared. The share of step 1 does not apply.
+   is `no result` when an image is not reproduced, an item has another input tensor or no item
+   is compared. It is `pass` only when each item of each image is compared. The share of step
+   1 does not apply. With another ONNX Runtime version than `onnx_runtime`, the result is
+   `no result`: no measurement exists.
    `input_environment` records the package with its full version, the accelerated branch, one
    thread and the system. The script and the reviewer set one thread and that branch.
 6. The parity files of a top-down model with the `coordinate` decode: an item is one ROI. The
@@ -33,9 +35,9 @@ The text is in [Parity](../../model-addition-workflow/parity.md#a-reference-on-t
    `crop_score` and `binary_class`, not rounded down. The file has `upstream_functions`. To
    confirm: the author gives the ROIs, and `__roi` and `__final_keypoints` are float64.
 7. A value with no upstream decision: the file holds the value of the upstream model, with no
-   threshold and no conversion. The gate compares the two values within the limit, and it
-   applies the rule of the sidecar to the two sides. These checks prove only that the export
-   error changes no value by more than its limit.
+   threshold and no conversion. The gate compares the two values within the limit. The
+   decision of the package must be the result of the sidecar rule on the stored value, except
+   within the limit of the threshold.
 8. The gate of that model: each compared item must pass. `x` and `y` are compared in
    model-input pixels, with the rounding allowance of
    [ADR-2XB7](2XB7-rounding-allowance-of-the-final-check.md), which does not change. A depth has
@@ -44,8 +46,8 @@ The text is in [Parity](../../model-addition-workflow/parity.md#a-reference-on-t
    excuse of a row that one side keeps is that of two first rows of clusters before the merge.
    A pair with a changed cluster has no allowance. To confirm: the first row of a stored row is
    the candidate with the nearest score, of those with an IoU above `nms.iou_threshold`.
-10. `parity_format` stays 2. `tools/parity_check.py` checks the three keys of the reference, and
-    the arrays, the limits and the items of the form of item 6.
+10. `parity_format` stays 2. `tools/parity_check.py` checks the three keys of the reference, the
+    items and the limits of the arrays of each form, and the arrays of the form of item 6.
 
 ## Reason
 
@@ -91,8 +93,6 @@ processor, an ARM processor and the CPU dispatch of OpenCV are not tested.
 ## Consequences
 
 - skellytracker, to do: the final check of the new form, and items 5 and 9 in its model gate.
-- The crop matrix is the same code on the two sides. An error in it shows only in the SHA-256
-  of `inputs` and in the vector cases of the crop.
 
 ## Open work
 

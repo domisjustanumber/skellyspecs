@@ -136,7 +136,10 @@ of a session that the question did not hold. The user confirms it or changes it.
   `__final_keypoints`; the Inverse of the sidecar in the parity script; the ROIs from the
   author; that the final arrays hold the crop score, the class value and the depth of the
   upstream model; the raw limit of a coordinate output; no rounding allowance for a depth; the
-  first row of a cluster by the nearest score. A pair with a changed cluster has no allowance,
+  first row of a cluster by the nearest score; `no result` with another ONNX Runtime version.
+  Not measured: the difference of a final value between two builds of ONNX Runtime. The raw
+  check permits 0.05 px, and the final check of a coordinate about 2.9e-04 px. The gate of
+  each other form has no rule for the version, and the same doubt applies to it. A pair with a changed cluster has no allowance,
   and the rounding allowance of
   [ADR-2XB7](entries/2XB7-rounding-allowance-of-the-final-check.md) does not change: the
   measurements are secondary, and no host ran the weighted merge. The two models have four

@@ -155,8 +155,11 @@ come from the upstream functions.
     order. The negative control is the sidecar path with the wrong colour order (step 1).
   - The two sides run in one process, with one build of the image library. This environment can
     differ from `input_environment`.
-  - The check proves the colour order, the normalization, the layout and the type of the tensor,
-    and the pad of an input that has one. It does not prove a step that an accepted difference
+  - The check reads the normalization and each other value of the sidecar path from the
+    sidecar, not from a copy in the script.
+  - The check proves the colour order, the normalization and the layout of the tensor, and the
+    pad of an input that has one. It compares values, so it does not prove the type of the
+    tensor: the SHA-256 of `inputs` covers the type. It does not prove a step that an accepted difference
     changes, for example the filter of the resize or the matrix of a crop: the vector cases of
     the section prove the code of that step.
   - The check needs the upstream library, so the exporter runs it. The intake and `input_check`
@@ -170,9 +173,12 @@ come from the upstream functions.
   ([The gate on the reference files](#the-gate-on-the-reference-files), step 3).
 - An image library can give another pixel with another version, another accelerated branch or
   another count of threads. Thus the reviewer can check this form of parity only in the
-  environment that `input_environment` records. The parity script and the reviewer set one
-  thread and the recorded branch before the preprocessing. For OpenCV, these are
-  `cv2.setNumThreads(1)` and the environment variable `OPENCV_IPP`.
+  environment that `input_environment` records, with the ONNX Runtime version of
+  `onnx_runtime`. The parity script and the reviewer set one thread before the preprocessing.
+  They select the recorded branch before the import of the image library: a later setting has
+  no effect and gives no error. For OpenCV, these are `cv2.setNumThreads(1)` and the
+  environment variable `OPENCV_IPP`. The value of the variable is the short name of the
+  branch, for example `avx2`. It is not the recorded text.
 
 ## Reference files
 
@@ -262,7 +268,9 @@ files:
     `cv2.__version__` gives only `5.1.0`.
   - `accelerated_branch`: the full text that the library gives for its accelerated code, which
     names the branch for the processor. For OpenCV, this is the text of
-    `cv2.ipp.getIppVersion()`. It is `none` for a library or a build with no such code.
+    `cv2.ipp.getIppVersion()`. It is `none` when the accelerated code is off, and for a library
+    or a build with no such code. For OpenCV, the code is off when `cv2.ipp.useIPP()` is false:
+    `cv2.ipp.getIppVersion()` gives the same text then.
   - `threads`: the count of threads of the image library. It is 1.
   - `system`: the system and the architecture, for example `Windows, x86-64`.
 - `input_check` records the channel order and normalization check
@@ -293,7 +301,8 @@ files:
   form ([Array files](#array-files)). `inputs` lists the
   items in the order of the run. Each value is the SHA-256 of the bytes of the input tensor of the
   item: the tensor of your host preprocessing, in the `input.dtype` of the precision, with no batch
-  axis, in C order.
+  axis, in C order. Each item of `inputs`, and no other key, has each array of its form in the
+  array file: the gate does not look at an image that `inputs` does not list.
 - `raw_limit` gives, for each output, the largest permitted difference of a raw value. Use 0.05
   for a box output in pixels and 0.0001 for a score output with fp32. Use 1.0 and 0.002 with fp16.
   Use 0.01 for a SimCC output. For a `keypoint_coordinates` output, use the value of a box
@@ -419,9 +428,8 @@ the result of the gate. A check of an item, a row or a keypoint passes or fails,
 say.
 
 - `fail`: one or more checks of the steps fail.
-- `no result`: no check fails, and the reviewer did not make each comparison that a `pass` needs
-  (step 3). Only a file with `upstream_functions` can have this result. `no result` is not a
-  `pass`.
+- `no result`: no check fails, and the reviewer compared no item, or it did not make each
+  comparison that a `pass` needs (step 3). `no result` is not a `pass`.
 - `pass`: each other case.
 
 The acceptance gate of a model PR needs a `pass` for each array file
@@ -443,16 +451,30 @@ The acceptance gate of a model PR needs a `pass` for each array file
      found its input tensor equal. A small change of the input tensor moves a final value by
      more than its limit, so a comparison on another tensor proves nothing. The result is the
      first of these that applies:
-     1. `fail`, when a check of a compared item fails. The items that are not compared do not
+     1. `no result`, when the ONNX Runtime of the reviewer does not have the version
+        `onnx_runtime` of the manifest. The reviewer then compares nothing: the raw check
+        permits a larger difference than the final check, and another build of ONNX Runtime
+        can give a difference between the two limits. No measurement of that difference exists.
+     2. `fail`, when a check of a compared item fails. The items that are not compared do not
         change this result.
-     2. `no result`, when an image of the manifest is not reproduced, or when an item has
-        another input tensor. The reviewer reports each such image and each such item with its
-        key.
-     3. `pass`: the reviewer compared each item of each image of the manifest, and no check
+     3. `no result`, when an image of the manifest is not reproduced, when an item has another
+        input tensor, or when the reviewer compared no item. The reviewer reports each such
+        image and each such item with its key.
+     4. `pass`: the reviewer compared each item of each image of the manifest, and no check
         failed.
 
-     With `no result`, run the gate again in the environment of `input_environment`
+     With `no result`, run the gate again in the environment of `input_environment` and with
+     the ONNX Runtime of `onnx_runtime`
      ([A reference on the input tensor](#a-reference-on-the-input-tensor)).
+
+     A `pass` of such a file does not prove two kinds of value. The first kind is each step of
+     the preprocessing that an accepted difference changes, and the values of that step, for
+     example the filter of a resize, the border mode and the matrix of a crop: the vector
+     cases of the section prove the code of the step, and its values are the decision of the
+     user. The second kind is each argument of an upstream function that is a value of the
+     sidecar, for example `nms.iou_threshold`, `nms.score_threshold` and `min_score`: the
+     exporter gives that value to the function, so the two sides have it from one source. The
+     intake gives the upstream source of each such value.
    - Rounding allowance: the upstream library computes a final coordinate in float32, and the
      package computes it in float64 ([Precision](../pre/interpolation.md#precision)). Thus the
      check of a coordinate permits one float32 step at the model input size more than the
@@ -507,15 +529,24 @@ The acceptance gate of a model PR needs a `pass` for each array file
    - A top-down `keypoint_detector` with the `coordinate` decode (ADR-V2EK): each compared item
      must pass each of these checks. There is no median and no fraction of outliers.
      1. Crop score. The crop score of the package must be within `crop_score` of
-        `__final_crop_score`. Then apply the crop score rule of
+        `__final_crop_score`. The stored result is the result of the crop score rule of
         [Crop score and binary class](../post/keypoint/schema.md#crop-score-and-binary-class)
-        to each of the two values. The two results can then differ only when the two values
-        are within `crop_score` of `keypoint.decode.min_crop_score`. No check fails by such a
-        difference. With no crop score output, each instance is present.
-     2. Class value. The value of the package must be within `binary_class` of
-        `__final_binary_class`. The classes of the two sides can then differ only when the two
-        values are within `binary_class` of `0.5`. No check fails by such a difference.
-     3. `x` and `y`, when the instance is present on the two sides. A point that is missing on
+        on `__final_crop_score`: present or not present. The package must give the instance
+        with the stored result: for an instance that is not present, each keypoint of the
+        package is a missing keypoint. Exception: when `__final_crop_score` is within
+        `crop_score` of `keypoint.decode.min_crop_score`, each of the two results of the
+        package passes. With no crop score output, each instance is present.
+     2. Class. The value of the package must be within `binary_class` of
+        `__final_binary_class`. For an instance that is present on the two sides, the class
+        that the package gives must be the result of the class rule of that heading on
+        `__final_binary_class`. Exception: when `__final_binary_class` is within
+        `binary_class` of `0.5`, each of the two classes passes.
+
+        `decision_passes` of `tools/parity_check.py` is the rule of the decisions of checks 1
+        and 2.
+     3. `x` and `y`, when the instance is present on the two sides. The exception of check 1
+        is the only case where an instance is present on one side only: the gate then does
+        not do checks 3 and 4 for the item. A point that is missing on
         one side only fails. Map the positions of the two sides to model-input pixels with the
         exact inverse of the unprojection of the item, in float64: for `affine_crop`, this is
         the warp matrix `M` of the item. Each difference of `x` and of `y` must be within
@@ -527,10 +558,11 @@ The acceptance gate of a model PR needs a `pass` for each array file
         difference from `z` of the package must be within `depth`. A depth has no rounding
         allowance.
 
-     Checks 1, 2 and 4 apply one rule of the sidecar to the two sides. Thus they prove only that
-     the export error changes no value by more than its limit. They do not prove
-     `keypoint.decode.min_crop_score`, the names of `keypoint.binary_class` or
-     `keypoint.decode.depth_unit`. The intake gives the source of each of these values, and
+     The gate takes `keypoint.decode.min_crop_score`, the names of `keypoint.binary_class` and
+     `keypoint.decode.depth_unit` from the sidecar. Thus checks 1, 2 and 4 prove that the
+     package applies the rules of the sidecar, and that the export error changes no value by
+     more than its limit. They do not prove these three values of the sidecar. The intake
+     gives the source of each of these values, and
      [Crop score and binary class](../post/keypoint/schema.md#crop-score-and-binary-class)
      says how the author finds the class names.
 4. The reference files do not check a GPU EP. `certify` compares each GPU EP with the CPU run of

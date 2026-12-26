@@ -67,6 +67,17 @@ def _npz_problems(path: Path) -> list[str]:
     return []
 
 
+def decision_passes(stored: float, threshold: float, limit: float, package: bool) -> bool:
+    """Return whether a decision of the package passes check 1 or 2 of the top-down `coordinate` gate (ADR-V2EK).
+
+    `package` is the decision of the package: the instance is present, or its class is `high`.
+    It must be the result of the rule of the sidecar on the stored upstream value: the strict
+    comparison with the threshold, with float32 values. Within `limit` of the threshold, each
+    decision passes. A stored NaN gives not present.
+    """
+    return abs(stored - threshold) <= limit or package == (stored > threshold)
+
+
 def _text(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
@@ -96,31 +107,46 @@ def _tensor_reference_problems(data: dict) -> list[str]:
     return problems
 
 
-def _coordinate_problems(path: Path, item: dict, tensor_reference: bool) -> list[str]:
-    """Return the findings of an array file of a top-down model with the `coordinate` decode (ADR-V2EK).
+def _array_problems(path: Path, item: dict, tensor_reference: bool) -> list[str]:
+    """Return the findings of the arrays of the array file `path` against its item of `files`.
 
-    A file is of this form when it has an `__roi` array, or when `final_limit` has `keypoint` and
-    not `box`. The function reads the type and the shape from the header of an array.
+    An item array has the name `<item key>__<kind>`. Each item of `inputs`, and no other key, has
+    each kind of item array of the file: the gate does not look at an image that `inputs` does not
+    list. Each raw array but `raw_rows` has its limit in `raw_limit`, and the keypoints of a row
+    have theirs in `final_limit`. The function reads the type and the shape of an array from its
+    header.
     """
     try:
         with zipfile.ZipFile(path) as archive:
             arrays = {member.removesuffix(".npy"): _npy_header(archive, member) for member in archive.namelist()}
     except (zipfile.BadZipFile, ValueError, SyntaxError, AttributeError, OSError):
         return []  # `_npz_problems` reports the file
-    kinds = {name.rpartition("__")[2] for name in arrays}
-    limit = item["final_limit"] if isinstance(item["final_limit"], dict) else {}
+    kinds: dict[str, set[str]] = {}
+    for name in arrays:
+        key, mark, kind = name.rpartition("__")
+        if mark:
+            kinds.setdefault(kind, set()).add(key)
+    items = set(item["inputs"]) if isinstance(item["inputs"], dict) else set()
+    raw_limit, limit = (item[key] if isinstance(item[key], dict) else {} for key in ("raw_limit", "final_limit"))
+    with_arrays = set().union(*kinds.values())
+    problems = [f"the item keys of the arrays are not the keys of inputs: {sorted(with_arrays ^ items)}"] if with_arrays != items else []
+    problems += [f"each item must have the array <item key>__{kind}: {sorted(with_arrays - keys)}" for kind, keys in sorted(kinds.items()) if keys != with_arrays]
+    problems += [f"raw_limit must have the key {kind[4:]}: the limit of the array <item key>__{kind}" for kind in sorted(kinds) if kind.startswith("raw_") and kind != "raw_rows" and kind[4:] not in raw_limit]
+    for kind, key in (("final_row_keypoints", "keypoint"), ("final_row_keypoint_scores", "keypoint_score")):
+        if kind in kinds and key not in limit:
+            problems.append(f"final_limit must have the key {key}: the limit of the array <item key>__{kind}")
+    # A top-down model with the `coordinate` decode (ADR-V2EK).
     if "roi" not in kinds and not ("keypoint" in limit and "box" not in limit):
-        return []
-    problems = [] if tensor_reference else ["a file of a top-down model with the coordinate decode needs upstream_functions"]
+        return problems
+    if not tensor_reference:
+        problems.append("a file of a top-down model with the coordinate decode needs upstream_functions")
     wanted = {"keypoint"} | {key for key in COORDINATE_LIMITS if f"final_{key}" in kinds}
     if set(limit) != wanted:
         problems.append(f"final_limit must have exactly the keys {sorted(wanted)}: keypoint, and one for each other kind of final array")
-    items = set(item["inputs"]) if isinstance(item["inputs"], dict) else set()
     for kind, shape, right in (("roi", "(5)", lambda s: s == (5,)), ("final_keypoints", "(P, 2)", lambda s: len(s) == 2 and s[1] == 2)):
-        keys = {name.rpartition("__")[0] for name in arrays if name.rpartition("__")[2] == kind}
-        if keys != items:
-            problems.append(f"each item of inputs, and no other key, must have the array <item key>__{kind}: {sorted(keys ^ items)}")
-        for key in sorted(keys):
+        if kind not in kinds:
+            problems.append(f"the file must have the array <item key>__{kind}")
+        for key in sorted(kinds.get(kind, ())):
             header = arrays[f"{key}__{kind}"]
             if header.get("descr", "")[1:] != "f8" or not right(header.get("shape", ())):
                 problems.append(f"{key}__{kind} must be float64 with the shape {shape}")
@@ -202,9 +228,9 @@ def parity_problems(folder: Path, repo: Path = REPO_ROOT) -> list[str]:
             problems.append(f"{item['path']}: does not have the sha256 of parity.yaml")
         if len(content) > PARITY_LIMIT:
             problems.append(f"{item['path']}: an array file must be 512 KiB or smaller")
-        problems += [f"{item['path']}: {p}" for p in _npz_problems(path)]
+        unreadable = _npz_problems(path)
+        problems += [f"{item['path']}: {p}" for p in unreadable or _array_problems(path, item, "upstream_functions" in data)]
         if functions is not None and _final_kinds(path) != set(functions):
             problems.append(f"{item['path']}: upstream_functions must have exactly one key for each kind of final array: {sorted(_final_kinds(path))}")
-        problems += [f"{item['path']}: {p}" for p in _coordinate_problems(path, item, "upstream_functions" in data)]
     problems += [f"{name}: not parity.yaml and not an array file of parity.yaml" for name in names if name not in listed | {"parity.yaml"}]
     return problems
