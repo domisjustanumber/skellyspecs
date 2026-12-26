@@ -52,17 +52,50 @@ These rules are in skellytracker ADR-NPX6.
   the intake.
 - Compare each fp16 file with the fp32 file of the same size on each GPU EP that you can run,
   before the hand-over. The batch-conversion check and the reference files run on the CPU EP.
-  They do not show a defect that an fp16 file has only on a GPU EP ([ADR-P55N](../decisions/entries/P55N-fp16-against-fp32-on-a-gpu-ep-before-the-hand-over.md)):
-  - Use real inputs, for example the input tensors of the items of the parity run
-    ([Manifest](parity.md#manifest)). Do not use zeros or random values.
+  They do not show a defect that an fp16 file has only on a GPU EP
+  ([ADR-V59Y](../decisions/entries/V59Y-limits-of-the-comparison-of-fp16-with-fp32-on-a-gpu-ep.md)):
+  - Use real inputs: at least the input tensors of the items of the parity run
+    ([Manifest](parity.md#manifest)). You can add more real inputs, because one row of a small
+    set is a large share. Do not use zeros or random values. Each limit below applies to the
+    full set of inputs of one fp16 file on one EP.
   - Run the two files on the same EP with the package and its EP pack, in the environment that
     holds skellytracker. This run runs ONNX files, so it is not a run of the environment of the
     upstream library.
-  - The comparison and its limits are not decided yet
-    ([open work](../decisions/open-work.md#points-that-wait-for-the-user)). Until then, record in
-    the intake, for each fp16 file and each EP: the EP key, the inputs, the largest and the median
-    difference for each kind of value, and the rows that only one side keeps.
-  - Do not hand over an fp16 file that shows a systematic score shift.
+  - Compare the results of the decode of the sidecar, with its selection and its thresholds, in
+    model-input pixels, before the unprojection.
+  - A detection is one row of an object detector, or the instance of one crop of a top-down
+    model. A file reports each row that the decode keeps. A file reports the instance of a crop
+    when the instance is present
+    ([Crop score and binary class](../post/keypoint/schema.md#crop-score-and-binary-class)). When
+    the sidecar has no crop score, a file reports the instance of each crop.
+  - A pair is one detection that the two files report. For a top-down model, the two instances
+    of the same crop are a pair. For rows, make the pairs in each input one to one, from two
+    rows of the same class, the largest IoU first. The IoU of a pair must be above 0. A
+    one-side detection is a detection that has no partner.
+  - Scores. The decode gives these kinds of score: the score of a row, the score of a keypoint,
+    the crop score and the value of a binary class. For each kind that the model has, the mean
+    of `|fp16 - fp32|` must be 0.05 or smaller. The mean is over the pairs. For the score of a
+    keypoint, it is over each keypoint of each pair. A one-side detection is in no mean.
+  - Detections. Each pair and each one-side detection is one position. A one-side detection
+    fails, also when its score is near a threshold. A pair that has boxes fails when the IoU of
+    its two boxes is below 0.9 and one of the four box coordinates differs by more than 1 px.
+    At most 10 % of these positions can fail.
+  - Keypoints. Each keypoint of each pair is one position. A keypoint that has a coordinate
+    that is not finite in the two results is not a position. A keypoint fails when it has such
+    a coordinate in one result only. It also fails when the distance between its two `(x, y)`
+    positions is larger than the larger of 1 px and 1 % of the box diagonal. The box diagonal
+    is that of the fp32 box of the pair. For a top-down model, it is the diagonal of the model
+    input. At most 10 % of these positions can fail. This share is apart from the share of the
+    detections.
+  - The comparison has no limit for a depth value `z` of a keypoint.
+  - An fp16 file passes on an EP when each score mean and the two shares are in their limits.
+    A file with no pair fails. Do not hand over a file that fails as it is.
+  - The comparison finds a fault that changes many values. It does not find a fault that
+    changes few values: the overflow test below is for that fault. Each fp16 file must pass
+    both.
+  - Record in the intake, for each fp16 file and each EP: the EP key, the count of the inputs,
+    the count of the pairs, the mean of each kind of score, the two shares with their counts
+    (the positions that fail, the one-side detections and all positions), and the result.
 - Test each fp16 file for an overflow before the hand-over
   ([ADR-D5SZ](../decisions/entries/D5SZ-overflow-test-of-an-fp16-file-before-the-hand-over.md)):
   - A checked tensor is each tensor that has the element type float16 in the fp16 file: each

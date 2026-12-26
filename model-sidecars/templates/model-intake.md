@@ -522,7 +522,7 @@ each field. Put the output folder in your payload as `batch/`.
 | Reason for an older opset, or `none` | |
 | Nodes on the CPU EP for each fp16 file, GPU EP and batch form (count and op types), or `to run` with the reason | |
 | How you got the counts (tool, ONNX Runtime version, EP pack version) | |
-| fp16 against fp32 for each fp16 file and GPU EP: the EP key, the inputs, the largest and the median difference for each kind of value, and the rows that only one side keeps, or `to run` with the reason | |
+| fp16 against fp32 for each fp16 file and GPU EP: the EP key, the count of the inputs, the count of the pairs, the mean of `\|fp16 - fp32\|` for each kind of score (the limit is 0.05), the share of the detections and the share of the keypoints that fail, each with its counts (the limit of each is 10 %), and the result, or `to run` with the reason | |
 | Overflow test of each fp16 file: the largest absolute value of a twin in the fp32 run and its tensor (the limit is 32752), and each float16 tensor with no twin | |
 
 ## Proposals and reference files

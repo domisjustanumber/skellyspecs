@@ -21,7 +21,7 @@ These entries are `accepted`.
 | [7QDA](entries/7QDA-pack-runs-in-the-checkout-environment.md) | `pack` runs in the environment of the `skellyspecs` checkout, as `pack --dry-run` | accepted |
 | [5DVQ](entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md) | Parity arrays `__final_row_keypoints` and `__final_row_keypoint_scores` of a one-stage model; a `raw_limit` for each kind of column | accepted |
 | [2XB7](entries/2XB7-rounding-allowance-of-the-final-check.md) | The final check of a coordinate permits one float32 step at the model input size more than the limit | accepted |
-| [P55N](entries/P55N-fp16-against-fp32-on-a-gpu-ep-before-the-hand-over.md) | An exporter compares each fp16 file with its fp32 file on a GPU EP, with real inputs, before the hand-over | accepted |
+| [V59Y](entries/V59Y-limits-of-the-comparison-of-fp16-with-fp32-on-a-gpu-ep.md) | fp16 against fp32 on a GPU EP before the hand-over: each score mean at most 0.05, and at most 10 % of the detections and of the keypoints fail | accepted |
 | [DF79](entries/DF79-the-keypoint-gate-compares-whole-bins.md) | The keypoint gate compares the bin index of the two sides as integers | accepted |
 | [D5SZ](entries/D5SZ-overflow-test-of-an-fp16-file-before-the-hand-over.md) | The largest value of each float16 tensor of an fp16 file must be 32752 or smaller in the fp32 run on the parity inputs, before the hand-over | accepted |
 | [90PV](entries/90PV-parity-rows-of-a-model-with-packed-keypoints.md) | The parity file of a model with both roles and packed keypoints holds only the 100 rows with the highest score; a tie goes to the lower index | accepted |
@@ -42,7 +42,7 @@ proposals of a section here.
 | [3H63](entries/3H63-score-of-a-keypoint-with-no-score-source.md) | Spec change: a keypoint with no score source has the score `1.0`; a keypoint with a coordinate that is not finite is missing | `post.keypoint.schema` | proposed |
 | [RRP1](entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md) | Spec change: the output semantics `crop_score` and `binary_class` of a top-down coordinate model, with a required threshold | `post.keypoint.schema` | proposed |
 | [VW9V](entries/VW9V-depth-of-a-keypoint-in-pixels.md) | Spec change: `z` with the new `depth_unit: input_pixel` is in model-input pixels, and the inverse of the resize does not change it; `pixel` is a source pixel | `post.keypoint.schema` | proposed |
-| [2GS8](entries/2GS8-texts-of-three-workflow-entries-until-the-user-decides.md) | Workflow change: fp16 against fp32 has no limits yet, a different hash of input B is not a failure, a result between two bins fails | none | proposed |
+| [2GS8](entries/2GS8-texts-of-three-workflow-entries-until-the-user-decides.md) | Workflow change: a different hash of input B is not a failure, a result between two bins fails; its item on fp16 is withdrawn (V59Y) | none | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).

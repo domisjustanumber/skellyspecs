@@ -1,6 +1,6 @@
 # P55N — Workflow change: an exporter compares fp16 with fp32 on a GPU EP before the hand-over
 
-**Status:** accepted, 2026-12-25 (user: the question of item 1; a session chose the words "each GPU EP
+**Status:** superseded by [V59Y](V59Y-limits-of-the-comparison-of-fp16-with-fp32-on-a-gpu-ep.md), 2026-12-25 (user; PR: pending). It was accepted on 2026-12-25 (user: the question of item 1; a session chose the words "each GPU EP
 that it can run" and items 2 to 5).
 
 ## Decision

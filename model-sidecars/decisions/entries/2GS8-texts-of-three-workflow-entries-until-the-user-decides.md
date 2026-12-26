@@ -6,17 +6,13 @@
 
 The user did not see these changes. Each one makes a text weaker, or stops a text that no file
 can pass. When the user accepts the entry, it supersedes
-[ADR-P55N](P55N-fp16-against-fp32-on-a-gpu-ep-before-the-hand-over.md) and
 [ADR-492R](../../../decisions/entries/492R-the-bundle-holds-the-script-and-the-hashes-of-input-b.md).
 The rules that stay are in the headings below.
 
-1. [Opset and GPU placement](../../model-addition-workflow/validation-and-publishing.md#opset-and-gpu-placement),
-   in place of items 4 and 5 of ADR-P55N: the comparison of fp16 with fp32 and its limits are
-   not decided. Until the user decides, the exporter records the EP key, the inputs, the largest
-   and the median difference for each kind of value, and the rows that only one side keeps. The
-   exporter hands over no fp16 file that shows a systematic score shift. The intake has one
-   row for the record. The overflow test is a rule of its own
-   ([ADR-D5SZ](D5SZ-overflow-test-of-an-fp16-file-before-the-hand-over.md)).
+1. Withdrawn on 2026-12-25. The user decided the comparison of fp16 with fp32 and its limits:
+   [ADR-V59Y](V59Y-limits-of-the-comparison-of-fp16-with-fp32-on-a-gpu-ep.md), which supersedes
+   [ADR-P55N](P55N-fp16-against-fp32-on-a-gpu-ep-before-the-hand-over.md). The first text of
+   this item put a record with no limit in place of items 4 and 5 of ADR-P55N.
 2. [Output](../../model-addition-workflow/batch-conversion-check.md#output), in place of the last
    sentence of item 4 of ADR-492R: a different hash of a file of input B is not a failure. The
    reviewer records the difference and runs the check with the files that its own run of the
@@ -80,4 +76,4 @@ Each item is secondary.
 
 ## Before acceptance
 
-- The user must accept or refuse each of the three items.
+- The user must accept or refuse each of the items 2 and 3.
