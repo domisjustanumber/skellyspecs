@@ -38,7 +38,7 @@
 - Item 2: the limits of
   [ADR-V59Y](V59Y-limits-of-the-comparison-of-fp16-with-fp32-on-a-gpu-ep.md) also compare the two
   files on the same EP. Step 9 uses only the points that have a score in the two files. Thus it
-  does not find a result that the fp16 file loses:
+  does not find an fp16 output that is not finite:
   [ADR-A1C0](A1C0-deciding-eps-and-lost-inputs-of-the-comparison-of-fp16-with-fp32.md) adds a
   check for that.
 - Item 4: `fit.recipe` names the procedure that makes the numbers of a map. Steps 1 to 8 make

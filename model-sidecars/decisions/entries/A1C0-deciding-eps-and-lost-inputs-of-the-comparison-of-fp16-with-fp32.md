@@ -14,13 +14,10 @@ holds. The limits of ADR-V59Y do not change.
    ([ADR-S6PW](S6PW-fp16-check-of-a-score-map-on-each-gpu-ep.md), item 5). Only a result on a
    deciding EP stops the hand-over of a file. A result on another GPU EP is a record, with the
    same values as in ADR-S6PW. It is valid for that GPU only.
-2. A file gives a result for an input when each value of its outputs for that input is finite,
-   and the decode gives one detection or more for it. For this check, the instance of a crop is
-   not a detection when each of its keypoints is missing.
+2. An fp16 file loses an input on an EP when each value of the outputs of the reference for
+   that input is finite, and the fp16 file on that EP gives a value that is not finite for it.
 3. The reference is the fp32 file on the CPU EP.
-4. An fp16 file loses an input on an EP when the reference gives a result for that input and
-   the fp16 file on that EP gives none. A file that loses one input or more fails on that EP.
-   The check has no share.
+4. A file that loses one input or more fails on that EP. The check has no share.
 5. The limits of ADR-V59Y stay a comparison of the two files on the same EP.
 6. The intake records the count of the lost inputs.
 
@@ -30,21 +27,21 @@ holds. The limits of ADR-V59Y do not change.
 - Items 2 and 4: the limits of ADR-V59Y are means and shares. The fp16 file of one size lost 6
   of 654 persons on one EP, and passed each limit. Step 9 uses only the points that have a
   score in the two files. The overflow test runs the fp32 file on the CPU EP. Thus no check
-  found the loss (Evidence).
+  found the loss (Evidence). The measured fault is values that are not finite, so item 2 counts
+  only them.
 - Item 3: on one GPU, the fp32 file on the GPU EP also lost persons. A reference on the same EP
   hides such a loss. The parity gate and the batch-conversion check run on the CPU EP, so the
   fp32 file on the CPU EP is the checked result.
 - Item 5: the limits measure the effect of the precision alone, so the two files run on the
-  same EP (ADR-V59Y item 1, ADR-S6PW item 2). The check of item 4 asks only if a result exists.
-  A difference of values between two EPs does not count in it, so its reference can be of
-  another EP.
+  same EP (ADR-V59Y item 1, ADR-S6PW item 2). The check of item 4 asks only if each value is
+  finite. A difference of values between two EPs does not count in it, so its reference can be
+  of another EP.
 
 ## Consequences
 
 - An exporter runs the fp32 file on the CPU EP for each input of the comparison.
-- An input whose only detection is near a threshold of the sidecar can be a lost input. ADR-V59Y
-  item 3 has the same rule for a one-side detection: a score near a threshold does not excuse
-  it. But there it is one position of a share, and here it fails the file.
+- A detection that only the fp32 file reports is not a lost input. It stays a one-side
+  detection of the shares of ADR-V59Y.
 - The limits of ADR-V59Y do not find an EP on which the fp32 file is wrong.
 - With the measured files, two sizes fail on one GPU EP that is not a deciding EP of
   skellytracker. That result is a record and stops no file.
@@ -67,6 +64,10 @@ default branch. It did not run their scripts (secondary).
 
 ## Alternatives rejected
 
+- An input is also lost when the reference gives a detection for it and the fp16 file gives
+  none, or gives an instance with each keypoint missing: a detection that goes away near a
+  threshold already counts in the shares of ADR-V59Y. With no share, one such input fails a
+  good file, and no exporter measured this case. Known user: none.
 - A share of the lost inputs with a limit above 0: no measurement gives the limit.
 - The fp32 file on the same EP as the reference: it was wrong on one GPU (Evidence).
 - The fp32 file on a deciding EP that passed, as a second reference: no rule tells what an fp32
@@ -79,5 +80,5 @@ default branch. It did not run their scripts (secondary).
 
 - The user accepts or refuses this entry
   ([Points that wait for the user](../open-work.md#points-that-wait-for-the-user)).
-- No exporter ran the check as this entry defines it. The exporter of the Evidence counted the
-  outputs that are not finite, with the fp32 file on the same GPU as the reference.
+- The count of the exporter of the Evidence has the form of item 2, but its reference is the
+  fp32 file on the same GPU EP. No exporter ran the check with the reference of item 3.

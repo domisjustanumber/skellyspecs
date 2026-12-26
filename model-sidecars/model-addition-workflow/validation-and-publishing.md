@@ -90,13 +90,10 @@ These rules are in skellytracker ADR-NPX6.
     input. At most 10 % of these positions can fail. This share is apart from the share of the
     detections.
   - The comparison has no limit for a depth value `z` of a keypoint.
-  - Lost inputs. A file gives a result for an input when each value of its outputs for that
-    input is finite, and the decode gives one detection or more for it. For this check, the
-    instance of a crop is not a detection when each of its keypoints is missing
-    ([Decoded keypoints](../post/keypoint/schema.md#decoded-keypoints)). The reference is the
-    fp32 file on the CPU EP, because an fp32 file can be wrong on a GPU EP. An fp16 file loses
-    an input on an EP when the reference gives a result for that input and the fp16 file on
-    that EP gives none. A file that loses one input or more fails. This check has no share: the
+  - Lost inputs. The reference is the fp32 file on the CPU EP, because an fp32 file can be
+    wrong on a GPU EP. An fp16 file loses an input on an EP when each value of the outputs of
+    the reference for that input is finite, and the fp16 file on that EP gives a value that is
+    not finite for it. A file that loses one input or more fails. This check has no share: the
     two shares above pass a file that loses few inputs.
   - An fp16 file passes on an EP when each score mean and the two shares are in their limits,
     and it loses no input. A share with no position passes: a model with no keypoints has no
