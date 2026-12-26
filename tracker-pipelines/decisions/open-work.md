@@ -8,9 +8,11 @@ root [open-work.md](../../decisions/open-work.md).
 ## Draft spec
 
 - **Multi-person identity.** An `associate` node gives the rows of a `keypoints` value a track id
-  for each camera ([Node: associate](../nodes/associate.md#behaviour)). The smoothers, `redetect_trigger`
-  and each `@prev` input still need `I` = 1 (`V-pipeline.graph-11`). A later change removes that
-  limit. No value links a track of one camera to a track of another camera.
+  for each camera ([Node: associate](../nodes/associate.md#behaviour)). The smoothers and
+  `redetect_trigger` still need `I` = 1 (`V-pipeline.graph-11`). An `@prev` value at `I` > 1 has
+  its own instance source, so no node uses it row for row with a value of the current frame
+  ([ADR-2JKJ](entries/2JKJ-union-boxes-and-prev-with-more-than-one-row.md)). A later change can give the rows an index that they keep, and
+  then remove these limits. No value links a track of one camera to a track of another camera.
 - **Default of `keypoint_distance_px`.** The default is in pixels, and it gives many tracks for a
   small hand ([Node: associate](../nodes/associate.md#authoring-guidance)). A default relative to
   the box size needs a new proposal.

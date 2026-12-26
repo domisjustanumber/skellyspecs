@@ -211,6 +211,7 @@ FILE_TOLERANCE = {
     "node.smooth_boxes": 1e-9,
     "node.redetect_trigger": 1e-9,
     "node.first_of": 0,  # the node passes a value through: no arithmetic
+    "node.union_boxes": 0,  # the node copies rows: the IoU only selects them
     "node.assign_keypoints": 0,  # the node copies points: the distances only select the pairs
     "node.merge": 0,  # the node copies columns and rows: no arithmetic
     "node.flag_when": 0,  # one comparison of a score with the threshold

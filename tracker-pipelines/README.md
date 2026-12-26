@@ -71,6 +71,7 @@ The node types are a closed set. A new node type is a spec change (skellytracker
 | `node.hold_boxes` | [nodes/hold_boxes.md](nodes/hold_boxes.md) | node |
 | `node.gate` | [nodes/gate.md](nodes/gate.md) | node |
 | `node.first_of` | [nodes/first_of.md](nodes/first_of.md) | node |
+| `node.union_boxes` | [nodes/union_boxes.md](nodes/union_boxes.md) | node |
 | `node.assign_keypoints` | [nodes/assign_keypoints.md](nodes/assign_keypoints.md) | node |
 | `node.associate` | [nodes/associate.md](nodes/associate.md) | node |
 | `node.merge` | [nodes/merge.md](nodes/merge.md) | node |
@@ -93,10 +94,10 @@ Do not edit these files by hand. `tools/make_pipeline_schema.py` makes them from
 | node | One step of the graph, with an `id`, a `type`, named `inputs` and `params`. |
 | port | A named input or output of a node, with a port type. A reference to an output port is `<node>.<port>`. |
 | inference node | A node of the type `onnx_model` or `mediapipe_tasks` (skellytracker ADR-9PDQ item 1). |
-| glue node | A node of a type that the pipeline spec defines and that runs no model: `boxes_from_points`, `hold_boxes`, `gate`, `first_of`, `assign_keypoints`, `associate`, `merge`, `flag_when`, `smooth_keypoints`, `smooth_boxes` and `redetect_trigger`. |
+| glue node | A node of a type that the pipeline spec defines and that runs no model: `boxes_from_points`, `hold_boxes`, `gate`, `first_of`, `union_boxes`, `assign_keypoints`, `associate`, `merge`, `flag_when`, `smooth_keypoints`, `smooth_boxes` and `redetect_trigger`. |
 | box | A region of the source image: `(cx, cy, w, h, rotation)` in source-image pixels, with `rotation` in radians, clockwise, in `[-π, π)`. A detector box has rotation 0. The sidecar crop takes a box as its ROI ([Graph](graph.md#behaviour) item 3). |
 | instance row | One row of a `boxes` or `keypoints` value: one instance, present or padding ([Graph](graph.md#behaviour) item 8). |
-| instance source | The node that makes the instance rows of a value: an object detector, a one-stage model or a `mediapipe_tasks` node ([Graph](graph.md#behaviour) item 8). |
+| instance source | The node that makes the instance rows of a value: an object detector, a one-stage model, a `mediapipe_tasks` node or a `union_boxes` node ([Graph](graph.md#behaviour) item 8). |
 | point name | `<group>/<point>`, for example `body/left_wrist` ([Graph](graph.md#behaviour) item 7). |
 | group | A named run of points of a `keypoints` port, with the name of its landmark schema ([Graph](graph.md#behaviour) item 7; [Outputs](outputs.md#fields)). |
 | score | The confidence of a point or a box: for a point, the score of the sidecar after its [score map](../model-sidecars/post/keypoint/score-map.md#behaviour) when the sidecar has one, else the decoded score of the sidecar, or the landmark visibility of MediaPipe; for a box, the decoded score of the sidecar. The `raw_score` of a point is its score before the score map ([Outputs](outputs.md#fields); skellytracker ADR-PX6Z). A threshold on a score is `>= 0` and has no upper bound (skellytracker ADR-88WQ item 6). |
@@ -119,18 +120,19 @@ The words `cov` and `noise` name the Kalman covariance and the process noise of 
 
 A pipeline file and its run are valid when all of the following rules hold.
 
-- [Pipeline file](file.md#validation-rules): `V-pipeline.file-1` to `V-pipeline.file-5`
+- [Pipeline file](file.md#validation-rules): `V-pipeline.file-1` to `V-pipeline.file-6`
 - [Graph](graph.md#validation-rules): `V-pipeline.graph-1` to `V-pipeline.graph-12`
 - [Outputs](outputs.md#validation-rules): `V-pipeline.outputs-1`, `V-pipeline.outputs-2`, `V-pipeline.outputs-4`, `V-pipeline.outputs-5`. The rule `V-pipeline.outputs-3` is removed, and its ID is not used again.
 - [Running](running.md#validation-rules): `V-pipeline.running-1` to `V-pipeline.running-13`
 - [Timing](timing.md#validation-rules): `V-pipeline.timing-1`
 - [Taps](taps.md#validation-rules): `V-pipeline.taps-1` to `V-pipeline.taps-7`
-- [ONNX model node](nodes/onnx_model.md#validation-rules): `V-node.onnx_model-1` to `V-node.onnx_model-6`
+- [ONNX model node](nodes/onnx_model.md#validation-rules): `V-node.onnx_model-1` to `V-node.onnx_model-8`
 - [MediaPipe Tasks node](nodes/mediapipe_tasks.md#validation-rules): `V-node.mediapipe_tasks-1` to `V-node.mediapipe_tasks-3`
-- [Boxes from points node](nodes/boxes_from_points.md#validation-rules): `V-node.boxes_from_points-1` to `V-node.boxes_from_points-7`
+- [Boxes from points node](nodes/boxes_from_points.md#validation-rules): `V-node.boxes_from_points-1` to `V-node.boxes_from_points-8`
 - [Hold boxes node](nodes/hold_boxes.md#validation-rules): `V-node.hold_boxes-1` to `V-node.hold_boxes-3`
 - [Gate node](nodes/gate.md#validation-rules): `V-node.gate-1` to `V-node.gate-5`
 - [First-of node](nodes/first_of.md#validation-rules): `V-node.first_of-1`, `V-node.first_of-2`
+- [Union-boxes node](nodes/union_boxes.md#validation-rules): `V-node.union_boxes-1`
 - [Assign keypoints node](nodes/assign_keypoints.md#validation-rules): `V-node.assign_keypoints-1` to `V-node.assign_keypoints-5`. They are the rules `V-node.merge-1` to `V-node.merge-5` of the first form, with no change.
 - [Associate node](nodes/associate.md#validation-rules): `V-node.associate-1` to `V-node.associate-3`
 - [Merge node](nodes/merge.md#validation-rules): `V-node.merge-6` to `V-node.merge-10`. The IDs `V-node.merge-1` to `V-node.merge-5` are not used again.

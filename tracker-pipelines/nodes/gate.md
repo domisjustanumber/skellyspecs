@@ -81,7 +81,7 @@ a gate passes the box from the points of the previous frame only when the flag o
 
 - [ ] `V-node.gate-1` The mode `score_above` needs `threshold`, and the other modes have none.
 - [ ] `V-node.gate-2` The modes `is_empty`, `is_present` and `score_above` need a `condition` of the port type `boxes` or `keypoints`. The host checks this at load, from the port type of the connected output.
-- [ ] `V-node.gate-3` When `value` and `condition` are both instance ports, they must have the same number of rows (`max_instances`). The host checks this at load.
+- [ ] `V-node.gate-3` When `value` and `condition` are both instance ports, they must have the same number of rows (`max_instances`). At `I` > 1, they must also have one instance source ([Graph](../graph.md#behaviour) item 8; [ADR-2JKJ](../decisions/entries/2JKJ-union-boxes-and-prev-with-more-than-one-row.md)). The host checks this at load.
 - [ ] `V-node.gate-4` The modes `is_true` and `is_false` need a `condition` of the port type `flag`. The host checks this at load, from the port type of the connected output.
 - [ ] `V-node.gate-5` `points` needs the mode `score_above` and a `condition` of the port type `keypoints`. Each name must be a point name of `condition`. The host checks the port type and the names at load ([ADR-HB6X](../decisions/entries/HB6X-param-forms-of-the-glue-nodes.md)).
 

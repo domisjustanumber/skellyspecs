@@ -437,3 +437,42 @@ def test_the_params_table_names_the_params_of_a_group() -> None:
     assert names == ["filter", "filter.method", "filter.min_cutoff", "filter.beta", "filter.d_cutoff", "filter.process_noise_pos",
                      "filter.process_noise_vel", "filter.measurement_noise", "max_gap_ms", "max_velocity", "reset_after_ms"]
     assert "one_euro" in lines[1] and "kalman" in lines[1]
+
+
+# The tracked loop of ADR-2JKJ, with placeholder model keys: `@prev` at `I` > 1, `count_below` and `union_boxes`.
+LOOP = [
+    {"id": "next_roi", "type": "boxes_from_points", "inputs": {"keypoints": "hands.keypoints@prev"},
+     "params": {"points": ["hands/wrist", "hands/middle_finger_mcp"], "size_rule": "axis_aligned_bounds",
+                "alignment_start": "hands/wrist", "alignment_end": "hands/middle_finger_mcp", "target_rotation_deg": 90}},
+    {"id": "need_palm", "type": "flag_when", "inputs": {"value": "next_roi.boxes"}, "params": {"mode": "count_below", "count": 2}},
+    {"id": "palm", "type": "onnx_model", "inputs": {"image": "frame.image", "run_if": "need_palm.flag"},
+     "params": {"key": "palm@x", "size": "default", "max_instances": 2}},
+    {"id": "roi", "type": "union_boxes", "inputs": ["next_roi.boxes", "palm.boxes"],
+     "params": {"keep": "last", "iou_threshold": 0.5, "max_instances": 3}},
+    {"id": "hands", "type": "onnx_model", "inputs": {"image": "frame.image", "boxes": "roi.boxes"},
+     "params": {"key": "hand@x", "size": "default"}},
+]
+
+
+def _loop(**union: object) -> dict:
+    nodes = [{**node, **union} if node["id"] == "roi" else node for node in LOOP]
+    return _config(nodes, outputs={"hands": "hands.keypoints"})
+
+
+@needs_model
+def test_union_boxes_takes_a_list_and_only_keep_last() -> None:
+    model = mps.load_model().PipelineConfig
+    roi = model.model_validate(_loop()).model_dump(mode="json")["nodes"][5]
+    assert roi["inputs"] == ["next_roi.boxes", "palm.boxes"]
+    assert roi["params"] == {"keep": "last", "iou_threshold": 0.5, "max_instances": 3}
+    whole, real = (model.model_validate(_loop(params={"keep": "last", "iou_threshold": value})).model_dump_json() for value in (0, 0.0))
+    assert whole == real  # one resolved form, so one `pipeline_sha256`
+    assert '"max_instances":1' in whole  # the resolved form holds each param
+    for union in ({"params": {"keep": "first"}}, {"params": {}}, {"params": {"keep": "last", "iou_threshold": 1.5}},
+                  {"inputs": {"boxes": "palm.boxes"}}, {"inputs": []}, {"inputs": ["hands.keypoints@prev"]}):
+        with pytest.raises(ValueError):
+            model.model_validate(_loop(**union))
+    with pytest.raises(ValueError, match="V-pipeline.outputs-5"):  # the node passes the rotated box of next_roi
+        model.model_validate(_config(LOOP, outputs={"boxes": "roi.boxes"}))
+    with pytest.raises(ValueError, match="V-node.flag_when-1"):
+        model.model_validate(_config([{"id": "few", "type": "flag_when", "inputs": {"value": "person.boxes"}, "params": {"mode": "count_below"}}]))

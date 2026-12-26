@@ -74,7 +74,7 @@ MediaPipe `RoiTrackingCalculator`
    row `i` of `boxes` is the current box. The test does not use the score of the points.
 8. If no test of steps 4 to 7 gives the current box, row `i` of `boxes` is the previous box.
    It keeps the `instance_score` of the previous row: the value of the last frame on which the
-   instance source ran. Else row `i` has the `instance_score` of the current row
+   instance source ran ([Node: union boxes](union_boxes.md#behaviour) step 7 for such a source). Else row `i` has the `instance_score` of the current row
    ([Graph](../graph.md#behaviour) item 8). The `class_index` comes from the same row as the
    `instance_score` (skellytracker ADR-2RWC).
 

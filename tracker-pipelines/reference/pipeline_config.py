@@ -415,6 +415,21 @@ class NoParams(Strict):
     """A node type with no params."""
 
 
+class UnionBoxesParams(Strict):
+    keep: Literal["last"] = param(
+        description="The candidate that stays when two candidates overlap. `last`: the later candidate.",
+        set_during_run=False,
+        source="ADR-2JKJ; MediaPipe AssociationCalculator",
+    )
+    iou_threshold: float = param(
+        0.5, description="Two candidates overlap when the IoU of their upright boxes is greater than this value.",
+        set_during_run=True, source="ADR-2JKJ; MediaPipe hand graph of 2020, min_similarity_threshold", ge=0.0, le=1.0,
+    )
+    max_instances: int = param(
+        1, description="The number of instance rows `I` of the output.", set_during_run=False, source="ADR-2JKJ", ge=1,
+    )
+
+
 class AssignKeypointsParams(Strict):
     slots: dict[str, str] = param(
         description="Slot name to the target point that anchors the slot, for example `left_hand: body/left_wrist`. "
@@ -778,6 +793,15 @@ class FirstOfNode(VariadicNodeBase):
             raise ValueError(f"V-node.first_of-1: {self.id}: the inputs have the port types {sorted(types)}")
 
 
+class UnionBoxesNode(VariadicNodeBase):
+    type: Literal["union_boxes"]
+    params: UnionBoxesParams
+    # The node runs on each frame: an empty input does not stop it. It is the instance source of its output.
+    input_ports = {VARIADIC: ("boxes",)}
+    output_ports = {"boxes": ("boxes",)}
+    passes_boxes = (VARIADIC,)
+
+
 class AssignKeypointsNode(NodeBase):
     type: Literal["assign_keypoints"]
     params: AssignKeypointsParams
@@ -792,7 +816,7 @@ class AssignKeypointsNode(NodeBase):
 class AssociateNode(NodeBase):
     type: Literal["associate"]
     params: AssociateParams = Field(default_factory=AssociateParams)
-    # The input can have `I` > 1: the node is not in the list of V-pipeline.graph-11.
+    # The input can have `I` > 1: the node is not in the list of V-pipeline.graph-11. An `@prev` input also can.
     input_ports = {"keypoints": ("keypoints",)}
     output_ports = {"keypoints": ("keypoints",)}
     required_inputs = ("keypoints",)
@@ -853,7 +877,7 @@ class RedetectTriggerNode(NodeBase):
 
 # Each node type, one time. `make_pipeline_schema.py` reads NODE_TYPES.
 _Nodes = (
-    OnnxModelNode | MediapipeTasksNode | BoxesFromPointsNode | HoldBoxesNode | GateNode | FirstOfNode
+    OnnxModelNode | MediapipeTasksNode | BoxesFromPointsNode | HoldBoxesNode | GateNode | FirstOfNode | UnionBoxesNode
     | AssignKeypointsNode | AssociateNode | MergeNode | FlagWhenNode | SmoothKeypointsNode | SmoothBoxesNode | RedetectTriggerNode
 )
 NODE_TYPES: tuple[type[NodeBase], ...] = get_args(_Nodes)

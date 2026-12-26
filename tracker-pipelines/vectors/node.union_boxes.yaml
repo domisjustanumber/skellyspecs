@@ -1,0 +1,175 @@
+# tools/make_vectors.py writes `expect`. Edit the other keys, then run it.
+# Hosts ignore `checks`. The names are the self-checks of the generator.
+section: node.union_boxes
+notes:
+  - "Normative text: tracker-pipelines/nodes/union_boxes.md."
+  - "`values` holds one value for each item of the `inputs` list, in list order. A value
+    is null (an empty input) or one row or null (a padding row) for each instance. A row
+    holds `box` ([cx, cy, w, h, rotation], in source-image pixels, with `rotation` in
+    radians), `instance_score`, `class_index` and `track_id`. A missing param takes its
+    default."
+  - "`boxes` is null for an empty output. Else it holds `max_instances` rows: a copy of a
+    candidate, or null for a padding row."
+  - "In the notes, a t row is a row of item 0 and a p row is a row of item 1. Two squares
+    of 100 pixels whose centres are 25 pixels apart on one axis have the IoU 75 / 125 =
+    0.6."
+tolerance: 0
+unverified: "No independent implementation has run these cases yet."
+cases:
+  - id: empty-first-input-gives-the-rows-of-the-second-input
+    note: "the first frame: item 0 is an @prev value and has no value. The two p rows are the
+      candidates. The output has max_instances rows, with padding rows last. The case
+      comes from the section text, steps 1, 2 and 5"
+    params: {keep: last, max_instances: 4}
+    input:
+      values:
+        - null
+        - - {box: [100, 100, 100, 100, 0], instance_score: 0.9, class_index: 0, track_id: -1}
+          - {box: [400, 100, 100, 100, 0], instance_score: 0.8, class_index: 0, track_id: -1}
+    expect:
+      boxes:
+        - {box: [100, 100, 100, 100, 0], instance_score: 0.9, class_index: 0, track_id: -1}
+        - {box: [400, 100, 100, 100, 0], instance_score: 0.8, class_index: 0, track_id: -1}
+        - null
+        - null
+  - id: padding-row-of-an-input-leaves-no-hole
+    note: "row 1 of item 0 is a padding row, and item 1 has no present row. The candidates t0
+      and t2 go to the rows 0 and 1. The case comes from the section text, steps 2 and 5"
+    params: {keep: last, max_instances: 4}
+    input:
+      values:
+        - - {box: [100, 100, 100, 100, 0], instance_score: 0.9, class_index: -1, track_id: 3}
+          - null
+          - {box: [400, 100, 100, 100, 0], instance_score: 0.7, class_index: -1, track_id: 5}
+        - [null, null]
+    expect:
+      boxes:
+        - {box: [100, 100, 100, 100, 0], instance_score: 0.9, class_index: -1, track_id: 3}
+        - {box: [400, 100, 100, 100, 0], instance_score: 0.7, class_index: -1, track_id: 5}
+        - null
+        - null
+  - id: later-candidate-replaces-the-row-that-it-overlaps
+    note: "p0 has the IoU 0.6 with t0, which is greater than 0.5. t0 goes, and p0 comes after
+      t1, with its own score, class index and track id. The case comes from the section
+      text, steps 4 and 5"
+    params: {keep: last, iou_threshold: 0.5, max_instances: 4}
+    input:
+      values:
+        - - {box: [100, 100, 100, 100, 0.25], instance_score: 0.6, class_index: -1, track_id: 3}
+          - {box: [400, 100, 100, 100, 0], instance_score: 0.7, class_index: -1, track_id: 5}
+        - [{box: [125, 100, 100, 100, 0.5], instance_score: 0.9, class_index: 0, track_id: -1}]
+    expect:
+      boxes:
+        - {box: [400, 100, 100, 100, 0], instance_score: 0.7, class_index: -1, track_id: 5}
+        - {box: [125, 100, 100, 100, 0.5], instance_score: 0.9, class_index: 0, track_id: -1}
+        - null
+        - null
+  - id: iou-equal-to-the-threshold-is-no-overlap
+    note: "p0 is the left half of t0: the IoU is 5000 / 10000 = 0.5, which is not greater than
+      0.5. Each candidate stays. The case comes from the section text, step 3"
+    params: {keep: last, iou_threshold: 0.5, max_instances: 4}
+    input:
+      values:
+        - - {box: [100, 100, 100, 100, 0], instance_score: 0.6, class_index: -1, track_id: 3}
+          - {box: [400, 100, 100, 100, 0], instance_score: 0.7, class_index: -1, track_id: 5}
+        - [{box: [75, 100, 50, 100, 0], instance_score: 0.9, class_index: 0, track_id: -1}]
+    expect:
+      boxes:
+        - {box: [100, 100, 100, 100, 0], instance_score: 0.6, class_index: -1, track_id: 3}
+        - {box: [400, 100, 100, 100, 0], instance_score: 0.7, class_index: -1, track_id: 5}
+        - {box: [75, 100, 50, 100, 0], instance_score: 0.9, class_index: 0, track_id: -1}
+        - null
+  - id: more-candidates-than-rows-keeps-the-candidate-order
+    note: "seven candidates with no overlap, and max_instances 4. The output has the first four
+      candidates: the three t rows with the scores 0.2 to 0.4, then p0. A sort by score
+      gives the four p rows. The case comes from the section text, step 5"
+    params: {keep: last, max_instances: 4}
+    input:
+      values:
+        - - {box: [100, 100, 50, 50, 0], instance_score: 0.2, class_index: -1, track_id: -1}
+          - {box: [200, 100, 50, 50, 0], instance_score: 0.3, class_index: -1, track_id: -1}
+          - {box: [300, 100, 50, 50, 0], instance_score: 0.4, class_index: -1, track_id: -1}
+        - - {box: [100, 300, 50, 50, 0], instance_score: 0.9, class_index: 0, track_id: -1}
+          - {box: [200, 300, 50, 50, 0], instance_score: 0.8, class_index: 0, track_id: -1}
+          - {box: [300, 300, 50, 50, 0], instance_score: 0.7, class_index: 0, track_id: -1}
+          - {box: [400, 300, 50, 50, 0], instance_score: 0.6, class_index: 0, track_id: -1}
+    expect:
+      boxes:
+        - {box: [100, 100, 50, 50, 0], instance_score: 0.2, class_index: -1, track_id: -1}
+        - {box: [200, 100, 50, 50, 0], instance_score: 0.3, class_index: -1, track_id: -1}
+        - {box: [300, 100, 50, 50, 0], instance_score: 0.4, class_index: -1, track_id: -1}
+        - {box: [100, 300, 50, 50, 0], instance_score: 0.9, class_index: 0, track_id: -1}
+  - id: one-input-with-no-overlap-does-not-change
+    note: "one item with two rows that do not overlap: the output has the rows of the input,
+      row for row. The case comes from the section text, steps 2 to 5"
+    params: {keep: last, max_instances: 2}
+    input:
+      values:
+        - - {box: [100, 100, 100, 100, 0], instance_score: 0.9, class_index: 0, track_id: -1}
+          - {box: [400, 100, 100, 100, 0], instance_score: 0.8, class_index: 0, track_id: -1}
+    expect:
+      boxes:
+        - {box: [100, 100, 100, 100, 0], instance_score: 0.9, class_index: 0, track_id: -1}
+        - {box: [400, 100, 100, 100, 0], instance_score: 0.8, class_index: 0, track_id: -1}
+  - id: overlap-inside-one-input
+    note: "one item with two rows that have the IoU 0.6. The rule applies inside one input: the
+      later row stays, although its score is lower. The case comes from the section text,
+      step 4"
+    params: {keep: last, max_instances: 2}
+    input:
+      values:
+        - - {box: [100, 100, 100, 100, 0], instance_score: 0.9, class_index: 0, track_id: -1}
+          - {box: [125, 100, 100, 100, 0], instance_score: 0.8, class_index: 0, track_id: -1}
+    expect:
+      boxes:
+        - {box: [125, 100, 100, 100, 0], instance_score: 0.8, class_index: 0, track_id: -1}
+        - null
+  - id: chain-of-overlaps-leaves-the-last-candidate
+    note: "a overlaps b and b overlaps c, each with the IoU 0.6. a and c have the IoU 50 / 150
+      and do not overlap. b removes a, also though c removes b. Only c stays. The case
+      comes from the section text, step 4"
+    params: {keep: last, max_instances: 3}
+    input:
+      values:
+        - - {box: [100, 100, 100, 100, 0], instance_score: 0.9, class_index: 0, track_id: -1}
+          - {box: [125, 100, 100, 100, 0], instance_score: 0.8, class_index: 0, track_id: -1}
+          - {box: [150, 100, 100, 100, 0], instance_score: 0.7, class_index: 0, track_id: -1}
+    expect:
+      boxes:
+        - {box: [150, 100, 100, 100, 0], instance_score: 0.7, class_index: 0, track_id: -1}
+        - null
+        - null
+  - id: limit-applies-after-the-overlap-test
+    note: "the rows of later-candidate-replaces-the-row-that-it-overlaps, with max_instances 2.
+      t0 goes first, then the limit keeps t1 and p0. A limit before the test gives t0 and
+      t1. The case comes from the section text, step 5"
+    params: {keep: last, iou_threshold: 0.5, max_instances: 2}
+    input:
+      values:
+        - - {box: [100, 100, 100, 100, 0], instance_score: 0.6, class_index: -1, track_id: 3}
+          - {box: [400, 100, 100, 100, 0], instance_score: 0.7, class_index: -1, track_id: 5}
+        - [{box: [125, 100, 100, 100, 0], instance_score: 0.9, class_index: 0, track_id: -1}]
+    expect:
+      boxes:
+        - {box: [400, 100, 100, 100, 0], instance_score: 0.7, class_index: -1, track_id: 5}
+        - {box: [125, 100, 100, 100, 0], instance_score: 0.9, class_index: 0, track_id: -1}
+  - id: overlap-does-not-use-the-rotation
+    note: "t0 and p0 have one centre, w 40 and h 10. p0 has the rotation 1.5 radians, near 90
+      degrees. The upright boxes are equal, so the IoU is 1 and p0 replaces t0, with its
+      rotation. An IoU of the turned boxes is near 100 / 700 = 0.14, which is less than
+      the threshold. The case comes from the section text, step 3"
+    params: {keep: last, max_instances: 2}
+    input:
+      values:
+        - [{box: [100, 100, 40, 10, 0], instance_score: 0.6, class_index: -1, track_id: -1}]
+        - [{box: [100, 100, 40, 10, 1.5], instance_score: 0.9, class_index: 0, track_id: -1}]
+    expect:
+      boxes:
+        - {box: [100, 100, 40, 10, 1.5], instance_score: 0.9, class_index: 0, track_id: -1}
+        - null
+  - id: no-present-row-gives-an-empty-output
+    note: "item 0 has no value and item 1 has only padding rows: no candidate, so the output is
+      empty. The case comes from the section text, step 5"
+    params: {keep: last, max_instances: 2}
+    input: {values: [null, [null, null]]}
+    expect: {boxes: null}

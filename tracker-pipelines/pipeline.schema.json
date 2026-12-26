@@ -1748,6 +1748,84 @@
       ],
       "title": "Tap",
       "type": "object"
+    },
+    "UnionBoxesNode": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "default": "",
+          "description": "Text for people about the node. It can have more than one line.",
+          "title": "Description",
+          "type": "string"
+        },
+        "id": {
+          "description": "The node id. `pipeline` and `frame` are reserved.",
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "inputs": {
+          "description": "A list of `<node>.<port>`, each with an optional `@prev`. At least one item.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Inputs",
+          "type": "array"
+        },
+        "params": {
+          "$ref": "#/$defs/UnionBoxesParams"
+        },
+        "type": {
+          "const": "union_boxes",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "params"
+      ],
+      "title": "UnionBoxesNode",
+      "type": "object"
+    },
+    "UnionBoxesParams": {
+      "additionalProperties": false,
+      "properties": {
+        "iou_threshold": {
+          "default": 0.5,
+          "description": "Two candidates overlap when the IoU of their upright boxes is greater than this value.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "set_during_run": true,
+          "source": "ADR-2JKJ; MediaPipe hand graph of 2020, min_similarity_threshold",
+          "title": "Iou Threshold",
+          "type": "number"
+        },
+        "keep": {
+          "const": "last",
+          "description": "The candidate that stays when two candidates overlap. `last`: the later candidate.",
+          "set_during_run": false,
+          "source": "ADR-2JKJ; MediaPipe AssociationCalculator",
+          "title": "Keep",
+          "type": "string"
+        },
+        "max_instances": {
+          "default": 1,
+          "description": "The number of instance rows `I` of the output.",
+          "minimum": 1,
+          "set_during_run": false,
+          "source": "ADR-2JKJ",
+          "title": "Max Instances",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "keep"
+      ],
+      "title": "UnionBoxesParams",
+      "type": "object"
     }
   },
   "additionalProperties": false,
@@ -1787,7 +1865,8 @@
             "onnx_model": "#/$defs/OnnxModelNode",
             "redetect_trigger": "#/$defs/RedetectTriggerNode",
             "smooth_boxes": "#/$defs/SmoothBoxesNode",
-            "smooth_keypoints": "#/$defs/SmoothKeypointsNode"
+            "smooth_keypoints": "#/$defs/SmoothKeypointsNode",
+            "union_boxes": "#/$defs/UnionBoxesNode"
           },
           "propertyName": "type"
         },
@@ -1809,6 +1888,9 @@
           },
           {
             "$ref": "#/$defs/FirstOfNode"
+          },
+          {
+            "$ref": "#/$defs/UnionBoxesNode"
           },
           {
             "$ref": "#/$defs/AssignKeypointsNode"

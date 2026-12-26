@@ -84,8 +84,8 @@ rules = [
     "tracker-pipelines/nodes/*.md",
 ]
 rules_version = "2.0.0-alpha.3"
-rules_sha256 = "4e3a80942f5d7ef53768d4c8e98f14dcb73b708d712c2debabb7d4b9729401a8"
-rules_note = "Pre-release increase of 2026-12-25 for the changes of the branch dom/more-models, after the ruling that a program release wrote the value before: ADR-18SZ. After the increase, no program release wrote 2.0.0-alpha.3 yet, so the version stays: the depth unit of an output names its scale (ADR-A3HW). Corrections of the padding rows, the side and the crop score threshold of an onnx_model node (ADR-7HRC). The size rule box needs no present point (ADR-NG47). The guidance names two sidecar values for the hand box (ADR-NG47). A host does not implement a value whose rules changed later, with the new rule V-pipeline.file-6 (ADR-2T62). The node flag_when has the new mode count_below with the param count (ADR-1T1X). The node boxes_from_points has the new size rule axis_aligned_bounds (ADR-2MYG)."
+rules_sha256 = "ff666536235ab659b171f55486e383f56d08ac05956bd7b5d0b4321384e57f50"
+rules_note = "Pre-release increase of 2026-12-25 for the changes of the branch dom/more-models, after the ruling that a program release wrote the value before: ADR-18SZ. After the increase, no program release wrote 2.0.0-alpha.3 yet, so the version stays: the depth unit of an output names its scale (ADR-A3HW). Corrections of the padding rows, the side and the crop score threshold of an onnx_model node (ADR-7HRC). The size rule box needs no present point (ADR-NG47). The guidance names two sidecar values for the hand box (ADR-NG47). A host does not implement a value whose rules changed later, with the new rule V-pipeline.file-6 (ADR-2T62). The node flag_when has the new mode count_below with the param count (ADR-1T1X). The node boxes_from_points has the new size rule axis_aligned_bounds (ADR-2MYG). An @prev value can have more than one row, with its own instance source, and the new node union_boxes joins lists of boxes (ADR-2JKJ)."
 scan = [
     "tracker-pipelines/*.md",
     "tracker-pipelines/nodes/*.md",
