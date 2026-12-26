@@ -125,6 +125,11 @@ of a session that the question did not hold. The user confirms it or changes it.
   - The unprojection of the letterbox of the palm detector
     ([Unprojection](../post/unprojection.md#behaviour)): 0.7 / 18.7 / 72.3, then
     0.0 / 6.2 / 44.5. The pixels of the letterbox are the same.
+  - The interpolation of the letterbox of the palm detector
+    ([Interpolation](../pre/interpolation.md#fields)): the graph uses `area` only to make
+    an image smaller, and `linear` to make it larger. A sidecar has one value, and the palm
+    detector has `area`. The two differ only for an image with each side below 256 px, thus not
+    for a camera frame. Not measured.
   - For comparison, an ROI that moves by 1 source pixel: 7.2 / 30.5 / 84.5, then
     3.0 / 11.0 / 45.8.
   - A palm with a score equal to the threshold 0.7: the graph keeps it, and `min_score` is
