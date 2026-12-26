@@ -31,8 +31,8 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
     for values in input["output"]:
         row += post_unprojection.resize_unproject(params["resize"], input, post_unprojection.to_model_pixels(space, values[:2], size))
         if len(names) == 3:
-            depth = {"depth_unit": params["depth_unit"], "scale": space, "input_size": size}
-            row.append(post_keypoint_schema.depth(depth, {"z": values[2]})["z"])
+            depth = {"depth_unit": params["depth_unit"], "scale": space, "input_size": size, "resize": params["resize"]}
+            row.append(post_keypoint_schema.depth(depth, {**input, "z": values[2]})["z"])
     clamp = {"components": names, "clamp_keypoints": params.get("clamp_keypoints", False)}
     decoded = post_keypoint_schema.run(clamp, {**input, "row": row})
     return post_keypoint_schema.crop_instance(params, {**input, "keypoints": decoded["coordinates"]})

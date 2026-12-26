@@ -63,15 +63,15 @@ cases:
       class: null
       coordinates: [[960, 540], [0, 540], [1920, 540], [.nan, .nan]]
       scores: [1, 1, 1, 0]
-  - id: depth-in-input-pixels-of-a-crop
+  - id: depth-in-source-pixels-of-a-crop
     note: "a (P, 3) output. The box is 128 x 128 and the model input is 256 x 256. x and y go
-      to the source image. z goes only to model-input pixels: 0.1 * 256 = 25.6. The size
-      of the box does not change z. The crop score 0.9 is above 0.5, and the class value
-      0.8 gives the class high"
+      to the source image. z goes to model-input pixels, 0.1 * 256 = 25.6, and then to
+      source-image pixels with the depth factor 128 / 256: 12.8. The crop score 0.9 is
+      above 0.5, and the class value 0.8 gives the class high"
     params:
       coordinate_space: normalized_01
       geometry: "3d"
-      depth_unit: input_pixel
+      depth_unit: pixel
       min_crop_score: 0.5
       binary_class: {low: left, high: right}
       input_size: [256, 256]
@@ -88,7 +88,7 @@ cases:
     expect:
       present: true
       class: right
-      coordinates: [[164, 264, 25.6], [132, 296, -12.8]]
+      coordinates: [[164, 264, 12.8], [132, 296, -6.4]]
       scores: [1, 1]
   - id: crop-that-is-not-present
     note: "the case above with the crop score 0.3, which is not above 0.5: each keypoint is a
@@ -96,7 +96,7 @@ cases:
     params:
       coordinate_space: normalized_01
       geometry: "3d"
-      depth_unit: input_pixel
+      depth_unit: pixel
       min_crop_score: 0.5
       binary_class: {low: left, high: right}
       input_size: [256, 256]

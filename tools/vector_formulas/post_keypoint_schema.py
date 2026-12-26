@@ -15,6 +15,9 @@ from typing import Any
 
 import numpy as np
 
+from vector_form import defect
+from vector_formulas import pre_resize_affine_crop, pre_resize_fit, pre_resize_letterbox
+
 
 def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, list[Any]]:
     """Decoded keypoints: the keypoints of one packed row, after the missing rule.
@@ -67,14 +70,30 @@ def crop_instance(params: dict[str, Any], input: dict[str, Any]) -> dict[str, An
 
 
 def depth(params: dict[str, Any], input: dict[str, Any]) -> dict[str, float]:
-    """Depth: `z` of one decoded keypoint, after the inverse of the resize method.
+    """Depth: `z` of one decoded keypoint, in the unit `keypoint.decode.depth_unit`.
 
-    `params.depth_unit` is `keypoint.decode.depth_unit`. `params.scale` is the space of the
-    decoded coordinates. `params.input_size` is [height, width] of the model input.
-    `params.resize_method` is `input.resize.method`: no method changes `z`.
+    `params.scale` is the space of the decoded coordinates. `params.input_size` is [height,
+    width] of the model input. `params.resize` holds the `input.resize` fields that the depth
+    factor uses. `input` holds `z` and the values that the resize of the image reads: `src_w`
+    and `src_h`, or `roi` or `bbox_xyxy` for the affine crop.
     """
     z = input["z"]
-    if params["depth_unit"] != "input_pixel":
+    if params["depth_unit"] != "pixel":
         return {"z": z}
     t_w = params["input_size"][1]
-    return {"z": z * {"pixel": 1, "normalized_01": t_w, "normalized_11": t_w / 2}[params["scale"]]}
+    z *= {"pixel": 1, "normalized_01": t_w, "normalized_11": t_w / 2}[params["scale"]]
+    resize = params["resize"]
+    method = resize["method"]
+    if method == "letterbox":
+        factor = input["src_w"] / pre_resize_letterbox.run(resize, input)["n_w"]
+    elif method == "stretch":
+        factor = input["src_w"] / t_w
+    elif method == "fit":
+        factor = 1 / pre_resize_fit.run(resize, input)["scale"]
+    elif method == "affine_crop":
+        factor = pre_resize_affine_crop.run(resize, {key: input[key] for key in ("roi", "bbox_xyxy") if key in input})["crop_w"] / t_w
+    elif method == "none":
+        factor = 1
+    else:
+        defect(f"unknown resize method {method!r}")
+    return {"z": z * factor}

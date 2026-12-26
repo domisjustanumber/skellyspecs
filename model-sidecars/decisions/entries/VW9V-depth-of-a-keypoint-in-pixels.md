@@ -1,86 +1,90 @@
 # VW9V — Spec change: depth-of-a-keypoint-in-pixels
 
-**Status:** proposed, 2026-12-25 (skellyspecs session; facts of a Qualcomm-Exporter session).
+**Status:** proposed, 2026-12-25 (skellyspecs session). A session wrote the entry again on 2026-12-26, after the user answered "69 agree." and "71 agree." to the two questions of the Reason. To confirm: the form of items 2 to 4, which no question names.
 
 ## Decision
 
-- Section: `post.keypoint.schema`, the new heading
+- Section: `post.keypoint.schema`, the heading
   [Depth](../../post/keypoint/schema.md#depth). `post.unprojection` and
   `post.keypoint.decode.coordinate` link to it.
 - Change: the rule for `z` of a keypoint.
   1. `z` is relative to a root of the same instance: a keypoint, or a position that is not a
-     keypoint. The model sets the root, the sign and the scale. `z` is not a distance from the
-     camera, and a host must not use it as an input of a triangulation.
-  2. New value `depth_unit: input_pixel`, a pixel of the model input. The host changes `z`
-     only in the conversion to model-input pixels, with the scale factor of `x` and no shift:
-     `pixel` 1, `normalized_01` the model input width, `normalized_11` half of that width.
-  3. The inverse of the resize method does not change `z`. With `input_pixel`, a decoded `z`
-     is in model-input pixels, and `x` and `y` are in source-image pixels.
-  4. `depth_unit: pixel` is a pixel of the source image: `z` is in the scale of `x` of the
-     decoded keypoint. With `pixel`, `m` or `mm`, the model gives `z` in that unit, and the
-     host does not change `z`. The rules apply to a `keypoint_coordinates` output, an
-     `instance_keypoints` tensor and a packed `z`.
-  5. The `depth_unit` row no longer names a vendor.
-  6. `V-post.keypoint.schema-9` permits `m`, `mm`, `pixel` and `input_pixel`. Vectors: five
-     numeric cases with the new function `depth` of
-     `tools/vector_formulas/post_keypoint_schema.py`.
-  7. A derived point has `x` and `y` only, also for a model with `keypoint.geometry: 3d`: the
+     keypoint. The model sets the root and the sign. `z` is not a distance from the camera,
+     and a host must not use it as an input of a triangulation.
+  2. `depth_unit` is the unit of `z` of a decoded keypoint: `m`, `mm` or `pixel`. `pixel` is a
+     pixel of the source image.
+  3. With `pixel`, the model gives `z` in the scale of `x` of its input. The host multiplies
+     `z` by the scale factor of `x` of each step of the unprojection, with no shift. The
+     conversion to model-input pixels: `pixel` 1, `normalized_01` the model input width,
+     `normalized_11` half of that width. The inverse of the resize: `letterbox`
+     `src_w / n_w`, `stretch` `src_w / T_w`, `fit` `1 / s`, `none` 1, and `affine_crop` the
+     crop width after the aspect step divided by `T_w`.
+  4. With `m` or `mm`, the host does not change `z`. The host divides `z` by no constant. The
+     rules apply to a `keypoint_coordinates` output, an `instance_keypoints` tensor and a
+     packed `z`.
+  5. The value `input_pixel` goes. `V-post.keypoint.schema-9` permits `m`, `mm` and `pixel`.
+  6. The `depth_unit` row no longer names a vendor.
+  7. Vectors: nine numeric cases with the function `depth` of
+     `tools/vector_formulas/post_keypoint_schema.py`, a validator case that refuses
+     `input_pixel`, and a case of `post.keypoint.decode.coordinate`.
+  8. A derived point has `x` and `y` only, also for a model with `keypoint.geometry: 3d`: the
      three forms give no rule for `z`. The one host reads the text so.
-- Target spec version: `2.0.0`.
-- Models: the hand landmark model of MediaPipe, weights of 2020, as Qualcomm-Exporter exports it.
+- Version: the sidecar spec stays `2.0.0-alpha.2`, because no program release wrote it.
+- Models: the hand landmark model of the scope list
+  ([ADR-RJ1Y](RJ1Y-the-hand-models-of-mediapipe-exporter-join-the-scope-list.md)).
 
 ## Reason
 
-- The measured file gives `x`, `y` and `z` divided by the model input width 256. With item 2,
-  `coordinate_space: normalized_01` and `depth_unit: input_pixel` describe that output with no
-  change of the graph.
-- Item 3 is the graph of the measured weights: its two projection steps copy `z`. The user
-  decided on 2026-12-25 that this model follows the 2020 graph exactly. A newer graph has other
-  weights and other steps, and it is a separate export.
-- The old text gave no rule for `z` in the unprojection.
-- Item 4: one label must not have two scales. `pixel` keeps the meaning of the old text, a
-  depth with the scale of the image, which an output of the node `mediapipe_tasks` has.
-- The spec gives no field for the root. The intake records it (row K16).
+- The user answered "71 agree." to "Q71: remove the spec features that only the 2020 hand
+  models needed." `input_pixel` was such a feature: the graph of 2020 copies `z`, and the
+  graph of MediaPipe 1.2.2 scales `z` as `x`.
+- The user answered "69 agree." to "Q69: put the palm box calculation and the depth division
+  inside the ONNX files, not in the spec." Thus the host has no divisor (item 4).
+- One field, one meaning: `depth_unit` is the unit of the decoded `z`. `pixel` then has the
+  same meaning in a sidecar, in a pipeline output and in the output of the node
+  `mediapipe_tasks`: a pixel of the source image. The released text of `2.0.0-alpha.1` said
+  "scaled by the image width" for it.
+- The form of `2.0.0-alpha.2` gave `pixel` the rule "the host does not change `z`". Only a
+  model that gives `z` in the scale of the source image can use that rule, and no model can:
+  a graph does not know the size of its crop. With the resize method `none`, the two rules
+  agree.
+- No landed sidecar has `geometry: 3d`, so no landed file changes its meaning.
 
 ## Evidence
 
-- The module divides `x`, `y` and `z` by 256
-  ([`blazehand_landmark.py:113`](https://github.com/zmurez/MediaPipePyTorch/blob/65f2549ba35cd61dfd29f402f6c21882a32fabb1/blazehand_landmark.py#L113)).
-- The 2020 graph divides `x` and `y` by the input size and `z` by `normalize_z`, default 1.0,
-  and its two projection steps copy `z`
-  ([`tflite_tensors_to_landmarks_calculator.cc:217-221`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/calculators/tflite/tflite_tensors_to_landmarks_calculator.cc#L217-L221),
-  [`landmark_projection_calculator.cc:128-130`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/calculators/util/landmark_projection_calculator.cc#L128-L130),
-  [`landmark_letterbox_removal_calculator.cc:128-129`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/calculators/util/landmark_letterbox_removal_calculator.cc#L128-L129)).
-  Its final `z` is the model value in model-input pixels, as item 3 gives it.
-- Known difference: the newer calculator of MediaPipe scales `z` as `x`, with the width of the
-  crop rectangle
-  ([`landmark_projection_calculator.cc:95-96`](https://github.com/google-ai-edge/mediapipe/blob/e41c6b6251f5a469f031e876ccd7d287568b0e2b/mediapipe/calculators/util/landmark_projection_calculator.cc#L95-L96)).
-  The node `mediapipe_tasks` of the pipeline spec gives `z` times the image width
-  ([Node: MediaPipe Tasks](../../../tracker-pipelines/nodes/mediapipe_tasks.md#behaviour)).
-  Thus that node gives `pixel`, and the measured model gives `input_pixel`.
-- Not measured: the sign of `z`, and whether `z` has the scale of `x`. Only the case
-  `normalized_01` with `affine_crop` has a model. The other spaces follow item 2. No measured
-  model gives `pixel`.
-- No landed vector value changes. No landed sidecar has `geometry: 3d`.
+- The graph of 1.2.2 divides `z` by the model input width and by a constant, and its
+  projection step multiplies `z` by the width of the crop rectangle: the sources of
+  [Authoring guidance](../../post/keypoint/schema.md#authoring-guidance).
+- Secondary: MediaPipe-Exporter-v2 ADR-JFX7, read at the commit
+  `78e0584a04b9dddda9041de3d9e81dd182f687ca` of its branch `v2`, which is local. This session
+  did not run its scripts. In its stepwise run, `z` of the ONNX files with this rule differs
+  from MediaPipe by 0.063 px (median), 0.42 px (95 %) and 9.8 px (maximum). Without the
+  division by 0.4, the difference is 11.19 px.
+- Not measured by a host of this spec: each case. Only `normalized_01` or `pixel` with
+  `affine_crop` has a model. The other methods follow the scale of `x` of their Inverse.
+
+## Considered and deliberately not added
+
+The rows are in
+[Considered and deliberately not added](../../changelog.md#considered-and-deliberately-not-added):
+the value `input_pixel`, a divisor of `z`, and a field for the root.
 
 ## Consequences
 
-- skellytracker, to do: `z` of the `coordinate` decode, with the conversion of item 2 only.
-- A consumer that needs `z` in the scale of the source image multiplies an `input_pixel`
-  value by the crop width divided by the model input width. The spec has no rule for it, and
-  an output holds no crop width.
+- skellytracker, to do: `z` of the `coordinate` decode with the two steps of item 3, and no
+  value `input_pixel`. The host has the form of `2.0.0-alpha.2` with `input_pixel`.
+- An exporter puts each constant divisor of `z` in the graph of the file.
 
 ## Alternatives rejected
 
-- `z` with the scale factor of `x` of the inverse of the resize method: it is not the graph of
-  the measured weights. It is in
-  [Considered and deliberately not added](../../changelog.md#considered-and-deliberately-not-added).
+- Two values, `pixel` for the scaled form and `input_pixel` for the copied form: the copied
+  form has no model in scope.
+- A new name for the scaled form, with `pixel` as "the host does not change `z`": no model can
+  give that `pixel`, and the released label then has no user.
 - A field for the root: no host reads it now.
 
 ## Before acceptance
 
 - The user must accept or refuse the change.
-- The user decided on 2026-12-25: the form of the 2020 graph, not the scaled form.
-- Plan decision: `normalized_11` follows item 2 with no measured model.
-- Plan decision: the name `input_pixel`. `pixel` stays a value of a sidecar with no measured
-  model and no conversion of the host.
+- To confirm: `normalized_11` and the methods `letterbox`, `stretch`, `fit` and `none` follow
+  item 3 with no measured model.

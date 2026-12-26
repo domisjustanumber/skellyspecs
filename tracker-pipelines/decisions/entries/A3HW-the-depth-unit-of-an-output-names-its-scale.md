@@ -1,40 +1,38 @@
 # A3HW — Spec change: the-depth-unit-of-an-output-names-its-scale
 
-**Status:** proposed, 2026-12-25 (skellyspecs session, after a review; no issue).
+**Status:** proposed, 2026-12-25 (skellyspecs session, after a review; no issue). A session wrote the entry again on 2026-12-26, when the sidecar value `input_pixel` went.
 
 ## Decision
 
 - Sections: `pipeline.outputs` and `node.mediapipe_tasks`.
-- Depends on: the depth unit `input_pixel` of the sidecar spec
+- Depends on: the depth rule of the sidecar spec
   ([ADR-VW9V](../../../model-sidecars/decisions/entries/VW9V-depth-of-a-keypoint-in-pixels.md),
   `proposed`). If the user refuses that entry, this change goes back.
 - Change: the text on the `depth_unit` of an output.
   1. [Fields](../../outputs.md#fields): the `depth_unit` of an output is a value of the sidecar
      field, with the meaning of the sidecar spec. The row does not copy the list of the values.
-  2. The row says that `pixel` is a pixel of the source image, and that `input_pixel` is a
-     pixel of the input of the model that gave `z`. An output does not hold the size of that
-     input or of the crop.
+  2. The row says that `pixel` is a pixel of the source image.
   3. [Node: MediaPipe Tasks](../../nodes/mediapipe_tasks.md#behaviour): the node gives `pixel`.
-     The text no longer says that the sidecar spec describes this `z` for a landmark model.
+     An `onnx_model` node whose sidecar has `depth_unit: pixel` gives the same unit.
   4. No key, no value of a node and no `V-` rule changes. No vector changes.
-- Target spec version: `2.0.0`.
+- Version: the pipeline spec stays `2.0.0-alpha.3`, because no program release wrote it.
 
 ## Reason
 
-- After ADR-VW9V, the one label `pixel` had two scales: model-input pixels for an `onnx_model`
-  node, and source-image pixels for a `mediapipe_tasks` node. A consumer that reads source
-  pixels for a crop of 100 px and a model input of 256 px has a `z` that is 2.56 times too
-  large, and the output holds no crop width to correct it.
+- One label has one scale. With the depth rule of ADR-VW9V, a `pixel` depth of an
+  `onnx_model` node and of a `mediapipe_tasks` node are in source-image pixels. A consumer
+  reads the label and needs no crop width.
+- The form of this entry of 2026-12-25 gave an output the second value `input_pixel`. The
+  sidecar spec no longer has that value.
 
 ## Consequences
 
-- skellytracker, to do: an `onnx_model` output has the `depth_unit` of its sidecar.
-- A consumer cannot convert an `input_pixel` depth to the scale of the source image.
+- skellytracker, to do: an `onnx_model` output has the `depth_unit` of its sidecar, and no
+  output has `input_pixel`.
 
 ## Alternatives rejected
 
 - One label with a sentence on the scale of each node: a consumer reads the label.
-- A conversion in the node: it is not the graph of the measured weights (ADR-VW9V).
 
 ## Before acceptance
 

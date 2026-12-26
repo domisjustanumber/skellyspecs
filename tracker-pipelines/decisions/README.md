@@ -32,7 +32,7 @@ section of the change, or `none` when the change has no one section.
 | [1T1X](entries/1T1X-flag-when-count-below.md) | Spec change: `flag_when` gets the mode `count_below` and the param `count`: true when the value has fewer present rows | `node.flag_when` | proposed |
 | [2JKJ](entries/2JKJ-union-boxes-and-prev-with-more-than-one-row.md) | Spec change: new node `union_boxes` with `keep: first`; an `@prev` value at `I` > 1 has its own instance source | none | proposed |
 | [RQ86](entries/RQ86-unique-keypoints-node.md) | Spec change: new node `unique_keypoints`: a row whose points are near those of an earlier row becomes a padding row | none | proposed |
-| [A3HW](entries/A3HW-the-depth-unit-of-an-output-names-its-scale.md) | Spec change: the `depth_unit` of an output has the values of the sidecar; `pixel` is a source pixel, `input_pixel` a pixel of the model input | `pipeline.outputs` | proposed |
+| [A3HW](entries/A3HW-the-depth-unit-of-an-output-names-its-scale.md) | Spec change: the `depth_unit` of an output has the values of the sidecar; `pixel` is a pixel of the source image | `pipeline.outputs` | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).
