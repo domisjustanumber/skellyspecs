@@ -16,6 +16,7 @@ These entries are `accepted`.
 
 | # | Decision | Status |
 |---|----------|--------|
+| [ZDT1](entries/ZDT1-the-host-chooses-the-precision-of-a-node-with-no-precision.md) | Spec change: the host chooses the precision of an `onnx_model` node with no `precision`; `fp32` where it knows a fault of `fp16` | accepted |
 | [W7YW](entries/W7YW-the-tracked-hand-pipeline-is-form-a.md) | The tracked hand pipeline is form A of the 2020 graph: 2 hands, the new palm box wins, 3 rows; the untracked one joins its palm boxes | accepted |
 ### Proposed
 

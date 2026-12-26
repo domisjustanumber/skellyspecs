@@ -102,9 +102,9 @@ class OnnxModelParams(Strict):
     size: str = param(description="A size key of the `sizes` of the sidecar.", set_during_run=False, source="ADR-7NY2 item 10")
     precision: Literal["fp32", "fp16"] | None = param(
         None,
-        description="The precision of the artifact. Empty: fp16 on a GPU EP and fp32 on CPU; fp32 when the size has no fp16 artifact.",
+        description="The precision of the artifact. Empty: the host chooses. It takes fp32 on the CPU EP, and when the size has no fp16 artifact. On a GPU EP it takes fp16, but fp32 on an EP or a GPU where it knows a fault of fp16.",
         set_during_run=False,
-        source="ADR-7NY2 item 10",
+        source="ADR-7NY2 item 10; ADR-ZDT1",
     )
     execution_provider: str | None = param(
         None,

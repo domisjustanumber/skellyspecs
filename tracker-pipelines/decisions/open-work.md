@@ -56,6 +56,10 @@ root [open-work.md](../../decisions/open-work.md).
   - The source of "The cost, told to the owner" of item 2: messages of the coordinating
     session to the user of 2026-12-25 and 2026-12-26. They gave the cost of 3 slots of the
     limit 3 and the new counts 47 / 30 / 32. The user did not change the answer "Q51 yes".
+- **The precision of a node with no `precision`**
+  ([ADR-ZDT1](entries/ZDT1-the-host-chooses-the-precision-of-a-node-with-no-precision.md)). The user accepted item 1 on 2026-12-26. Not
+  confirmed: the general rule with no EP name (item 2); a given `precision` is always used
+  (item 3); no new version (item 4).
 
 ## Proposed entries that one host implements
 
