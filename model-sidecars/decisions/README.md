@@ -42,6 +42,7 @@ proposals of a section here.
 | [1DGM](entries/1DGM-an-accepted-near-miss-does-not-block-a-sidecar.md) | Workflow change: a `near-miss` row that the user accepted, with a measured effect, stays `near-miss` and does not block a sidecar | none | proposed |
 | [VW9V](entries/VW9V-depth-of-a-keypoint-in-pixels.md) | Spec change: `z` with the new `depth_unit: input_pixel` is in model-input pixels, and the inverse of the resize does not change it; `pixel` is a source pixel | `post.keypoint.schema` | proposed |
 | [2GS8](entries/2GS8-texts-of-three-workflow-entries-until-the-user-decides.md) | Workflow change: a different hash of input B is not a failure, a result between two bins fails; its item on fp16 is withdrawn (V59Y) | none | proposed |
+| [6CTF](entries/6CTF-a-graph-output-that-outputs-does-not-list.md) | Spec change: the ONNX graph can have an output tensor that `outputs` does not list; the host does not read it | `common.outputs` | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).

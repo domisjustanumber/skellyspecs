@@ -34,6 +34,8 @@ All sizes in a sidecar share one output contract. Each output tensor has the sam
 
 A sidecar with both roles lists every tensor in one `outputs` array. The `semantic` of each tensor routes the tensor to its decoder. These semantics go to `object.decode`: `packed_detections`, `boxes`, `scores` and `class_logits`. These semantics go to `keypoint.decode`: `simcc_x`/`simcc_y`/`keypoint_coordinates`/`instance_keypoints`. The semantics `crop_score` and `binary_class` are also keypoint semantics. They do not hold keypoints: each holds one value for each crop of a top-down model ([Crop score and binary class](../post/keypoint/schema.md#crop-score-and-binary-class); [ADR-RRP1](../decisions/entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md)). The detection semantics require `role` to include `object_detector`. The keypoint semantics require `role` to include `keypoint_detector`.
 
+The ONNX graph can have an output tensor that `outputs` does not list. The host does not read that tensor. No rule of this spec applies to it ([ADR-6CTF](../decisions/entries/6CTF-a-graph-output-that-outputs-does-not-list.md)).
+
 ## Validation rules
 
 - [ ] `V-common.outputs-1` The values of `outputs[].name` must be unique.
@@ -66,7 +68,7 @@ See also [Identity](identity.md#validation-rules), [Sizes and artifacts](sizes-a
 - After tf2onnx, map the output names by the TFLite output order and shape. Do not use the `Identity_N` numbering. These are plan facts, with no other evidence.
   - Assert the TFLite order and the shapes against a catalog before you rename. (the untracked hand pipeline plan of MediaPipe-Exporter (secondary))
   - The hand flag and the handedness outputs are both `[1, 1]`, so only the TFLite order (flag, then handedness) tells them apart. (the untracked hand pipeline plan of MediaPipe-Exporter (secondary))
-- The MediaPipe hand landmark model has outputs beyond the landmarks: a presence score, a handedness score and world landmarks. The closed `semantic` set has no value for them. (the untracked hand pipeline plan of MediaPipe-Exporter (secondary))
+- The MediaPipe hand landmark model has outputs beyond the landmarks: a presence score, a handedness score and world landmarks. The presence score has the semantic `crop_score`, and the handedness score has the semantic `binary_class`. The closed `semantic` set has no value for the world landmarks: do not list that tensor in `outputs`. (the untracked hand pipeline plan of MediaPipe-Exporter (secondary))
 
 ## Examples
 
