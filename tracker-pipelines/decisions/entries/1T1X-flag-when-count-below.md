@@ -1,6 +1,6 @@
 # 1T1X — Spec change: flag-when-count-below
 
-**Status:** proposed, 2026-12-25 (skellyspecs session; facts of a Qualcomm-Exporter session).
+**Status:** proposed, 2026-12-25 (skellyspecs session). The session of 2026-12-26 replaced the user of the entry: the user removed what only the hand graph of 2020 needed, and the hand landmarker of MediaPipe 1.2.2 has the same test.
 
 ## Decision
 
@@ -23,18 +23,19 @@
 ## Reason
 
 - A pipeline that tracks two or more instances runs its detector only while it tracks fewer
-  instances than its maximum, as the hand graph of MediaPipe of 2020 does. `is_empty` passes
+  instances than its maximum, as the hand landmarker of MediaPipe 1.2.2 does. `is_empty` passes
   only with no instance, so a second instance is never found while the first one stays.
 - `count_below` with `count: 1` is `is_empty`. The mode `is_empty` stays.
 
 ## Evidence
 
-- The hand graph of MediaPipe of 2020 runs the palm detector when the list of the hand
-  rectangles of the previous frame has fewer than `min_size: 2` items. The test is
-  `input.size() >= min_size_`
-  ([`collection_has_min_size_calculator.h:79-81`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/calculators/util/collection_has_min_size_calculator.h#L79-L81)),
+- The hand landmarker of MediaPipe 1.2.2 runs the palm detector, in its stream mode, when the
+  list of the hand rectangles of the previous frame has fewer items than its number of hands.
+  The test is `input.size() >= min_size_`
+  ([`collection_has_min_size_calculator.h:79-81`](https://github.com/google-ai-edge/mediapipe/blob/2c2d4a7454d6358e0d6f0b54e254d231fe4cc78f/mediapipe/calculators/util/collection_has_min_size_calculator.h#L79-L81)),
   and a true result closes the gate of the detector
-  ([`multi_hand_tracking_desktop_live.pbtxt:12-40`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/graphs/hand_tracking/multi_hand_tracking_desktop_live.pbtxt#L12-L40)).
+  ([`hand_landmarker_graph.cc:273-286`](https://github.com/google-ai-edge/mediapipe/blob/2c2d4a7454d6358e0d6f0b54e254d231fe4cc78f/mediapipe/tasks/cc/vision/hand_landmarker/hand_landmarker_graph.cc#L273-L286),
+  [`:297-304`](https://github.com/google-ai-edge/mediapipe/blob/2c2d4a7454d6358e0d6f0b54e254d231fe4cc78f/mediapipe/tasks/cc/vision/hand_landmarker/hand_landmarker_graph.cc#L297-L304)).
 - No MediaPipe run exists. The vector cases come from the section text.
 
 ## Consequences

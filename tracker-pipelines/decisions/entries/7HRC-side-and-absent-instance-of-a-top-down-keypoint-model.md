@@ -1,6 +1,6 @@
 # 7HRC — Spec change: side-and-absent-instance-of-a-top-down-keypoint-model
 
-**Status:** proposed, 2026-12-25 (skellyspecs session; facts of a Qualcomm-Exporter session).
+**Status:** proposed, 2026-12-25 (skellyspecs session). The session of 2026-12-26 replaced the user of the entry: the user removed what only the hand graph of 2020 needed, and the hand model of MediaPipe 1.2.2 has the two outputs.
 
 ## Decision
 
@@ -56,18 +56,18 @@
 - skellytracker, to do: the padding row, the param, the two rules, and the sided port by rows.
 - `V-node.associate-2` and `V-pipeline.outputs-4` accept the `keypoints` port of a hand model
   with `side_from_class`.
-- Known difference: the hand graph of 2020 drops a hand that is not present from its list.
+- The user of the two outputs is the hand landmark model of the hand landmarker of MediaPipe
+  1.2.2, whose sidecar has a `crop_score` output and a `binary_class` output
+  ([ADR-RRP1](../../../model-sidecars/decisions/entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md)).
+  The pipeline file of that model is not written.
+- Known difference: that graph gives no landmarks for a hand that is not present, so its list
+  has no item for the hand
+  ([`hand_landmarks_detector_graph.cc:350-352`](https://github.com/google-ai-edge/mediapipe/blob/2c2d4a7454d6358e0d6f0b54e254d231fe4cc78f/mediapipe/tasks/cc/vision/hand_landmarker/hand_landmarks_detector_graph.cc#L350-L352)).
   This spec keeps the row.
-- Known difference: the 2020 graph gives the handedness with its score. A pipeline output
-  holds the `side` and no score of the class.
-- Known difference: the 2020 graph tracks 2 hands. The planned pipeline has 4.
-- A feature is in design (decision of the user of 2026-12-25): the loop of the 2020 graph
-  for more than one hand. `V-pipeline.graph-11` permits an `@prev` input only with `I` = 1,
-  so a pipeline with 4 hands runs the detector on each frame, and the crop comes from the
-  detector box, not from the landmarks of the last frame. A Qualcomm-Exporter session reports
-  that this moves the 21 points by 13.2 / 46.1 / 81.9 pixels of the 256 px model input
-  (median / 95 % / maximum, 3,507 hands). Its script is not tracked: the numbers are not
-  evidence of this entry.
+- Known difference: that graph gives the handedness with its score. A pipeline output holds
+  the `side` and no score of the class.
+- The loop of that graph for more than one hand is the node `union_boxes`
+  ([ADR-2JKJ](2JKJ-union-boxes-and-prev-with-more-than-one-row.md)).
 - `keypoint_decode.min_crop_score` is a float in the resolved form: `0` and `0.0` give one
   `pipeline_sha256`. `object_decode` has no such step.
 - [Node: MediaPipe Tasks](../../nodes/mediapipe_tasks.md#behaviour) keeps its sentences on the
