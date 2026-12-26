@@ -259,7 +259,7 @@ cases:
             inputs: {keypoints: "hands.keypoints@prev"}
             params:
               points: [hands/wrist, hands/middle_finger_mcp]
-              size_rule: axis_aligned_bounds
+              size_rule: bounds
               alignment_start: hands/wrist
               alignment_end: hands/middle_finger_mcp
               target_rotation_deg: 90
@@ -302,7 +302,7 @@ cases:
             inputs: {keypoints: "hands.keypoints@prev"}
             params:
               points: [hands/wrist, hands/middle_finger_mcp]
-              size_rule: axis_aligned_bounds
+              size_rule: bounds
               alignment_start: hands/wrist
               alignment_end: hands/middle_finger_mcp
               target_rotation_deg: 90

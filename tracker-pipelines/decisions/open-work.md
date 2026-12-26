@@ -69,7 +69,6 @@ exists for them: the user accepts each one or refuses it.
 
 - [ADR-1T1X](entries/1T1X-flag-when-count-below.md): the mode `count_below` of `flag_when`
 - [ADR-2JKJ](entries/2JKJ-union-boxes-and-prev-with-more-than-one-row.md): the node `union_boxes`, and `@prev` at `I` > 1
-- [ADR-2MYG](entries/2MYG-boxes-from-points-axis-aligned-bounds.md): the size rule `axis_aligned_bounds`
 - [ADR-7HRC](entries/7HRC-side-and-absent-instance-of-a-top-down-keypoint-model.md): the side and the padding row of a top-down keypoint model
 - [ADR-D62T](entries/D62T-object-decode-cannot-change-the-nms-method.md): `object_decode` cannot hold `nms.method`
 - [ADR-NG47](entries/NG47-boxes-from-points-takes-the-box-of-the-instance-source.md): the size rule `box` of `boxes_from_points`

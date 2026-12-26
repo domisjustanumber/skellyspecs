@@ -263,13 +263,12 @@ class BoxesFromPointsParams(Strict):
         set_during_run=False,
         source="ADR-7NY2 item 6; ADR-88WQ item 6",
     )
-    size_rule: Literal["bounds", "alignment", "box", "axis_aligned_bounds"] = param(
+    size_rule: Literal["bounds", "alignment", "box"] = param(
         "bounds",
         description="`bounds`: the box around the points, in the rotated frame. `alignment`: centre at the start point, size 2 × the distance "
-        "from start to end. `box`: the centre and the size of the row of the input `boxes`. `axis_aligned_bounds`: the box around the "
-        "points along the image axes.",
+        "from start to end. `box`: the centre and the size of the row of the input `boxes`.",
         set_during_run=False,
-        source="MediaPipe AlignmentPointsRectsCalculator; ADR-7NY2 item 6; ADR-2MYG",
+        source="MediaPipe AlignmentPointsRectsCalculator; ADR-7NY2 item 6",
     )
     alignment_start: str | None = param(
         None, description="The start point of the alignment rule.", set_during_run=False, source="ADR-7NY2 item 6"
@@ -324,7 +323,7 @@ class BoxesFromPointsParams(Strict):
                 raise ValueError(f"V-node.boxes_from_points-5: the weights of {name!r} do not sum to 1")
         if self.size_rule != "alignment" and self.target_rotation_deg is not None and no_alignment:
             raise ValueError(
-                "V-node.boxes_from_points-4: the size rule bounds, axis_aligned_bounds or box with a target rotation needs "
+                "V-node.boxes_from_points-4: the size rule bounds or box with a target rotation needs "
                 "alignment_start and alignment_end"
             )
         return self

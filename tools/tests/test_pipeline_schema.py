@@ -479,7 +479,7 @@ def test_the_params_table_names_the_params_of_a_group() -> None:
 # The tracked loop of ADR-2JKJ, with placeholder model keys: `@prev` at `I` > 1, `count_below` and `union_boxes`.
 LOOP = [
     {"id": "next_roi", "type": "boxes_from_points", "inputs": {"keypoints": "hands.keypoints@prev"},
-     "params": {"points": ["hands/wrist", "hands/middle_finger_mcp"], "size_rule": "axis_aligned_bounds",
+     "params": {"points": ["hands/wrist", "hands/middle_finger_mcp"], "size_rule": "bounds",
                 "alignment_start": "hands/wrist", "alignment_end": "hands/middle_finger_mcp", "target_rotation_deg": 90}},
     {"id": "need_palm", "type": "flag_when", "inputs": {"value": "next_roi.boxes"}, "params": {"mode": "count_below", "count": 2}},
     {"id": "palm", "type": "onnx_model", "inputs": {"image": "frame.image", "run_if": "need_palm.flag"},

@@ -72,7 +72,7 @@ def check_rules(params: dict[str, Any], names: list[str]) -> None:
         raise ValueError("V-node.boxes_from_points-1: the size rule alignment needs alignment_start and alignment_end")
     if params["size_rule"] != "alignment" and params["target_rotation_deg"] is not None and (start is None or end is None):
         raise ValueError(
-            "V-node.boxes_from_points-4: bounds, axis_aligned_bounds or box with a target rotation needs alignment_start and alignment_end"
+            "V-node.boxes_from_points-4: bounds or box with a target rotation needs alignment_start and alignment_end"
         )
     derived = list(params["derived_points"])
     if any(re.match(NAME, name) is None or name in names for name in derived):
@@ -146,13 +146,11 @@ def row_box(
     elif params["size_rule"] == "box":
         cx, cy, w, h = box[:4]  # the rotation of the input box is not used (step 8)
     else:
-        # axis_aligned_bounds measures along the image axes; the rotation of step 6 stays for step 9.
-        bc, bs = (1.0, 0.0) if params["size_rule"] == "axis_aligned_bounds" else (c, s)
-        us = [x * bc + y * bs for x, y in points]
-        vs = [-x * bs + y * bc for x, y in points]
+        us = [x * c + y * s for x, y in points]
+        vs = [-x * s + y * c for x, y in points]
         w, h = max(us) - min(us), max(vs) - min(vs)
         uc, vc = (max(us) + min(us)) / 2, (max(vs) + min(vs)) / 2
-        cx, cy = uc * bc - vc * bs, uc * bs + vc * bc
+        cx, cy = uc * c - vc * s, uc * s + vc * c
     cx += w * params["shift_x"] * c - h * params["shift_y"] * s
     cy += w * params["shift_x"] * s + h * params["shift_y"] * c
     if params["square_long"]:

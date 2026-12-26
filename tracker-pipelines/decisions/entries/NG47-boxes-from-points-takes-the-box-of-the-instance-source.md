@@ -46,17 +46,16 @@
 ## Consequences
 
 - skellytracker, to do: the input, the size rule and rule 8 in its node.
-- A difference that the size rule `axis_aligned_bounds` removes
-  ([ADR-2MYG](2MYG-boxes-from-points-axis-aligned-bounds.md)): for the box of the next frame, the 2020 graph takes the
+- A difference that stays: the spec has no size rule for it
+  ([ADR-2MYG](2MYG-boxes-from-points-axis-aligned-bounds.md), `rejected`). For the box of the next frame, the 2020 graph takes the
   axis-aligned bounds of 12 landmarks and then gives that box a rotation
   ([`hand_detections_to_rects_calculator.cc:77-90`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/graphs/hand_tracking/calculators/hand_detections_to_rects_calculator.cc#L77-L90)).
   The size rule `bounds` measures in the rotated frame, as the newer calculator does.
   Secondary, entry 1Z5W of Qualcomm-Exporter (`1z5w_geometry.py`, 5,000 images; branch `v2`,
   local): this step alone moves the 21 points by 8.5 / 32.9 / 102.0 pixels of the model input
   (median / 95 % / maximum, 3,507 hands), and by 5.6 / 19.6 / 53.0 for 334 clear hands. It has
-  an effect only in a pipeline with the loop of the next frame. A feature is in design
-  (decision of the user of 2026-12-25): this box, with the loop for more than one hand
-  ([ADR-7HRC](7HRC-side-and-absent-instance-of-a-top-down-keypoint-model.md)).
+  an effect only in a pipeline with the loop of the next frame. The user removed the size rule
+  for this box on 2026-12-26, with the other features that only the hand models of 2020 needed.
 - With the size rule `box` and no `points`, a row with no present point is not empty: the rule
   reads no point (vector `box-rule-with-no-present-point`).
 - The size rule `box` reads the box after the sidecar decode. The sidecar default

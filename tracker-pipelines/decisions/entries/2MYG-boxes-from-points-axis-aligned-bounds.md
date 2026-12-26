@@ -1,6 +1,6 @@
 # 2MYG — Spec change: boxes-from-points-axis-aligned-bounds
 
-**Status:** proposed, 2026-12-25 (skellyspecs session; facts of a Qualcomm-Exporter session).
+**Status:** rejected, 2026-12-26 (user: "71 agree.", to the question "Q71: remove the spec features that only the 2020 hand models needed."; PR: pending). It was proposed on 2026-12-25 (skellyspecs session; facts of a Qualcomm-Exporter session). Its text was in the spec before the decision: row 80 of the [changelog](../../changelog.md#summary-of-changes) removes it. The known user of the size rule is the hand graph of MediaPipe of 2020, which Qualcomm-Exporter converts.
 
 ## Decision
 
