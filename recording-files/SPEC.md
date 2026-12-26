@@ -2255,8 +2255,10 @@ When the run did not process position k, block k holds the JPEG bytes of block k
 unchanged. A `missing` row of the camera file with a placeholder block gives that placeholder,
 unchanged. A `missing` row with no block gives no block. Each JPEG that the writer encodes is a
 baseline JPEG. Its quantization tables are Tables K.1 and K.2 of ITU-T T.81, each value scaled by
-the IJG rule for quality 90: ⌊(value × 20 + 50) / 100⌋, and 1 when the result is 0. This is the
-quality of the skellycam JPEG encoder ([ADR-4WBW](decisions/entries/4WBW-annotated-videos-in-mjpeg-mkv.md)). For the annotated video of an H.264 camera
+the IJG rule for quality 90: ⌊(value × 20 + 50) / 100⌋, and 1 when the result is 0. The first value
+of each table is 3 by this rule. A writer can use 8 there, because the encoder of FFmpeg writes no
+other value ([ADR-MZ9S](decisions/entries/MZ9S-the-first-table-value-of-an-annotated-jpeg-can-be-8.md)).
+Quality 90 is the quality of the skellycam JPEG encoder ([ADR-4WBW](decisions/entries/4WBW-annotated-videos-in-mjpeg-mkv.md)). For the annotated video of an H.264 camera
 file, see SFF-916.
 
 **SFF-851** (writer) An annotated frame shows the 2D keypoints and the connections of each

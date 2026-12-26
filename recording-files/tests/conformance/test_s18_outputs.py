@@ -10,6 +10,7 @@ import checks_folder as checks
 import pytest
 
 # SFF-850: Tables K.1 and K.2 of ITU-T T.81 at the IJG quality 90, in zigzag order as in a DQT segment.
+# The first value of each can also be 8 (ADR-MZ9S).
 QUALITY_90 = [bytes.fromhex(table) for table in (
     "0302020302020303030304030304050805050404050a070706080c0a0c0c0b0a"
     "0b0b0d0e12100d0e110e0b0b1016101113141515150c0f171816141812141514",
@@ -84,7 +85,12 @@ def check_annotated(folder: Path, camera: dict, video: Path) -> None:
         if int(row["flags"]) & capture.MISSING or index == len(stored) - 1:
             assert payload == camera_data[old.offset : old.offset + old.size], "the bytes of the camera file, unchanged"
         else:
-            assert quantization_tables(payload) == QUALITY_90 and capture.exif_orientation(payload) is None
+            assert has_quality_90(payload) and capture.exif_orientation(payload) is None
+
+
+def has_quality_90(jpeg: bytes) -> bool:
+    found = quantization_tables(jpeg)
+    return [table[1:] for table in found] == [table[1:] for table in QUALITY_90] and all(table[0] in (3, 8) for table in found)
 
 
 def quantization_tables(jpeg: bytes) -> list[bytes]:

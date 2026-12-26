@@ -1113,7 +1113,7 @@ Input: freemocap processing of G3 and G4, for run 0 and run 1.
 Pass: for each run, each camera has its annotated video and its sidecar at the paths of section
 18.2. The video has the track and block form of SFF-850, one block for each block of the camera file,
 at the stored size and orientation. Each JPEG that the writer encoded has the quantization tables of
-SFF-850. Block k shows the 2D points of position k of the run. The sidecar has the header, the rows
+SFF-850, with 3 or 8 as the first value of each. Block k shows the 2D points of position k of the run. The sidecar has the header, the rows
 and the footer of the camera sidecar, with the writer fields, the byte fields and the CRCs of SFF-896,
 and its byte fields point to the blocks of the annotated video. Each annotated file is a `files` item
 of the manifest with the role `annotated_video`, and `cameras` does not change. A `.partial.mkv` or
