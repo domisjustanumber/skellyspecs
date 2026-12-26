@@ -1,6 +1,6 @@
 # AWT7 — Spec change: the weighted merge of the NMS selection
 
-**Status:** accepted, 2026-12-25 (user: item 1; a session chose the field of item 2 and items 3 to 6; the mean of the keypoints of item 3 and items 4 and 5 are to confirm).
+**Status:** absorbed into [`selection-nms.md#weighted-merge`](../../post/object/selection-nms.md#weighted-merge), [`selection-nms.md#fields`](../../post/object/selection-nms.md#fields), 2026-12-25 (user; PR: pending). It was accepted on 2026-12-25 (user: item 1; a session chose the field of item 2 and items 3 to 6; the mean of the keypoints of item 3 and items 4 and 5 are to confirm). [open-work.md](../open-work.md) lists the points that are to confirm.
 
 ## Decision
 

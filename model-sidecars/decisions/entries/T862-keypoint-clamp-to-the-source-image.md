@@ -1,6 +1,6 @@
 # T862 — Spec change: keypoint-clamp
 
-**Status:** accepted, 2026-12-25 (user: "Yes to the clamp field, required fit record, and Qualcomm's switch", to a question on the clamp field, the required fit record and the switch of an exporter; a session chose the text of the items; items 4 and 6 are to confirm).
+**Status:** absorbed into [`schema.md#decoded-keypoints`](../../post/keypoint/schema.md#decoded-keypoints), [`schema.md#keypointdecode`](../../post/keypoint/schema.md#keypointdecode), 2026-12-25 (user; PR: pending). It was accepted on 2026-12-25 (user: "Yes to the clamp field, required fit record, and Qualcomm's switch", to a question on the clamp field, the required fit record and the switch of an exporter; a session chose the text of the items; items 4 and 6 are to confirm). [open-work.md](../open-work.md) lists the points that are to confirm.
 
 ## Decision
 

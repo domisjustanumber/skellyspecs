@@ -208,22 +208,6 @@ Spec defects found during the spec-build stage. Each one needs a content change 
   128x128 canvas, that inverse gives 425 and the spec inverse gives 427. (`qai_hub_models==0.64.0`,
   `qai_hub_models-0.64.0-py3-none-any.whl`, `qai_hub_models/utils/image_processing.py:327-328,
   499-538`; hand calculation)
-- The MediaPipe hand landmark model has four outputs: 21 landmarks, a hand flag, a handedness score
-  and 21 world landmarks in metres (MediaPipe-Exporter [`docs/mediapipe-whole-body.md:199`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L199), [`docs/mediapipe-whole-body.md:147-151`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L147-L151)). The closed
-  `semantic` set of [Outputs](../common/outputs.md#fields) and `V-post.keypoint.schema-7` (one
-  `keypoint_coordinates` output for a `coordinate` decoder) let a sidecar declare only the landmarks. MediaPipe
-  keeps a hand only when the flag is `> 0.5`. The handedness is the probability of `Right` (label
-  item 0) ([`docs/mediapipe-whole-body.md:362-363`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L362-L363), [`docs/mediapipe-whole-body.md:404-408`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L404-L408)). Without the flag, a host gives
-  landmarks for a crop with no hand. The landmark wrapper of Qualcomm-Exporter keeps only the
-  landmarks ([`qai_catalog.py:358-360`](https://github.com/domisjustanumber/Qualcomm-Exporter/blob/c7b91329e70963b38e14c8429bc2cb26d449478e/qai_catalog.py#L358-L360)).
-- [`keypoint.decode`](../post/keypoint/schema.md#keypointdecode) has no field for a divisor of the raw depth. The
-  spec has no rule that maps a `pixel` depth to the source image
-  ([Unprojection](../post/unprojection.md#behaviour)). MediaPipe computes the depth as
-  `z / input_width / normalize_z`. `normalize_z` is 0.4 for the hand graph and 1.0 for the pose and
-  face graphs. The projection then multiplies `z` by the ROI width (MediaPipe-Exporter
-  [`docs/mediapipe-whole-body.md:141-143`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L141-L143), [`docs/mediapipe-whole-body.md:147-149`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L147-L149)). Qualcomm-Exporter multiplies `z` by the
-  input width and writes `depth_unit: pixel` ([`qai_catalog.py:346`](https://github.com/domisjustanumber/Qualcomm-Exporter/blob/c7b91329e70963b38e14c8429bc2cb26d449478e/qai_catalog.py#L346),
-  [`qai_sidecar.py:255`](https://github.com/domisjustanumber/Qualcomm-Exporter/blob/c7b91329e70963b38e14c8429bc2cb26d449478e/qai_sidecar.py#L255)). Thus two hosts can give depths that differ by a factor of 2.5.
 - The spec has no role for an ROI refiner model. `V-common.identity-2` allows only `object_detector`
   and `keypoint_detector` ([Identity](../common/identity.md#validation-rules)). The closed `semantic` set
   has no value for ROI points ([Outputs](../common/outputs.md#fields)). The

@@ -23,10 +23,6 @@ These entries are `accepted`.
 | [2XB7](entries/2XB7-rounding-allowance-of-the-final-check.md) | The final check of a coordinate permits one float32 step at the model input size more than the limit | accepted |
 | [DF79](entries/DF79-the-keypoint-gate-compares-whole-bins.md) | The keypoint gate compares the bin index of the two sides as integers | accepted |
 | [90PV](entries/90PV-parity-rows-of-a-model-with-packed-keypoints.md) | The parity file of a model with both roles and packed keypoints holds only the 100 rows with the highest score; a tie goes to the lower index | accepted |
-| [T862](entries/T862-keypoint-clamp-to-the-source-image.md) | Spec change: the optional `keypoint.decode.clamp_keypoints` clamps each unprojected keypoint to the source image | accepted |
-| [AWT7](entries/AWT7-weighted-merge-of-the-nms-selection.md) | Spec change: `nms.method: weighted` gives each survivor the score-weighted mean of the boxes and the keypoints of its cluster | accepted |
-| [F6AT](entries/F6AT-replicate-border-of-an-affine-crop.md) | Spec change: `crop_policy.border_mode: replicate` gives a pixel outside the image the value of the nearest pixel, before the interpolation | accepted |
-| [741C](entries/741C-score-map-fit-generic-set.md) | Spec change: the fit procedure of the score map applies to each landmark schema; `fit` is required and lists the unannotated points | accepted |
 | [59Y4](entries/59Y4-input-range-of-the-palm-detector.md) | The sidecar of the palm detector of the 2020 hand graph gives the model values from -1 to 1; the format does not change | accepted |
 
 ### Proposed

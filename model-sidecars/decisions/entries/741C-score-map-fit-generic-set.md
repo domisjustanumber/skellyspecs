@@ -1,6 +1,6 @@
 # 741C — Spec change: score-map-fit-generic-set
 
-**Status:** accepted, 2026-12-25 (user: "Yes to the clamp field, required fit record, and Qualcomm's switch", to a question on the clamp field, the required fit record and the switch of an exporter; OpenMMLab-Exporter proposed the change, and a session chose the text of the items; the words of the user cover item 4 and the first sentence of item 5; items 1 to 3, the rest of item 5 and items 6 and 7 are to confirm).
+**Status:** absorbed into [`score-map.md#fit-procedure`](../../post/keypoint/score-map.md#fit-procedure), [`score-map.md#fields`](../../post/keypoint/score-map.md#fields), 2026-12-25 (user; PR: pending). It was accepted on 2026-12-25 (user: "Yes to the clamp field, required fit record, and Qualcomm's switch", to a question on the clamp field, the required fit record and the switch of an exporter; OpenMMLab-Exporter proposed the change, and a session chose the text of the items; the words of the user cover item 4 and the first sentence of item 5; items 1 to 3, the rest of item 5 and items 6 and 7 are to confirm). [open-work.md](../open-work.md) lists the points that are to confirm.
 
 ## Decision
 
