@@ -62,6 +62,11 @@ def test_a_selector_path_is_a_defined_key() -> None:
     assert "batch_conversion" in defined_keys()
 
 
+def test_the_keys_of_a_custom_normalization_are_defined_keys() -> None:
+    """`pre/normalization.md` names `scale`, `mean` and `std` in its Mode table, which is not a Field table."""
+    assert {"mode", "scale", "mean", "std"} <= defined_keys()
+
+
 def placeholder_scan_paths(folders: tuple[str, ...] = ("model-sidecars", "tracker-pipelines", "tools")) -> list[Path]:
     """Every YAML file of `folders`, and every Markdown file of the two specs when `folders` holds `model-sidecars`.
     """

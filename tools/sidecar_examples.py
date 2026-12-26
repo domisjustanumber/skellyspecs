@@ -86,6 +86,7 @@ def defined_keys() -> frozenset[str]:
             text = line if line.startswith("#") else line.split("|")[1] if field_table else ""
             for name in re.findall(r"`([^`]+)`", text):
                 names.update(re.findall(r"[$\w]+", name))
+    names.update(("scale", "mean", "std"))  # `pre/normalization.md` gives the keys of a `custom` normalization in its Mode table
     return frozenset(names) - REMOVED_KEYS
 
 
