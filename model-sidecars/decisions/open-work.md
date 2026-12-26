@@ -99,9 +99,10 @@ of a session that the question did not hold. The user confirms it or changes it.
 - **The hand models of MediaPipe-Exporter in the scope list**
   ([ADR-RJ1Y](entries/RJ1Y-the-hand-models-of-mediapipe-exporter-join-the-scope-list.md)). The user
   gave the scope on 2026-12-26. Not confirmed: the file name `hand_landmarker.task` and the
-  variant `full`. The features of ADR-AWT7 and ADR-F6AT are for the hand models of
-  Qualcomm-Exporter, which stays out of scope: no session compared them with the two models of
-  the list.
+  variant `full`. The sidecars of the two models use the features of ADR-AWT7 and ADR-F6AT
+  (MediaPipe-Exporter, its local branch `v2`, secondary). The measurements in the two entries
+  are of the hand models of 2020: no host of this spec measured the two features on the two
+  models of the list.
 - **The keypoint clamp**
   ([ADR-T862](entries/T862-keypoint-clamp-to-the-source-image.md)). The user accepted the clamp
   field. Not confirmed: the order of the clamp with a coordinate that is not finite (item 4),
