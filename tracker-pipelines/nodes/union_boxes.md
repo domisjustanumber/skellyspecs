@@ -19,7 +19,7 @@ A `union_boxes` node makes one list of boxes from the present rows of one or mor
 |---|---|---|---|---|---|---|
 | `keep` | `Literal['last']` |  | required | no | The candidate that stays when two candidates overlap. `last`: the later candidate. | ADR-2JKJ; MediaPipe AssociationCalculator |
 | `iou_threshold` | `float` | >= 0.0, <= 1.0 | `0.5` | yes | Two candidates overlap when the IoU of their upright boxes is greater than this value. | ADR-2JKJ; MediaPipe hand graph of 2020, min_similarity_threshold |
-| `max_instances` | `int` | >= 1 | `1` | no | The number of instance rows `I` of the output. | ADR-2JKJ |
+| `max_instances` | `int` | >= 1 | required | no | The number of instance rows `I` of the output. | ADR-2JKJ |
 <!-- /node-table:params -->
 
 <!-- node-table:ports -->
@@ -32,7 +32,7 @@ A `union_boxes` node makes one list of boxes from the present rows of one or mor
 - `inputs` is a list of one or more port references, as for [`first_of`](first_of.md#fields). The input name `*` in the ports table stands for each item of the list. The items have no labels. Each item takes a `boxes` port. One item is sufficient.
 - The inputs can have different instance sources and different `I`. An item can have the suffix `@prev`.
 - `keep` gives the rule of Behaviour step 4. It has one value, `last`, and no default: each file writes the rule.
-- `max_instances` is the `I` of the output.
+- `max_instances` is the `I` of the output. It has no default: a default of 1 removes rows with no error, so each file writes the value.
 - The order of the list has a meaning (Behaviour steps 2, 4 and 5). It is in the `pipeline_sha256` of the file, because the hash holds the `inputs` of each node ([Timing](../timing.md#behaviour) item 5).
 
 ## Behaviour
@@ -43,7 +43,7 @@ A `union_boxes` node makes one list of boxes from the present rows of one or mor
 4. **`keep: last`.** The node removes each candidate that a later candidate overlaps. The later candidate can be a row of the same input. It can also be a candidate that the node removes. Thus the last candidate always stays. This is not a non-maximum suppression: the node does not read a score.
 5. **Output.** The output has `max_instances` rows: the candidates that stay, in candidate order, then padding rows. When more than `max_instances` candidates stay, the output has the first `max_instances` of them. The limit thus applies after step 4. Each row is a copy of its candidate: the box with its rotation, the `instance_score`, the `class_index` and the `track_ids` value. The node does not sort the rows. When no input has a present row, the output is empty.
 6. **Instance source.** The node is the instance source of its output ([Graph](../graph.md#behaviour) item 8). A row index of the output is not an identity: a row can have another index on the next frame.
-7. **Ran.** For a rule that reads the last frame on which an instance source ran, the node ran on each frame on which it had one candidate or more. [Outputs](../outputs.md#behaviour) item 10 gives `detector_ran`.
+7. **Frames of the source.** For a rule that reads the last frame on which an instance source ran, a frame counts for this node when the node has one candidate or more on it. [Outputs](../outputs.md#behaviour) item 10 gives `detector_ran`.
 8. The node keeps no state. An `@prev` input makes the pipeline stateful, as each `@prev` input does ([Running](../running.md#behaviour) item 5).
 9. The timing span is `run`.
 
@@ -58,7 +58,7 @@ A `union_boxes` node makes one list of boxes from the present rows of one or mor
 - That calculator computes the IoU in float32, on rects that are divided by the image size. A scale for each axis does not change an IoU. It has no limit on its output. (google-ai-edge/mediapipe [`calculators/util/association_calculator.h:32-41`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/calculators/util/association_calculator.h#L32-L41))
 - A host can compute one IoU matrix of the candidates. A candidate stays when no later candidate has an IoU with it that is greater than the threshold.
 - When the session of a detector runs for another camera of the batch, the detector outputs of a camera whose `run_if` flag is false are empty ([Graph](../graph.md#behaviour) item 6). Thus the detector gives this node no candidate for that camera.
-- The reference model computes no instance source. A host tests the load case: a `hold_boxes` node with `previous: <union>.boxes@prev` and `current: <union>.boxes` at `I` > 1 fails with `V-node.hold_boxes-3` ([Graph](../graph.md#behaviour) item 8).
+- The reference model refuses the load case of [Graph](../graph.md#behaviour) item 8: a `hold_boxes` node with `previous: <union>.boxes@prev` and `current: <union>.boxes` at `I` > 1 fails with `V-node.hold_boxes-3`. It does not check `V-node.union_boxes-1`, which needs the class names of the sidecars: a host tests that rule.
 
 ## Authoring guidance
 

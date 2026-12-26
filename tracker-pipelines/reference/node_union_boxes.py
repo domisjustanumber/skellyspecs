@@ -16,8 +16,8 @@ from __future__ import annotations
 
 from typing import Any
 
-# The defaults of UnionBoxesParams in tracker-pipelines/reference/pipeline_config.py. `keep` has none.
-DEFAULTS = {"iou_threshold": 0.5, "max_instances": 1}
+# The default of UnionBoxesParams in tracker-pipelines/reference/pipeline_config.py. `keep` and `max_instances` have none.
+DEFAULTS = {"iou_threshold": 0.5}
 
 
 def upright(box: list[float]) -> tuple[float, float, float, float]:
@@ -39,13 +39,13 @@ def iou(a: list[float], b: list[float]) -> float:
 def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
     """Give the candidates that no later candidate overlaps, in candidate order (node.union_boxes, Behaviour).
 
-    params holds keep, and optionally iou_threshold and max_instances. input holds `values`, one
+    params holds keep and max_instances, and optionally iou_threshold. input holds `values`, one
     value for each item of the `inputs` list. The result holds boxes: None for an empty output, else
     max_instances rows, each a copy of its candidate or None for a padding row.
     """
-    unknown = sorted(set(params) - {"keep", *DEFAULTS})
-    if unknown or params.get("keep") != "last":
-        raise ValueError(f"V-pipeline.graph-7: keep must be last, and the node has no param {unknown}")
+    unknown = sorted(set(params) - {"keep", "max_instances", *DEFAULTS})
+    if unknown or params.get("keep") != "last" or "max_instances" not in params:
+        raise ValueError(f"V-pipeline.graph-7: keep must be last, max_instances has no default, and the node has no param {unknown}")
     params = {**DEFAULTS, **params}
     candidates = [row for value in input["values"] for row in value or [] if row is not None]
     if not candidates:

@@ -497,15 +497,39 @@ def _loop(**union: object) -> dict:
 
 
 @needs_model
+def test_a_value_of_an_earlier_frame_with_more_than_one_row_has_its_own_instance_source() -> None:
+    """Graph item 8: at `I` > 1, each `@prev` adds one `@prev` to the instance source, so `x@prev` does not pair with `x`."""
+    model = mps.load_model().PipelineConfig
+
+    def loop(node: dict, rows: int = 3) -> dict:
+        return _config([*_loop(params={"keep": "last", "max_instances": rows})["nodes"][2:], node], outputs={"hands": "hands.keypoints"})
+
+    def hold(previous: str, current: str) -> dict:
+        return {"id": "held", "type": "hold_boxes", "inputs": {"previous": previous, "current": current}}
+
+    # `roi` is a union with 3 rows. `next_roi.boxes` comes from `hands.keypoints@prev`, so its instance source is `roi@prev`.
+    for previous, current in (("roi.boxes@prev", "roi.boxes"), ("next_roi.boxes@prev", "next_roi.boxes"), ("next_roi.boxes", "roi.boxes")):
+        with pytest.raises(ValueError, match="V-node.hold_boxes-3"):
+            model.model_validate(loop(hold(previous, current)))
+    model.model_validate(loop(hold("next_roi.boxes", "roi.boxes@prev")))  # the two are of one frame of `roi`
+    model.model_validate(loop(hold("roi.boxes@prev", "roi.boxes"), rows=1))  # at `I` = 1, `x@prev` has the instance source of `x`
+    gate = {"id": "kept", "type": "gate", "inputs": {"value": "roi.boxes", "condition": "next_roi.boxes"}, "params": {"mode": "is_present"}}
+    with pytest.raises(ValueError, match="V-node.gate-3"):
+        model.model_validate(loop(gate))
+    model.model_validate(loop(gate, rows=1))
+
+
+@needs_model
 def test_union_boxes_takes_a_list_and_only_keep_last() -> None:
     model = mps.load_model().PipelineConfig
     roi = model.model_validate(_loop()).model_dump(mode="json")["nodes"][5]
     assert roi["inputs"] == ["next_roi.boxes", "palm.boxes"]
     assert roi["params"] == {"keep": "last", "iou_threshold": 0.5, "max_instances": 3}
-    whole, real = (model.model_validate(_loop(params={"keep": "last", "iou_threshold": value})).model_dump_json() for value in (0, 0.0))
+    whole, real = (model.model_validate(_loop(params={"keep": "last", "iou_threshold": value, "max_instances": 3})).model_dump_json()
+                   for value in (0, 0.0))
     assert whole == real  # one resolved form, so one `pipeline_sha256`
-    assert '"max_instances":1' in whole  # the resolved form holds each param
-    for union in ({"params": {"keep": "first"}}, {"params": {}}, {"params": {"keep": "last", "iou_threshold": 1.5}},
+    for union in ({"params": {"keep": "first", "max_instances": 3}}, {"params": {}}, {"params": {"keep": "last"}},  # `keep` and `max_instances` have no default
+                  {"params": {"keep": "last", "iou_threshold": 1.5, "max_instances": 3}},
                   {"inputs": {"boxes": "palm.boxes"}}, {"inputs": []}, {"inputs": ["hands.keypoints@prev"]}):
         with pytest.raises(ValueError):
             model.model_validate(_loop(**union))

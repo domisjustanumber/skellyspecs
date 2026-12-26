@@ -19,7 +19,7 @@ in a package. It holds:
   pipeline spec. Each check raises ``ValueError`` with a message that starts with its rule ID.
 
 The load checks that need a sidecar or an installed model (hashes, roles, decode params, point
-names, geometries, instance sources, ``max_instances`` limits) are not in this module. The host
+names, geometries, ``max_instances`` limits) are not in this module. The host
 does them at load.
 """
 
@@ -437,7 +437,7 @@ class UnionBoxesParams(Strict):
         set_during_run=True, source="ADR-2JKJ; MediaPipe hand graph of 2020, min_similarity_threshold", ge=0.0, le=1.0,
     )
     max_instances: int = param(
-        1, description="The number of instance rows `I` of the output.", set_during_run=False, source="ADR-2JKJ", ge=1,
+        description="The number of instance rows `I` of the output.", set_during_run=False, source="ADR-2JKJ", ge=1,
     )
 
 
@@ -676,6 +676,8 @@ class NodeBase(Strict):
     any_from: ClassVar[tuple[str, ...]] = ()
     # The inputs whose box the node passes to its output with its rotation (V-pipeline.outputs-5).
     passes_boxes: ClassVar[tuple[str, ...]] = ()
+    # The input whose instance rows the output keeps (pipeline.graph, Behaviour item 8). None, or not connected: the node is the instance source.
+    rows_from: ClassVar[str | None] = None
     timing_spans: ClassVar[tuple[str, ...]] = ("run",)
 
     def input_items(self) -> list[tuple[str, str]]:
@@ -720,6 +722,7 @@ class OnnxModelNode(NodeBase):
     input_ports = {"image": ("image",), "boxes": ("boxes",), "run_if": ("flag",)}
     output_ports = {"boxes": ("boxes",), "keypoints": ("keypoints",)}
     required_inputs = ("image",)
+    rows_from = "boxes"
     timing_spans = ("preprocess", "inference", "postprocess")
 
     def check(self, type_of: TypeOf) -> None:
@@ -748,6 +751,7 @@ class BoxesFromPointsNode(NodeBase):
     input_ports = {"keypoints": ("keypoints",), "boxes": ("boxes",), "previous_boxes": ("boxes",), "reference_boxes": ("boxes",)}
     output_ports = {"boxes": ("boxes",)}
     required_inputs = ("keypoints",)
+    rows_from = "keypoints"
 
     def point_names(self) -> list[str]:
         params = self.params
@@ -774,6 +778,7 @@ class HoldBoxesNode(NodeBase):
     output_ports = {"boxes": ("boxes",)}
     required_inputs = ("previous", "current")
     passes_boxes = ("previous", "current")
+    rows_from = "current"
 
 
 class GateNode(NodeBase):
@@ -784,6 +789,7 @@ class GateNode(NodeBase):
     required_inputs = ("value", "condition")
     any_from = ("value",)
     passes_boxes = ("value",)
+    rows_from = "value"
 
     def point_names(self) -> list[str]:
         return self.params.points or []
@@ -796,6 +802,7 @@ class FirstOfNode(VariadicNodeBase):
     output_ports = {"value": INSTANCE_TYPES}
     any_from = (VARIADIC,)
     passes_boxes = (VARIADIC,)
+    rows_from = VARIADIC  # the first item: the items have one instance source (V-node.first_of-2)
 
     def check(self, type_of: TypeOf) -> None:
         # Each item counts, also an `@prev` item. V-pipeline.graph-3 refuses an item that is not an instance port.
@@ -819,6 +826,7 @@ class AssignKeypointsNode(NodeBase):
     input_ports = {"target": ("keypoints",), "source": ("keypoints",)}
     output_ports = {"keypoints": ("keypoints",)}
     required_inputs = ("target", "source")
+    rows_from = "target"
 
     def point_names(self) -> list[str]:
         return [*self.params.slots.values(), self.params.source_anchor, *self.params.map]
@@ -831,6 +839,7 @@ class AssociateNode(NodeBase):
     input_ports = {"keypoints": ("keypoints",)}
     output_ports = {"keypoints": ("keypoints",)}
     required_inputs = ("keypoints",)
+    rows_from = "keypoints"
 
 
 class MergeNode(NodeBase):
@@ -840,6 +849,7 @@ class MergeNode(NodeBase):
     input_ports = {"body": ("keypoints",), **dict.fromkeys(MERGE_PARTS, ("keypoints",))}
     output_ports = {"keypoints": ("keypoints",)}
     required_inputs = ("body",)
+    rows_from = "body"
 
     def point_names(self) -> list[str]:
         return list(self.params.map)
@@ -863,6 +873,7 @@ class SmoothKeypointsNode(NodeBase):
     input_ports = {"keypoints": ("keypoints",)}
     output_ports = {"keypoints": ("keypoints",)}
     required_inputs = ("keypoints",)
+    rows_from = "keypoints"
 
 
 class SmoothBoxesNode(NodeBase):
@@ -872,6 +883,7 @@ class SmoothBoxesNode(NodeBase):
     output_ports = {"boxes": ("boxes",)}
     required_inputs = ("boxes",)
     passes_boxes = ("boxes",)
+    rows_from = "boxes"
 
 
 class RedetectTriggerNode(NodeBase):
@@ -1030,6 +1042,7 @@ def check_structure(config: PipelineConfig) -> None:
                 raise ValueError(f"V-pipeline.graph-3: {node.id}.{name} takes {' or '.join(accepted)}, but {ref!r} gives {given}")
         if node.any_from and not _type_refs(node):
             raise ValueError(f"V-pipeline.graph-9: {node.id}: each input that gives the output its type is `@prev`")
+        _check_one_instance_source(node, nodes)
     for name, ref in config.outputs.items():
         if name not in OUTPUT_TYPES:
             raise ValueError(f"V-pipeline.outputs-1: the output key {name!r} is not one of {list(OUTPUT_TYPES)}")
@@ -1051,6 +1064,49 @@ def check_structure(config: PipelineConfig) -> None:
             raise ValueError(f"V-pipeline.taps-1: the tap name {tap.name!r} is not unique")
         tap_names.add(tap.name)
         _port(tap.port, nodes, "V-pipeline.taps-1", graph_input=False)
+
+
+# Node type -> its rule and the inputs that must have one instance source (pipeline.graph, Behaviour item 8).
+ONE_INSTANCE_SOURCE: dict[str, tuple[str, tuple[str, ...]]] = {
+    "hold_boxes": ("V-node.hold_boxes-3", ("current", "previous", "previous_keypoints")),
+    "merge": ("V-node.merge-7", ("body", *MERGE_PARTS)),
+    "first_of": ("V-node.first_of-2", (VARIADIC,)),
+    "boxes_from_points": ("V-node.boxes_from_points-7", ("keypoints", "previous_boxes", "reference_boxes", "boxes")),
+    "gate": ("V-node.gate-3", ("value", "condition")),
+}
+
+
+def _instance(ref: str, nodes: dict[str, Any], seen: tuple[str, ...] = ()) -> tuple[str, int] | None:
+    """Return the instance source and the `I` of a reference to a boxes or a keypoints port.
+
+    At `I` > 1, each `@prev` adds one `@prev` to the instance source: `x@prev` is not row for row
+    with `x` (pipeline.graph, Behaviour item 8). The result is None when a loop through `@prev`
+    has no instance source. An `onnx_model` node with a `boxes` input counts as a top-down model,
+    and each other one as an instance source: the host checks the role with the sidecar
+    (V-node.onnx_model-2).
+    """
+    match = PORT_REF.match(ref)
+    assert match is not None  # noqa: S101 (`_port` checked the reference)
+    node = nodes[match["node"]]
+    if node.id in seen:
+        return None
+    kept = next((item for name, item in node.input_items() if name == node.rows_from), None)
+    found = (node.id, node.params.max_instances) if kept is None else _instance(kept, nodes, (*seen, node.id))
+    if found is not None and match["prev"] is not None and found[1] > 1:
+        return found[0] + "@prev", found[1]
+    return found
+
+
+def _check_one_instance_source(node: Any, nodes: dict[str, Any]) -> None:
+    """Refuse a node whose inputs must go row for row and have two instance sources or two `I`."""
+    rule, names = ONE_INSTANCE_SOURCE.get(node.type, ("", ()))
+    refs = [ref for name, ref in node.input_items() if name in names and _ref_type(ref, nodes) in INSTANCE_TYPES]
+    found = {source for source in (_instance(ref, nodes) for ref in refs) if source is not None}
+    if node.type == "gate" and {rows for _, rows in found} == {1}:
+        return  # at `I` = 1, a gate needs only the same number of rows
+    if len(found) > 1:
+        sources = ", ".join(f"{source} (I = {rows})" for source, rows in sorted(found))
+        raise ValueError(f"{rule}: {node.id}: the inputs must have one instance source, but they have {sources}")
 
 
 def _check_upright(ref: str, nodes: dict[str, Any]) -> None:

@@ -1812,7 +1812,6 @@
           "type": "string"
         },
         "max_instances": {
-          "default": 1,
           "description": "The number of instance rows `I` of the output.",
           "minimum": 1,
           "set_during_run": false,
@@ -1822,7 +1821,8 @@
         }
       },
       "required": [
-        "keep"
+        "keep",
+        "max_instances"
       ],
       "title": "UnionBoxesParams",
       "type": "object"
