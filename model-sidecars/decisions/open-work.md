@@ -144,10 +144,8 @@ of a session that the question did not hold. The user confirms it or changes it.
   `class_field` and only packed keypoints with `x` and `y`.
 - **A chain reference, and parity of a top-down coordinate model**
   ([ADR-BJ1D](entries/BJ1D-a-chain-reference-replaces-the-reference-on-the-input-tensor.md)).
-  The user set the limits of the two parts of the chain run of the hand models. Not set: the
-  depth limits of the part `image` of the hand models. The chain run of the hand models is not
-  done until the user sets them. The exporter measured 0.23 px (median) and 1.21 px (95 %) for
-  `z` in that part, which is secondary. Not confirmed: that the answer of the user on the
+  The user set the limits of the two parts of the chain run of the hand models. Not
+  confirmed: that the answer of the user on the
   features of the hand models of 2020 also ends the reference on the input tensor and the gate
   result `no result`. Not confirmed, as generic text of a session: the two conditions of a
   chain reference; the part `image` for each chain run, and the two parts for each pipeline

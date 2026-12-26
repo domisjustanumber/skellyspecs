@@ -23,13 +23,13 @@ This entry supersedes
 4. The user answered "in which case, yes." to "Should the hand models have to pass both tests,
    using these limits for the photo test: typical difference within 0.5 px, 95% of hands
    within 3 px, and missing, extra and swapped hands each 1% or less?" The photo test is the
-   same recording with each frame as a separate image. The user set no depth limit for it.
+   same recording with each frame as a separate image. For the depth of that test, the user
+   answered "Q5, yeah." to "Should depth use the same limits as position here, 0.5 px typical
+   and 95% within 3 px?" in the exporter session.
 
    Items 2 to 4 are the limits of the hand models only. Items 2 and 3 are the part `stepwise`,
-   and item 4 is the part `image`. The two parts must pass. The output of the hand models has
-   depth, so the part `image` needs depth limits: they are not set, and the chain run of the
-   hand models is not done until the user sets them. The intake of the hand models holds the
-   numbers. No rule of the workflow holds one of them.
+   and item 4 is the part `image`. The two parts must pass. The intake of the hand models
+   holds the numbers. No rule of the workflow holds one of them.
 5. A chain reference is for models that an upstream program runs as a model chain, when that
    program gives only the final output, and the user accepted the reference. The models share
    one chain run: the upstream program on the source image, against the pipeline. Each model
