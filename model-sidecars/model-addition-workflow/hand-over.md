@@ -381,8 +381,8 @@ these things:
 - The row gives the number of inputs that reach the difference and the effect on them, or the effect on a
   constructed input.
 - The row cites primary evidence of the upstream value.
-- For a difference against the parity reference, the limit of that heading holds: the list of
-  `input_check.accepted_differences` agrees with the intake, or the parity gate gives a `pass`.
+- For a difference against the parity reference, the limit of that heading holds: the parity
+  gate gives a `pass`.
 
 A `near-miss` row that fails one of these checks is a blocking row: request changes. If row LC2 of the intake is `unknown`, the model
 has no known license of its weights, and it gets no sidecar (`V-common.license-5`;

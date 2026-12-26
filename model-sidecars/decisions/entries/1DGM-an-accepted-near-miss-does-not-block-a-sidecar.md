@@ -26,13 +26,9 @@ The text is in
 6. An accepted near-miss is not a blocking row. It gets no proposal to phase 2.
 7. The final verdict is `describes` when each row is `exact`, `out of scope` or an accepted
    near-miss, and parity passes. Row G6b does not change. The Final verdict table of the intake
-   lists each accepted near-miss. The gate result `no result` gives `pending`.
-8. Two limits apply only to a difference against the parity reference. A difference of the
-   preprocessing, with a
-   [reference on the input tensor](../../model-addition-workflow/parity.md#a-reference-on-the-input-tensor),
-   is also in `input_check.accepted_differences` of the parity manifest, and the two lists
-   agree. With each other difference, the parity gate gives a `pass` with its limits as they
-   are. If the gate fails because of the difference, the row is blocking. A larger limit needs
+   lists each accepted near-miss.
+8. One limit applies only to a difference against the parity reference: the parity gate gives
+   a `pass` with its limits as they are. If the gate fails because of the difference, the row is blocking. A larger limit needs
    its own decision of the user on the gate.
 9. The gate does not see a difference against a chain that is not the parity reference. Its
    only evidence is the measurement that the row cites.
@@ -49,9 +45,9 @@ The text is in
 
 Two texts did not agree. Phase 1 made each `near-miss` row a blocking row, so a model with one
 different detail got no sidecar.
-[A reference on the input tensor](../../model-addition-workflow/parity.md#a-reference-on-the-input-tensor)
-permits differences of the preprocessing that the user accepted, and it tells the intake to name
-them. An exporter reported this conflict. A difference that the user accepted, and whose effect
+The parity text of that date had a reference on the input tensor, which permitted differences of
+the preprocessing that the user accepted, and it told the intake to name them
+([ADR-BJ1D](BJ1D-a-chain-reference-replaces-the-reference-on-the-input-tensor.md) removed that reference). An exporter reported this conflict. A difference that the user accepted, and whose effect
 is measured, needs no spec change: a proposal for it asks the user the same question again.
 
 ## Consequences

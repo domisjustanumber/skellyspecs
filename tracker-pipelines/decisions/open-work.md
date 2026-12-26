@@ -46,6 +46,10 @@ root [open-work.md](../../decisions/open-work.md).
 - **The hand pipeline** ([ADR-PF3N](entries/PF3N-the-hand-pipeline-follows-the-hand-landmarker-of-mediapipe-1-2-2.md)). The user
   removed the features of the hand graph of 2020 on 2026-12-26. Not confirmed, as text of a
   session: the hand pipeline is a copy of the hand landmarker of MediaPipe 1.2.2 (item 2).
+- **The stepwise run** ([ADR-74DC](entries/74DC-a-pipeline-with-a-loop-is-compared-stepwise.md)).
+  The user accepted that each frame starts from the result of the upstream program. Not
+  confirmed: the state of a temporal node, the steps of the parity script, and `to run` for a
+  pipeline with no stepwise run.
 - **The node `union_boxes`** ([ADR-2JKJ](entries/2JKJ-union-boxes-and-prev-with-more-than-one-row.md)).
   Not confirmed: the value `keep: first`, which replaces `keep: last`, and no overlap test in
   the running mode `image`.

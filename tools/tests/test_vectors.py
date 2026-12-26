@@ -1550,7 +1550,7 @@ def test_the_conformance_vectors_load_no_maintenance_tool() -> None:
 
 
 def test_the_first_row_of_a_merged_row_has_the_nearest_score_and_not_the_largest_iou() -> None:
-    """The example of the gate on the reference files in `parity.md`, for `nms.method: weighted` (ADR-V2EK)."""
+    """The example of the gate on the reference files in `parity.md`, for `nms.method: weighted` (ADR-BJ1D)."""
     nms = mv.load_reference("post.object.selection.nms")
     boxes, scores = np.array([[0, 0, 10, 10], [2, 0, 12, 10], [4, 0, 14, 10]], float), np.array([0.9, 0.85, 0.85])
     (cluster,) = nms.weighted_clusters(boxes, scores, 0.3)

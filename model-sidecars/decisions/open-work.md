@@ -141,32 +141,20 @@ of a session that the question did not hold. The user confirms it or changes it.
   with no area, float64, the strict `nms.score_threshold` with `post_nms_top_k` and a NaN
   score, the corners in order); and the rule that a sidecar with `weighted` has no
   `class_field` and only packed keypoints with `x` and `y`.
-- **Parity on the input tensor, and of a top-down coordinate model**
-  ([ADR-V2EK](entries/V2EK-parity-reference-on-the-input-tensor-and-a-top-down-coordinate-model.md)).
-  The user accepted the references of the two hand models. Not confirmed, as generic text of a
-  session, and asked: the two conditions of such a reference; the results `fail`, `no result`
-  and `pass`, and the record `input_environment`; the channel order and normalization check
-  and its limit of 0.01 grey levels; the key `upstream_functions` and the permitted steps of
-  the parity script; float64 for a function after the model, for `__roi` and for
-  `__final_keypoints`; the Inverse of the sidecar in the parity script; the ROIs from the
-  author; that the final arrays hold the crop score, the class value and the depth of the
-  upstream model; the raw limit of a coordinate output; no rounding allowance for a depth; the
-  first row of a cluster by the nearest score; `no result` with another ONNX Runtime version.
-  Not measured: the difference of a final value between two builds of ONNX Runtime. The raw
-  check permits 0.05 px, and the final check of a coordinate about 2.9e-04 px. The gate of
-  each other form has no rule for the version, and the same doubt applies to it. A pair with a changed cluster has no allowance,
-  and the rounding allowance of
-  [ADR-2XB7](entries/2XB7-rounding-allowance-of-the-final-check.md) does not change: the
-  measurements are secondary, and no host ran the weighted merge. The two models have four
-  differences from the preprocessing of the library. The user accepted two by name: the input
-  range of the palm detector
-  ([ADR-59Y4](entries/59Y4-input-range-of-the-palm-detector.md)) and the border of the hand
-  model ([ADR-F6AT](entries/F6AT-replicate-border-of-an-affine-crop.md)). ADR-59Y4 is superseded:
-  the sidecar of that palm detector is not made. Asked: the resize of
-  the palm detector (`area` and `half_up`; the library has a bilinear filter and rounds the
-  size down), which no word of the user names, and the crop corners of the hand model at 256,
-  where the library has 255: the user accepted that difference from the graph of 2020, not
-  from the library.
+- **A chain reference, and parity of a top-down coordinate model**
+  ([ADR-BJ1D](entries/BJ1D-a-chain-reference-replaces-the-reference-on-the-input-tensor.md)).
+  The user removed the reference on the input tensor and accepted the comparison of the hand
+  models with the upstream program. Not confirmed, as generic text of a session: the two
+  conditions of a chain reference; the pairing rule; the distance of a pair as its largest
+  keypoint distance; the rates as shares of the instances of the upstream side; `to run` with
+  no limit; a negative control for each value; the key `chain_check`; that the array file of a
+  model of a chain has no final array, and that the reviewer runs the upstream program; a
+  recording outside the standard parity image set. Not set: the depth limits of the hand
+  models. The exporter measured 0.063 px (median) and 0.42 px (95 %) for `z`, which is
+  secondary. Still not confirmed from ADR-V2EK: float64 for `__roi` and `__final_keypoints`;
+  the ROIs from the author; that the final arrays hold the crop score, the class value and the
+  depth of the upstream model; the raw limit of a coordinate output; no rounding allowance
+  for a depth; the first row of a cluster by the nearest score.
 - **The normalization of the hand models**
   ([ADR-30ZA](entries/30ZA-no-sidecar-for-the-hand-models-of-2020.md)). Not confirmed: each hand
   model of the scope list takes its normalization from the hand landmarker of MediaPipe 1.2.2.

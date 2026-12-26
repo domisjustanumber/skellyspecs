@@ -1,10 +1,10 @@
 # V2EK — Workflow change: a parity reference on the input tensor, and the parity files of a top-down coordinate model
 
-**Status:** absorbed into [`parity.md#a-reference-on-the-input-tensor`](../../model-addition-workflow/parity.md#a-reference-on-the-input-tensor), [`parity.md#manifest`](../../model-addition-workflow/parity.md#manifest), [`parity.md#array-files`](../../model-addition-workflow/parity.md#array-files), [`parity.md#the-gate-on-the-reference-files`](../../model-addition-workflow/parity.md#the-gate-on-the-reference-files), [`tools/parity_check.py`](../../../tools/parity_check.py), 2026-12-25 (user; PR: pending). It was accepted on 2026-12-25 (user: "Q43 yes", to the question of the Reason; a session chose the generic text of items 1 to 10; items 1, 3, 4 and 5 and the marked parts of items 6 and 9 are to confirm, and [open-work.md](../open-work.md) lists each point).
+**Status:** superseded by [BJ1D](BJ1D-a-chain-reference-replaces-the-reference-on-the-input-tensor.md), 2026-12-26 (user; PR: pending). It was absorbed into `parity.md` (the headings "A reference on the input tensor", which is removed, "Manifest", "Array files" and "The gate on the reference files") and [`tools/parity_check.py`](../../../tools/parity_check.py) on 2026-12-25 (user; PR: pending). It was accepted on 2026-12-25 (user: "Q43 yes", to the question of the Reason; a session chose the generic text of items 1 to 10; items 1, 3, 4 and 5 and the marked parts of items 6 and 9 are to confirm, and [open-work.md](../open-work.md) lists each point).
 
 ## Decision
 
-The text is in [Parity](../../model-addition-workflow/parity.md#a-reference-on-the-input-tensor).
+The text is in [Parity](../../model-addition-workflow/parity.md).
 
 1. To confirm: a reference on the input tensor needs two things. The user accepted each
    difference of the preprocessing from the upstream, and the intake and the manifest name each

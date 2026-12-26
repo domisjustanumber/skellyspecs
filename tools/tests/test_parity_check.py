@@ -74,18 +74,12 @@ def coordinate_arrays(key: str, crop_score: float) -> dict[str, np.ndarray]:
     }
 
 
-def test_a_whole_file_of_a_reference_on_the_input_tensor(tmp_path: Path) -> None:
-    """A top-down model with the `coordinate` decode: two items, and the instance of one is not present (ADR-V2EK)."""
+def test_a_whole_file_of_a_top_down_coordinate_model(tmp_path: Path) -> None:
+    """A top-down model with the `coordinate` decode: two items, and the instance of one is not present (ADR-BJ1D)."""
     good = coordinate_arrays("a_roi0", 0.9) | coordinate_arrays("a_roi1", 0.1)
     folder = parity_folder(tmp_path, **good)
     path = folder / "parity.yaml"
     base = yaml.safe_load(path.read_text(encoding="utf-8"))
-    named = {"final_keypoints": "lib.map_back, lib 1.0", "final_depth": "lib.Model.forward, lib 1.0", "final_crop_score": "lib.Model.forward, lib 1.0"}
-    reference = {
-        "upstream_functions": named,
-        "input_environment": {"package": "opencv-contrib-python 5.1.0.95", "accelerated_branch": "ippIP AVX2 (l9)", "threads": 1, "system": "Windows, x86-64"},
-        "input_check": {"accepted_differences": ["the border repeats the edge"], "inputs": "the pixels of each crop that touch no border", "maximum": 0.0},
-    }
     limits = {"keypoint": 0.00026, "depth": 0.00015, "crop_score": 0.000002}
 
     def problems(arrays: dict = good, final_limit: dict = limits, inputs: tuple = ("a_roi0", "a_roi1"), raw_limit: tuple = ("landmarks", "flag"), **manifest: object) -> list[str]:
@@ -94,22 +88,12 @@ def test_a_whole_file_of_a_reference_on_the_input_tensor(tmp_path: Path) -> None
             "sha256": hashlib.sha256((folder / "m.fp32.npz").read_bytes()).hexdigest(), "final_limit": final_limit,
             "raw_limit": dict.fromkeys(raw_limit, 0.0002), "inputs": {key: "d" * 64 for key in inputs},
         }
-        path.write_text(yaml.safe_dump({key: value for key, value in (base | reference | manifest).items() if value is not None}), encoding="utf-8")
+        path.write_text(yaml.safe_dump(base | manifest), encoding="utf-8")
         return parity_check.parity_problems(folder)
 
     assert problems() == []
-    assert problems(upstream_functions={**named, "final_classes": "constant: one class"})[0].startswith("m.fp32.npz: upstream_functions must have exactly one key")
-    assert problems(upstream_functions={**named, "final_boxes": "lib.nms, lib 1.0"}) == [
-        "m.fp32.npz: upstream_functions must have exactly one key for each kind of final array: ['final_crop_score', 'final_depth', 'final_keypoints']"
-    ]
-    for bad in ({}, [], "lib.nms", {"final_keypoints": ""}, {"raw_rows": "lib.nms"}):
-        assert problems(upstream_functions=bad) == ["parity.yaml upstream_functions must map each kind of final array, for example final_boxes, to the name of its upstream function"]
-    # The three keys of the reference come together.
-    assert problems(input_check=None) == [f"parity.yaml must have each of {sorted(parity_check.PARITY_OPTIONAL_KEYS)}, or none of them"]
-    assert problems(upstream_functions=None, input_environment=None, input_check=None) == ["m.fp32.npz: a file of a top-down model with the coordinate decode needs upstream_functions"]
-    assert problems(input_environment={**reference["input_environment"], "threads": 28})[0].startswith("parity.yaml input_environment must have exactly the keys")
-    assert problems(input_check={**reference["input_check"], "maximum": 0.68})[0].startswith("parity.yaml input_check must have exactly the keys")
-    assert problems(input_check={**reference["input_check"], "accepted_differences": []})[0].startswith("parity.yaml input_check must have exactly the keys")
+    # `chain_check` is the only optional key of the manifest.
+    assert problems(upstream_functions={"final_keypoints": "lib.map_back, lib 1.0"})[0].startswith("parity.yaml must have exactly the keys")
     # The arrays and the limits of the form.
     assert problems(final_limit={"bins": 1}) == ["m.fp32.npz: final_limit must have exactly the keys ['crop_score', 'depth', 'keypoint']: keypoint, and one for each other kind of final array"]
     assert problems(inputs=("a_roi0",)) == ["m.fp32.npz: the item keys of the arrays are not the keys of inputs: ['a_roi1']"]
@@ -121,9 +105,36 @@ def test_a_whole_file_of_a_reference_on_the_input_tensor(tmp_path: Path) -> None
     assert problems(good | {"a_roi1__final_keypoints": np.zeros((21, 2), dtype=np.float32)}) == ["m.fp32.npz: a_roi1__final_keypoints must be float64 with the shape (P, 2)"]
     assert problems(good | {"a_roi1__final_keypoints": np.zeros((21, 3))}) == ["m.fp32.npz: a_roi1__final_keypoints must be float64 with the shape (P, 2)"]
 
+    # A model of a chain reference: the record of the chain run, and no final array (ADR-BJ1D).
+    raw = {name: array for name, array in good.items() if "__final_" not in name}
+    limit = {"median": 0.1, "p95": 1.0, "missing": 0.005, "extra": 0.005, "other_class": 0.005}
+    chain = {
+        "models": ["palm-detector", "hand-landmarks"], "pipeline": "hands.pipeline.yaml, " + "a" * 64, "inputs": "a recording of 3 files, " + "b" * 64,
+        "environment": "program 1.2.2, VIDEO; opencv-python 4.10.0.84", "stepwise": True, "pairing": "the mean distance of the points, below 20 px, the smallest first",
+        "limit": limit, "measured": {"median": 0.07, "p95": 0.7, "missing": 0.003, "extra": 0.001, "other_class": 0.002},
+        "controls": [{"value": "the rotation target of the palm box", "wrong": "90 degrees", "measured": {"median": 5.8}}],
+    }
+
+    def chain_problems(arrays: dict = raw, final_limit: dict | None = None, **change: object) -> list[str]:
+        return problems(arrays, final_limit or {}, chain_check=chain | change)
+
+    assert chain_problems() == []
+    assert chain_problems(good, limits) == ["m.fp32.npz: a file of a model of a chain reference has no final array, and its final_limit is {}"]
+    assert chain_problems(measured={**chain["measured"], "p95": 2.0}) == ["parity.yaml chain_check: the measured p95 is above its limit"]
+    assert chain_problems(measured={"median": 0.07}) == ["parity.yaml chain_check measured must have a number for each key of limit"]
+    assert chain_problems(limit={"median": 0.1})[0].startswith("parity.yaml chain_check limit must have a number for each of")
+    assert chain_problems(limit={**limit, "max": 5})[0].startswith("parity.yaml chain_check limit must have a number for each of")
+    assert chain_problems(models=["hand-landmarks"]) == ["parity.yaml chain_check models must list two or more models"]
+    assert chain_problems(controls=[]) == ["parity.yaml chain_check controls must have one negative control or more"]
+    # A negative control that does not fail proves nothing.
+    assert chain_problems(controls=[{**chain["controls"][0], "measured": {"median": 0.09}}]) == ["parity.yaml chain_check controls[1] does not fail: no measured quantity is above its limit"]
+    assert chain_problems(controls=[{"value": "x", "measured": {"median": 5.8}}])[0].startswith("parity.yaml chain_check controls[1] must have exactly the keys")
+    assert chain_problems(pairing="")[0].startswith("parity.yaml chain_check must have exactly the keys")
+    assert chain_problems(stepwise="yes")[0].startswith("parity.yaml chain_check must have exactly the keys")
+
 
 def test_the_decision_of_the_package_must_be_the_rule_on_the_stored_value() -> None:
-    """Checks 1 and 2 of the gate of a top-down model with the `coordinate` decode (ADR-V2EK)."""
+    """Checks 1 and 2 of the gate of a top-down model with the `coordinate` decode (ADR-BJ1D)."""
     passes = parity_check.decision_passes
     assert passes(0.9, 0.5, 2e-6, True) and passes(0.05, 0.5, 2e-6, False) and passes(float("nan"), 0.5, 2e-6, False)
     assert not passes(0.05, 0.5, 2e-6, True)  # a package with no padding row: it gives each instance as present

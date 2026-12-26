@@ -1,9 +1,6 @@
 """The check of the parity files of a model: `parity.yaml` and its array files (ADR-T41E).
 
-A reference on the input tensor has three more keys in `parity.yaml` (ADR-V2EK). `upstream_functions`
-is a mapping with one key for each kind of final array of the array files: the part of the array
-name after `__`, for example `final_boxes`. Each value is a string that is not empty: the name of
-the upstream function of these arrays. `input_environment` and `input_check` are in
+The manifest of a model of a chain reference has one more key, `chain_check` (ADR-BJ1D):
 `model-sidecars/model-addition-workflow/parity.md`, "Manifest".
 """
 
@@ -24,25 +21,17 @@ SHA64 = re.compile(r"^[0-9a-f]{64}$")
 PARITY_LIMIT = 512 * 1024  # ADR-5NVK
 PARITY_ARRAY_FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*\.(fp32|fp16)\.npz$")
 PARITY_KEYS = {"parity_format", "exporter", "commit", "script", "upstream", "onnx_runtime", "seed", "images", "files"}
-PARITY_OPTIONAL_KEYS = {"upstream_functions", "input_environment", "input_check"}  # ADR-V2EK: all three, or none
-INPUT_ENVIRONMENT_KEYS = {"package", "accelerated_branch", "threads", "system"}
-INPUT_CHECK_KEYS = {"accepted_differences", "inputs", "maximum"}
-INPUT_CHECK_LIMIT = 0.01  # grey levels: the limit of the channel order and normalization check
+PARITY_OPTIONAL_KEYS = {"chain_check"}  # ADR-BJ1D: only for a model of a chain reference
+CHAIN_TEXT_KEYS = {"pipeline", "inputs", "environment", "pairing"}
+CHAIN_KEYS = CHAIN_TEXT_KEYS | {"models", "stepwise", "limit", "measured", "controls"}
+CHAIN_QUANTITIES = {"median", "p95", "missing", "extra"}  # each chain run has these
+CHAIN_OPTIONAL_QUANTITIES = {"other_class", "depth_median", "depth_p95"}
+CHAIN_CONTROL_KEYS = {"value", "wrong", "measured"}
 COORDINATE_LIMITS = ("depth", "crop_score", "binary_class")  # each with its final array; `keypoint` always
 PARITY_FILE_KEYS = {"path", "sha256", "raw_limit", "final_limit", "inputs"}
 PARITY_IMAGE_KEYS = ({"key", "source", "id", "sha256", "stop_gap"}, {"key", "made", "pixels_sha256", "stop_gap"})
 # The standard parity image set (ADR-Z6JT): the only dataset images of a `parity.yaml`.
 PARITY_IMAGES = "model-sidecars/model-addition-workflow/parity-images.yaml"
-
-
-def _final_kinds(path: Path) -> set[str]:
-    """Return the kinds of the final arrays of the array file `path`: `final_boxes` for `<key>__final_boxes`."""
-    try:
-        with zipfile.ZipFile(path) as archive:
-            names = [member.removesuffix(".npy").rpartition("__")[2] for member in archive.namelist()]
-    except (zipfile.BadZipFile, OSError):
-        return set()  # `_npz_problems` reports the file
-    return {name for name in names if name.startswith("final_")}
 
 
 def _npy_header(archive: zipfile.ZipFile, member: str) -> dict:
@@ -68,7 +57,7 @@ def _npz_problems(path: Path) -> list[str]:
 
 
 def decision_passes(stored: float, threshold: float, limit: float, package: bool) -> bool:
-    """Return whether a decision of the package passes check 1 or 2 of the top-down `coordinate` gate (ADR-V2EK).
+    """Return whether a decision of the package passes check 1 or 2 of the top-down `coordinate` gate (ADR-BJ1D).
 
     `package` is the decision of the package: the instance is present, or its class is `high`.
     It must be the result of the rule of the sidecar on the stored upstream value: the strict
@@ -82,32 +71,45 @@ def _text(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
-def _tensor_reference_problems(data: dict) -> list[str]:
-    """Return the findings of the three keys of a reference on the input tensor (ADR-V2EK)."""
-    if not PARITY_OPTIONAL_KEYS <= set(data):
-        return [f"parity.yaml must have each of {sorted(PARITY_OPTIONAL_KEYS)}, or none of them"] if PARITY_OPTIONAL_KEYS & set(data) else []
+def _numbers(value: object) -> bool:
+    return isinstance(value, dict) and all(isinstance(number, (int, float)) and not isinstance(number, bool) and number >= 0 for number in value.values())
+
+
+def _chain_problems(data: dict) -> list[str]:
+    """Return the findings of `chain_check`, the record of the chain run of a chain reference (ADR-BJ1D).
+
+    Each measured quantity must be at its limit or below it. Each negative control must fail: one or
+    more of its measured quantities must be above their limits.
+    """
+    if "chain_check" not in data:
+        return []
+    check = data["chain_check"]
+    if not (isinstance(check, dict) and set(check) == CHAIN_KEYS and all(_text(check[key]) for key in CHAIN_TEXT_KEYS) and isinstance(check["stepwise"], bool)):
+        return [f"parity.yaml chain_check must have exactly the keys {sorted(CHAIN_KEYS)}: stepwise is true or false, and each of {sorted(CHAIN_TEXT_KEYS)} is a string that is not empty"]
     problems = []
-    functions, environment, check = data["upstream_functions"], data["input_environment"], data["input_check"]
-    if not (isinstance(functions, dict) and functions and all(_text(kind) and kind.startswith("final_") and _text(name) for kind, name in functions.items())):
-        problems.append("parity.yaml upstream_functions must map each kind of final array, for example final_boxes, to the name of its upstream function")
-    if not (
-        isinstance(environment, dict) and set(environment) == INPUT_ENVIRONMENT_KEYS and environment["threads"] == 1
-        and all(_text(environment[key]) for key in INPUT_ENVIRONMENT_KEYS - {"threads"})
-    ):
-        problems.append(f"parity.yaml input_environment must have exactly the keys {sorted(INPUT_ENVIRONMENT_KEYS)}: threads is 1, and each other value is a string that is not empty")
-    if not (
-        isinstance(check, dict) and set(check) == INPUT_CHECK_KEYS and _text(check["inputs"])
-        and isinstance(check["accepted_differences"], list) and check["accepted_differences"] and all(map(_text, check["accepted_differences"]))
-        and isinstance(check["maximum"], (int, float)) and 0 <= check["maximum"] <= INPUT_CHECK_LIMIT
-    ):
-        problems.append(
-            f"parity.yaml input_check must have exactly the keys {sorted(INPUT_CHECK_KEYS)}: accepted_differences is a list of strings that is not empty,"
-            f" inputs is a string, and maximum is {INPUT_CHECK_LIMIT} grey levels or smaller"
-        )
+    models, limit, measured, controls = check["models"], check["limit"], check["measured"], check["controls"]
+    if not (isinstance(models, list) and len(models) >= 2 and all(map(_text, models))):
+        problems.append("parity.yaml chain_check models must list two or more models")
+    if not (_numbers(limit) and CHAIN_QUANTITIES <= set(limit) <= CHAIN_QUANTITIES | CHAIN_OPTIONAL_QUANTITIES):
+        return [*problems, f"parity.yaml chain_check limit must have a number for each of {sorted(CHAIN_QUANTITIES)}, and can have one for each of {sorted(CHAIN_OPTIONAL_QUANTITIES)}"]
+    if not (_numbers(measured) and set(measured) == set(limit)):
+        problems.append("parity.yaml chain_check measured must have a number for each key of limit")
+    else:
+        problems += [f"parity.yaml chain_check: the measured {key} is above its limit" for key in sorted(limit) if measured[key] > limit[key]]
+    if not (isinstance(controls, list) and controls):
+        return [*problems, "parity.yaml chain_check controls must have one negative control or more"]
+    for number, control in enumerate(controls, 1):
+        if not (
+            isinstance(control, dict) and set(control) == CHAIN_CONTROL_KEYS and _text(control["value"]) and _text(control["wrong"])
+            and _numbers(control["measured"]) and control["measured"] and set(control["measured"]) <= set(limit)
+        ):
+            problems.append(f"parity.yaml chain_check controls[{number}] must have exactly the keys {sorted(CHAIN_CONTROL_KEYS)}: measured has a number for one or more keys of limit")
+        elif not any(value > limit[key] for key, value in control["measured"].items()):
+            problems.append(f"parity.yaml chain_check controls[{number}] does not fail: no measured quantity is above its limit")
     return problems
 
 
-def _array_problems(path: Path, item: dict, tensor_reference: bool) -> list[str]:
+def _array_problems(path: Path, item: dict, chain: bool) -> list[str]:
     """Return the findings of the arrays of the array file `path` against its item of `files`.
 
     An item array has the name `<item key>__<kind>`. Each item of `inputs`, and no other key, has
@@ -135,11 +137,14 @@ def _array_problems(path: Path, item: dict, tensor_reference: bool) -> list[str]
     for kind, key in (("final_row_keypoints", "keypoint"), ("final_row_keypoint_scores", "keypoint_score")):
         if kind in kinds and key not in limit:
             problems.append(f"final_limit must have the key {key}: the limit of the array <item key>__{kind}")
-    # A top-down model with the `coordinate` decode (ADR-V2EK).
+    if chain:
+        # The upstream program gives no final value of one model of a chain (ADR-BJ1D).
+        if limit or item["final_limit"] != {} or any(kind.startswith("final_") for kind in kinds):
+            problems.append("a file of a model of a chain reference has no final array, and its final_limit is {}")
+        return problems
+    # A top-down model with the `coordinate` decode (ADR-BJ1D).
     if "roi" not in kinds and not ("keypoint" in limit and "box" not in limit):
         return problems
-    if not tensor_reference:
-        problems.append("a file of a top-down model with the coordinate decode needs upstream_functions")
     wanted = {"keypoint"} | {key for key in COORDINATE_LIMITS if f"final_{key}" in kinds}
     if set(limit) != wanted:
         problems.append(f"final_limit must have exactly the keys {sorted(wanted)}: keypoint, and one for each other kind of final array")
@@ -202,9 +207,7 @@ def parity_problems(folder: Path, repo: Path = REPO_ROOT) -> list[str]:
     if not isinstance(data, dict) or set(data) - PARITY_OPTIONAL_KEYS != PARITY_KEYS or data["parity_format"] != 2:
         return [f"parity.yaml must have exactly the keys {sorted(PARITY_KEYS)}, with parity_format 2; {sorted(PARITY_OPTIONAL_KEYS)} is optional"]
     problems = [] if SHA40.match(str(data["commit"])) else ["parity.yaml commit must be 40 hex digits"]
-    reference_problems = _tensor_reference_problems(data)
-    problems += reference_problems
-    functions = None if reference_problems else data.get("upstream_functions")
+    problems += _chain_problems(data)
     if not isinstance(data["images"], list) or not isinstance(data["files"], list):
         return [*problems, "parity.yaml images and files must be lists"]
     for number, image in enumerate(data["images"], 1):
@@ -229,8 +232,6 @@ def parity_problems(folder: Path, repo: Path = REPO_ROOT) -> list[str]:
         if len(content) > PARITY_LIMIT:
             problems.append(f"{item['path']}: an array file must be 512 KiB or smaller")
         unreadable = _npz_problems(path)
-        problems += [f"{item['path']}: {p}" for p in unreadable or _array_problems(path, item, "upstream_functions" in data)]
-        if functions is not None and _final_kinds(path) != set(functions):
-            problems.append(f"{item['path']}: upstream_functions must have exactly one key for each kind of final array: {sorted(_final_kinds(path))}")
+        problems += [f"{item['path']}: {p}" for p in unreadable or _array_problems(path, item, "chain_check" in data)]
     problems += [f"{name}: not parity.yaml and not an array file of parity.yaml" for name in names if name not in listed | {"parity.yaml"}]
     return problems

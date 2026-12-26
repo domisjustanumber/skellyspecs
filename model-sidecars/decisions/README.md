@@ -25,6 +25,7 @@ These entries are `accepted`.
 | [2XB7](entries/2XB7-rounding-allowance-of-the-final-check.md) | The final check of a coordinate permits one float32 step at the model input size more than the limit | accepted |
 | [DF79](entries/DF79-the-keypoint-gate-compares-whole-bins.md) | The keypoint gate compares the bin index of the two sides as integers | accepted |
 | [90PV](entries/90PV-parity-rows-of-a-model-with-packed-keypoints.md) | The parity file of a model with both roles and packed keypoints holds only the 100 rows with the highest score; a tie goes to the lower index | accepted |
+| [BJ1D](entries/BJ1D-a-chain-reference-replaces-the-reference-on-the-input-tensor.md) | Parity: a chain reference with `chain_check` replaces the reference on the input tensor; the gate has two results, `pass` and `fail` | accepted |
 | [30ZA](entries/30ZA-no-sidecar-for-the-hand-models-of-2020.md) | No sidecar is made for the hand models of 2020; a hand model of the scope list takes its normalization from MediaPipe 1.2.2 | accepted |
 
 ### Proposed

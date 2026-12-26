@@ -158,26 +158,16 @@ Only the user accepts a difference. An exporter does not accept a difference by 
 with no word of the user does not make the row accepted.
 
 An accepted near-miss is not a blocking row, and it gets no proposal to phase 2. The sidecar has
-the value that the user accepted. Two limits apply to a difference against the parity reference:
-
-- A difference of the preprocessing, with a
-  [reference on the input tensor](parity.md#a-reference-on-the-input-tensor): the difference is
-  also in `input_check.accepted_differences` of the parity manifest. That list and the accepted
-  near-misses of the preprocessing against the parity reference agree: each list has each
-  difference of the other list.
-- Each other difference, for example of the decode, of a threshold comparison or of the
-  unprojection, and a difference of the preprocessing with a reference on the image: the parity
-  gate must give a `pass` with its limits as they are
-  ([The gate on the reference files](parity.md#the-gate-on-the-reference-files)). When the gate
-  gives a `fail` and this difference is the cause, the row is not an accepted near-miss: it is a
-  blocking row. A difference that needs a larger limit needs its own decision of the user on
-  the gate.
+the value that the user accepted. One limit applies to a difference against the parity
+reference: the parity gate must give a `pass` with its limits as they are
+([The gate on the reference files](parity.md#the-gate-on-the-reference-files)). When the gate
+gives a `fail` and this difference is the cause, the row is not an accepted near-miss: it is a
+blocking row. A difference that needs a larger limit needs its own decision of the user on
+the gate.
 
 The parity gate compares the package with the parity reference. Thus the gate does not see a
-difference against a chain that is not the parity reference, and the two limits do not apply to
-it. The only evidence of such a difference is the measurement that the row cites: where it
-applies, the measurement of the sidecar path against another full chain
-([A reference on the input tensor](parity.md#a-reference-on-the-input-tensor)).
+difference against a chain that is not the parity reference, and the limit does not apply to
+it. The only evidence of such a difference is the measurement that the row cites.
 
 ## Blocking rows
 
@@ -198,8 +188,7 @@ Write one final verdict for the model
   [accepted near-miss](#accepted-near-misses), and parity passes. Row G6b can also be `gap`
   (step 4).
 - `does not describe`: a row is blocking, also when other rows are `unverified`.
-- `pending`: no row is blocking, but a row is `unverified`, parity is `to run`, or the parity gate
-  gives `no result`. The result `no result` is not a pass.
+- `pending`: no row is blocking, but a row is `unverified` or parity is `to run`.
 
 If parity fails, you missed or misjudged a property. Go back to step 1 and find it. Until you find
 it, the verdict is `pending`. When the cause is a difference that the user accepted, that row is a

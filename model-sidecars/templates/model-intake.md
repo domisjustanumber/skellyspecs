@@ -485,11 +485,11 @@ parity script for this model, name it and its commit, and record what it does no
 | Test images (paths or dataset IDs), and the branch that each image runs | |
 | Branches that no real image reaches, and the coverage of each (vector cases, or a committed check and its commit), or `none` | |
 | Upstream reference: library, version, config and command | |
-| Reference on the input tensor ("A reference on the input tensor"): the decision of the user for this reference, each accepted difference of the preprocessing with its entry, the upstream function of each final array, and each step of the parity script around these functions, or `none` | |
-| Channel order and normalization check, with a reference on the input tensor: the inputs, each exact map, the largest difference in grey levels (limit 0.01) and the negative control, or `not applicable` | |
-| Difference from the full chain of the upstream, with a reference on the input tensor: metric and value (a measurement, not a gate), or `not applicable` | |
+| Chain reference ("A chain reference"): the decision of the user for this reference, the models of the chain, the pipeline file with its SHA-256, the upstream program with its version and its mode, and the inputs with their SHA-256, or `none` | |
+| Chain run: the pairing rule, the limit of each quantity with the decision of the user, the measured value of each quantity, the result, and for a pipeline with an `@prev` input the quantities of the free run (a measurement), or `not applicable` | |
+| Negative controls of the chain run: each value that the run must prove, its wrong value and the measured quantities of the control (each control must fail), or `not applicable` | |
 | Export error: the ONNX file on the upstream tensor, compared with the upstream model (metric and value) | |
-| Preprocessed input: maximum absolute difference for each image (expect 0; if not 0, the cause; with a reference on the input tensor, each cause is an accepted difference) | |
+| Preprocessed input: maximum absolute difference for each image (expect 0; if not 0, the cause; `not applicable` with a chain reference) | |
 | Row count for each image: sidecar path and upstream | |
 | Boxes, scores and classes in source-image coordinates (`object_detector` role): metric and value | |
 | Keypoints and keypoint scores in source-image coordinates (`keypoint_detector` role): metric and value | |
