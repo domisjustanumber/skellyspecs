@@ -46,8 +46,8 @@ rules = [
     "model-sidecars/post/**/*.md",
 ]
 rules_version = "2.0.0-alpha.2"
-rules_sha256 = "d41a4f21e0d0ccb64b0866ac7eb67c91c9a1118e0f84f63c23965739567a1db6"
-rules_note = "Pre-release increase of 2026-12-25 for the changes of the branch dom/more-models, after the ruling that a program release wrote the value before: ADR-18SZ. After the increase, no program release wrote 2.0.0-alpha.2 yet, so the version stays: the inverse of the resize does not change z of a keypoint (ADR-VW9V). The depth unit has the new value input_pixel for a z in model-input pixels, and pixel is a pixel of the source image (ADR-VW9V). The guidance names input_pixel (ADR-VW9V). A host does not implement a value whose rules changed later (ADR-2T62). The guidance of the versioning links the rule (ADR-2T62). The traceability fields of the object decode and of the selection none name the decode of skellytracker for the mode none (skellytracker ADR-17KN). The affine crop has the new border mode replicate, with the new rule V-pre.resize.affine_crop-4 (ADR-F6AT)."
+rules_sha256 = "0ff82c5b59c8487a29c99f04a5517ff4bbdc1b1f6cef13adaee7468a2576f5f8"
+rules_note = "Pre-release increase of 2026-12-25 for the changes of the branch dom/more-models, after the ruling that a program release wrote the value before: ADR-18SZ. After the increase, no program release wrote 2.0.0-alpha.2 yet, so the version stays: the inverse of the resize does not change z of a keypoint (ADR-VW9V). The depth unit has the new value input_pixel for a z in model-input pixels, and pixel is a pixel of the source image (ADR-VW9V). The guidance names input_pixel (ADR-VW9V). A host does not implement a value whose rules changed later (ADR-2T62). The guidance of the versioning links the rule (ADR-2T62). The traceability fields of the object decode and of the selection none name the decode of skellytracker for the mode none (skellytracker ADR-17KN). The affine crop has the new border mode replicate, with the new rule V-pre.resize.affine_crop-4 (ADR-F6AT). The guidance and the intake name the border mode (ADR-F6AT)."
 scan = [
     "model-sidecars/*.md",
     "model-sidecars/common/*.md",

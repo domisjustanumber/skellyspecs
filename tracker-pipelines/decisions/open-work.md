@@ -7,12 +7,6 @@ root [open-work.md](../../decisions/open-work.md).
 
 ## Draft spec
 
-- **Crop border.** An `onnx_model` node crops a rotated box with `affine_crop`
-  ([ADR-G3FA](../../model-sidecars/decisions/entries/G3FA-affine-crop-rotated-roi.md)). Its border is
-  constant. The MediaPipe hand chain fills the border with the edge pixels. That border mode waits
-  for a sidecar proposal (the spec defects of the
-  [sidecar open work](../../model-sidecars/decisions/open-work.md#spec-defects)). The decomposed
-  MediaPipe example needs it.
 - **Multi-person identity.** An `associate` node gives the rows of a `keypoints` value a track id
   for each camera ([Node: associate](../nodes/associate.md#behaviour)). The smoothers, `redetect_trigger`
   and each `@prev` input still need `I` = 1 (`V-pipeline.graph-11`). A later change removes that

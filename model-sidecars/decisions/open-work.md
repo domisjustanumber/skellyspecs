@@ -152,13 +152,6 @@ Spec defects found during the spec-build stage. Each one needs a content change 
   128x128 canvas, that inverse gives 425 and the spec inverse gives 427. (`qai_hub_models==0.64.0`,
   `qai_hub_models-0.64.0-py3-none-any.whl`, `qai_hub_models/utils/image_processing.py:327-328,
   499-538`; hand calculation)
-- `affine_crop` fills the border with a constant. The MediaPipe Holistic hand chain fills the
-  border with the edge pixels. It makes its ROI from the wrist, pinky and index keypoints of a body
-  pose (MediaPipe-Exporter [`docs/mediapipe-whole-body.md:79-88`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L79-L88), [`docs/mediapipe-whole-body.md:381-399`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L381-L399)).
-  Qualcomm-Exporter writes `affine_person_crop` with `expand_ratio: 1.0` as an approximation
-  ([`qai_sidecar.py:270-276`](https://github.com/domisjustanumber/Qualcomm-Exporter/blob/c7b91329e70963b38e14c8429bc2cb26d449478e/qai_sidecar.py#L270-L276), [`README.md:129-133`](https://github.com/domisjustanumber/Qualcomm-Exporter/blob/c7b91329e70963b38e14c8429bc2cb26d449478e/README.md#L129-L133)).
-  ([Affine crop](../pre/resize-affine-crop.md#behaviour);
-  [ADR-G3FA](entries/G3FA-affine-crop-rotated-roi.md))
 - The MediaPipe hand landmark model has four outputs: 21 landmarks, a hand flag, a handedness score
   and 21 world landmarks in metres (MediaPipe-Exporter [`docs/mediapipe-whole-body.md:199`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L199), [`docs/mediapipe-whole-body.md:147-151`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L147-L151)). The closed
   `semantic` set of [Outputs](../common/outputs.md#fields) and `V-post.keypoint.schema-7` (one

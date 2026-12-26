@@ -48,6 +48,8 @@
     `cv2.warpAffine` for `fit` and `affine_crop`. The inverse uses the same convention
     ([Pixel centres](../pre/interpolation.md#pixel-centres)). Record the convention of the
     upstream call and of its inverse in the intake;
+  - the border mode of each crop: a constant value or the edge pixels
+    ([Border](../pre/resize-affine-crop.md#border));
   - the border value of each warp, for each channel. A scalar `pad_value` `s` means `[s, s, s]` for
     each method ([`input.resize`](../common/input.md#inputresize)). An upstream border with
     different values for the channels needs an array. In your host code, give `cv2.warpAffine` one

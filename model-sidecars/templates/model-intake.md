@@ -100,8 +100,8 @@ The verdicts are `exact`, `near-miss`, `gap`, `unverified` and `out of scope`. "
 `model-sidecars/model-addition-workflow/phase-1-intake.md` gives their meaning and the test
 between `near-miss` and `gap`. Examples of that test:
 
-- No section and no field hold the property, so the verdict is `gap`: a border mode, a model that
-  gives a crop region.
+- No section and no field hold the property, so the verdict is `gap`: a border mode of a
+  letterbox, a model that gives a crop region.
 - A field holds the property, but none of its values describes the upstream, so the verdict is
   `near-miss`: the upstream code rounds the letterbox size with `floor`, and the letterbox `rounding`
   has only `half_even` and `half_up` (section `pre.resize.letterbox`,
@@ -216,7 +216,7 @@ Source: the upstream inference pipeline and the code of each transform.
 | T4b | Arithmetic of the scale, the scaled size and the offsets: float32 or float64, and the order of the operations. In float64, `77 * (640 / 77)` is `639.9999999999999`. | | `pre.resize.<method>` (`letterbox`, `stretch`, `fit`, `none`, `affine_crop`) | | | |
 | T5 | Position of the image on the canvas (`pad_position`, `letterbox` only) | | `pre.resize.letterbox` | | | |
 | T5a | `fit` geometry: a scale that is not rounded, offsets `left` and `top` that are centred and fractional, and one warp matrix `M` (`fit` only) | | `pre.resize.fit` | | | |
-| T6 | Pad value or border value (`pad_value`, or `crop_policy.pad_value` for `affine_crop`), for each channel. A scalar `s` means `[s, s, s]`. | | `common.input` (`pad_value`), `pre.resize.affine_crop` (`crop_policy.pad_value`) | | | |
+| T6 | Pad value or border value (`pad_value`, or `crop_policy.pad_value` for `affine_crop`), for each channel. A scalar `s` means `[s, s, s]`. For `affine_crop`, also the border mode (`crop_policy.border_mode`): a constant value, or the edge pixels (`replicate`, with no `pad_value`). | | `common.input` (`pad_value`), `pre.resize.affine_crop` (`crop_policy.pad_value`) | | | |
 | T7 | Interpolation filter, and no antialias | | `pre.resize.interpolation` | | | |
 | T7a | Resize call and its pixel-centre convention (`cv2.resize` or `cv2.warpAffine`, or another library) | | `pre.resize.<method>` (`letterbox`, `stretch`, `fit`, `none`, `affine_crop`), `pre.resize.interpolation` | | | |
 | T7b | Dtype of the image when the upstream resizes and pads it (`input.resize.compute_dtype`: `uint8` for an 8-bit image, `float32` for a float image) | | `pre.resize.interpolation` | | | |
