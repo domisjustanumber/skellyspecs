@@ -35,7 +35,8 @@ and the user decides each change.
   gives the verdict. This check finds a defect before the final files
   ([ADR-07DC](../decisions/entries/07DC-export-environment-and-chain-from-the-first-test-run.md)).
 - Do not change the math of the model, except by a change that the user approved. Do not add
-  preprocessing or a decode to the graph.
+  preprocessing to the graph. Do not add a decode to the graph, except a step of the exception
+  "A decode step in the graph" ([Export chain](export-chain.md#rules)).
 
 ## Each finding
 

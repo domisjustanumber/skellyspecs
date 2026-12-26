@@ -48,8 +48,9 @@ root [open-work.md](../../decisions/open-work.md).
   session: the hand pipeline is a copy of the hand landmarker of MediaPipe 1.2.2 (item 2).
 - **The stepwise run** ([ADR-74DC](entries/74DC-a-pipeline-with-a-loop-is-compared-stepwise.md)).
   The user accepted that each frame starts from the result of the upstream program. Not
-  confirmed: the state of a temporal node, the steps of the parity script, and `to run` for a
-  pipeline with no stepwise run.
+  confirmed: the state of a temporal node; that the parity script only fills the port of the
+  final output, and the nodes of the package do each other step; `to run` for a pipeline with
+  no stepwise run; and the free run only in the pipeline intake.
 - **The node `union_boxes`** ([ADR-2JKJ](entries/2JKJ-union-boxes-and-prev-with-more-than-one-row.md)).
   Not confirmed: the value `keep: first`, which replaces `keep: last`; and no overlap test in
   the running mode `image`, only for a node with an item that depends on the previous frame

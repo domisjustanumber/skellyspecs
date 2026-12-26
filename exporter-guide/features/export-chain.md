@@ -15,6 +15,16 @@ family needs and the record of where each file comes from.
   sidecar ([The ONNX host](sidecars.md#the-onnx-host)). A step of the upstream pipeline that the
   graph does is a row of the intake
   ([Mapping hints](../../model-sidecars/model-addition-workflow/mapping-hints.md#mapping-hints-for-phase-1)).
+- **A decode step in the graph.** This is the one exception to the rule before. A step of the
+  upstream decode can be in the graph when the sidecar spec has no field for it and the user
+  approved it. Two such steps are known: a constant that divides the depth, and the decode of
+  boxes and keypoints from a list of anchors
+  ([Considered and deliberately not added](../../model-sidecars/changelog.md#considered-and-deliberately-not-added)).
+  The step is a graph change of the [graph review](graph-review.md), with its decision entry and
+  its row of the intake. Compare the output of the changed graph with the decode of the
+  upstream on real inputs. Each constant of the step is a value with a negative control of the
+  chain run
+  ([A chain reference](../../model-sidecars/model-addition-workflow/parity.md#a-chain-reference)).
 - **Opset.** Export at the newest opset that your export tool and the ONNX Runtime of skellytracker
   both support. If you use an older opset, write the reason in the intake
   ([Opset and GPU placement](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#opset-and-gpu-placement)).

@@ -144,15 +144,21 @@ of a session that the question did not hold. The user confirms it or changes it.
   `class_field` and only packed keypoints with `x` and `y`.
 - **A chain reference, and parity of a top-down coordinate model**
   ([ADR-BJ1D](entries/BJ1D-a-chain-reference-replaces-the-reference-on-the-input-tensor.md)).
-  The user removed the reference on the input tensor and accepted the comparison of the hand
-  models with the upstream program. Not confirmed, as generic text of a session: the two
-  conditions of a chain reference; the pairing rule; the distance of a pair as its largest
-  keypoint distance; the rates as shares of the instances of the upstream side; `to run` with
-  no limit; a negative control for each value; the key `chain_check`; that the array file of a
-  model of a chain has no final array, and that the reviewer runs the upstream program; a
-  recording outside the standard parity image set. Not set: the depth limits of the hand
-  models. The exporter measured 0.063 px (median) and 0.42 px (95 %) for `z`, which is
-  secondary. Still not confirmed from ADR-V2EK: float64 for `__roi` and `__final_keypoints`;
+  The user set the limits of the two parts of the chain run of the hand models. Not set: the
+  depth limits of the part `image` of the hand models. The chain run of the hand models is not
+  done until the user sets them. The exporter measured 0.23 px (median) and 1.21 px (95 %) for
+  `z` in that part, which is secondary. Not confirmed: that the answer of the user on the
+  features of the hand models of 2020 also ends the reference on the input tensor and the gate
+  result `no result`. Not confirmed, as generic text of a session: the two conditions of a
+  chain reference; the part `image` for each chain run, and the two parts for each pipeline
+  with an `@prev` input; the pairing rule; the distance of a pair as its largest keypoint
+  distance; the rates as shares of the instances of the upstream side; `to run` with no limit;
+  a negative control for each value and for each constant of a graph, and the result `fail`
+  when a control fails in no part; the key `chain_check`, with `final_output` as a statement of
+  the author that the reviewer checks; that the array file of a model of a model chain has no
+  final array, and that the reviewer runs the upstream program and one control; a recording
+  outside the standard parity image set. No rule: an upstream program with no mode for single
+  images. Still not confirmed from ADR-V2EK: float64 for `__roi` and `__final_keypoints`;
   the ROIs from the author; that the final arrays hold the crop score, the class value and the
   depth of the upstream model; the raw limit of a coordinate output; no rounding allowance
   for a depth; the first row of a cluster by the nearest score.

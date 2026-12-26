@@ -103,22 +103,24 @@ result is `to run`.
 
 ## A chain reference
 
-A chain is two or more models that a pipeline runs in sequence: an output of one model gives the
-input of the next model. An upstream program is the upstream library as its public interface
-runs it. Use a chain reference only when these two conditions are true
+A model chain is two or more models that a pipeline runs in sequence: an output of one model
+gives the input of the next model. A model chain is not an upstream chain of a model, which is a
+term of [phase 1](phase-1-intake.md#accepted-near-misses). An upstream program is the upstream
+library as its public interface runs it. Use a chain reference only when these two conditions are
+true
 ([ADR-BJ1D](../decisions/entries/BJ1D-a-chain-reference-replaces-the-reference-on-the-input-tensor.md)):
 
-- The upstream program runs the chain and gives only the final output of the chain. It gives no
-  output of a model before the last model, and no input tensor of a model.
+- The upstream program runs the model chain and gives only its final output. It gives no output
+  of a model before the last model, and no input tensor of a model.
 - The user accepted this reference for the models. The intake row cites that decision.
 
-The models of the chain share one parity run: the chain run. For these models, the rules below
-replace three rules above: the tensor of step 3, the comparison of step 4 and the outputs of
-step 5.
+The models of the model chain share one parity run: the chain run. For these models, the rules
+below replace three rules above: the tensor of step 3, the comparison of step 4 and the outputs
+of step 5.
 
 - **The two sides.** The upstream side is the upstream program on the source image. The sidecar
-  path is the pipeline: each model of the chain with its sidecar, and each node of the pipeline
-  file between them. The intake names the pipeline file and its SHA-256.
+  path is the pipeline: each model of the model chain with its sidecar, and each node of the
+  pipeline file between them. The intake names the pipeline file and its SHA-256.
 - **A copy is not a reference.** Code of the exporter is not a reference. A copy of an algorithm
   of the upstream by the exporter is permitted only for a measurement. Such a measurement is
   not a part of the result.
@@ -126,54 +128,74 @@ step 5.
   get the same tensor: an input tensor of the sidecar path.
 - **Step 4.** The upstream program gives no input tensor, so the run compares no tensor. The
   negative controls below replace the comparison.
-- **Step 5.** The run compares the final output of the chain on each image: the instances, and
-  for each pair of instances the keypoints in source pixels. With `keypoint.geometry: 3d`, it
-  also compares `z`. With a `binary_class` output, it also compares the class.
+- **Parts.** The chain run has one part or two parts. A part is one run of the two sides on its
+  inputs. It has its own quantities, its own limits and its own result.
+  - The part `image`: each input is a single image. The pipeline runs in the running mode
+    `image`, and the upstream program runs in its mode for single images. Each instance of
+    this part comes from the first model of the model chain. Each chain run has this part.
+  - The part `stepwise`: only for a pipeline with an `@prev` input. The two sides run on the
+    frames of a recording, in order, and the run of the pipeline is a stepwise run
+    ([Compare a pipeline with an upstream program](../../tracker-pipelines/contributions.md#compare-a-pipeline-with-an-upstream-program)).
+
+  A pipeline with an `@prev` input has the two parts, on the frames of one recording: in the
+  part `image`, each frame is a single image. The part `stepwise` alone does not test the path
+  from the first model. In that part, an instance of frame `t` comes from the first model only
+  when the upstream side has no such instance on frame `t - 1`. On the recording of the
+  measured model chain, these are 227 of 4,876 instances: fewer than the 5 % that a 95 % point
+  does not see. `chain_check.inputs` names each file of the recording with its SHA-256. The
+  standard parity image set has no frames in order, so step 2 does not apply to these inputs.
+- **Step 5.** Each part compares the final output of the model chain on each input: the
+  instances, and for each pair of instances the keypoints in source pixels. When the sidecar of
+  the last model has `keypoint.geometry: 3d`, it also compares `z`. When an instance of the
+  final output has one of two or more classes, for example from a `binary_class` output, it
+  also compares the class.
 - **Pairing rule.** A pairing rule says which instance of the sidecar path pairs with which
-  instance of the upstream side on one image. An instance is in one pair at most. The rule
+  instance of the upstream side on one input. An instance is in one pair at most. The rule
   names the quantity that it compares, the limit of that quantity for a pair, and the order in
   which it makes the pairs. Fix the rule before the run, and record it in `chain_check` of the
   manifest. Do not change it after the run: the counts of the run change with the rule.
 - **Quantities.** The distance of a pair is the largest distance between a keypoint of the one
   side and the same keypoint of the other side, in source pixels. The depth distance of a pair
-  is the largest absolute difference of `z` of a keypoint. The chain run gives these quantities
-  over all the images:
+  is the largest absolute difference of `z` of a keypoint. Each part gives these quantities
+  over all its inputs:
   - `median` and `p95`: the median and the 95 % point of the distance, over the pairs;
-  - `depth_median` and `depth_p95`: the same two values of the depth distance, only with
-    `keypoint.geometry: 3d`;
+  - `depth_median` and `depth_p95`: the same two values of the depth distance, when the part
+    compares `z`;
   - `missing`: the number of instances of the upstream side with no pair, divided by the
     number of instances of the upstream side;
   - `extra`: the number of instances of the sidecar path with no pair, divided by the same
     number;
   - `other_class`: the number of pairs whose two sides have different classes, divided by the
-    same number, only with a `binary_class` output.
-- **Limits.** The user sets one limit for each quantity before the run. A limit of this kind is
-  not a `final_limit`: a `final_limit` is an export error with no margin, and a limit of a
-  chain is the difference that the user permits between two programs. The intake cites the
-  decision of the user with its numbers, and `chain_check.limit` of the manifest holds them.
-  A quantity with no limit of the user has no gate: the result of the chain run is then
-  `to run`.
-- **Negative controls.** The intake lists each value of a sidecar or of the pipeline file that
-  the chain run must prove, for example a rotation target, a border mode or a constant of the
-  depth. For each one, the run has a negative control: the same run with a wrong value. A
-  control fails when one or more quantities are above their limits. Each control must fail.
-  When a control does not fail, the run does not prove that value: its intake row is
-  `unverified`.
-- **A pipeline with an `@prev` input.** The two sides run on the frames of a recording, in
-  order, and the run of the pipeline is a stepwise run
-  ([Compare a pipeline with an upstream program](../../tracker-pipelines/contributions.md#compare-a-pipeline-with-an-upstream-program)).
-  `chain_check.inputs` names each file of the recording with its SHA-256. The standard parity
-  image set has no frames in order, so step 2 does not apply to these inputs.
+    same number, when the part compares the class.
+- **Limits.** The user sets one limit for each quantity of each part before the run. The two
+  parts can have different limits. A limit of this kind is not a `final_limit`: a `final_limit`
+  is an export error with no margin, and a limit of a model chain is the difference that the
+  user permits between two programs. The intake cites the decision of the user with its
+  numbers, and `chain_check.parts` of the manifest holds them. Each quantity of a part needs
+  its limit: also `depth_median` and `depth_p95` when the part compares `z`, and `other_class`
+  when it compares the class. While the user has not set a limit of a part, the chain run is
+  not done, and parity is `to run` in the intake.
+- **Negative controls.** The intake lists each value that the chain run must prove: each
+  value of a sidecar or of the pipeline file, and each constant of a step that the export put
+  into the graph of a file. Examples are a rotation target, a border mode, a divisor of the
+  depth and the anchors of a box decode. For each one, the run has a negative control: a part
+  of the run with a wrong value. For a constant of a graph, the exporter makes a file with the
+  wrong constant. A control fails in a part when one or more quantities of that part are above
+  their limits. Each control must fail in one part or more: do it in the part that tests the
+  value. A value on the path from the first model needs the part `image`, when few instances
+  of the part `stepwise` use that path. A control that fails in no part proves nothing: the
+  result of the chain run is then `fail`.
 - **Environment.** An image library can give another pixel with another version. The manifest
   records the package of the image library with its full version, and the upstream program
-  with its version and its mode.
-- **Result.** The result of the chain run is `pass` when each quantity is at its limit or below
-  it and each negative control fails. Each other result is `fail`. The result has no third
-  value.
+  with its version and its mode in each part.
+- **Result.** A part passes when each of its quantities is at its limit or below it. The result
+  of the chain run is `pass` when each part passes and each negative control fails in one part
+  or more. Each other result is `fail`. The result has no third value. A chain run that is not
+  done has no result: parity is then `to run` in the intake.
 - **The record.** The exporter does the chain run and records it in the intake and in
-  `chain_check` of the manifest of each model of the chain. The reviewer does the chain run
-  again with the package ([The gate on the reference files](#the-gate-on-the-reference-files),
-  step 4).
+  `chain_check` of the manifest of each model of the model chain. The reviewer does each part
+  again with the package, and one negative control or more
+  ([The gate on the reference files](#the-gate-on-the-reference-files), step 4).
 
 ## Reference files
 
@@ -199,18 +221,23 @@ commit: <40 hex>                  # the commit of the script
 script: <path of the parity script in the exporter repo>
 upstream: {library: <name>, version: <version>}
 chain_check:                      # only with a chain reference
-  models: [<model_id>, ...]       # each model of the chain, in the order of the chain
+  models: [<model_id>, ...]       # each model of the model chain, in its order
   pipeline: <the pipeline file and its SHA-256>
   inputs: <the images or the recording of the chain run, with the SHA-256 of each file>
-  environment: <the upstream program, its version and its mode, and the package of the image library with its full version>
-  stepwise: <true or false>
+  environment: <the upstream program, its version and its mode in each part, and the package of the image library with its full version>
   pairing: <the pairing rule: its quantity, its limit and the order of the pairs>
-  limit: {median: <number>, p95: <number>, missing: <number>, extra: <number>}
-  measured: {median: <number>, p95: <number>, missing: <number>, extra: <number>}
+  final_output: {depth: <true or false>, class: <true or false>}
+  parts:
+    image:                        # each chain run has this part
+      limit: {median: <number>, p95: <number>, missing: <number>, extra: <number>}
+      measured: {median: <number>, p95: <number>, missing: <number>, extra: <number>}
+    stepwise:                     # only for a pipeline with an `@prev` input
+      limit: {median: <number>, p95: <number>, missing: <number>, extra: <number>}
+      measured: {median: <number>, p95: <number>, missing: <number>, extra: <number>}
   controls:
-    - value: <a value of a sidecar or of the pipeline file>
+    - value: <a value of a sidecar or of the pipeline file, or a constant of a graph>
       wrong: <the wrong value of the control>
-      measured: {<quantity>: <number>}
+      measured: {<part>: {<quantity>: <number>}}
 onnx_runtime: <version>           # the ONNX Runtime of the raw values
 seed: <integer>
 images:
@@ -252,13 +279,21 @@ files:
   The two last changes do not increase the value: no program release read the value 2
   (ADR-18SZ item 4). A file of the value 2 that has none of them does not change.
 - `chain_check` is optional. When it is present, the model is a model of a
-  [chain reference](#a-chain-reference), and the manifest of each model of the chain has the
-  same `chain_check`. `limit` has the keys `median`, `p95`, `missing` and `extra`. It has
-  `other_class`, `depth_median` and `depth_p95` when the chain run has that quantity.
-  `measured` has the keys of `limit`, and each value is the value of the run: it must not be
-  above its limit. `controls` has one item or more. `measured` of a control has one or more
-  keys of `limit`, and one or more of its values must be above their limits. `stepwise` is
-  true only for a stepwise run. Each other value is a string.
+  [chain reference](#a-chain-reference), and the manifest of each model of the model chain has
+  the same `chain_check`.
+  - `final_output.depth` is true when the chain run compares `z`. `final_output.class` is true
+    when it compares the class.
+  - `parts` has the key `image`. It has the key `stepwise` only for a pipeline with an `@prev`
+    input. It has no other key.
+  - `limit` of a part has the keys `median`, `p95`, `missing` and `extra`. It has
+    `depth_median` and `depth_p95` when `final_output.depth` is true, and not when it is
+    false. It has `other_class` when `final_output.class` is true, and not when it is false.
+  - `measured` of a part has the keys of its `limit`, and each value is the value of the run:
+    it must not be above its limit.
+  - `controls` has one item or more. `measured` of a control has one key or more of `parts`.
+    The value of each is a mapping with one or more keys of the `limit` of that part. One or
+    more values of the control must be above their limits.
+  - Each other value is a string.
 - No image goes into a bundle or into git. The manifest names each image. The reviewer gets a
   dataset image from its local copy of the dataset, and it makes a made image.
 - A dataset image of the manifest must be an image of [`parity-images.yaml`](parity-images.yaml),
@@ -520,9 +555,15 @@ The acceptance gate of a model PR needs a `pass` for each array file
 4. A chain reference: do the chain run again, with the package as the sidecar path
    ([A chain reference](#a-chain-reference)). Use the pipeline file, the inputs, the pairing
    rule and the limits of `chain_check`, and the upstream program and the image library in the
-   versions of `environment`. Do the run one time for the chain, not one time for each model.
-   The result of each array file of the chain is `fail` when a quantity of this run is above
-   its limit, and when the reviewer did not do this run.
+   versions of `environment`. Do each part of `parts`, and one negative control or more of
+   `controls`. Do the run one time for the model chain, not one time for each model. Compare
+   `chain_check` with the files: `final_output.depth` is true when the sidecar of the last
+   model has `keypoint.geometry: 3d`, `final_output.class` is true when an instance of the
+   final output has one of two or more classes, and `parts` has `stepwise` when the pipeline
+   file has an `@prev` input. The result of each array file of the model chain is `fail` in
+   each of these cases: a quantity of a part of this run is above its limit, the control of
+   the reviewer fails in no part, `chain_check` does not agree with the files, or the reviewer
+   did not do this run.
 5. The reference files do not check a GPU EP. `certify` compares each GPU EP with the CPU run of
    the package, with the thresholds of the EP catalog. The exporter compares each fp16 file with
    its fp32 file on a GPU EP before the hand-over

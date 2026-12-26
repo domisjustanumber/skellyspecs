@@ -42,6 +42,21 @@ Optional. Give the input, the command and the files of `run/`. Write `none` when
 reference run. After stage 1.10 of the skellytracker implementation plan, a run gate compares the
 skellytracker run with `run/`.
 
-## 5. Notes and questions to the maintainer
+## 5. Comparison with an upstream program
+
+Optional. Write `none` when the models of the pipeline have no chain reference
+([Compare a pipeline with an upstream program](../contributions.md#compare-a-pipeline-with-an-upstream-program)).
+
+| Item | Value |
+|---|---|
+| The upstream program, its version and its mode in each part | |
+| The stepwise run: the port that holds the final output of the model chain, and how the script puts the output of the upstream program into its form (row order, point names), or `no @prev input` | |
+| Each `@prev` input, with the nodes of the package that make its value from that port | |
+| The free run, a measurement: the quantities, or `not done` | |
+
+The intake of each model holds the parts, the limits, the measured quantities and the negative
+controls of the chain run.
+
+## 6. Notes and questions to the maintainer
 
 Each question about a rule. Cite the rule by its heading and its file.
