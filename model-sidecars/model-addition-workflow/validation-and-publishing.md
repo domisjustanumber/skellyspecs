@@ -119,6 +119,11 @@ These rules are in skellytracker ADR-NPX6.
   - Do not hand over a file that fails as it is. Change the conversion, for example keep the
     node in float32, and export again.
 - If you cannot run a GPU EP, write `to run` with the reason. Then the opset rule is the minimum.
+- The fp16 check of a score map runs on each GPU EP that the host offers
+  ([Fit procedure](../post/keypoint/score-map.md#fit-procedure), step 9). For the package, these
+  are the GPU EPs of the EP catalog. If you cannot run one of them, for example `directml` or
+  `coreml`, write `to run` with the reason for that EP in row K12 of the intake. `to run` is not a
+  pass: list it with the results to run of the Final verdict table.
 
 ## Publishing
 

@@ -119,6 +119,10 @@ of a session that the question did not hold. The user confirms it or changes it.
 - **The home of a sidecar with both roles**
   ([ADR-708M](entries/708M-home-of-a-sidecar-with-both-roles.md)). The entry is `proposed`. No
   answer of the user exists for it: the user accepts it or refuses it.
+- **The fp16 check of a score map on each GPU EP**
+  ([ADR-S6PW](entries/S6PW-fp16-check-of-a-score-map-on-each-gpu-ep.md)). The user accepted item 1 on 2026-12-26. Not
+  confirmed: the two files run on the same EP (item 2); an EP that the writer cannot run has no
+  result, with `to run` in the intake (item 3); the recipe name stays (item 4).
 - **An accepted near-miss**
   ([ADR-1DGM](entries/1DGM-an-accepted-near-miss-does-not-block-a-sidecar.md)). The entry is
   `proposed`. No answer of the user exists for it: the user accepts it or refuses it.
