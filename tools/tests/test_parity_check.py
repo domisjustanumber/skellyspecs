@@ -115,6 +115,7 @@ def test_a_whole_file_of_a_top_down_coordinate_model(tmp_path: Path) -> None:
         "environment": "program 1.2.2, IMAGE and VIDEO; opencv-python 4.10.0.84", "pairing": "the mean distance of the points, below 20 px, the smallest first",
         "final_output": {"depth": True, "class": True}, "parts": {"image": image, "stepwise": {"limit": limit, "measured": measured}},
         "controls": [{"value": "the rotation target of the palm box", "wrong": "90 degrees", "measured": {"stepwise": {"median": 0.06}, "image": {"median": 5.8}}}],
+        "unproven": [],
     }
 
     def chain_problems(arrays: dict = raw, final_limit: dict | None = None, **change: object) -> list[str]:
@@ -148,6 +149,14 @@ def test_a_whole_file_of_a_top_down_coordinate_model(tmp_path: Path) -> None:
     assert chain_problems(controls=[{**chain["controls"][0], "measured": {"free": {"median": 5.8}}}])[0].startswith("parity.yaml chain_check controls[1] must have exactly the keys")
     assert chain_problems(controls=[{"value": "x", "measured": {"image": {"median": 5.8}}}])[0].startswith("parity.yaml chain_check controls[1] must have exactly the keys")
     assert chain_problems(pairing="")[0].startswith("parity.yaml chain_check must have exactly the keys")
+    # A control that fails in no part is in `unproven`, with its source and the decision of the user (ADR-5WFS).
+    item = {"value": "clamp_boxes", "wrong": "true", "measured": {"image": image["measured"]}, "source": "graph.cc, lines 275 to 350", "accepted": "the user, on the date"}
+    assert chain_problems(unproven=[item]) == []
+    assert chain_problems(**{key: value for key, value in chain.items() if key != "unproven"}, unproven=None) == ["parity.yaml chain_check unproven must be a list: [] when each control fails"]
+    for wrong in ({**item, "source": ""}, {key: value for key, value in item.items() if key != "accepted"}, {**item, "measured": {"image": {"median": 0.2}}}, {**item, "measured": {"free": image["measured"]}}):
+        assert chain_problems(unproven=[wrong])[0].startswith("parity.yaml chain_check unproven[1] must have exactly the keys")
+    assert chain_problems(unproven=[{**item, "measured": {"image": {**image["measured"], "p95": 9.0}}}]) == ["parity.yaml chain_check unproven[1] fails in a part: it is an item of controls"]
+    assert chain_problems(unproven=[{**item, "value": chain["controls"][0]["value"]}]) == ["parity.yaml chain_check unproven[1] is also a value of controls"]
 
 
 def test_the_decision_of_the_package_must_be_the_rule_on_the_stored_value() -> None:

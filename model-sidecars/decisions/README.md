@@ -44,6 +44,7 @@ proposals of a section here.
 | [VW9V](entries/VW9V-depth-of-a-keypoint-in-pixels.md) | Spec change: with `depth_unit: pixel`, the host scales `z` to source pixels with the factor of `x` of each unprojection step; no `input_pixel` | `post.keypoint.schema` | proposed |
 | [2GS8](entries/2GS8-texts-of-three-workflow-entries-until-the-user-decides.md) | Workflow change: a different hash of input B is not a failure, a result between two bins fails; its item on fp16 is withdrawn (V59Y) | none | proposed |
 | [6CTF](entries/6CTF-a-graph-output-that-outputs-does-not-list.md) | Spec change: the ONNX graph can have an output tensor that `outputs` does not list; the host does not read it | `common.outputs` | proposed |
+| [5WFS](entries/5WFS-values-that-the-chain-run-does-not-prove.md) | Workflow change: a negative control that fails in no part can be in the list `unproven` of `chain_check`, under five conditions | none | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).

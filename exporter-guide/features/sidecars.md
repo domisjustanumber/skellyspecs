@@ -99,7 +99,9 @@ gate. Do not run it yourself.
    second image list.
 2. Take the final values from the inference of the upstream library on each image. The array file of a model
    of a [chain reference](../../model-sidecars/model-addition-workflow/parity.md#a-chain-reference)
-   has no final value: record the chain run in `chain_check` of the manifest.
+   has no final value: record the chain run in `chain_check` of the manifest. A control that fails
+   in no part goes into its list `unproven` only with each condition of that section; else the
+   chain run fails.
 3. Take the raw values from the exported ONNX file of the size and the precision, on the CPU EP of
    ONNX Runtime, with the input tensor of your host preprocessing.
 4. Never put an image in a bundle or in git. Name a dataset image by its dataset ID and the SHA-256

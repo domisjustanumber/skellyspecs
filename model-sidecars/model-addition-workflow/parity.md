@@ -183,19 +183,44 @@ of step 5.
   wrong constant. A control fails in a part when one or more quantities of that part are above
   their limits. Each control must fail in one part or more: do it in the part that tests the
   value. A value on the path from the first model needs the part `image`, when few instances
-  of the part `stepwise` use that path. A control that fails in no part proves nothing: the
-  result of the chain run is then `fail`.
+  of the part `stepwise` use that path.
+- **Values that the run does not prove.** A control that fails in no part does not prove its
+  value. The result of the chain run is then `fail`, unless the value is in the list
+  `unproven` of `chain_check`. A value can be in that list only when each of these is true:
+  - The upstream source gives the value, at the version that the intake pins. The list cites
+    the file and the line. The default of an option counts. When the value says that the
+    upstream does not have a step, the intake names each step of the upstream that was read,
+    with its lines.
+  - The exporter did not make the value and did not choose it. A constant of a step that the
+    export put into a graph, and a value that is not the value of the upstream source, cannot
+    be in the list.
+  - The control ran in each part that uses the value. The list has each quantity of the
+    control in each of these parts. A value with no control run cannot be in the list.
+  - When the control changes the final output of one input or more, the intake gives the
+    number of those inputs, and the median and the 95 % point of the distance of the run and
+    of the control on them. No limit applies to these numbers: the user reads them.
+  - The user accepted the value by its name, with the numbers of its control. The intake
+    cites the decision.
+
+  The Final verdict table of the intake lists each value of `unproven`. The row of the value
+  in the intake keeps the verdict that its source gives.
+- **Values that the run cannot prove.** Two kinds of value have no negative control. The
+  first kind has no other form that loads: the host refuses each other value. The second
+  kind cannot change the final output that the run compares: a label, a skeleton edge, or a
+  value of a node after the port of the final output. Such a value is not in `controls` and
+  not in `unproven`. For each one, the intake names the check that it has in place of a
+  control: the rule that refuses the other form, or the test that compares the value.
 - **Environment.** An image library can give another pixel with another version. The manifest
   records the package of the image library with its full version, and the upstream program
   with its version and its mode in each part.
 - **Result.** A part passes when each of its quantities is at its limit or below it. The result
-  of the chain run is `pass` when each part passes and each negative control fails in one part
-  or more. Each other result is `fail`. The result has no third value. A chain run that is not
-  done has no result: parity is then `to run` in the intake.
+  of the chain run is `pass` when each part passes, and each negative control fails in one part
+  or more or has its value in `unproven`. Each other result is `fail`. The result has no third
+  value. A chain run that is not done has no result: parity is then `to run` in the intake.
 - **The record.** The exporter does the chain run and records it in the intake and in
   `chain_check` of the manifest of each model of the model chain. The reviewer does each part
-  again with the package, and one negative control or more
-  ([The gate on the reference files](#the-gate-on-the-reference-files), step 4).
+  again with the package, one negative control or more, and the control of each value of
+  `unproven` ([The gate on the reference files](#the-gate-on-the-reference-files), step 4).
 
 ## Reference files
 
@@ -238,6 +263,12 @@ chain_check:                      # only with a chain reference
     - value: <a value of a sidecar or of the pipeline file, or a constant of a graph>
       wrong: <the wrong value of the control>
       measured: {<part>: {<quantity>: <number>}}
+  unproven:                       # [] when each control fails
+    - value: <as in controls>
+      wrong: <the wrong value of the control>
+      measured: {<part>: {<quantity>: <number>}}
+      source: <the file and the line of the upstream source that gives the value>
+      accepted: <the decision of the user>
 onnx_runtime: <version>           # the ONNX Runtime of the raw values
 seed: <integer>
 images:
@@ -293,6 +324,11 @@ files:
   - `controls` has one item or more. `measured` of a control has one key or more of `parts`.
     The value of each is a mapping with one or more keys of the `limit` of that part. One or
     more values of the control must be above their limits.
+  - `unproven` is a list, and it can be empty
+    ([Values that the run does not prove](#a-chain-reference)). `measured` of an item has one
+    key or more of `parts`. The value of each is a mapping with each key of the `limit` of
+    that part, and no value is above its limit. The `value` of an item is not the `value` of
+    an item of `controls`.
   - Each other value is a string.
 - No image goes into a bundle or into git. The manifest names each image. The reviewer gets a
   dataset image from its local copy of the dataset, and it makes a made image.
@@ -555,15 +591,17 @@ The acceptance gate of a model PR needs a `pass` for each array file
 4. A chain reference: do the chain run again, with the package as the sidecar path
    ([A chain reference](#a-chain-reference)). Use the pipeline file, the inputs, the pairing
    rule and the limits of `chain_check`, and the upstream program and the image library in the
-   versions of `environment`. Do each part of `parts`, and one negative control or more of
-   `controls`. Do the run one time for the model chain, not one time for each model. Compare
+   versions of `environment`. Do each part of `parts`, one negative control or more of
+   `controls`, and the control of each value of `unproven`. Read the source line of each value
+   of `unproven`. Do the run one time for the model chain, not one time for each model. Compare
    `chain_check` with the files: `final_output.depth` is true when the sidecar of the last
    model has `keypoint.geometry: 3d`, `final_output.class` is true when an instance of the
    final output has one of two or more classes, and `parts` has `stepwise` when the pipeline
    file has an `@prev` input. The result of each array file of the model chain is `fail` in
    each of these cases: a quantity of a part of this run is above its limit, the control of
-   the reviewer fails in no part, `chain_check` does not agree with the files, or the reviewer
-   did not do this run.
+   the reviewer fails in no part, a control of `unproven` is above a limit, the source of a
+   value of `unproven` does not give that value, `chain_check` does not agree with the files,
+   or the reviewer did not do this run.
 5. The reference files do not check a GPU EP. `certify` compares each GPU EP with the CPU run of
    the package, with the thresholds of the EP catalog. The exporter compares each fp16 file with
    its fp32 file on a GPU EP before the hand-over

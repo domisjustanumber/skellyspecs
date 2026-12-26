@@ -1,7 +1,7 @@
 """The check of the parity files of a model: `parity.yaml` and its array files (ADR-T41E).
 
-The manifest of a model of a chain reference has one more key, `chain_check` (ADR-BJ1D):
-`model-sidecars/model-addition-workflow/parity.md`, "Manifest".
+The manifest of a model of a chain reference has one more key, `chain_check` (ADR-BJ1D,
+ADR-5WFS): `model-sidecars/model-addition-workflow/parity.md`, "Manifest".
 """
 
 from __future__ import annotations
@@ -23,12 +23,13 @@ PARITY_ARRAY_FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*\.(fp32|fp16)\.npz$")
 PARITY_KEYS = {"parity_format", "exporter", "commit", "script", "upstream", "onnx_runtime", "seed", "images", "files"}
 PARITY_OPTIONAL_KEYS = {"chain_check"}  # ADR-BJ1D: only for a model of a chain reference
 CHAIN_TEXT_KEYS = {"pipeline", "inputs", "environment", "pairing"}
-CHAIN_KEYS = CHAIN_TEXT_KEYS | {"models", "final_output", "parts", "controls"}
+CHAIN_KEYS = CHAIN_TEXT_KEYS | {"models", "final_output", "parts", "controls", "unproven"}
 CHAIN_PARTS = ("image", "stepwise")  # `image` in each chain run; `stepwise` only for a pipeline with an `@prev` input
 CHAIN_QUANTITIES = {"median", "p95", "missing", "extra"}  # each part has these
 # The quantities that a part also has when `final_output` says that the run compares `z` or the class.
 CHAIN_OUTPUT_QUANTITIES = {"depth": {"depth_median", "depth_p95"}, "class": {"other_class"}}
 CHAIN_CONTROL_KEYS = {"value", "wrong", "measured"}
+CHAIN_UNPROVEN_KEYS = CHAIN_CONTROL_KEYS | {"source", "accepted"}  # ADR-5WFS
 COORDINATE_LIMITS = ("depth", "crop_score", "binary_class")  # each with its final array; `keypoint` always
 PARITY_FILE_KEYS = {"path", "sha256", "raw_limit", "final_limit", "inputs"}
 PARITY_IMAGE_KEYS = ({"key", "source", "id", "sha256", "stop_gap"}, {"key", "made", "pixels_sha256", "stop_gap"})
@@ -83,7 +84,9 @@ def _chain_problems(data: dict) -> list[str]:
     Each part has a limit for each of its quantities: also for the depth and for the class when
     `final_output` says that the run compares them. Each measured quantity must be at its limit or
     below it. Each negative control must fail in one part or more: one or more of its measured
-    quantities must be above the limit of their part.
+    quantities must be above the limit of their part. A control that fails in no part is an item
+    of `unproven`, with its upstream source and the decision of the user (ADR-5WFS): it has each
+    quantity of each of its parts, and none is above its limit.
     """
     if "chain_check" not in data:
         return []
@@ -95,7 +98,7 @@ def _chain_problems(data: dict) -> list[str]:
     ):
         return [f"parity.yaml chain_check must have exactly the keys {sorted(CHAIN_KEYS)}: final_output has the booleans {sorted(CHAIN_OUTPUT_QUANTITIES)}, and each of {sorted(CHAIN_TEXT_KEYS)} is a string that is not empty"]
     problems = []
-    models, parts, controls = check["models"], check["parts"], check["controls"]
+    models, parts, controls, unproven = check["models"], check["parts"], check["controls"], check["unproven"]
     if not (isinstance(models, list) and len(models) >= 2 and all(map(_text, models))):
         problems.append("parity.yaml chain_check models must list two or more models")
     wanted = CHAIN_QUANTITIES.union(*(keys for name, keys in CHAIN_OUTPUT_QUANTITIES.items() if output[name]))
@@ -121,6 +124,21 @@ def _chain_problems(data: dict) -> list[str]:
             problems.append(f"parity.yaml chain_check controls[{number}] must have exactly the keys {sorted(CHAIN_CONTROL_KEYS)}: measured has, for one part or more, a number for one or more keys of its limit")
         elif not any(value > parts[name]["limit"][key] for name, values in measured.items() for key, value in values.items()):
             problems.append(f"parity.yaml chain_check controls[{number}] fails in no part: no measured quantity is above its limit")
+    if not isinstance(unproven, list):
+        return [*problems, "parity.yaml chain_check unproven must be a list: [] when each control fails"]
+    proven = [control["value"] for control in controls if isinstance(control, dict) and _text(control.get("value"))]
+    for number, item in enumerate(unproven, 1):
+        measured = item.get("measured") if isinstance(item, dict) else None
+        if not (
+            isinstance(item, dict) and set(item) == CHAIN_UNPROVEN_KEYS and all(_text(item[key]) for key in CHAIN_UNPROVEN_KEYS - {"measured"})
+            and isinstance(measured, dict) and measured and set(measured) <= set(parts)
+            and all(_numbers(values) and set(values) == wanted for values in measured.values())
+        ):
+            problems.append(f"parity.yaml chain_check unproven[{number}] must have exactly the keys {sorted(CHAIN_UNPROVEN_KEYS)}: measured has, for one part or more, a number for each key of its limit")
+        elif any(value > parts[name]["limit"][key] for name, values in measured.items() for key, value in values.items()):
+            problems.append(f"parity.yaml chain_check unproven[{number}] fails in a part: it is an item of controls")
+        elif item["value"] in proven:
+            problems.append(f"parity.yaml chain_check unproven[{number}] is also a value of controls")
     return problems
 
 

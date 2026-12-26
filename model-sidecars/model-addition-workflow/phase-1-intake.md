@@ -195,5 +195,6 @@ it, the verdict is `pending`. When the cause is a difference that the user accep
 blocking row ([Accepted near-misses](#accepted-near-misses)), and the verdict is
 `does not describe`. Do not make the tolerance larger to pass.
 
-The Final verdict table of the intake lists each accepted near-miss. It also gives the notes and
-questions to the maintainer.
+The Final verdict table of the intake lists each accepted near-miss, and each value that the
+chain run does not prove ([A chain reference](parity.md#a-chain-reference)). It also gives the
+notes and questions to the maintainer.
