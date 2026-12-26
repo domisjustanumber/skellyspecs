@@ -11,7 +11,7 @@ points around them.
 Inputs: the final ONNX files and their lineage records, the inputs of step 1.
 
 Outputs: a sidecar from your writer code, a committed parity script, a model PR for each family, an
-issue and a spec PR for each contract unit with a `near-miss` or a `gap`, and the decision entries of
+issue and a spec PR for each contract unit with a blocking `near-miss` or a `gap`, and the decision entries of
 this phase.
 
 ## Steps

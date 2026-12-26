@@ -119,6 +119,9 @@ of a session that the question did not hold. The user confirms it or changes it.
 - **The home of a sidecar with both roles**
   ([ADR-708M](entries/708M-home-of-a-sidecar-with-both-roles.md)). The entry is `proposed`. No
   answer of the user exists for it: the user accepts it or refuses it.
+- **An accepted near-miss**
+  ([ADR-1DGM](entries/1DGM-an-accepted-near-miss-does-not-block-a-sidecar.md)). The entry is
+  `proposed`. No answer of the user exists for it: the user accepts it or refuses it.
 - **Two proposed entries that one host implements**:
   [ADR-RRP1](entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md) (the
   crop score and the binary class) and

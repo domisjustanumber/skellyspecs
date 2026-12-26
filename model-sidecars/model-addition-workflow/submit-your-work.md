@@ -16,7 +16,7 @@ fork at once. Look for private data before the first push, not after it
 | You have | Submit |
 |---|---|
 | A model that the spec describes exactly | [A model PR](#submit-a-model) |
-| A model property with the verdict `near-miss` or `gap` | [An issue](#open-an-issue) now, then [a spec PR](#submit-a-spec-change), then the model PR |
+| A [blocking row](phase-1-intake.md#blocking-rows): a model property with the verdict `near-miss` or `gap` | [An issue](#open-an-issue) now, then [a spec PR](#submit-a-spec-change), then the model PR |
 | A new node type, or a change of a node type | An issue, then a spec PR |
 | A pipeline file that uses the current node types | [A PR with the pipeline file](../../tracker-pipelines/contributions.md#add-a-pipeline) |
 | A reference implementation of the current text | A PR to `skellyspecs` with no issue ([Reference implementations](reference-implementations.md#the-step)) |

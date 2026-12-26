@@ -75,7 +75,9 @@ These rules are in other files. Obey each one.
   ([Workflow phase 1](../../model-sidecars/model-addition-workflow/phase-1-intake.md#phase-1-can-the-current-spec-describe-the-model)
   step 5).
 - No approximate mapping. A property that the spec does not describe exactly is a `near-miss` or a
-  `gap` ([Rules](../../model-sidecars/model-addition-workflow/rules.md#rules)).
+  `gap` ([Rules](../../model-sidecars/model-addition-workflow/rules.md#rules)). Only the user can
+  accept a near-miss
+  ([Accepted near-misses](../../model-sidecars/model-addition-workflow/phase-1-intake.md#accepted-near-misses)).
 - No publish of a sidecar to a shared or remote root
   ([Publishing](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing)).
 - No larger tolerance to make parity pass.
@@ -95,7 +97,7 @@ recommendation.
 | An upstream library does not run on Python 3.13, and you find no other route. | Ask the user. A container with an older Python needs the approval of the user ([Environment](../features/environment.md#rules)). |
 | No upstream tool can give the reference output of the source model. | Ask the user. |
 | The graph review of each family. | Give the review to the user. The user decides each graph change. |
-| A row of the intake is `near-miss` or `gap`. | Do not write a sidecar that approximates the model. Ask the user for the approval of an issue. Then write the proposal ([`propose-sidecar-change`](../../.agents/skills/propose-sidecar-change/SKILL.md)). |
+| A row of the intake is a [blocking row](../../model-sidecars/model-addition-workflow/phase-1-intake.md#blocking-rows): `near-miss` or `gap`. | Do not write a sidecar that approximates the model. Ask the user for the approval of an issue. Then write the proposal ([`propose-sidecar-change`](../../.agents/skills/propose-sidecar-change/SKILL.md)). |
 | `pack --dry-run` gives no finding. | Tell the user. Ask for the approval of the upload, the push and the PR. |
 | A review asks for a change. | Fix the findings, then ask for the approval of the push. |
 | An action outside the machine: a push (unless the kit answer on pushes allows it), a force-push, an upload, an issue, a PR, a comment, a GitHub setting. | Ask for the approval. |

@@ -44,8 +44,9 @@ file `intake.md` of a `model` bundle ([Hand-over bundles](hand-over.md#payload))
    write what differs or what is missing.
 4. Continue as follows. Do a blocking row before an `unverified` row
    ([Blocking rows](#blocking-rows)):
-   - A blocking row: go to phase 2 for that row (the skill `propose-sidecar-change`). A near-miss is a
-     gap. Do this also when other rows are `unverified`. List those rows in the final verdict.
+   - A blocking row: go to phase 2 for that row (the skill `propose-sidecar-change`). A blocking
+     near-miss is a gap. Do this also when other rows are `unverified`. List those rows in the final
+     verdict.
    - Row G6b is `gap` (the verdict `does not convert`): leave `batching.batch_conversion` out of the
      sidecar, and publish a fallback form (b1 or `dynamic`). Do step 5 when no row is blocking. Also go to phase 2 for a new conversion profile. The
      model can still get the verdict `describes`.
@@ -84,7 +85,9 @@ These verdicts apply to each row of the intake
   property exactly. A detail differs, for example the rounding, the pixel centres, the arithmetic
   precision, the order of steps or the threshold comparison. A detail that the spec does not define
   is also a near-miss when it changes the output for some input. A name or a path changes no
-  tensor and no decoded output, so its row is never a `near-miss`.
+  tensor and no decoded output, so its row is never a `near-miss`. The verdict is a fact about the
+  sidecar against the upstream. An acceptance of the difference does not change it: the row stays
+  `near-miss`, and it never becomes `exact` ([Accepted near-misses](#accepted-near-misses)).
 - `gap`: the spec has no section and no field for the property, for example a
   role for an ROI refiner. A property that the spec calls out of scope, or that the
   spec lists in "Considered and deliberately not added"
@@ -114,9 +117,38 @@ license of the weights, write `unknown` in row LC2 and the verdict `gap`. Such a
 sidecar (skellytracker ADR-V8FK).
 [Near-misses seen so far](mapping-hints.md#near-misses-seen-so-far) lists the known near-misses.
 
+## Accepted near-misses
+
+An accepted near-miss is a `near-miss` row whose difference the user accepted
+([ADR-1DGM](../decisions/entries/1DGM-an-accepted-near-miss-does-not-block-a-sidecar.md)). The row cites
+these two things:
+
+- The decision of the user that accepts this difference: the entry and its item, which hold the
+  words of the user.
+- The measured effect of the difference on the final outputs, with the evidence.
+
+Only the user accepts a difference. An exporter does not accept a difference by itself: an entry
+with no word of the user does not make the row accepted.
+
+An accepted near-miss is not a blocking row, and it gets no proposal to phase 2. The sidecar has
+the value that the user accepted. Two limits apply:
+
+- An accepted near-miss of the preprocessing, with a
+  [reference on the input tensor](parity.md#a-reference-on-the-input-tensor): the difference is
+  also in `input_check.accepted_differences` of the parity manifest
+  ([Manifest](parity.md#manifest)). The two lists agree: each list has each difference of the
+  other list.
+- Each other accepted near-miss, for example of the decode, of a threshold comparison or of the
+  unprojection, and an accepted near-miss of the preprocessing with a reference on the image:
+  the parity gate must give a `pass` with its limits as they are
+  ([The gate on the reference files](parity.md#the-gate-on-the-reference-files)). A difference
+  that needs a larger limit is not an accepted near-miss. It needs its own decision of the user
+  on the gate.
+
 ## Blocking rows
 
-A blocking row is a `near-miss` or `gap` row other than row G6b. Row G6b with the verdict `gap`
+A blocking row is a `near-miss` or `gap` row other than row G6b and other than an
+[accepted near-miss](#accepted-near-misses). Row G6b with the verdict `gap`
 (`does not convert`) only leaves `batching.batch_conversion` out of the sidecar. It also sends a
 new-profile proposal to phase 2. A blocking row comes before an `unverified` row: go to phase 2 for
 it, also when other rows are `unverified`. Row LC2 with an unknown license of the weights is the
@@ -128,12 +160,14 @@ exception: write no proposal. Stop and tell the user. The steps of this file use
 Write one final verdict for the model
 (skellytracker ADR-ESP4):
 
-- `describes`: every row is `exact` or `out of scope`, and parity passes. Row G6b can also be
-  `gap` (step 4).
+- `describes`: every row is `exact`, `out of scope` or an
+  [accepted near-miss](#accepted-near-misses), and parity passes. Row G6b can also be `gap`
+  (step 4).
 - `does not describe`: a row is blocking, also when other rows are `unverified`.
 - `pending`: no row is blocking, but a row is `unverified` or parity is `to run`.
 
 If parity fails, you missed or misjudged a property. Go back to step 1 and find it. Until you find
 it, the verdict is `pending`. Do not make the tolerance larger to pass.
 
-The Final verdict table of the intake also gives the notes and questions to the maintainer.
+The Final verdict table of the intake lists each accepted near-miss. It also gives the notes and
+questions to the maintainer.

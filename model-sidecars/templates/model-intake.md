@@ -6,7 +6,7 @@ sidecar spec describe this model exactly? The full workflow is the model additio
 for an exporter and for a human contributor. Where this template says "the exporter", a contributor
 that is not an exporter reads "you". The workflow
 README gives the stages and the phases. Phase 2 is the change proposal template (`model-sidecars/templates/change-proposal.md`). You
-need phase 2 only when phase 1 finds a `near-miss` or a `gap`.
+need phase 2 only when phase 1 finds a blocking row: a `near-miss` or a `gap`.
 
 This template has no relative links to other files, so its references stay correct after you copy it.
 It names each skellytracker file by its path in a code span, each spec section by its section ID, and
@@ -29,7 +29,7 @@ GitHub, at the two commits of the header.
    Its section map lists each section ID and its section file. The spec is normative.
 5. Do not approximate a property. If the spec does not describe a property exactly, the verdict is
    `near-miss` or `gap`.
-6. Group the `near-miss` and `gap` rows by the part of the spec that they change. Write one change
+6. Group the blocking `near-miss` and `gap` rows by the part of the spec that they change. Write one change
    proposal for each new or changed part. Then do the reference-implementation step. Then write the
    final verdict and stop. The skill `author-sidecar` gives this order.
 7. Submit the intake with the model PR, as "Submit a model" in
@@ -123,8 +123,10 @@ verdict, their evidence and the slot words for these rows. The sidecar value is 
 requires. Write an exporter defect in the last column.
 
 For each row that is not `exact`, write what differs or what is missing in the last column. For each
-`near-miss` row and each `gap` row, link its proposal in
-[Proposals and reference files](#proposals-and-reference-files).
+blocking `near-miss` row and each `gap` row, link its proposal in
+[Proposals and reference files](#proposals-and-reference-files). For an accepted near-miss, cite the
+decision of the user and the measured effect, as "Accepted near-misses" in
+`model-sidecars/model-addition-workflow/phase-1-intake.md` says.
 
 **Near-misses seen so far.** Read "Near-misses seen so far" in
 `model-sidecars/model-addition-workflow/mapping-hints.md`.
@@ -562,6 +564,7 @@ tells which row is blocking.
 | Batch conversion (`batch_conversion` of the manifest, and its reason for `to run`) | |
 | Reason (one sentence) | |
 | Missing evidence and runs: each `unverified` row and the evidence that it needs, and each result that is `to run` (or `none`) | |
+| Accepted near-misses: each row, with the entry and the item of the decision of the user, and the measured effect on the final outputs (or `none`) | |
 | `out of scope` rows to tell the user | |
 | Spec defects that you found and did not propose (or `none`) | |
 | Notes and questions to the maintainer (or `none`) | |

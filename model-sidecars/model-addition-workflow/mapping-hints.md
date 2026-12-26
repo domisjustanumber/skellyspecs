@@ -80,7 +80,8 @@
 ## Near-misses seen so far
 
 These cases came up in earlier intakes
-(skellytracker ADR-ESP4).
+(skellytracker ADR-ESP4). A row of such a case stays `near-miss` when the user accepts the
+difference ([Accepted near-misses](phase-1-intake.md#accepted-near-misses)).
 
 - **A letterbox where the upstream code warps to a fractional size.** The upstream code warps the
   full frame with `cv2.warpAffine` to a scaled size that is not rounded. If you map it to

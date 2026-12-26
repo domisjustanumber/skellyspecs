@@ -369,7 +369,10 @@ the reason. The user decides.
 
 **A model PR.** It is in skellytracker, and the `AGENTS.md` of skellytracker gives the steps. The session
 of `skellyspecs` adds the model as a spec example only when it covers something that no other example
-covers ([Reference examples](reference-examples.md)). If row LC2 of the intake is `unknown`, the model
+covers ([Reference examples](reference-examples.md)). The reviewer makes sure that each
+[accepted near-miss](phase-1-intake.md#accepted-near-misses) of the intake cites a decision of the user,
+by entry and item, and a measurement of its effect on the final outputs. A `near-miss` row that
+cites no word of the user is a blocking row: request changes. If row LC2 of the intake is `unknown`, the model
 has no known license of its weights, and it gets no sidecar (`V-common.license-5`;
 skellytracker ADR-P8Q0).
 

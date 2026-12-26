@@ -107,7 +107,8 @@ A reference on the input tensor gets the input tensor of the sidecar path in pla
 ([ADR-V2EK](../decisions/entries/V2EK-parity-reference-on-the-input-tensor-and-a-top-down-coordinate-model.md)). Use it for a model only when these two conditions are true:
 
 - The preprocessing of the sidecar differs from the preprocessing of the upstream, and the user
-  accepted each difference. The intake and the manifest name each accepted difference.
+  accepted each difference. The intake and the manifest name each accepted difference: each one
+  is an [accepted near-miss](phase-1-intake.md#accepted-near-misses) of the intake.
 - The user accepted this reference for the model. The intake row cites that decision.
 
 Under this heading, the upstream is the library that `upstream` of the manifest names. The

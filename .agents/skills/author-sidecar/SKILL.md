@@ -82,7 +82,7 @@ Write these files in a `model` bundle, a draft folder in your repo, or where the
 | `example/` of the bundle | When the verdict is `describes`. |
 | `landmark_schemas/<name>.yaml` of the bundle | When row K11 is `new`: the schema file with its canonical mapping ([Landmark schema](../../../model-sidecars/post/keypoint/landmark-schema.md#fields); skellytracker ADR-23F5). |
 | `batch/` of the bundle | When you run the batch-conversion check. [Publishing](../../../model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing) gives when you can skip it. |
-| An issue, and a `proposal` bundle | The skill `propose-sidecar-change` makes them for each contract unit with a `near-miss` or a `gap`. |
+| An issue, and a `proposal` bundle | The skill `propose-sidecar-change` makes them for each contract unit with a blocking `near-miss` or a `gap`. |
 | `parity/` of the bundle | When the parity check ran ([Reference files](../../../model-sidecars/model-addition-workflow/parity.md#reference-files)). |
 
 The PR to skellytracker is the hand-over ([Submit your work](../../../model-sidecars/model-addition-workflow/submit-your-work.md)).
@@ -173,7 +173,7 @@ does not implement is a gap: its proposal links a PR to skellytracker (step 6).
 First, try to get the missing evidence of each `unverified` row. Then give the row its verdict.
 
 Then use the first row of this table that applies. A blocking row is a `near-miss` or `gap` row other
-than row G6b
+than row G6b and other than an accepted near-miss
 ([Blocking rows](../../../model-sidecars/model-addition-workflow/phase-1-intake.md#blocking-rows)).
 A blocking row comes before an `unverified` row.
 
@@ -241,9 +241,9 @@ Do this step when no row is blocking (step 5 of
 ### Step 6: Open an issue for each `near-miss` and `gap`
 
 Do this step when a row is blocking, also when other rows are `unverified`. Do it also for row G6b
-when it is `gap`. A near-miss is a gap.
+when it is `gap`. A blocking near-miss is a gap. An accepted near-miss gets no issue.
 
-1. Group the `near-miss` rows and the `gap` rows by contract unit. A unit can change more than one
+1. Group the blocking `near-miss` rows and the `gap` rows by contract unit. A unit can change more than one
    section.
 2. For each group, run the skill [`propose-sidecar-change`](../propose-sidecar-change/SKILL.md). Give
    it the intake file and the rows of the group. It opens the issue first, so that the decision of the

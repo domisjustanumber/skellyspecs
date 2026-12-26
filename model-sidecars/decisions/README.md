@@ -36,6 +36,7 @@ proposals of a section here.
 | [708M](entries/708M-home-of-a-sidecar-with-both-roles.md) | Spec change: the `role` of a sidecar gives its branch of the storage layout (`V-common.identity-9`); when a sidecar has both roles | none | proposed |
 | [3H63](entries/3H63-score-of-a-keypoint-with-no-score-source.md) | Spec change: a keypoint with no score source has the score `1.0`; a keypoint with a coordinate that is not finite is missing | `post.keypoint.schema` | proposed |
 | [RRP1](entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md) | Spec change: the output semantics `crop_score` and `binary_class` of a top-down coordinate model, with a required threshold | `post.keypoint.schema` | proposed |
+| [1DGM](entries/1DGM-an-accepted-near-miss-does-not-block-a-sidecar.md) | Workflow change: a `near-miss` row that the user accepted, with a measured effect, stays `near-miss` and does not block a sidecar | none | proposed |
 | [VW9V](entries/VW9V-depth-of-a-keypoint-in-pixels.md) | Spec change: `z` with the new `depth_unit: input_pixel` is in model-input pixels, and the inverse of the resize does not change it; `pixel` is a source pixel | `post.keypoint.schema` | proposed |
 | [2GS8](entries/2GS8-texts-of-three-workflow-entries-until-the-user-decides.md) | Workflow change: a different hash of input B is not a failure, a result between two bins fails; its item on fp16 is withdrawn (V59Y) | none | proposed |
 
