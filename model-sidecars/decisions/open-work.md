@@ -113,10 +113,18 @@ of a session that the question did not hold. The user confirms it or changes it.
   answer of the user exists for it: the user accepts it or refuses it.
 - **The weighted merge**
   ([ADR-AWT7](entries/AWT7-weighted-merge-of-the-nms-selection.md)). Not confirmed: the names
-  `nms.method`, `hard` and `weighted`; the four points where the text does not follow the
-  source (equal scores, a first row with no area, float64, the strict `nms.score_threshold`
-  with `post_nms_top_k`); and the rule that a sidecar with `weighted` has no `class_field`
-  and only packed keypoints with `x` and `y`.
+  `nms.method`, `hard` and `weighted`; the mean of the keypoints, which the question does not
+  name; the five points where the text does not follow the source (equal scores, a first row
+  with no area, float64, the strict `nms.score_threshold` with `post_nms_top_k` and a NaN
+  score, the corners in order); and the rule that a sidecar with `weighted` has no
+  `class_field` and only packed keypoints with `x` and `y`.
+- **Parity with a weighted merge.** Two points wait for the decision of the user on the parity
+  reference of the palm detector. No rule exists yet. First,
+  [the gate](../model-addition-workflow/parity.md#the-gate-on-the-reference-files) excuses a
+  row near a threshold only for hard NMS: with a merge, such a row changes a cluster, and the
+  box and the points of a survivor move. Second, the rounding allowance of
+  [ADR-2XB7](entries/2XB7-rounding-allowance-of-the-final-check.md) is one float32 step, and
+  a float32 merge can differ from float64 by more: no tracked script measured it.
 - **The parity arrays of a one-stage model**
   ([ADR-5DVQ](entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md)). Not
   confirmed: with no score array, a keypoint that is missing on one side fails (item 6); a

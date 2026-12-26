@@ -301,8 +301,8 @@ def decode_image(
         rows (the input rows in output order), scores, class_indices and boxes. The boxes are in
         source-image pixels with resize, else in model-input pixels. With keypoints, also
         keypoints: the keypoint rows of the output rows, in the coordinates of the input. With
-        nms.method: weighted, a box and a keypoint row are the means of their cluster, and rows
-        holds the first row of each cluster.
+        nms.method: weighted, a box and a keypoint row are the means of their cluster, a box
+        has its corners in order, and rows holds the first row of each cluster.
 
     The order of the steps:
 
@@ -347,9 +347,11 @@ def decode_image(
             raise ValueError("V-post.object.selection.nms-2: a sidecar with nms.method: weighted must not have class_field")
         clusters = select_weighted(model, score, class_indices, nms)
         rows = np.asarray([cluster[0] for cluster in clusters], np.int64)
-        out_boxes = np.asarray([weighted_mean(model[c], score[c]) for c in clusters], np.float64).reshape(-1, 4)
+        # The mean reads the corners in order, as the IoU does.
+        ordered = np.concatenate([np.minimum(model[:, :2], model[:, 2:]), np.maximum(model[:, :2], model[:, 2:])], axis=1)
+        out_boxes = np.asarray([weighted_mean(ordered[c], score[c]) for c in clusters], np.float64).reshape(-1, 4)
         if points is not None:
-            points = np.asarray([weighted_mean(points[c], score[c]) for c in clusters], np.float64).reshape(len(clusters), -1, 2)
+            points = np.asarray([weighted_mean(points[c], score[c]) for c in clusters], np.float64).reshape(len(clusters), points.shape[1], 2)
     else:
         rows = select_nms(model, score, class_indices, nms)
         out_boxes = model[rows]

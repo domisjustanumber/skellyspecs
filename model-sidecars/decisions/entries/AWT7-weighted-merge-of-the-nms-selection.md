@@ -1,6 +1,6 @@
 # AWT7 — Spec change: the weighted merge of the NMS selection
 
-**Status:** accepted, 2026-12-25 (user: item 1; a session chose the field of item 2 and items 3 to 6; items 4 and 5 are to confirm).
+**Status:** accepted, 2026-12-25 (user: item 1; a session chose the field of item 2 and items 3 to 6; the mean of the keypoints of item 3 and items 4 and 5 are to confirm).
 
 ## Decision
 
@@ -22,14 +22,18 @@
    candidate whose IoU with the box of the first row is greater than `nms.iou_threshold`. The
    survivor has the mean of the four box values and of the `x` and the `y` of each keypoint,
    with the score of each row as its weight. It has the score of the first row. The clusters
-   are not transitive, and two survivors can overlap.
+   are not transitive, and two survivors can overlap. The question names only the boxes: the
+   mean of the keypoints is the rule of the source.
 4. Where the source gives no rule, or a defect, the text says:
    - Equal scores: the lower row index is first. The source sorts with no rule for a tie.
    - The first row is always in its cluster. In the source, a first row with no area has an
      empty cluster, and the loop stops and loses each later row.
    - The means and the IoU are in float64, with the IoU of the section. The source uses
      float32 on values divided by the input size.
-   - `nms.score_threshold` stays strict, and `post_nms_top_k` applies to the survivors.
+   - `nms.score_threshold` stays strict, and `post_nms_top_k` applies to the survivors. A
+     candidate with a NaN score goes before the merge.
+   - The mean reads the corners of a box in order, as the IoU does. In the source, a box
+     whose corners are not in order is empty, and no row merges with it.
 5. New rule `V-post.object.selection.nms-2`: the two values of `method`. With `weighted`, the
    sidecar has no `class_field`, and its keypoints are `packed_keypoints` with only `x` and
    `y`. The other forms are in
@@ -63,15 +67,17 @@ Each item is secondary. No MediaPipe run exists.
   291 survivors. A cluster has 4 rows at the median and 10 at most, and 70 survivors have one
   row. In 11 images, two survivors overlap above the threshold. No row has a side below
   3.25 px, and no image has two equal scores. A line-by-line port of the function and the
-  port of entry 1Z5W agree on 3,000 random inputs. float32 and float64 differ by 2.2e-6 px
-  or less.
-- Four vector cases come from that port. The reference module gives the same numbers.
+  port of entry 1Z5W agree on 3,000 random inputs. It reports that float32 and float64 differ
+  by 2.2e-6 px or less there. Its script is not tracked, and a review reports up to 5.7e-5 px
+  from a simulation.
+- Four vector cases come from that port.
 
 ## Consequences
 
 - A filter at `max(nms.score_threshold, confidence threshold)` before the merge, and a limit
   of the rows before it, change the means. The guidance says so.
 - skellytracker does not implement `weighted` yet.
+- The parity gate has no rule for a merge yet.
 - A palm with a score equal to the threshold stays a known difference
   ([open work](../open-work.md#choices-to-revisit)).
 
@@ -79,7 +85,6 @@ Each item is secondary. No MediaPipe run exists.
 
 - The stop of the loop of the source: a defect, not a rule.
 - A second pass that removes a survivor that overlaps another: the source has none.
-- A class rule, and a mean of a keypoint `score` or `z`: no measured model.
 
 ## Open work
 

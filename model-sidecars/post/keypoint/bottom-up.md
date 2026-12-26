@@ -56,7 +56,7 @@ Rules:
 
 ### Bottom-up decode
 
-Bottom-up models (`bottom_up`, for example RTMO or YOLO26-pose) work on the full image. They decode with `coordinate`. Each detection row `q` has keypoint row `q`. The keypoint row is either `instance_keypoints[b, q]` or the packed keypoint columns of `packed_detections[b, q]`. Thus the instance count always equals the detection row count. The host runs the object decode (`object.decode.selection: none` or `nms`). It emits keypoints for exactly the surviving detection rows, in the same order. With `nms.method: weighted`, the keypoint row of a surviving detection row is the mean of the keypoint rows of its cluster ([Weighted merge](../object/selection-nms.md#weighted-merge)). The host unprojects the keypoints with the same transform as the boxes.
+Bottom-up models (`bottom_up`, for example RTMO or YOLO26-pose) work on the full image. They decode with `coordinate`. Each detection row `q` has keypoint row `q`. The keypoint row is either `instance_keypoints[b, q]` or the packed keypoint columns of `packed_detections[b, q]`. Thus the instance count always equals the detection row count. The host runs the object decode (`object.decode.selection: none` or `nms`). It emits keypoints for exactly the surviving detection rows, in the same order. With `nms.method: weighted`, the keypoint row of a surviving detection row is the score-weighted mean of the keypoint rows of its cluster ([Weighted merge](../object/selection-nms.md#weighted-merge)). The host unprojects the keypoints with the same transform as the boxes.
 
 Selection steps: [Selection: none](../object/selection-none.md#behaviour), [Selection: NMS](../object/selection-nms.md#behaviour).
 

@@ -893,3 +893,133 @@ cases:
           point_names: [first, second]
           decode: {method: coordinate}
     expect: {failed: []}
+  - id: weighted-mean-reads-the-corners-in-order
+    note: "method weighted. Row 0 gives its corners from the right to the left: in order it is
+      [0, 0, 40, 40]. The IoU with row 1 is 1280 / 1920, so the two rows are one cluster.
+      The mean reads the corners in order: x1 is 4 / 1.5 and x2 is 64 / 1.5. With the
+      corners as the row gives them, x1 is 29.333333 and x2 is 16, which is not the rule.
+      The case comes from the section text"
+    params:
+      classes: [person]
+      method: weighted
+      iou_threshold: 0.3
+      score_threshold: 0.05
+      min_score: 0
+    input: {boxes: [[40, 0, 0, 40], [8, 0, 48, 40]], scores: [1, 0.5]}
+    expect:
+      kept_rows: [0]
+      scores: [1]
+      class_indices: [0]
+      boxes_xyxy: [[2.666667, 0, 42.666667, 40]]
+      boxes_space: model_input
+  - id: weighted-mean-of-a-row-with-both-corners-exchanged
+    note: "method weighted. Row 1 gives its corners in the opposite order: in order it is [1,
+      1, 11, 11]. Its IoU with row 0 is 81 / 119, so the two rows are one cluster. x1 is
+      0.75 / 1.75 and x2 is 18.25 / 1.75. With the corners as the row gives them, the box
+      is [4.714286, 4.714286, 6.142857, 6.142857], which is not the rule. The upstream
+      function of the case weighted-mean-of-a-cluster does not merge such a row. The case
+      comes from the section text"
+    params:
+      classes: [person]
+      method: weighted
+      iou_threshold: 0.3
+      score_threshold: 0.05
+      min_score: 0
+    input: {boxes: [[0, 0, 10, 10], [11, 11, 1, 1]], scores: [1, 0.75]}
+    expect:
+      kept_rows: [0]
+      scores: [1]
+      class_indices: [0]
+      boxes_xyxy: [[0.428571, 0.428571, 10.428571, 10.428571]]
+      boxes_space: model_input
+  - id: weighted-no-candidate-with-keypoints
+    note: "method weighted, with keypoint rows. The score 0.5 is not greater than
+      score_threshold 0.5, so no candidate stays. Each output is empty, also the keypoint
+      rows. The case comes from the section text"
+    params:
+      classes: [person]
+      method: weighted
+      iou_threshold: 0.3
+      score_threshold: 0.5
+      min_score: 0
+    input: {boxes: [[0, 0, 40, 40]], scores: [0.5], keypoints: [[[10, 10]]]}
+    expect:
+      kept_rows: []
+      scores: []
+      class_indices: []
+      boxes_xyxy: []
+      boxes_space: model_input
+      keypoints_xy: []
+  - id: weighted-nan-score-is-dropped
+    note: "method weighted. The score of row 1 is NaN, which is not greater than
+      score_threshold. Row 1 goes before the merge: it is not a first row, and it is not a
+      weight. The box of row 0 does not change. The case comes from the section text"
+    params:
+      classes: [person]
+      method: weighted
+      iou_threshold: 0.3
+      score_threshold: 0.05
+      min_score: 0
+    input: {boxes: [[0, 0, 40, 40], [8, 0, 48, 40]], scores: [1, .nan]}
+    expect:
+      kept_rows: [0]
+      scores: [1]
+      class_indices: [0]
+      boxes_xyxy: [[0, 0, 40, 40]]
+      boxes_space: model_input
+  - id: weighted-post-nms-top-k-is-after-the-merge
+    note: "method weighted with post_nms_top_k 1. Rows 0 and 1 are one cluster, and row 2 is a
+      cluster of one row. The limit keeps the survivor with the highest score, which holds
+      the mean of rows 0 and 1. A host that limits the candidates to one row before the
+      merge gives [0, 0, 40, 40], which is not the rule. The case comes from the section
+      text"
+    params:
+      classes: [person]
+      method: weighted
+      iou_threshold: 0.3
+      score_threshold: 0.05
+      post_nms_top_k: 1
+      min_score: 0
+    input: {boxes: [[0, 0, 40, 40], [8, 0, 48, 40], [100, 100, 140, 140]], scores: [1, 0.5, 0.75]}
+    expect:
+      kept_rows: [0]
+      scores: [1]
+      class_indices: [0]
+      boxes_xyxy: [[2.666667, 0, 42.666667, 40]]
+      boxes_space: model_input
+  - id: weighted-nms-with-a-scores-output-is-valid
+    note: "nms.method is weighted, and the score comes from a second output with the semantic
+      scores, not from a score field. The sidecar has no class source, and the packed
+      keypoints have x and y only. The sidecar shows only its role, outputs, object and
+      keypoint blocks. The case checks only the rules of this section. It tests
+      V-post.object.selection.nms-2."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: [object_detector, keypoint_detector]
+        outputs:
+          - name: detections
+            dtype: {fp32: float32}
+            shape: [-1, -1, 8]
+            semantic: packed_detections
+            fields: [x1, y1, x2, y2]
+            packed_keypoints: {offset: 4, components: [x, "y"]}
+          - {name: scores, dtype: {fp32: float32}, shape: [-1, -1], semantic: scores}
+        object:
+          classes: [person]
+          decode:
+            selection: nms
+            boxes_output: detections
+            scores_output: scores
+            box_format: xyxy
+            box_space: pixel
+            min_score: 0.7
+            clamp_boxes: false
+            nms: {method: weighted, iou_threshold: 0.3, score_threshold: 0.7}
+        keypoint:
+          estimator_type: bottom_up
+          geometry: "2d"
+          point_names: [first, second]
+          decode: {method: coordinate}
+    expect: {failed: []}

@@ -36,7 +36,9 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
             first = pool[0]
             cluster = [first] + [c for c in pool[1:] if decode.iou(first.box, c.box) > params["iou_threshold"]]
             total = sum(c.score for c in cluster)
-            survivors.append(replace(first, box=[sum(c.score * c.box[k] for c in cluster) / total for k in range(4)]))
+            # The mean reads the corners in order, as the IoU does.
+            boxes = {c.row: [min(c.box[0], c.box[2]), min(c.box[1], c.box[3]), max(c.box[0], c.box[2]), max(c.box[1], c.box[3])] for c in cluster}
+            survivors.append(replace(first, box=[sum(c.score * boxes[c.row][k] for c in cluster) / total for k in range(4)]))
             if points is not None:
                 merged[first.row] = [
                     [sum(c.score * points[c.row][p][k] for c in cluster) / total for k in (0, 1)]

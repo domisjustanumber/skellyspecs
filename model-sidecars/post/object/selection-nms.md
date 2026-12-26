@@ -44,7 +44,7 @@ Score comparisons and tie-breaking: [Selection behaviour](decode.md#selection-be
 
 **`selection: nms`** — the primary output rows are pre-NMS candidates (for example RTMDet).
 
-1. Resolve the scores. Drop each candidate with `score <= nms.score_threshold`.
+1. Resolve the scores. Keep a candidate only when `score > nms.score_threshold`. Thus the host drops a candidate whose score is NaN.
 2. Do shared step 2 (box conversion) of [Selection behaviour](decode.md#selection-behaviour). Do not unproject the boxes yet.
 3. Resolve the class indices from `class_field`. Do shared step 1 (class filter).
 4. Run hard NMS at `nms.iou_threshold` in model-input coordinates, with the [IoU](#iou) below. Run it for each class, unless `class_agnostic: true`. With `nms.method: weighted`, do the [weighted merge](#weighted-merge) in place of hard NMS.
@@ -61,7 +61,7 @@ With `nms.method: weighted`, each survivor of step 4 is the mean of a cluster of
 1. Put the candidates in a list, in descending score order. A tie goes to the lower row index.
 2. The first candidate of the list is the first row of a cluster. The cluster is the first row and each other candidate of the list whose [IoU](#iou) with the box of the first row is greater than `nms.iou_threshold`.
 3. The cluster gives one survivor. `s_i` is the score of row `i` of the cluster, and `v_i` is one value of that row.
-   - Each of `x1`, `y1`, `x2` and `y2` of the survivor is `sum(s_i * v_i) / sum(s_i)` over the rows of the cluster. `v_i` is the value of the box of step 2.
+   - Each of `x1`, `y1`, `x2` and `y2` of the survivor is `sum(s_i * v_i) / sum(s_i)` over the rows of the cluster. `v_i` is the value of the box of step 2 with its corners in order, so that `x1 <= x2` and `y1 <= y2`: the mean reads the same corners as the [IoU](#iou).
    - Each `x` and each `y` of each keypoint of the survivor is the same mean over the keypoint rows of the cluster.
    - The score, the class index and the row index of the survivor are those of the first row.
 4. Remove the rows of the cluster from the list. Do steps 2 to 4 again until the list is empty.
@@ -70,9 +70,11 @@ The host computes each mean in float64. These statements follow from the steps:
 
 - The IoU of step 2 reads the box of the first row, not a mean. A candidate that overlaps only another row of the cluster is not in the cluster.
 - The first row is always in its cluster, also when its box has no area and its IoU with each box is 0. Thus each cluster removes one or more rows from the list.
-- A cluster of one row gives that row with no change.
+- A cluster of one row gives that row, with the corners of its box in order.
+- A candidate with a NaN score is not in the list (step 1 of the selection). Thus it is not a first row, and its score is not a weight.
 - Two survivors can have an IoU greater than `nms.iou_threshold`. The merge does not compare the survivors.
 - `nms.score_threshold` removes a candidate before the merge (step 1 of the selection), so it changes the means. The clamp and `min_score` (steps 6 and 7 of the selection) read the survivors. `min_score` compares the score of the first row.
+- `nms.post_nms_top_k` (step 5 of the selection) limits the survivors. It does not limit the candidates of the merge.
 - A value that is not finite in one row of a cluster gives a mean that is not finite. A keypoint with such a coordinate is missing ([Decoded keypoints](../keypoint/schema.md#decoded-keypoints)).
 
 ### IoU
