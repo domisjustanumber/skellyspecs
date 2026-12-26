@@ -13,6 +13,8 @@ This list names the models that the spec must describe
 - OpenMMLab-Exporter: RTMDet (person-only family), RTMW, RTMO body7 and YOLOX (person).
 - Ultralytics-Exporter: YOLO26 detection and YOLO26 pose.
 - Roboflow-Exporter: RF-DETR.
+- MediaPipe-Exporter: the palm detector and the hand landmark model of `hand_landmarker.task`,
+  variant `full` ([ADR-RJ1Y](decisions/entries/RJ1Y-the-hand-models-of-mediapipe-exporter-join-the-scope-list.md)).
 
 The rules of this list:
 
