@@ -8,6 +8,7 @@ unless the case gives `resize`.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 from vector_formulas import post_object_decode as decode
@@ -27,6 +28,22 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
     pool.sort(key=lambda c: (-c.score, c.row))
     agnostic = params.get("class_agnostic", False)
     survivors: list[decode.Kept] = []
+    points = input.get("keypoints")
+    merged: dict[int, Any] = {} if points is None else {c.row: points[c.row] for c in pool}
+    if params.get("method", "hard") == "weighted":
+        # Weighted merge: the cluster of the first row gives one survivor with the means.
+        while pool:
+            first = pool[0]
+            cluster = [first] + [c for c in pool[1:] if decode.iou(first.box, c.box) > params["iou_threshold"]]
+            total = sum(c.score for c in cluster)
+            survivors.append(replace(first, box=[sum(c.score * c.box[k] for c in cluster) / total for k in range(4)]))
+            if points is not None:
+                merged[first.row] = [
+                    [sum(c.score * points[c.row][p][k] for c in cluster) / total for k in (0, 1)]
+                    for p in range(len(points[first.row]))
+                ]
+            members = {c.row for c in cluster}
+            pool = [c for c in pool if c.row not in members]
     for cand in pool:
         suppressed = any(
             (agnostic or kept.class_id == cand.class_id)
@@ -39,4 +56,8 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
         survivors = survivors[: params["post_nms_top_k"]]
     survivors = decode.unproject_clamp_and_filter(survivors, params, input)
     threshold = decode.confidence_threshold(params)
-    return decode.published([c for c in survivors if decode.above(c.score, threshold)], params)
+    kept = [c for c in survivors if decode.above(c.score, threshold)]
+    expect = decode.published(kept, params)
+    if points is not None:
+        expect["keypoints_xy"] = [merged[c.row] for c in kept]
+    return expect

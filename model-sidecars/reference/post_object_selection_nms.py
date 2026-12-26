@@ -15,6 +15,10 @@ Note:
   unprojection of shared step 3). post_unprojection imports pre.resize.letterbox
   (pre_resize_letterbox) and pre.resize.affine_crop (pre_resize_affine_crop).
 - Fixtures: none.
+- The weighted merge (nms.method: weighted) has no host code. weighted_clusters, weighted_mean and
+  select_weighted come from the section text, heading "Weighted merge". The text follows
+  WeightedNonMaxSuppression of google-ai-edge/mediapipe b133b0f2004c831c2be004291d3fcf7a378a48f4
+  (mediapipe/calculators/util/non_max_suppression_calculator.cc, lines 294 to 378).
 
 The functions work on one image. The batch axis B is a loop outside this module.
 
@@ -49,7 +53,8 @@ import post_object_decode
 import post_unprojection
 
 # The fields of the nms object. A vector case gives them at the top level of params.
-NMS_KEYS = ("iou_threshold", "score_threshold", "class_agnostic", "post_nms_top_k")
+NMS_KEYS = ("iou_threshold", "score_threshold", "class_agnostic", "post_nms_top_k", "method")
+METHODS = ("hard", "weighted")
 
 # The decode fields that a sidecar with selection: nms must not have (V-post.object.selection.nms-1),
 # and where the intent of each field belongs.
@@ -104,6 +109,10 @@ def nms_settings(nms: Mapping[str, Any]) -> dict[str, Any]:
     if top_k is not None and (isinstance(top_k, bool) or not isinstance(top_k, int) or top_k < 1):
         raise ValueError(f"V-post.object.selection.nms-1: nms.post_nms_top_k must be a positive integer, got {top_k!r}")
     out["post_nms_top_k"] = top_k
+    method = nms.get("method", "hard")
+    if not isinstance(method, str) or method not in METHODS:
+        raise ValueError(f"V-post.object.selection.nms-2: nms.method must be hard or weighted, got {method!r}")
+    out["method"] = method
     return out
 
 
@@ -172,6 +181,60 @@ def hard_nms(boxes: Any, scores: Any, iou_threshold: float) -> np.ndarray:
     return np.asarray(kept, np.int64)
 
 
+def weighted_clusters(boxes: Any, scores: Any, iou_threshold: float) -> list[np.ndarray]:
+    """Return the clusters of the weighted merge, as positions with the first row first (steps 1, 2 and 4).
+
+    The function visits the candidates by descending score. A tie goes to the lower position. The
+    first candidate that remains is the first row of a cluster. The cluster also holds each other
+    candidate that remains whose IoU with the box of the first row is greater than iou_threshold.
+    The first row is always in its cluster, also when its box has no area. The clusters are in
+    visit order.
+
+    Source: the section text, heading "Weighted merge".
+    """
+    box = float_array(boxes).reshape(-1, 4)
+    score = float_array(scores).reshape(-1)
+    remaining = [int(position) for position in np.lexsort((np.arange(score.size), -score))]
+    clusters: list[np.ndarray] = []
+    while remaining:
+        member = box_iou(box[remaining[0]], box[remaining]) > iou_threshold
+        member[0] = True
+        clusters.append(np.asarray([p for p, inside in zip(remaining, member, strict=True) if inside], np.int64))
+        remaining = [p for p, inside in zip(remaining, member, strict=True) if not inside]
+    return clusters
+
+
+def weighted_mean(values: Any, scores: Any) -> np.ndarray:
+    """Return sum(s_i * v_i) / sum(s_i) over the rows of one cluster, in float64 (step 3).
+
+    values has one row for each row of the cluster: its box, or its keypoint row. scores are
+    the scores of these rows.
+    """
+    value = float_array(values)
+    score = float_array(scores).reshape(-1, *([1] * (value.ndim - 1)))
+    return (value * score).sum(axis=0) / score.sum()
+
+
+def select_weighted(boxes: Any, scores: Any, class_indices: Any, nms: Mapping[str, Any]) -> list[np.ndarray]:
+    """Return the clusters of the input rows in output order, each with its first row first (steps 1, 4 and 5).
+
+    The arguments are those of select_nms. Each candidate has one class, because the sidecar has
+    no class source (V-post.object.selection.nms-2). The clusters are in descending score order
+    of their first rows, and a tie goes to the lower row: this is the order of step 5. When
+    post_nms_top_k is set, the first post_nms_top_k clusters stay.
+
+    Source: the section text, heading "Weighted merge".
+    """
+    box = float_array(boxes).reshape(-1, 4)
+    score = float_array(scores).reshape(-1)
+    classes = np.asarray(class_indices, np.int64).reshape(-1)
+    if not box.shape[0] == score.size == classes.size:
+        raise ValueError(f"boxes, scores and class_indices need the same row count: {box.shape[0]}, {score.size}, {classes.size}")
+    rows = np.flatnonzero((score.astype(np.float32) > np.float32(nms["score_threshold"])) & (classes >= 0))
+    clusters = [rows[cluster] for cluster in weighted_clusters(box[rows], score[rows], nms["iou_threshold"])]
+    return clusters if nms["post_nms_top_k"] is None else clusters[: nms["post_nms_top_k"]]
+
+
 def select_nms(boxes: Any, scores: Any, class_indices: Any, nms: Mapping[str, Any]) -> np.ndarray:
     """Return the input rows that the NMS selection keeps, in output order (steps 1, 4 and 5).
 
@@ -213,6 +276,7 @@ def decode_image(
     resize: Mapping[str, Any] | None = None,
     source: Mapping[str, Any] | None = None,
     confidence_threshold: float | None = None,
+    keypoints: Any = None,
 ) -> dict[str, Any]:
     """Run the decode of selection: nms for one image (steps 1 to 7 of post.object.selection.nms).
 
@@ -230,10 +294,15 @@ def decode_image(
         source: the source image of post.unprojection: src_w and src_h. resize needs it.
         confidence_threshold: a caller value for the final filter (host policy). None uses
             min_score.
+        keypoints: (Q, P, 2) keypoint rows of a model with both roles, x and y in the
+            coordinates of the boxes of step 2, or None.
 
     Returns:
         rows (the input rows in output order), scores, class_indices and boxes. The boxes are in
-        source-image pixels with resize, else in model-input pixels.
+        source-image pixels with resize, else in model-input pixels. With keypoints, also
+        keypoints: the keypoint rows of the output rows, in the coordinates of the input. With
+        nms.method: weighted, a box and a keypoint row are the means of their cluster, and rows
+        holds the first row of each cluster.
 
     The order of the steps:
 
@@ -242,7 +311,8 @@ def decode_image(
        model-input pixels (post_unprojection.to_model_pixels). No unprojection yet.
     3. Resolve the class indexes. Do shared step 1 (post_object_decode.filter_classes, or
        post_object_decode.no_source_class when there is no class source).
-    4. and 5. Hard NMS, the sort and post_nms_top_k (select_nms).
+    4. and 5. Hard NMS, the sort and post_nms_top_k (select_nms). With nms.method: weighted, the
+       weighted merge takes the place of hard NMS (select_weighted and weighted_mean).
     6. Shared steps 3 to 5: the unprojection (post_unprojection.resize_inverse), the clamp
        (post_object_decode.clamp) and the size filter (post_object_decode.size_mask).
     7. Shared step 6: the confidence threshold (post_object_decode.confidence_threshold and
@@ -271,8 +341,20 @@ def decode_image(
         class_indices = np.full(score.size, post_object_decode.no_source_class(classes), np.int64)
     else:
         class_indices = post_object_decode.filter_classes(np.asarray(class_indexes).reshape(-1), classes, decode)
-    rows = select_nms(model, score, class_indices, nms)
-    out_boxes = model[rows]
+    points = None if keypoints is None else float_array(keypoints).reshape(score.size, -1, 2)
+    if nms["method"] == "weighted":
+        if "class_field" in decode:
+            raise ValueError("V-post.object.selection.nms-2: a sidecar with nms.method: weighted must not have class_field")
+        clusters = select_weighted(model, score, class_indices, nms)
+        rows = np.asarray([cluster[0] for cluster in clusters], np.int64)
+        out_boxes = np.asarray([weighted_mean(model[c], score[c]) for c in clusters], np.float64).reshape(-1, 4)
+        if points is not None:
+            points = np.asarray([weighted_mean(points[c], score[c]) for c in clusters], np.float64).reshape(len(clusters), -1, 2)
+    else:
+        rows = select_nms(model, score, class_indices, nms)
+        out_boxes = model[rows]
+        if points is not None:
+            points = points[rows]
     if resize is not None:
         if source is None:
             raise ValueError("resize needs source: src_w and src_h of the source image")
@@ -287,10 +369,14 @@ def decode_image(
         out_boxes = post_object_decode.clamp(out_boxes, decode, source["src_w"], source["src_h"])
         keep = post_object_decode.size_mask(out_boxes, decode)
         rows, out_boxes = rows[keep], out_boxes[keep]
+        points = None if points is None else points[keep]
     threshold = post_object_decode.confidence_threshold(decode, confidence_threshold)
     keep = post_object_decode.confidence_mask(score[rows], threshold)
     rows, out_boxes = rows[keep], out_boxes[keep]
-    return {"rows": rows, "scores": score[rows], "class_indices": class_indices[rows], "boxes": out_boxes}
+    found = {"rows": rows, "scores": score[rows], "class_indices": class_indices[rows], "boxes": out_boxes}
+    if points is not None:
+        found["keypoints"] = points[keep]
+    return found
 
 
 def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
@@ -301,7 +387,9 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
     with resize also holds input_size and resize. input holds boxes and scores (a boxes primary
     output with no class source), or fields and rows (a detections primary output with
     score_field and an optional class_field). A case with resize also holds src_w and src_h.
-    The result has kept_rows, scores, class_indices, boxes_xyxy and boxes_space.
+    The result has kept_rows, scores, class_indices, boxes_xyxy and boxes_space. A case with
+    input.keypoints (the keypoint rows, each a list of [x, y] in the coordinates of the boxes)
+    also has keypoints_xy, the keypoint rows of the kept rows.
 
     Source: OpenMMLab-Exporter onnx_runtime/decode_nms.py::NmsDecoder.decode at
     5dd5c93ac6555ac907ae2ebfbc27dc6de5e3c278.
@@ -322,11 +410,17 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
         boxes, scores, class_indexes = input["boxes"], input["scores"], None
     resize = params.get("resize")
     source = None if resize is None else {"src_w": input["src_w"], "src_h": input["src_h"]}
-    found = decode_image(boxes, scores, class_indexes, decode, params.get("classes"), params.get("input_size"), resize, source)
-    return {
+    found = decode_image(
+        boxes, scores, class_indexes, decode, params.get("classes"), params.get("input_size"), resize, source,
+        keypoints=input.get("keypoints"),
+    )
+    expect = {
         "kept_rows": [int(row) for row in found["rows"]],
         "scores": [float(value) for value in found["scores"]],
         "class_indices": [int(value) for value in found["class_indices"]],
         "boxes_xyxy": [[float(value) for value in box] for box in found["boxes"]],
         "boxes_space": "model_input" if resize is None else "source",
     }
+    if "keypoints" in found:
+        expect["keypoints_xy"] = found["keypoints"].tolist()
+    return expect

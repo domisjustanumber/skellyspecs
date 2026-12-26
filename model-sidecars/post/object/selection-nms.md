@@ -30,10 +30,11 @@ status: {spec: stable, validate: implemented, decode: implemented}
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `iou_threshold` | float | yes | The host suppresses a candidate when its IoU with a higher-scoring kept box is greater than this value. |
+| `iou_threshold` | float | yes | The host suppresses a candidate when its IoU with a higher-scoring kept box is greater than this value. With `method: weighted`, a candidate is in a cluster when its IoU with the first row of the cluster is greater than this value. |
 | `score_threshold` | float | yes | A candidate filter that the host applies before NMS. It is strict: `score > score_threshold`. It is independent of `min_score`. |
 | `class_agnostic` | bool | no | The default is `false` (per-class NMS). If there is no class source, every candidate has one class. In this case, both settings are equivalent. |
 | `post_nms_top_k` | int | no | Keep at most this number of survivors for each image, highest score first. To keep all survivors, omit this field. |
+| `method` | enum | no | The value is `hard` or `weighted`. The default is `hard`. With `weighted`, step 4 is the [weighted merge](#weighted-merge). |
 
 `nms` is a field of [`object.decode`](decode.md#objectdecode). That section defines the other `object.decode` fields. [Detection output semantics](outputs.md#detection-output-semantics) defines `B`, `Q` and `C`.
 
@@ -46,12 +47,33 @@ Score comparisons and tie-breaking: [Selection behaviour](decode.md#selection-be
 1. Resolve the scores. Drop each candidate with `score <= nms.score_threshold`.
 2. Do shared step 2 (box conversion) of [Selection behaviour](decode.md#selection-behaviour). Do not unproject the boxes yet.
 3. Resolve the class indices from `class_field`. Do shared step 1 (class filter).
-4. Run hard NMS at `nms.iou_threshold` in model-input coordinates, with the [IoU](#iou) below. Run it for each class, unless `class_agnostic: true`.
+4. Run hard NMS at `nms.iou_threshold` in model-input coordinates, with the [IoU](#iou) below. Run it for each class, unless `class_agnostic: true`. With `nms.method: weighted`, do the [weighted merge](#weighted-merge) in place of hard NMS.
 5. Sort the survivors by score in descending order. Keep the first `nms.post_nms_top_k` survivors if that field is set.
 6. Do the shared steps 3 to 5 (unprojection, clamp and size filter).
 7. Do shared step 6 (score threshold).
 
-These decode steps correspond one-to-one to the standard ONNX `NonMaxSuppression` operator. The operator takes scores as `[B, C, Q]`. It suppresses boxes for each class when IoU is greater than `iou_threshold`. It drops candidates at or below `score_threshold`. Its box-area convention does not add `1` to pixel widths or heights.
+With hard NMS, these decode steps correspond one-to-one to the standard ONNX `NonMaxSuppression` operator. The operator takes scores as `[B, C, Q]`. It suppresses boxes for each class when IoU is greater than `iou_threshold`. It drops candidates at or below `score_threshold`. Its box-area convention does not add `1` to pixel widths or heights.
+
+### Weighted merge
+
+With `nms.method: weighted`, each survivor of step 4 is the mean of a cluster of candidates ([ADR-AWT7](../../decisions/entries/AWT7-weighted-merge-of-the-nms-selection.md)). The merge reads the candidates that stay after steps 1 to 3. It reads the box of step 2 and the score of each candidate. For a model with both roles, it also reads the keypoint row of each candidate, in the coordinates of the boxes of step 2 ([Bottom-up decode](../keypoint/bottom-up.md#bottom-up-decode)). Each candidate has the same class, because the sidecar has no class source (`V-post.object.selection.nms-2`).
+
+1. Put the candidates in a list, in descending score order. A tie goes to the lower row index.
+2. The first candidate of the list is the first row of a cluster. The cluster is the first row and each other candidate of the list whose [IoU](#iou) with the box of the first row is greater than `nms.iou_threshold`.
+3. The cluster gives one survivor. `s_i` is the score of row `i` of the cluster, and `v_i` is one value of that row.
+   - Each of `x1`, `y1`, `x2` and `y2` of the survivor is `sum(s_i * v_i) / sum(s_i)` over the rows of the cluster. `v_i` is the value of the box of step 2.
+   - Each `x` and each `y` of each keypoint of the survivor is the same mean over the keypoint rows of the cluster.
+   - The score, the class index and the row index of the survivor are those of the first row.
+4. Remove the rows of the cluster from the list. Do steps 2 to 4 again until the list is empty.
+
+The host computes each mean in float64. These statements follow from the steps:
+
+- The IoU of step 2 reads the box of the first row, not a mean. A candidate that overlaps only another row of the cluster is not in the cluster.
+- The first row is always in its cluster, also when its box has no area and its IoU with each box is 0. Thus each cluster removes one or more rows from the list.
+- A cluster of one row gives that row with no change.
+- Two survivors can have an IoU greater than `nms.iou_threshold`. The merge does not compare the survivors.
+- `nms.score_threshold` removes a candidate before the merge (step 1 of the selection), so it changes the means. The clamp and `min_score` (steps 6 and 7 of the selection) read the survivors. `min_score` compares the score of the first row.
+- A value that is not finite in one row of a cluster gives a mean that is not finite. A keypoint with such a coordinate is missing ([Decoded keypoints](../keypoint/schema.md#decoded-keypoints)).
 
 ### IoU
 
@@ -70,6 +92,7 @@ Keypoint rows of a model with both roles: [Bottom-up decode](../keypoint/bottom-
 ### Object (`object_detector`)
 
 - [ ] `V-post.object.selection.nms-1` A sidecar with `selection: nms` must have `nms` with `iou_threshold` and `score_threshold`. Each of these fields must be a float in `[0, 1]`. The sidecar must not have `class_logits_output`, `top_k` or `max_detections`. If `nms.class_agnostic` is present, it must be a boolean. If `nms.post_nms_top_k` is present, it must be a positive integer.
+- [ ] `V-post.object.selection.nms-2` If `nms.method` is present, it must be `hard` or `weighted`. A sidecar with `nms.method: weighted` must not have `class_field`. If the `role` of such a sidecar includes `keypoint_detector`, its keypoints must be `packed_keypoints` whose `components` are only `x` and `y` ([ADR-AWT7](../../decisions/entries/AWT7-weighted-merge-of-the-nms-selection.md)).
 
 See also [Object decode](decode.md#validation-rules).
 

@@ -87,6 +87,12 @@ of a session that the question did not hold. The user confirms it or changes it.
   five sizes, the index from the stored final value is within 0.0036 bins of an integer and
   equals that index. The array file has no array for it: `<person key>__peak_bin_<output name>`
   is the bin of the ONNX file. A new array is a change of the parity file format.
+- **The weighted merge**
+  ([ADR-AWT7](entries/AWT7-weighted-merge-of-the-nms-selection.md)). Not confirmed: the names
+  `nms.method`, `hard` and `weighted`; the four points where the text does not follow the
+  source (equal scores, a first row with no area, float64, the strict `nms.score_threshold`
+  with `post_nms_top_k`); and the rule that a sidecar with `weighted` has no `class_field`
+  and only packed keypoints with `x` and `y`.
 - **The parity arrays of a one-stage model**
   ([ADR-5DVQ](entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md)). Not
   confirmed: with no score array, a keypoint that is missing on one side fails (item 6); a
@@ -105,15 +111,14 @@ of a session that the question did not hold. The user confirms it or changes it.
 
 - **The steps of the hand graph of MediaPipe of 2020 that the sidecar steps do not have.** The
   user decided that the hand models follow that graph, and that a step becomes a feature only
-  when the user says so. One step is a feature now: the replicate border of the crop
-  ([ADR-F6AT](entries/F6AT-replicate-border-of-an-affine-crop.md)). Each line is a known
+  when the user says so. Two steps are features now: the weighted merge of the palm rows
+  ([ADR-AWT7](entries/AWT7-weighted-merge-of-the-nms-selection.md)) and the replicate border
+  of the crop ([ADR-F6AT](entries/F6AT-replicate-border-of-an-affine-crop.md)). Each line is a known
   difference of a hand pipeline of this spec from that graph. The numbers are secondary: entry 1Z5W of
   Qualcomm-Exporter with the script `1z5w_geometry.py` (branch `v2`, local), all 5,000 images of
   COCO val2017, each step alone against a Python port of the graph. They give how far the 21
   points of a hand move, in pixels of the 256 px model input, as median / 95 % / maximum: for
   3,507 hands, then for 334 clear hands. The measurement has no true positions.
-  - Plain NMS of the palm rows ([NMS](../post/object/selection-nms.md#behaviour)), not the
-    weighted NMS of the graph: 7.1 / 36.5 / 81.8, then 4.2 / 14.8 / 55.0.
   - One linear warp ([Affine crop](../pre/resize-affine-crop.md#behaviour)), not an ROI in whole
     pixels with nearest sampling and a resize: 7.5 / 33.3 / 92.5, then 2.3 / 11.9 / 50.6.
   - ROI corners at `W`, not at `W - 1`: 8.0 / 34.3 / 78.6, then 3.0 / 12.0 / 37.2.

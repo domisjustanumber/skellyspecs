@@ -1275,9 +1275,12 @@ def test_box_key_follows_resize(case: dict[str, Any]) -> None:
     """Each selection case gives `boxes_xyxy` and `boxes_space`.
 
     A case with `resize` gives `source`. A case without `resize` gives `model_input`.
+    A case with `keypoints` in its input also gives `keypoints_xy`, one row for each kept row.
     """
     expect = case["expect"]
-    assert list(expect) == ["kept_rows", "scores", "class_indices", "boxes_xyxy", "boxes_space"]
+    keys = ["kept_rows", "scores", "class_indices", "boxes_xyxy", "boxes_space"]
+    assert list(expect) == keys + (["keypoints_xy"] if "keypoints" in case["input"] else [])
+    assert len(expect.get("keypoints_xy", expect["kept_rows"])) == len(expect["kept_rows"])
     assert expect["boxes_space"] == ("source" if "resize" in case["params"] else "model_input")
 
 
