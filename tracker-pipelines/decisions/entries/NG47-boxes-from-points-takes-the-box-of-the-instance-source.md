@@ -45,7 +45,8 @@
 ## Consequences
 
 - skellytracker, to do: the input, the size rule and rule 8 in its node.
-- Known difference, no new rule: for the box of the next frame, the 2020 graph takes the
+- A difference that the size rule `axis_aligned_bounds` removes
+  ([ADR-2MYG](2MYG-boxes-from-points-axis-aligned-bounds.md)): for the box of the next frame, the 2020 graph takes the
   axis-aligned bounds of 12 landmarks and then gives that box a rotation
   ([`hand_detections_to_rects_calculator.cc:77-90`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/graphs/hand_tracking/calculators/hand_detections_to_rects_calculator.cc#L77-L90)).
   The size rule `bounds` measures in the rotated frame, as the newer calculator does.

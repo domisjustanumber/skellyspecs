@@ -431,3 +431,65 @@ cases:
       keypoints: {xy: [[[100, 220], [90, 190], [100, 180]]], score: [[0, 0, 0]], present: [true]}
       boxes: [[100, 200, 40, 50, 0.5]]
     expect: {boxes: [[100, 200, 80, 100, 0]]}
+  - id: axis-aligned-bounds-with-a-rotation
+    note: "the alignment from a to b gives the rotation 45 degrees. The size rule
+      axis_aligned_bounds measures along the image axes: x 100 to 180 and y 160 to 220,
+      thus the centre (140, 190), w 80 and h 60. The shift of -0.1 box heights is along
+      the rotated y axis: (140 + 6 sin 45, 190 - 6 cos 45). Then square_long gives 80 and
+      the expand ratio gives 168. The size rule bounds gives another box for these points.
+      The case comes from the section text, step 8"
+    params:
+      points: [hand/a, hand/b, hand/c, hand/d]
+      size_rule: axis_aligned_bounds
+      alignment_start: hand/a
+      alignment_end: hand/b
+      target_rotation_deg: 90
+      shift_y: -0.1
+      square_long: true
+      expand_ratio: 2.1
+    input:
+      point_names: [hand/a, hand/b, hand/c, hand/d]
+      keypoints:
+        xy: [[[100, 200], [140, 160], [180, 200], [120, 220]]]
+        score: [[0.9, 0.9, 0.9, 0.9]]
+        present: [true]
+    expect: {boxes: [[144.242641, 185.757359, 168, 168, 0.785398]]}
+  - id: bounds-of-the-same-points-is-another-box
+    note: "the params and the points of axis-aligned-bounds-with-a-rotation, with the size rule
+      bounds: the box is measured in the frame that is turned by 45 degrees. There the
+      points span 56.568542 on each axis around the centre (140, 200). The case comes from
+      the section text, step 8"
+    params:
+      points: [hand/a, hand/b, hand/c, hand/d]
+      size_rule: bounds
+      alignment_start: hand/a
+      alignment_end: hand/b
+      target_rotation_deg: 90
+      shift_y: -0.1
+      square_long: true
+      expand_ratio: 2.1
+    input:
+      point_names: [hand/a, hand/b, hand/c, hand/d]
+      keypoints:
+        xy: [[[100, 200], [140, 160], [180, 200], [120, 220]]]
+        score: [[0.9, 0.9, 0.9, 0.9]]
+        present: [true]
+    expect: {boxes: [[144, 196, 118.793939, 118.793939, 0.785398]]}
+  - id: axis-aligned-bounds-without-a-rotation-is-bounds
+    note: "no target_rotation_deg, so the rotation is 0 and the box is that of the size rule
+      bounds: x 100 to 180 and y 160 to 220. The case comes from the section text, step 8"
+    params: {points: [hand/a, hand/b, hand/c, hand/d], size_rule: axis_aligned_bounds}
+    input:
+      point_names: [hand/a, hand/b, hand/c, hand/d]
+      keypoints:
+        xy: [[[100, 200], [140, 160], [180, 200], [120, 220]]]
+        score: [[0.9, 0.9, 0.9, 0.9]]
+        present: [true]
+    expect: {boxes: [[140, 190, 80, 60, 0]]}
+  - id: axis-aligned-bounds-with-a-target-rotation-needs-the-alignment-points
+    note: "axis_aligned_bounds with target_rotation_deg and no alignment points. It tests
+      V-node.boxes_from_points-4"
+    checks: [refused]
+    params: {points: [hand/a, hand/b], size_rule: axis_aligned_bounds, target_rotation_deg: 90}
+    input: {point_names: [hand/a, hand/b, hand/c, hand/d], keypoints: null}
+    expect: {error: V-node.boxes_from_points-4}
