@@ -56,8 +56,8 @@ Each item is secondary. No MediaPipe run exists.
 - Entry 1Z5W of Qualcomm-Exporter (`1z5w_geometry.py`, all 5,000 images of COCO val2017;
   branch `v2`, local): plain NMS in place of the weighted merge moves the 21 points of a hand
   by 7.1 / 36.5 / 81.8 pixels of the 256 px model input (median / 95 % / maximum, 3,507
-  hands), and by 4.2 / 14.8 / 55.0 for 334 clear hands. The largest of the 7 palm points moves
-  by 0.72 / 2.14 / 27.7.
+  hands), and by 4.2 / 14.8 / 55.0 for 334 clear hands. The median of 4.2 px of the question
+  is the one of the clear hands. The largest of the 7 palm points moves by 0.72 / 2.14 / 27.7.
 - A message of a Qualcomm-Exporter session of 2026-12-25 (not committed): its reading of the
   source agrees with the reading of this entry on each point. On 133 images, 1,258 rows give
   291 survivors. A cluster has 4 rows at the median and 10 at most, and 70 survivors have one

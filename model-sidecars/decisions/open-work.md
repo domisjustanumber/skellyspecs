@@ -87,6 +87,19 @@ of a session that the question did not hold. The user confirms it or changes it.
   five sizes, the index from the stored final value is within 0.0036 bins of an integer and
   equals that index. The array file has no array for it: `<person key>__peak_bin_<output name>`
   is the bin of the ONNX file. A new array is a change of the parity file format.
+- **The replicate border of an affine crop**
+  ([ADR-F6AT](entries/F6AT-replicate-border-of-an-affine-crop.md)). Not confirmed: the names
+  `crop_policy.border_mode`, `constant` and `replicate`; the border applies before the
+  interpolation, as OpenCV does it; and `crop_policy.pad_value` must be absent with `replicate`.
+- **The scope list and the models of Qualcomm-Exporter.**
+  [Scope of this revision](../changelog.md#scope-of-this-revision) says that Qualcomm-Exporter
+  is out of scope until that library is complete (`model-sidecars/changelog.md:19`), and that
+  the spec adds only the features that a model of the list needs (`:30`). Step 17 of
+  procedure B of the skill `change-sidecar-spec` says to add a model that needs an accepted
+  change to the list (`.agents/skills/change-sidecar-spec/SKILL.md:219`). The two features of
+  ADR-AWT7 and ADR-F6AT are for the palm detector and the hand model of that exporter. No
+  session changed the list. The user decides: the models join the list, or the sentence on
+  Qualcomm-Exporter stays and the list has an exception.
 - **The weighted merge**
   ([ADR-AWT7](entries/AWT7-weighted-merge-of-the-nms-selection.md)). Not confirmed: the names
   `nms.method`, `hard` and `weighted`; the four points where the text does not follow the
