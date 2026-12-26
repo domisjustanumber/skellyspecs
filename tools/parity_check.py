@@ -138,7 +138,9 @@ def _chain_problems(data: dict) -> list[str]:
         elif any(value > parts[name]["limit"][key] for name, values in measured.items() for key, value in values.items()):
             problems.append(f"parity.yaml chain_check unproven[{number}] fails in a part: it is an item of controls")
         elif item["value"] in proven:
-            problems.append(f"parity.yaml chain_check unproven[{number}] is also a value of controls")
+            problems.append(f"parity.yaml chain_check unproven[{number}] is also a value of controls, or is two times in unproven")
+        else:
+            proven.append(item["value"])
     return problems
 
 

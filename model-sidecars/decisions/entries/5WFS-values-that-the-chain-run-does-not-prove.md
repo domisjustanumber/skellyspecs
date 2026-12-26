@@ -5,9 +5,10 @@
 ## Decision
 
 This entry changes item 9 of
-[ADR-BJ1D](BJ1D-a-chain-reference-replaces-the-reference-on-the-input-tensor.md). That item
-says: each negative control must fail in one part or more, else the result of the chain run is
-`fail`, and the reviewer does one control or more again. Each other item of ADR-BJ1D stays.
+[ADR-BJ1D](BJ1D-a-chain-reference-replaces-the-reference-on-the-input-tensor.md). ADR-BJ1D
+stays as it is until the user accepts this entry. Two sentences of its item 9 change then:
+"Else the result is `fail`." gets the exception of item 1, and "The reviewer does each part
+again with the package, and one control or more." gets item 3. Each other item stays.
 
 1. A control that fails in no part does not prove its value. The result of the chain run is
    then `fail`, unless the value is in the list `unproven` of `chain_check`.
@@ -24,14 +25,17 @@ says: each negative control must fail in one part or more, else the result of th
      number of those inputs, and the median and the 95 % point of the run and of the control
      on them. These numbers are not a gate.
    - The user accepted the value by its name, with these numbers.
-3. The reviewer does the control of each value of the list again, and reads its source line.
+3. The reviewer does the control of each value of the list again, and reads its source line
+   and the decision of the user. A value of the intake that is not in `controls`, not in the
+   list and not a value of item 5 gives `fail`.
 4. `chain_check` has the required key `unproven`, which can be `[]`. The Final verdict table of
    the intake lists each value of it. `parity_format` stays 2: no program release read the
    value.
-5. Two kinds of value are not values that the run must prove, and have no control: a value
-   with no other form that loads, and a value that cannot change the compared output (a
-   label, a skeleton edge, a value of a node after the compared port). The intake names the
-   check that each one has in place of a control.
+5. Two kinds of value have no control: a value with no other form that loads, and a value
+   that no step between the source image and the compared port reads (a label, a skeleton
+   edge, a value of a node after the port). The intake names the check that each one has in
+   place of a control. A control that ran and changed no output does not make a value one of
+   the second kind: such a value goes in the list.
 
 [A chain reference](../../model-addition-workflow/parity.md#a-chain-reference),
 [Manifest](../../model-addition-workflow/parity.md#manifest) and
@@ -42,8 +46,8 @@ hold the text.
 
 - **The order.** The rule came after a run. The chain run of the hand models had 52 negative
   controls: 50 failed, and two failed in no part. By item 9 of ADR-BJ1D, the result was
-  `fail`. A session then wrote this rule. It was not fixed before the run to which it applies
-  first, and the reader must know that.
+  `fail`. A session then wrote this rule. It was not fixed before the run to which it
+  applies first.
 - A control inside each limit shows that the two forms are equally near to the upstream on
   these inputs, by the limits of the user. The proof that the value is correct on other
   inputs is lost: the source line gives it.
@@ -61,10 +65,9 @@ read the upstream lines that they cite.
 
 - The first run (ADR-5XP6): 50 of 52 controls fail. The two others are `clamp_boxes` of the
   palm detector and `square_long` of the node that makes the hand box from the palm.
-  - `clamp_boxes: true` in place of `false`: each quantity is inside its limit (the part
-    `image` has 2.15 px at the 95 % point, against 2.02 px). 42 of 3,324 frames have a palm
-    box over the edge of the image. On these frames, the median is 0.24 px with `false` and
-    0.65 px with `true`, and the 95 % point is 3.1 px and 18.1 px.
+  - `clamp_boxes: true` in place of `false`: each quantity is inside its limit. 42 of 3,324
+    frames have a palm box over the edge of the image. On these frames, the median is
+    0.24 px with `false` and 0.65 px with `true`, and the 95 % point is 3.1 px and 18.1 px.
   - `square_long: false` in place of `true`: no quantity changes.
 - After that run, the exporter set two sidecar values to the option values of the upstream:
   `maintain_aspect_ratio: false` of the hand model and `class_agnostic: true` of the palm
@@ -76,8 +79,7 @@ read the upstream lines that they cite.
   - `maintain_aspect_ratio: true`: the output of 2,529 frames changes in the part `image`. On
     them, the 95 % point is 2.019 px with `true` and 2.027 px with `false`.
 - In that run, `square_long: false` changes 2,535 frames of the part `image`: 2.069 px at the
-  95 % point on them, against 2.035 px. Three other controls change no output: they are
-  labels or skeleton edges.
+  95 % point on them, against 2.035 px. Three other controls are of labels or skeleton edges.
 
 ## Considered and deliberately not added
 
@@ -89,17 +91,14 @@ read the upstream lines that they cite.
 
 ## Consequences
 
-- An exporter adds `unproven` to `chain_check`. Without the key, `tools/parity_check.py`
-  refuses the manifest.
+- An exporter adds `unproven` to `chain_check`: `tools/parity_check.py` requires the key.
 - The hand models: four values can be in the list after the user accepts each one by name:
   `clamp_boxes`, `square_long`, `class_agnostic` and `maintain_aspect_ratio`. The numbers of
   the last two come from the next run, not from the run of 52 controls. The user has not
   accepted a value.
-- skellytracker: no code reads `chain_check`. The reviewer does each control of the list.
+- skellytracker: no code reads `chain_check`.
 
 ## Alternatives rejected
 
-- A second input set that is fixed before a new run, for example hands at the edge of the
-  image: it needs a third part and new limits of the user, and it proves nothing for a value
-  that changes no output.
-- Only the vectors of the step: they do not prove that the upstream has the same value.
+- A second input set, fixed before a new run: it needs a third part and new limits of the
+  user, and it proves nothing for a value that changes no output.

@@ -181,9 +181,10 @@ of step 5.
   depth and the anchors of a box decode. For each one, the run has a negative control: a part
   of the run with a wrong value. For a constant of a graph, the exporter makes a file with the
   wrong constant. A control fails in a part when one or more quantities of that part are above
-  their limits. Each control must fail in one part or more: do it in the part that tests the
-  value. A value on the path from the first model needs the part `image`, when few instances
-  of the part `stepwise` use that path.
+  their limits. Each control must fail in one part or more, or its value is in the list
+  `unproven` (the next item): do the control in the part that tests the value. A value on the
+  path from the first model needs the part `image`, when few instances of the part `stepwise`
+  use that path.
 - **Values that the run does not prove.** A control that fails in no part does not prove its
   value. The result of the chain run is then `fail`, unless the value is in the list
   `unproven` of `chain_check`. A value can be in that list only when each of these is true:
@@ -202,14 +203,15 @@ of step 5.
   - The user accepted the value by its name, with the numbers of its control. The intake
     cites the decision.
 
-  The Final verdict table of the intake lists each value of `unproven`. The row of the value
-  in the intake keeps the verdict that its source gives.
+  The Final verdict table of the intake lists each value of `unproven`.
 - **Values that the run cannot prove.** Two kinds of value have no negative control. The
   first kind has no other form that loads: the host refuses each other value. The second
-  kind cannot change the final output that the run compares: a label, a skeleton edge, or a
-  value of a node after the port of the final output. Such a value is not in `controls` and
-  not in `unproven`. For each one, the intake names the check that it has in place of a
-  control: the rule that refuses the other form, or the test that compares the value.
+  kind is a value that no step between the source image and the port of the final output
+  reads: a label, a skeleton edge, or a value of a node after that port. A control that ran
+  and changed no output on these inputs does not make its value a value of this kind: such a
+  value goes in `unproven`. A value of the two kinds is not in `controls` and not in
+  `unproven`. For each one, the intake names the check that it has in place of a control: the
+  rule that refuses the other form, or the test that compares the value.
 - **Environment.** An image library can give another pixel with another version. The manifest
   records the package of the image library with its full version, and the upstream program
   with its version and its mode in each part.
@@ -219,8 +221,8 @@ of step 5.
   value. A chain run that is not done has no result: parity is then `to run` in the intake.
 - **The record.** The exporter does the chain run and records it in the intake and in
   `chain_check` of the manifest of each model of the model chain. The reviewer does each part
-  again with the package, one negative control or more, and the control of each value of
-  `unproven` ([The gate on the reference files](#the-gate-on-the-reference-files), step 4).
+  again with the package, and one negative control or more
+  ([The gate on the reference files](#the-gate-on-the-reference-files), step 4).
 
 ## Reference files
 
@@ -328,7 +330,7 @@ files:
     ([Values that the run does not prove](#a-chain-reference)). `measured` of an item has one
     key or more of `parts`. The value of each is a mapping with each key of the `limit` of
     that part, and no value is above its limit. The `value` of an item is not the `value` of
-    an item of `controls`.
+    an item of `controls` or of another item of `unproven`.
   - Each other value is a string.
 - No image goes into a bundle or into git. The manifest names each image. The reviewer gets a
   dataset image from its local copy of the dataset, and it makes a made image.
@@ -593,15 +595,20 @@ The acceptance gate of a model PR needs a `pass` for each array file
    rule and the limits of `chain_check`, and the upstream program and the image library in the
    versions of `environment`. Do each part of `parts`, one negative control or more of
    `controls`, and the control of each value of `unproven`. Read the source line of each value
-   of `unproven`. Do the run one time for the model chain, not one time for each model. Compare
+   of `unproven`, and the decision of the user that the intake cites for it. Compare the values
+   that the intake lists for the chain run with `chain_check`: each one is in `controls`, in
+   `unproven`, or among the values that the intake names with their other check. Do the run
+   one time for the model chain, not one time for each model. Compare
    `chain_check` with the files: `final_output.depth` is true when the sidecar of the last
    model has `keypoint.geometry: 3d`, `final_output.class` is true when an instance of the
    final output has one of two or more classes, and `parts` has `stepwise` when the pipeline
    file has an `@prev` input. The result of each array file of the model chain is `fail` in
    each of these cases: a quantity of a part of this run is above its limit, the control of
-   the reviewer fails in no part, a control of `unproven` is above a limit, the source of a
-   value of `unproven` does not give that value, `chain_check` does not agree with the files,
-   or the reviewer did not do this run.
+   the reviewer fails in no part, a value of the intake is in none of the three groups,
+   `chain_check` does not agree with the files, or the reviewer did not do this run. It is
+   also `fail` in each of these cases for an item of `unproven`: its control is above a limit,
+   its source does not give the value, no decision of the user names the value, or the
+   exporter made or chose the value.
 5. The reference files do not check a GPU EP. `certify` compares each GPU EP with the CPU run of
    the package, with the thresholds of the EP catalog. The exporter compares each fp16 file with
    its fp32 file on a GPU EP before the hand-over
