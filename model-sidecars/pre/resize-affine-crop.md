@@ -137,6 +137,10 @@ into the image. `constant` is `cv2.BORDER_CONSTANT` and `replicate` is `cv2.BORD
 `cv2.warpAffine`. The output of that call is the reference result
 ([Resize limit](interpolation.md#resize-limit)).
 
+An ROI can be partly or fully outside the source image. Each pixel of a crop that is fully outside
+has the value `border` with `constant`, and the value of a pixel on an edge of the source image
+with `replicate`.
+
 ### Inverse
 
 The host applies the inverse as part of [Unprojection](../post/unprojection.md).

@@ -53,9 +53,26 @@ maximum.
 - A constant border 0 in place of the replicate border moves the points by 0.0 / 2.7 / 49.6
   for 3,507 hands, and by 0.0 / 11.7 / 49.6 for 334 clear hands.
 - Only a crop that reaches over the edge of the image moves: 389 of 3,505 hands, and 160 of
-  the 334 clear hands. For these 160 hands, the points move by 2.4 / 18.1 / 49.6. The median
-  of 2.4 px of the question is this number.
+  the 334 clear hands. For these 160 hands, the points move by 2.4 / 18.1 / 49.6. The question
+  gives the median of 2.4 px for the crops over the edge: the source has it only for these
+  160 clear hands, not for the 389 hands.
 - The measurement has no true positions.
+
+The order of item 3. That graph does not decide it: its crop samples the nearest pixel
+([`image_cropping_calculator.cc:249-252`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/calculators/image/image_cropping_calculator.cc#L249-L252)),
+and with that filter the two orders give the same pixels. The order is the one of
+`cv2.BORDER_REPLICATE`. Secondary, a message of a Qualcomm-Exporter session of 2026-12-25 (its
+script is not committed), OpenCV 5.1.0:
+
+- 400 random crops to 64 x 64, `cv2.warpAffine` against a filter that takes the nearest pixel
+  of the image for each pixel that it reads: `nearest` 0, `linear` 1 grey level in `uint8`
+  and 0.000 in `float32`, `cubic` 1 grey level and 0.005.
+- A sample position that moves into the image differs by up to 36 grey levels for `cubic`,
+  and by 0 for `nearest` and `linear`.
+- The case `replicate-border-is-before-the-interpolation`: 16.25 before the rounding, 16 from
+  OpenCV, and 20 for the moved sample position.
+- The reference module against a port with the steps of the section, on 200 images with an
+  ROI over the edge: 1 grey level at most.
 
 ## Consequences
 

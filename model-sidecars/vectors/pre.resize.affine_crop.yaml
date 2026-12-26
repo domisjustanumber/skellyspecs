@@ -549,7 +549,9 @@ cases:
   - id: replicate-border-takes-the-edge-pixel
     note: "border_mode replicate. The crop has the scale 1, and pixel (0, 0) of the crop maps
       to (-3, 1), outside the source. The nearest source pixel is (0, 1), with the value
-      20. The producer is cv2.warpAffine of OpenCV 5.1.0 with cv2.BORDER_REPLICATE"
+      20. The producer is cv2.warpAffine of OpenCV 5.1.0 with cv2.BORDER_REPLICATE. A
+      check of an exporter session agrees with this value (ADR-F6AT, Evidence). It is not
+      a run of an independent implementation"
     function: border
     checks: [pixel-0-0-outside-source]
     params:
@@ -569,7 +571,8 @@ cases:
       outside the source have the value 20 of pixel (0, 1): 20 * 1.09375 - 60 * 0.09375 is
       16.25. A sample position that moves into the image gives 20, which is not the rule.
       The producer is cv2.warpAffine of OpenCV 5.1.0 with cv2.BORDER_REPLICATE and
-      cv2.INTER_CUBIC"
+      cv2.INTER_CUBIC. A check of an exporter session agrees with this value (ADR-F6AT,
+      Evidence). It is not a run of an independent implementation"
     function: border
     params:
       target_size: [4, 4]
@@ -631,3 +634,22 @@ cases:
             crop_policy: {border_mode: replicate}
         sizes: {m: {input: {shape: [-1, 3, 256, 192], resize: {target_size: [256, 192]}}}}
     expect: {failed: []}
+  - id: replicate-border-past-the-right-and-bottom-edges
+    note: "border_mode replicate, with a source image 6 pixels wide and 3 pixels high. The ROI
+      is fully outside the image, which is valid. Pixel (0, 0) of the crop maps to (8, 4),
+      past the right edge and the bottom edge. The nearest source pixel is (W - 1, H - 1)
+      = (5, 2), with the value 62. A host that exchanges W and H, or that uses W in place
+      of W - 1, does not give 62. The producer is cv2.warpAffine of OpenCV 5.1.0 with
+      cv2.BORDER_REPLICATE"
+    function: border
+    params:
+      target_size: [4, 4]
+      expand_ratio: 1
+      maintain_aspect_ratio: true
+      border_mode: replicate
+    input:
+      src_w: 6
+      src_h: 3
+      roi: [10, 6, 4, 4, 0]
+      rows: [[10, 20, 30, 40, 50, 60], [11, 21, 31, 41, 51, 61], [12, 22, 32, 42, 52, 62]]
+    expect: {border: [62, 62, 62]}
