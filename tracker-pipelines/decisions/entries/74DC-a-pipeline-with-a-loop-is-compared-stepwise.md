@@ -47,4 +47,5 @@ the sidecar workflow
 ## Consequences
 
 - skellytracker: a test that does a chain run of a pipeline gives the final output of the
-  upstream program to the port of the last model, and runs each node of the loop.
+  upstream program to the port that holds the final output of the model chain, and runs each
+  node of the loop.

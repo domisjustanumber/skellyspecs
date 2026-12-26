@@ -82,7 +82,9 @@ in its mode for a video. The run of the pipeline in that part is a **stepwise ru
    never does a step that a node of the pipeline file does: a wrong param of such a node
    changes the run. `pipeline.md` names the port.
 3. On the first frame, each `@prev` value is empty, as in each run.
-4. A temporal node keeps its own state ([Running](running.md#behaviour) item 5).
+4. A temporal node keeps its own state ([Running](running.md#behaviour) item 5). When the
+   package runs a temporal node of the loop a second time on one frame, to make an `@prev`
+   value, the node starts from its state before that frame, and the state of the second run goes.
 5. When the upstream program does not give the final output in a form that fills the port, the
    pipeline has no stepwise run. The chain run is then not done, and parity is `to run` in the
    intake of each model.
