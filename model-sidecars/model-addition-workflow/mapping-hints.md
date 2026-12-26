@@ -55,7 +55,9 @@
     different values for the channels needs an array. In your host code, give `cv2.warpAffine` one
     value for each channel. A scalar `borderValue` fills only the first channel.
 - **Outputs and decode.** Record the semantics of each output. Record the `selection`: graph-final
-  rows (`none`), top-k over logits (`top_k`), or host NMS (`nms`). Record if the sigmoid is in the
+  rows (`none`), top-k over logits (`top_k`), or host NMS (`nms`). For host NMS, record if the
+  upstream suppresses the overlapping rows or merges them into a mean
+  ([Weighted merge](../post/object/selection-nms.md#weighted-merge)). Record if the sigmoid is in the
   graph. Take the thresholds from the upstream test config, not from the defaults. Record the class
   IDs. Check `clamp_boxes` against the upstream: the default is `true`, so a sidecar without the field
   clamps the boxes. The clamp bounds are `[0, W]` and `[0, H]`, with `W` and `H` the source-image

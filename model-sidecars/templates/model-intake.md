@@ -246,7 +246,7 @@ Source: the upstream postprocessing code and the upstream test config.
 | D1 | Semantic of each output (`packed_detections`, `boxes`, `scores`, `class_logits`, `simcc_x`, `simcc_y`, `keypoint_coordinates` or `instance_keypoints`). Add one row for each output. | | `common.outputs`, `post.object.outputs` | | | |
 | D2 | Fields of a detection row (`fields`) and box format (`box_format`) | | `post.object.outputs`, `post.object.decode` | | | |
 | D3 | Box space: model-input pixels or normalized (`box_space`) | | `post.object.decode`, `post.unprojection` | | | |
-| D4 | Selection: graph-final rows (`none`), top-k over logits (`top_k`), or host NMS (`nms`) | | `post.object.decode` (`selection`), `post.object.selection.<selection>` (`none`, `top_k`, `nms`) | | | |
+| D4 | Selection: graph-final rows (`none`), top-k over logits (`top_k`), or host NMS (`nms`). For host NMS, the method (`nms.method`): a row suppresses the rows that overlap it (`hard`), or the overlapping rows give one row with their weighted mean (`weighted`). | | `post.object.decode` (`selection`), `post.object.selection.<selection>` (`none`, `top_k`, `nms`) | | | |
 | D5 | Score activation: sigmoid inside the graph or on the host (`score_activation`) | | `post.object.decode`, `post.object.selection.top_k` (`score_activation`) | | | |
 | D6 | Score source and class source (`score_field`, `scores_output`, `class_field`, `class_logits_output`) | | `post.object.decode`, `post.object.selection.top_k` (`class_logits_output`) | | | |
 | D7 | Thresholds from the upstream test config: NMS IoU, NMS score and the box-size filter (mmdet `min_bbox_size`), final confidence | | `post.object.selection.nms` (`nms`), `post.object.decode` (`min_box_size`, `min_score`) | | | |
