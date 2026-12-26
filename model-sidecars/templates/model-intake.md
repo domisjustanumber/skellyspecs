@@ -531,7 +531,7 @@ is not a deciding EP: a result on it is a record
 | Reason for an older opset, or `none` | |
 | Nodes on the CPU EP for each fp16 file, GPU EP and batch form (count and op types), or `to run` with the reason | |
 | How you got the counts (tool, ONNX Runtime version, EP pack version) | |
-| fp16 against fp32 for each fp16 file and GPU EP: the EP key, the count of the inputs, the count of the pairs, the mean of `\|fp16 - fp32\|` for each kind of score (the limit is 0.05), the share of the detections and the share of the keypoints that fail, each with its counts (the limit of each is 10 %), and the result, or `to run` with the reason | |
+| fp16 against fp32 for each fp16 file and deciding EP: the EP key, the count of the inputs, the count of the pairs, the mean of `\|fp16 - fp32\|` for each kind of score (the limit is 0.05), the share of the detections and the share of the keypoints that fail, each with its counts (the limit of each is 10 %), the count of the lost inputs (the limit is 0), and the result, or `to run` with the reason. A result on another GPU EP is a record: add the model of the GPU, the version of its driver, and the versions of ONNX Runtime and of the EP | |
 | Overflow test of each fp16 file: the largest absolute value of a twin in the fp32 run and its tensor (the limit is 32752), and each float16 tensor with no twin | |
 
 ## Proposals and reference files

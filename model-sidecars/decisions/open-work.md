@@ -65,7 +65,7 @@ of a session that the question did not hold. The user confirms it or changes it.
 
 - **fp16 against fp32 on a GPU EP: the definitions of the comparison**
   ([ADR-V59Y](entries/V59Y-limits-of-the-comparison-of-fp16-with-fp32-on-a-gpu-ep.md)). The user accepted the two limits. Not confirmed: the words "each
-  GPU EP that you can run"; the two shares (detections, keypoints); the pairs (one to one, the
+  GPU EP that you can run" (now "each deciding EP", ADR-A1C0); the two shares (detections, keypoints); the pairs (one to one, the
   same class, the largest IoU first, an IoU above 0; the instances of one crop); no keypoint
   threshold; the four kinds of score; which box diagonal applies; the inputs; a file with no
   pair fails; a share with no position passes; the record in the intake. The move limits are
@@ -125,6 +125,9 @@ of a session that the question did not hold. The user confirms it or changes it.
   has no result, with `to run` in the intake (item 3); the recipe name stays (item 4); only the
   deciding EPs that the host names can stop a map, and a result on another GPU EP is a record
   for one GPU (item 5: it narrows item 1, and the user did not answer its question).
+- **fp16 against fp32: the deciding EPs and the lost inputs**
+  ([ADR-A1C0](entries/A1C0-deciding-eps-and-lost-inputs-of-the-comparison-of-fp16-with-fp32.md)). The
+  entry is `proposed`. No answer of the user exists for it: the user accepts it or refuses it.
 - **An accepted near-miss**
   ([ADR-1DGM](entries/1DGM-an-accepted-near-miss-does-not-block-a-sidecar.md)). The entry is
   `proposed`. No answer of the user exists for it: the user accepts it or refuses it.

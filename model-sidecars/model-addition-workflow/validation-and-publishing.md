@@ -50,10 +50,12 @@ These rules are in skellytracker ADR-NPX6.
 - A node on the CPU EP is an exporter defect. Export again at a newer opset, or change the graph,
   until no node is on the CPU EP. If no change removes the node, write the node and the reason in
   the intake.
-- Compare each fp16 file with the fp32 file of the same size on each GPU EP that you can run,
-  before the hand-over. The batch-conversion check and the reference files run on the CPU EP.
-  They do not show a defect that an fp16 file has only on a GPU EP
-  ([ADR-V59Y](../decisions/entries/V59Y-limits-of-the-comparison-of-fp16-with-fp32-on-a-gpu-ep.md)):
+- Compare each fp16 file with the fp32 file of the same size on each deciding EP, before the
+  hand-over ([Fit procedure](../post/keypoint/score-map.md#fit-procedure), step 9, defines a
+  deciding EP). The batch-conversion check and the reference files run on the CPU EP. They do
+  not show a defect that an fp16 file has only on a GPU EP
+  ([ADR-V59Y](../decisions/entries/V59Y-limits-of-the-comparison-of-fp16-with-fp32-on-a-gpu-ep.md);
+  [ADR-A1C0](../decisions/entries/A1C0-deciding-eps-and-lost-inputs-of-the-comparison-of-fp16-with-fp32.md)):
   - Use real inputs: at least the input tensors of the items of the parity run
     ([Manifest](parity.md#manifest)). You can add more real inputs, because one row of a small
     set is a large share. Do not use zeros or random values. Each limit below applies to the
@@ -88,15 +90,25 @@ These rules are in skellytracker ADR-NPX6.
     input. At most 10 % of these positions can fail. This share is apart from the share of the
     detections.
   - The comparison has no limit for a depth value `z` of a keypoint.
-  - An fp16 file passes on an EP when each score mean and the two shares are in their limits.
-    A share with no position passes: a model with no keypoints has no keypoint position. A
-    file with no pair fails. Do not hand over a file that fails as it is.
+  - Lost inputs. A file gives a result for an input when each value of its outputs for that
+    input is finite, and the decode gives one detection or more for it. For this check, the
+    instance of a crop is not a detection when each of its keypoints is missing
+    ([Decoded keypoints](../post/keypoint/schema.md#decoded-keypoints)). The reference is the
+    fp32 file on the CPU EP, because an fp32 file can be wrong on a GPU EP. An fp16 file loses
+    an input on an EP when the reference gives a result for that input and the fp16 file on
+    that EP gives none. A file that loses one input or more fails. This check has no share: the
+    two shares above pass a file that loses few inputs.
+  - An fp16 file passes on an EP when each score mean and the two shares are in their limits,
+    and it loses no input. A share with no position passes: a model with no keypoints has no
+    keypoint position. A file with no pair fails. Do not hand over a file that fails on a
+    deciding EP as it is.
   - The comparison finds a fault that changes many values. It does not find a fault that
     changes few values: the overflow test below is for that fault. Each fp16 file must pass
     both.
   - Record in the intake, for each fp16 file and each EP: the EP key, the count of the inputs,
     the count of the pairs, the mean of each kind of score, the two shares with their counts
-    (the positions that fail, the one-side detections and all positions), and the result.
+    (the positions that fail, the one-side detections and all positions), the count of the lost
+    inputs, and the result.
 - Test each fp16 file for an overflow before the hand-over
   ([ADR-D5SZ](../decisions/entries/D5SZ-overflow-test-of-an-fp16-file-before-the-hand-over.md)):
   - A checked tensor is each tensor that has the element type float16 in the fp16 file: each
