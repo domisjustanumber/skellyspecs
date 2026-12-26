@@ -1,6 +1,6 @@
 # ZDT1 — Spec change: the host chooses the precision of an `onnx_model` node with no `precision`
 
-**Status:** accepted, 2026-12-26 (user: item 1; a session chose items 2 to 4, which are to confirm).
+**Status:** accepted, 2026-12-26 (user: item 1; a session chose items 2 to 5, which are to confirm).
 
 ## Decision
 
@@ -18,6 +18,9 @@
 3. To confirm: a file that needs one precision gives `precision`. The host then uses that
    precision, also where it knows a fault.
 4. To confirm: the version of the pipeline files stays `2.0.0-alpha.3`.
+5. To confirm: `precision` of a node item of the timing header
+   ([Timing](../../timing.md#fields)) is the precision of the artifact that the node used, also
+   when the host chose it. skellytracker writes this value.
 
 ## Reason
 
@@ -50,7 +53,5 @@
 
 ## Open work
 
-- The user confirms items 2 to 4
+- The user confirms items 2 to 5
   ([Points that wait for the user](../open-work.md#points-that-wait-for-the-user)).
-- [Timing](../../timing.md#fields) does not say if `precision` of a node item is the param or
-  the precision that the node used.

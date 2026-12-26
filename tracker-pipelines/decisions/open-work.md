@@ -59,7 +59,8 @@ root [open-work.md](../../decisions/open-work.md).
 - **The precision of a node with no `precision`**
   ([ADR-ZDT1](entries/ZDT1-the-host-chooses-the-precision-of-a-node-with-no-precision.md)). The user accepted item 1 on 2026-12-26. Not
   confirmed: the general rule with no EP name (item 2); a given `precision` is always used
-  (item 3); no new version (item 4).
+  (item 3); no new version (item 4); `precision` of a node item of the timing header is the
+  precision that the node used (item 5).
 
 ## Proposed entries that one host implements
 
