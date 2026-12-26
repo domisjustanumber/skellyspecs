@@ -121,7 +121,7 @@ The output schema gives these fields for each key of the block. They describe th
 | `depth_unit` | The unit of `z`: a value of the sidecar [`keypoint.decode.depth_unit`](../model-sidecars/post/keypoint/schema.md#keypointdecode), with the meaning that [Depth](../model-sidecars/post/keypoint/schema.md#depth) gives. `pixel` is a pixel of the source image. `input_pixel` is a pixel of the input of the model that gave `z`: the output does not hold the size of that input or of the crop. Only for a `3d` output ([ADR-A3HW](decisions/entries/A3HW-the-depth-unit-of-an-output-names-its-scale.md)). |
 | `class_names` | The class names of the model, in class index order: [`object.classes`](../model-sidecars/post/object/decode.md#objectclasses) of the sidecar of the object detector that made the boxes, or null ([Behaviour](#behaviour) item 5). A gap is null. Only for `boxes`. |
 | `max_instances` | `I`. |
-| `tracked` | True when the track ids come from an `associate` node. |
+| `tracked` | True when the track ids come from an `associate` node. False for the output of a `union_boxes` node ([Union boxes](nodes/union_boxes.md#behaviour) step 6). |
 | `sided` | True when the port is a sided port ([Graph](graph.md#behaviour) item 8). Only for `keypoints`. |
 | `instance_source` | The node id of the instance source of the port. For a value of an earlier frame at `I` > 1, it is the string of that node id `<id>` with one `@prev` for each frame back, for example `<id>@prev` ([Graph](graph.md#behaviour) item 8). For `boxes`, `detector_ran` comes from this source ([Behaviour](#behaviour) item 10). |
 | `edges` | The pairs of canonical point names to draw, `<group>/<point>` ([Behaviour](#behaviour) items 2 and 7). Only for `keypoints`. |

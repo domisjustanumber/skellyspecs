@@ -13,6 +13,8 @@ notes:
   - "In the notes, a t row is a row of item 0 and a p row is a row of item 1. Two squares
     of 100 pixels whose centres are 25 pixels apart on one axis have the IoU 75 / 125 =
     0.6."
+  - "A case with `function: output_schema` gives the field `tracked` of the output
+    schema. `input.tracked` holds the field `tracked` of each item of the `inputs` list."
 tolerance: 0
 unverified: "No independent implementation has run these cases yet."
 cases:
@@ -173,3 +175,10 @@ cases:
     params: {keep: last, max_instances: 2}
     input: {values: [null, [null, null]]}
     expect: {boxes: null}
+  - id: output-is-not-tracked-when-each-input-is-tracked
+    note: "the field tracked of the output schema. Two tracked inputs can hold the same track
+      id, and no associate node gave the ids of this output"
+    function: output_schema
+    params: {keep: last, max_instances: 4}
+    input: {tracked: [true, true]}
+    expect: {tracked: false}

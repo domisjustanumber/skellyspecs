@@ -12,6 +12,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
+import pipeline_config
+
 INSTANCE_TYPES = ("boxes", "keypoints")
 FLAG_MODES = ("is_true", "is_false")
 
@@ -90,3 +92,8 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
             for row, test in zip(value, conditions)  # noqa: B905 (V-node.gate-3)
         ]
     }
+
+
+def load(params: dict[str, Any], input: dict[str, Any]) -> dict[str, bool]:
+    """Run a load case of the vector file on the reference model (`pipeline_config.load`)."""
+    return pipeline_config.load(params, input)

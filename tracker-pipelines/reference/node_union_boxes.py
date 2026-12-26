@@ -36,6 +36,11 @@ def iou(a: list[float], b: list[float]) -> float:
     return inter / ((ax2 - ax1) * (ay2 - ay1) + (bx2 - bx1) * (by2 - by1) - inter) if inter else 0.0
 
 
+def output_schema(params: dict[str, Any], input: dict[str, Any]) -> dict[str, bool]:
+    """The field `tracked` of the output schema: false, whatever `input.tracked` of the inputs is (node.union_boxes, step 6)."""
+    return {"tracked": False}
+
+
 def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
     """Give the candidates that no later candidate overlaps, in candidate order (node.union_boxes, Behaviour).
 

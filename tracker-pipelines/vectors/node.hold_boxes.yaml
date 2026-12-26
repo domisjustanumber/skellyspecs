@@ -9,6 +9,10 @@ notes:
     list of [x, y] for each row) and `present`. A missing param takes its default (the
     Holistic hand values)."
   - "`boxes` is null for an empty output. Else it holds one box or null for each row."
+  - "A case with `function: load` is a load case. `input.pipeline` is a pipeline file.
+    `expect.loads` is true when the file loads. A refusal names the rule. The model keys
+    are placeholders: no sidecar exists for them, and the case tests only a rule that
+    needs no sidecar."
 tolerance: 0.000001
 verified_against:
   - skellytracker/core/pipelines/_runtime/node_hold_boxes.py::run
@@ -127,3 +131,125 @@ cases:
       previous_instance_score: [0.9, 0.9]
       current_instance_score: [0.6, 0.7]
     expect: {boxes: [[104, 98, 55, 47, 0], [100, 100, 50, 50, 0]], instance_score: [0.9, 0.7]}
+  - id: load-previous-frame-of-a-source-with-3-rows
+    note: "Graph item 8: roi is a union with 3 rows. roi.boxes@prev has the instance source
+      roi@prev, and roi.boxes has the instance source roi"
+    function: load
+    checks: [refused]
+    params: {}
+    input:
+      pipeline:
+        schema_version: "2.0.0"
+        pipeline_id: t
+        source: {name: skellytracker, version: "2.0.0"}
+        nodes:
+          - id: next_roi
+            type: boxes_from_points
+            inputs: {keypoints: "hands.keypoints@prev"}
+            params:
+              points: [hands/wrist, hands/middle_finger_mcp]
+              size_rule: axis_aligned_bounds
+              alignment_start: hands/wrist
+              alignment_end: hands/middle_finger_mcp
+              target_rotation_deg: 90
+          - id: need_palm
+            type: flag_when
+            inputs: {value: next_roi.boxes}
+            params: {mode: count_below, count: 2}
+          - id: palm
+            type: onnx_model
+            inputs: {image: frame.image, run_if: need_palm.flag}
+            params: {key: "palm@x", size: default, max_instances: 2}
+          - id: roi
+            type: union_boxes
+            inputs: [next_roi.boxes, palm.boxes]
+            params: {keep: last, iou_threshold: 0.5, max_instances: 3}
+          - id: hands
+            type: onnx_model
+            inputs: {image: frame.image, boxes: roi.boxes}
+            params: {key: "hand@x", size: default}
+          - {id: held, type: hold_boxes, inputs: {previous: "roi.boxes@prev", current: roi.boxes}}
+        outputs: {hands: hands.keypoints}
+        instrumentation: {taps: []}
+    expect: {error: V-node.hold_boxes-3}
+  - id: load-two-values-of-one-earlier-frame-pair
+    note: "next_roi.boxes comes from hands.keypoints@prev, so its instance source is roi@prev,
+      as that of roi.boxes@prev"
+    function: load
+    params: {}
+    input:
+      pipeline:
+        schema_version: "2.0.0"
+        pipeline_id: t
+        source: {name: skellytracker, version: "2.0.0"}
+        nodes:
+          - id: next_roi
+            type: boxes_from_points
+            inputs: {keypoints: "hands.keypoints@prev"}
+            params:
+              points: [hands/wrist, hands/middle_finger_mcp]
+              size_rule: axis_aligned_bounds
+              alignment_start: hands/wrist
+              alignment_end: hands/middle_finger_mcp
+              target_rotation_deg: 90
+          - id: need_palm
+            type: flag_when
+            inputs: {value: next_roi.boxes}
+            params: {mode: count_below, count: 2}
+          - id: palm
+            type: onnx_model
+            inputs: {image: frame.image, run_if: need_palm.flag}
+            params: {key: "palm@x", size: default, max_instances: 2}
+          - id: roi
+            type: union_boxes
+            inputs: [next_roi.boxes, palm.boxes]
+            params: {keep: last, iou_threshold: 0.5, max_instances: 3}
+          - id: hands
+            type: onnx_model
+            inputs: {image: frame.image, boxes: roi.boxes}
+            params: {key: "hand@x", size: default}
+          - id: held
+            type: hold_boxes
+            inputs: {previous: next_roi.boxes, current: "roi.boxes@prev"}
+        outputs: {hands: hands.keypoints}
+        instrumentation: {taps: []}
+    expect: {loads: true}
+  - id: load-previous-frame-of-a-source-with-1-row
+    note: "at I = 1, roi.boxes@prev keeps the instance source roi"
+    function: load
+    params: {}
+    input:
+      pipeline:
+        schema_version: "2.0.0"
+        pipeline_id: t
+        source: {name: skellytracker, version: "2.0.0"}
+        nodes:
+          - id: next_roi
+            type: boxes_from_points
+            inputs: {keypoints: "hands.keypoints@prev"}
+            params:
+              points: [hands/wrist, hands/middle_finger_mcp]
+              size_rule: axis_aligned_bounds
+              alignment_start: hands/wrist
+              alignment_end: hands/middle_finger_mcp
+              target_rotation_deg: 90
+          - id: need_palm
+            type: flag_when
+            inputs: {value: next_roi.boxes}
+            params: {mode: count_below, count: 2}
+          - id: palm
+            type: onnx_model
+            inputs: {image: frame.image, run_if: need_palm.flag}
+            params: {key: "palm@x", size: default, max_instances: 2}
+          - id: roi
+            type: union_boxes
+            inputs: [next_roi.boxes, palm.boxes]
+            params: {keep: last, iou_threshold: 0.5, max_instances: 1}
+          - id: hands
+            type: onnx_model
+            inputs: {image: frame.image, boxes: roi.boxes}
+            params: {key: "hand@x", size: default}
+          - {id: held, type: hold_boxes, inputs: {previous: "roi.boxes@prev", current: roi.boxes}}
+        outputs: {hands: hands.keypoints}
+        instrumentation: {taps: []}
+    expect: {loads: true}

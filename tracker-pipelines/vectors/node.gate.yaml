@@ -9,6 +9,10 @@ notes:
     `condition` holds `xy` and `score`; a `boxes` row of `condition` holds
     `instance_score`. A case with `points` also has `point_names`: the point names of
     `condition`, in column order."
+  - "A case with `function: load` is a load case. `input.pipeline` is a pipeline file.
+    `expect.loads` is true when the file loads. A refusal names the rule. The model keys
+    are placeholders: no sidecar exists for them, and the case tests only a rule that
+    needs no sidecar."
 tolerance: 0.000001
 verified_against:
   - skellytracker/core/pipelines/_runtime/node_gate.py::run
@@ -236,3 +240,92 @@ cases:
       value: [[100, 100, 50, 50, 0]]
       condition: null
     expect: {error: V-node.gate-5}
+  - id: load-condition-of-another-instance-source-at-3-rows
+    note: "the second part of V-node.gate-3. roi is a union with 3 rows, so it is the instance
+      source of its output. next_roi.boxes comes from hands.keypoints@prev, so its
+      instance source is roi@prev. The two ports have 3 rows each, and two instance
+      sources"
+    function: load
+    checks: [refused]
+    params: {}
+    input:
+      pipeline:
+        schema_version: "2.0.0"
+        pipeline_id: t
+        source: {name: skellytracker, version: "2.0.0"}
+        nodes:
+          - id: next_roi
+            type: boxes_from_points
+            inputs: {keypoints: "hands.keypoints@prev"}
+            params:
+              points: [hands/wrist, hands/middle_finger_mcp]
+              size_rule: axis_aligned_bounds
+              alignment_start: hands/wrist
+              alignment_end: hands/middle_finger_mcp
+              target_rotation_deg: 90
+          - id: need_palm
+            type: flag_when
+            inputs: {value: next_roi.boxes}
+            params: {mode: count_below, count: 2}
+          - id: palm
+            type: onnx_model
+            inputs: {image: frame.image, run_if: need_palm.flag}
+            params: {key: "palm@x", size: default, max_instances: 2}
+          - id: roi
+            type: union_boxes
+            inputs: [next_roi.boxes, palm.boxes]
+            params: {keep: last, iou_threshold: 0.5, max_instances: 3}
+          - id: hands
+            type: onnx_model
+            inputs: {image: frame.image, boxes: roi.boxes}
+            params: {key: "hand@x", size: default}
+          - id: kept
+            type: gate
+            inputs: {value: roi.boxes, condition: next_roi.boxes}
+            params: {mode: is_present}
+        outputs: {hands: hands.keypoints}
+        instrumentation: {taps: []}
+    expect: {error: V-node.gate-3}
+  - id: load-condition-of-the-previous-frame-at-1-row
+    note: "the case above with 1 row: at I = 1, a value of the previous frame keeps its
+      instance source, so the file loads"
+    function: load
+    params: {}
+    input:
+      pipeline:
+        schema_version: "2.0.0"
+        pipeline_id: t
+        source: {name: skellytracker, version: "2.0.0"}
+        nodes:
+          - id: next_roi
+            type: boxes_from_points
+            inputs: {keypoints: "hands.keypoints@prev"}
+            params:
+              points: [hands/wrist, hands/middle_finger_mcp]
+              size_rule: axis_aligned_bounds
+              alignment_start: hands/wrist
+              alignment_end: hands/middle_finger_mcp
+              target_rotation_deg: 90
+          - id: need_palm
+            type: flag_when
+            inputs: {value: next_roi.boxes}
+            params: {mode: count_below, count: 2}
+          - id: palm
+            type: onnx_model
+            inputs: {image: frame.image, run_if: need_palm.flag}
+            params: {key: "palm@x", size: default, max_instances: 2}
+          - id: roi
+            type: union_boxes
+            inputs: [next_roi.boxes, palm.boxes]
+            params: {keep: last, iou_threshold: 0.5, max_instances: 1}
+          - id: hands
+            type: onnx_model
+            inputs: {image: frame.image, boxes: roi.boxes}
+            params: {key: "hand@x", size: default}
+          - id: kept
+            type: gate
+            inputs: {value: roi.boxes, condition: next_roi.boxes}
+            params: {mode: is_present}
+        outputs: {hands: hands.keypoints}
+        instrumentation: {taps: []}
+    expect: {loads: true}

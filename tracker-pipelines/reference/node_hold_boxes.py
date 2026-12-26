@@ -16,6 +16,7 @@ import math
 from typing import Any
 
 import node_boxes_from_points
+import pipeline_config
 
 # The defaults of HoldBoxesParams in tracker-pipelines/reference/pipeline_config.py.
 DEFAULTS = {"max_rotation_deg": 40.0, "max_offset": 0.2, "max_size_change": 0.4, "keypoint_margin": -0.1}
@@ -85,3 +86,8 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
         for i, row in enumerate(rows)
     ]
     return {"boxes": rows, "instance_score": scores}
+
+
+def load(params: dict[str, Any], input: dict[str, Any]) -> dict[str, bool]:
+    """Run a load case of the vector file on the reference model (`pipeline_config.load`)."""
+    return pipeline_config.load(params, input)

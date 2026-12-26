@@ -20,6 +20,7 @@
      With `keep: last`, a candidate goes when a later candidate has an IoU of the upright boxes
      with it that is greater than `iou_threshold`. The output has the first `max_instances`
      candidates that stay, in candidate order. The node is the instance source of its output.
+     The output schema has `tracked: false` for it, also when each input is tracked.
   4. `keep` is required and has only the value `last`. `max_instances` is required: a
      default of 1 removes rows with no error.
   5. New rule `V-node.union_boxes-1`: equal `class_names` of the inputs that have them.
@@ -27,8 +28,9 @@
      its row order, its row values, `class_names`, `detector_ran` and the rotation of a box.
      The output schema gives a source `<id>@prev` as that string.
   7. The resolved form has the three params. The order of `inputs` is in `pipeline_sha256`.
-  8. Vectors: eleven cases. The reference module and the reference config have the node. The
-     reference config checks the five rules of item 2. A host tests `V-node.union_boxes-1`.
+  8. Vectors: twelve cases, and load cases of item 2. The reference module and the reference
+     config have the node. The reference config checks the five rules of item 2. A host tests
+     `V-node.union_boxes-1`.
 - Target spec version: `2.0.0`. The value stays `"2.0.0-alpha.3"`
   ([ADR-18SZ](../../../decisions/entries/18SZ-the-sidecars-and-pipelines-branches-count-as-a-program-release.md)).
 
@@ -59,15 +61,14 @@
 | Feature | Known user and reason |
 |---|---|
 | `keep: first` in a tracked loop | The current hand graph of MediaPipe ([`hand_association_calculator.cc:78-116`](https://github.com/google-ai-edge/mediapipe/blob/e41c6b6251f5a469f031e876ccd7d287568b0e2b/mediapipe/tasks/cc/vision/hand_landmarker/calculators/hand_association_calculator.cc#L78-L116)). It gives many more frames with more than 2 hands in the measurements. It needs a removal of duplicates by keypoint distance, which the spec does not have. |
-| `keep: first` on the one palm list of the untracked pipeline: the palm with the higher score stays | Secondary, one run ([measurements](../evidence/hand-loop-measurements.md)): breaks 134 / 89 / 69 against 162 / 89 / 73 with `last`. The higher score gives fewer breaks and a lower jitter in this one recording; not added because it is a second rule in the spec and in each host, the tracked file must keep `last`, and the user chose `last` ([open work](../open-work.md)). If it is added, the text must say that a candidate is removed when it overlaps a candidate that stays: the other reading gives other boxes in 15 / 0 / 1 frames. The 2020 calculator gives its priority by input stream ([`association_calculator.h:44-52`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/calculators/util/association_calculator.h#L44-L52)); it gives no reason for the order inside one stream. |
+| `keep: first` on the one palm list of the untracked pipeline: the palm with the higher score stays | Secondary, one run ([measurements](../evidence/hand-loop-measurements.md)): breaks 134 / 89 / 69 against 162 / 89 / 73 with `last`. Not added because it is a second rule in the spec and in each host, the tracked file must keep `last`, and the user chose `last` ([open work](../open-work.md)). If it is added, the text must say that a candidate is removed when it overlaps a candidate that stays: the other reading gives other boxes in 15 / 0 / 1 frames. The 2020 calculator gives its priority by input stream ([`association_calculator.h:44-52`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/calculators/util/association_calculator.h#L44-L52)). |
 | Rows that keep their index; the smoothers and `redetect_trigger` at `I` > 1 | A body pipeline that smooths each person ([open work](../open-work.md)). |
-| Track ids from the union | The `rect_id` of the current graph. `associate` gives the ids. |
+| Track ids from the union, also the ids of tracked inputs | The `rect_id` of the current graph. Two tracked inputs can hold the same id. `associate` gives the ids. |
 | A limit of the rows after the model that takes the boxes | None. |
 
 ## Consequences
 
-- skellytracker, to do: the node; an instance source that is not an inference node (the `I`
-  at load, the crop batch, `instance_source`, `detector_ran`); the source `<id>@prev`.
+- skellytracker: one host implements the node and the source `<id>@prev`.
 - A `gate` at `I` > 1 on two instance sources no longer loads. No example has one.
 
 ## Alternatives rejected

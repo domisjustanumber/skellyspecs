@@ -160,7 +160,7 @@ class OnnxModelParams(Strict):
         if "min_crop_score" in changes:
             changes["min_crop_score"] = float(score)  # the resolved form holds a float, as each number param: 0 and 0.0 give one hash
         sides = self.side_from_class
-        if sides is not None and (set(sides) != {"left", "right"} or not sides["left"] or sides["left"] == sides["right"]):
+        if sides is not None and (set(sides) != {"left", "right"} or not sides["left"] or not sides["right"] or sides["left"] == sides["right"]):
             raise ValueError("V-node.onnx_model-8: side_from_class needs the keys left and right with two different class names")
         return self
 
@@ -1144,3 +1144,18 @@ def _check_acyclic(edges: dict[str, set[str]]) -> None:
 
     for node_id in sorted(edges):
         visit(node_id, ())
+
+
+def load(params: dict[str, Any], input: dict[str, Any]) -> dict[str, bool]:
+    """Run a load case of a vector file: `input.pipeline` is a pipeline file.
+
+    The function has the calling convention of a node reference module. A file that the model
+    refuses raises `ValueError` with the first rule ID of the load error. The model checks no
+    rule that needs a sidecar: the model keys of a load case are placeholders.
+    """
+    try:
+        PipelineConfig.model_validate(input["pipeline"])
+    except ValueError as error:
+        rule = re.search(r"V-[a-z_.]+-\d+", str(error))
+        raise ValueError(f"{rule.group(0) if rule else 'no-rule'}: the pipeline does not load") from None
+    return {"loads": True}

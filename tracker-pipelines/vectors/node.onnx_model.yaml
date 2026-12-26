@@ -1,0 +1,256 @@
+# tools/make_vectors.py writes `expect`. Edit the other keys, then run it.
+# Hosts ignore `checks`. The names are the self-checks of the generator.
+section: node.onnx_model
+notes:
+  - "Normative text: tracker-pipelines/nodes/onnx_model.md."
+  - "A case with `function: load` is a load case. `input.pipeline` is a pipeline file.
+    `expect.loads` is true when the file loads. A refusal names the rule. The model keys
+    are placeholders: no sidecar exists for them, and the case tests only a rule that
+    needs no sidecar."
+  - "The cases hold the parts of V-node.onnx_model-3, V-node.onnx_model-7 and
+    V-node.onnx_model-8 that need no sidecar. No case here holds a rule that needs a
+    sidecar or a run: a host tests those. The schema of the params refuses a name that
+    is not a field of `keypoint_decode` and a text for a number: those refusals have no
+    rule ID and no case here."
+tolerance: 0
+unverified: "No independent implementation has run these cases yet."
+cases:
+  - id: load-object-decode-cannot-set-the-nms-method
+    note: "only the sidecar gives the method of the NMS selection"
+    function: load
+    checks: [refused]
+    params: {}
+    input:
+      pipeline:
+        schema_version: "2.0.0"
+        pipeline_id: t
+        source: {name: skellytracker, version: "2.0.0"}
+        nodes:
+          - id: person
+            type: onnx_model
+            inputs: {image: frame.image}
+            params: {key: "p@x", size: m, object_decode: {nms: {method: weighted}}}
+          - id: body
+            type: onnx_model
+            inputs: {image: frame.image, boxes: person.boxes}
+            params: {key: "b@x", size: m}
+        outputs: {wholebody: body.keypoints}
+        instrumentation: {taps: []}
+    expect: {error: V-node.onnx_model-3}
+  - id: load-object-decode-cannot-repeat-the-nms-method
+    note: "the rule refuses the name, with each value"
+    function: load
+    checks: [refused]
+    params: {}
+    input:
+      pipeline:
+        schema_version: "2.0.0"
+        pipeline_id: t
+        source: {name: skellytracker, version: "2.0.0"}
+        nodes:
+          - id: person
+            type: onnx_model
+            inputs: {image: frame.image}
+            params: {key: "p@x", size: m, object_decode: {nms: {method: hard}}}
+          - id: body
+            type: onnx_model
+            inputs: {image: frame.image, boxes: person.boxes}
+            params: {key: "b@x", size: m}
+        outputs: {wholebody: body.keypoints}
+        instrumentation: {taps: []}
+    expect: {error: V-node.onnx_model-3}
+  - id: load-another-nms-field-loads
+    note: "the reference model does not check a field that needs the sidecar"
+    function: load
+    params: {}
+    input:
+      pipeline:
+        schema_version: "2.0.0"
+        pipeline_id: t
+        source: {name: skellytracker, version: "2.0.0"}
+        nodes:
+          - id: person
+            type: onnx_model
+            inputs: {image: frame.image}
+            params: {key: "p@x", size: m, object_decode: {nms: {post_nms_top_k: 1}}}
+          - id: body
+            type: onnx_model
+            inputs: {image: frame.image, boxes: person.boxes}
+            params: {key: "b@x", size: m}
+        outputs: {wholebody: body.keypoints}
+        instrumentation: {taps: []}
+    expect: {loads: true}
+  - id: load-clamp-keypoints-must-be-a-boolean
+    note: "a number is not a boolean"
+    function: load
+    checks: [refused]
+    params: {}
+    input:
+      pipeline:
+        schema_version: "2.0.0"
+        pipeline_id: t
+        source: {name: skellytracker, version: "2.0.0"}
+        nodes:
+          - id: person
+            type: onnx_model
+            inputs: {image: frame.image}
+            params: {key: "p@x", size: m}
+          - id: body
+            type: onnx_model
+            inputs: {image: frame.image, boxes: person.boxes}
+            params: {key: "b@x", size: m, keypoint_decode: {clamp_keypoints: 1}}
+        outputs: {wholebody: body.keypoints}
+        instrumentation: {taps: []}
+    expect: {error: V-node.onnx_model-7}
+  - id: load-min-crop-score-must-be-below-1
+    note: "the range of the sidecar field: >= 0 and < 1"
+    function: load
+    checks: [refused]
+    params: {}
+    input:
+      pipeline:
+        schema_version: "2.0.0"
+        pipeline_id: t
+        source: {name: skellytracker, version: "2.0.0"}
+        nodes:
+          - id: person
+            type: onnx_model
+            inputs: {image: frame.image}
+            params: {key: "p@x", size: m}
+          - id: body
+            type: onnx_model
+            inputs: {image: frame.image, boxes: person.boxes}
+            params: {key: "b@x", size: m, keypoint_decode: {min_crop_score: 1}}
+        outputs: {wholebody: body.keypoints}
+        instrumentation: {taps: []}
+    expect: {error: V-node.onnx_model-7}
+  - id: load-min-crop-score-0-loads
+    note: "0 is in the range. The sidecar part of the rule needs a sidecar"
+    function: load
+    params: {}
+    input:
+      pipeline:
+        schema_version: "2.0.0"
+        pipeline_id: t
+        source: {name: skellytracker, version: "2.0.0"}
+        nodes:
+          - id: person
+            type: onnx_model
+            inputs: {image: frame.image}
+            params: {key: "p@x", size: m}
+          - id: body
+            type: onnx_model
+            inputs: {image: frame.image, boxes: person.boxes}
+            params: {key: "b@x", size: m, keypoint_decode: {min_crop_score: 0}}
+        outputs: {wholebody: body.keypoints}
+        instrumentation: {taps: []}
+    expect: {loads: true}
+  - id: load-side-from-class-needs-the-two-keys
+    note: "the key right is missing"
+    function: load
+    checks: [refused]
+    params: {}
+    input:
+      pipeline:
+        schema_version: "2.0.0"
+        pipeline_id: t
+        source: {name: skellytracker, version: "2.0.0"}
+        nodes:
+          - id: person
+            type: onnx_model
+            inputs: {image: frame.image}
+            params: {key: "p@x", size: m}
+          - id: body
+            type: onnx_model
+            inputs: {image: frame.image, boxes: person.boxes}
+            params: {key: "b@x", size: m, side_from_class: {left: a}}
+        outputs: {wholebody: body.keypoints}
+        instrumentation: {taps: []}
+    expect: {error: V-node.onnx_model-8}
+  - id: load-side-from-class-needs-a-left-name
+    note: "an empty text is not a class name"
+    function: load
+    checks: [refused]
+    params: {}
+    input:
+      pipeline:
+        schema_version: "2.0.0"
+        pipeline_id: t
+        source: {name: skellytracker, version: "2.0.0"}
+        nodes:
+          - id: person
+            type: onnx_model
+            inputs: {image: frame.image}
+            params: {key: "p@x", size: m}
+          - id: body
+            type: onnx_model
+            inputs: {image: frame.image, boxes: person.boxes}
+            params: {key: "b@x", size: m, side_from_class: {left: "", right: a}}
+        outputs: {wholebody: body.keypoints}
+        instrumentation: {taps: []}
+    expect: {error: V-node.onnx_model-8}
+  - id: load-side-from-class-needs-a-right-name
+    note: "an empty text is not a class name"
+    function: load
+    checks: [refused]
+    params: {}
+    input:
+      pipeline:
+        schema_version: "2.0.0"
+        pipeline_id: t
+        source: {name: skellytracker, version: "2.0.0"}
+        nodes:
+          - id: person
+            type: onnx_model
+            inputs: {image: frame.image}
+            params: {key: "p@x", size: m}
+          - id: body
+            type: onnx_model
+            inputs: {image: frame.image, boxes: person.boxes}
+            params: {key: "b@x", size: m, side_from_class: {left: a, right: ""}}
+        outputs: {wholebody: body.keypoints}
+        instrumentation: {taps: []}
+    expect: {error: V-node.onnx_model-8}
+  - id: load-side-from-class-needs-two-different-names
+    note: "one class cannot be the two sides"
+    function: load
+    checks: [refused]
+    params: {}
+    input:
+      pipeline:
+        schema_version: "2.0.0"
+        pipeline_id: t
+        source: {name: skellytracker, version: "2.0.0"}
+        nodes:
+          - id: person
+            type: onnx_model
+            inputs: {image: frame.image}
+            params: {key: "p@x", size: m}
+          - id: body
+            type: onnx_model
+            inputs: {image: frame.image, boxes: person.boxes}
+            params: {key: "b@x", size: m, side_from_class: {left: a, right: a}}
+        outputs: {wholebody: body.keypoints}
+        instrumentation: {taps: []}
+    expect: {error: V-node.onnx_model-8}
+  - id: load-side-from-class-with-two-names-loads
+    note: "the names of the sidecar are the part of the rule that needs a sidecar"
+    function: load
+    params: {}
+    input:
+      pipeline:
+        schema_version: "2.0.0"
+        pipeline_id: t
+        source: {name: skellytracker, version: "2.0.0"}
+        nodes:
+          - id: person
+            type: onnx_model
+            inputs: {image: frame.image}
+            params: {key: "p@x", size: m}
+          - id: body
+            type: onnx_model
+            inputs: {image: frame.image, boxes: person.boxes}
+            params: {key: "b@x", size: m, side_from_class: {left: a, right: b}}
+        outputs: {wholebody: body.keypoints}
+        instrumentation: {taps: []}
+    expect: {loads: true}
