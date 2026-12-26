@@ -6,8 +6,10 @@
 
 - Section: `common.outputs`.
 - Change: [Outputs](../../common/outputs.md#behaviour) gets these sentences: "The ONNX graph
-  can have an output tensor that `outputs` does not list. The host does not read that tensor.
-  No rule of this spec applies to it."
+  can have an output tensor that `outputs` does not list. The host does not read that tensor,
+  and the host does not refuse the file because of it. No rule of this section applies to it.
+  A rule of another section that names each graph output applies to it, for example a step of
+  the batch conversion."
 - No field and no rule ID are new. The sidecar spec stays `2.0.0-alpha.2`, because no program
   release wrote it.
 
@@ -37,7 +39,7 @@
 
 ## Consequences
 
-- skellytracker: a host must not refuse a graph that has an output tensor outside `outputs`.
+- skellytracker: the loader accepts a graph that has an output tensor outside `outputs`, as the text says.
 - The parity gate reads only the tensors of `outputs`.
 
 ## Alternatives rejected

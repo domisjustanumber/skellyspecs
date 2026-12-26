@@ -34,7 +34,7 @@ All sizes in a sidecar share one output contract. Each output tensor has the sam
 
 A sidecar with both roles lists every tensor in one `outputs` array. The `semantic` of each tensor routes the tensor to its decoder. These semantics go to `object.decode`: `packed_detections`, `boxes`, `scores` and `class_logits`. These semantics go to `keypoint.decode`: `simcc_x`/`simcc_y`/`keypoint_coordinates`/`instance_keypoints`. The semantics `crop_score` and `binary_class` are also keypoint semantics. They do not hold keypoints: each holds one value for each crop of a top-down model ([Crop score and binary class](../post/keypoint/schema.md#crop-score-and-binary-class); [ADR-RRP1](../decisions/entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md)). The detection semantics require `role` to include `object_detector`. The keypoint semantics require `role` to include `keypoint_detector`.
 
-The ONNX graph can have an output tensor that `outputs` does not list. The host does not read that tensor. No rule of this spec applies to it ([ADR-6CTF](../decisions/entries/6CTF-a-graph-output-that-outputs-does-not-list.md)).
+The ONNX graph can have an output tensor that `outputs` does not list. The host does not read that tensor, and the host does not refuse the file because of it. No rule of this section applies to it. A rule of another section that names each graph output applies to it, for example a step of the [batch conversion](batch-conversion.md#static-batch-v1) ([ADR-6CTF](../decisions/entries/6CTF-a-graph-output-that-outputs-does-not-list.md)).
 
 ## Validation rules
 
