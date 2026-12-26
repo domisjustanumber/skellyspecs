@@ -7,7 +7,9 @@ notes:
     is null (an empty input) or one row or null (a padding row) for each instance. A row
     holds `box` ([cx, cy, w, h, rotation], in source-image pixels, with `rotation` in
     radians), `instance_score`, `class_index` and `track_id`. A missing param takes its
-    default. A case with no `running_mode` is of the running mode `video`."
+    default. A case with no `running_mode` is of the running mode `video`. A case with
+    no `depends_on_previous_frame` is of a node with no item that depends on the
+    previous frame."
   - "`boxes` is null for an empty output. Else it holds `max_instances` rows: a copy of a
     candidate, or null for a padding row."
   - "In the notes, a t row is a row of item 0 and a p row is a row of item 1. Two squares
@@ -15,6 +17,10 @@ notes:
     0.6."
   - "A case with `function: output_schema` gives the field `tracked` of the output
     schema. `input.tracked` holds the field `tracked` of each item of the `inputs` list."
+  - "A case with `function: depends_on_previous_frame` gives `depends`: true when an item
+    of the `inputs` of the node depends on the previous frame. `input.inputs` holds the
+    port references of the node. `input.nodes` holds, for each node id of the file, the
+    port references of its inputs, with its `run_if`."
 tolerance: 0
 unverified: "No independent implementation has run these cases yet."
 cases:
@@ -128,8 +134,39 @@ cases:
         - {box: [100, 100, 100, 100, 0], instance_score: 0.9, class_index: 0, track_id: -1}
         - null
   - id: image-mode-does-no-overlap-test
-    note: "the input of overlap-inside-a-later-input in the running mode image: the node tests
-      no overlap, and the two rows stay. The case comes from the section text, step 4"
+    note: "the input of overlap-inside-a-later-input in the running mode image, for a node with
+      an item that depends on the previous frame: the node tests no overlap, and the two
+      rows stay. The case comes from the section text, step 4"
+    params: {keep: first, max_instances: 2}
+    input:
+      running_mode: image
+      depends_on_previous_frame: true
+      values:
+        - null
+        - - {box: [100, 100, 100, 100, 0], instance_score: 0.9, class_index: 0, track_id: -1}
+          - {box: [125, 100, 100, 100, 0], instance_score: 0.8, class_index: 0, track_id: -1}
+    expect:
+      boxes:
+        - {box: [100, 100, 100, 100, 0], instance_score: 0.9, class_index: 0, track_id: -1}
+        - {box: [125, 100, 100, 100, 0], instance_score: 0.8, class_index: 0, track_id: -1}
+  - id: image-mode-tests-when-no-item-depends-on-the-previous-frame
+    note: "the running mode image, for a node with the boxes of two detectors and no item that
+      depends on the previous frame: the node does the test. The row of item 1 has the IoU
+      0.6 with the row of item 0 and goes. The case comes from the section text, step 4"
+    params: {keep: first, max_instances: 2}
+    input:
+      running_mode: image
+      values:
+        - [{box: [100, 100, 100, 100, 0], instance_score: 0.9, class_index: 0, track_id: -1}]
+        - [{box: [125, 100, 100, 100, 0], instance_score: 0.8, class_index: 0, track_id: -1}]
+    expect:
+      boxes:
+        - {box: [100, 100, 100, 100, 0], instance_score: 0.9, class_index: 0, track_id: -1}
+        - null
+  - id: image-mode-tests-inside-one-item-when-no-item-depends-on-the-previous-frame
+    note: "the input of image-mode-does-no-overlap-test for a node with no item that depends on
+      the previous frame: the second row of item 1 goes. The case comes from the section
+      text, step 4"
     params: {keep: first, max_instances: 2}
     input:
       running_mode: image
@@ -140,7 +177,56 @@ cases:
     expect:
       boxes:
         - {box: [100, 100, 100, 100, 0], instance_score: 0.9, class_index: 0, track_id: -1}
-        - {box: [125, 100, 100, 100, 0], instance_score: 0.8, class_index: 0, track_id: -1}
+        - null
+  - id: item-with-prev-depends-on-the-previous-frame
+    note: "the first item has the suffix @prev. The case comes from the section text, step 4"
+    function: depends_on_previous_frame
+    params: {}
+    input:
+      inputs: ["hand_roi.boxes@prev", palm_roi.boxes]
+      nodes:
+        hand_roi: [hand.keypoints]
+        hand: [frame.image, roi.boxes]
+        palm_roi: [palm.boxes, palm.keypoints]
+        palm: [frame.image]
+        roi: ["hand_roi.boxes@prev", palm_roi.boxes]
+    expect: {depends: true}
+  - id: item-depends-on-the-previous-frame-through-a-node
+    note: "no item has the suffix @prev. The node next_roi stands between: it takes
+      hand.keypoints@prev. The case comes from the section text, step 4"
+    function: depends_on_previous_frame
+    params: {}
+    input:
+      inputs: [next_roi.boxes, palm_roi.boxes]
+      nodes:
+        next_roi: ["hand.keypoints@prev"]
+        hand: [frame.image, roi.boxes]
+        palm_roi: [palm.boxes, palm.keypoints]
+        palm: [frame.image]
+        roi: [next_roi.boxes, palm_roi.boxes]
+    expect: {depends: true}
+  - id: item-depends-on-the-previous-frame-through-run-if
+    note: "the detector palm has the run_if flag of a flag_when node that takes
+      hand.keypoints@prev. The item palm_roi.boxes depends on the previous frame through
+      it. The case comes from the section text, step 4"
+    function: depends_on_previous_frame
+    params: {}
+    input:
+      inputs: [palm_roi.boxes]
+      nodes:
+        palm_roi: [palm.boxes, palm.keypoints]
+        palm: [frame.image, few.flag]
+        few: ["hand.keypoints@prev"]
+        hand: [frame.image, roi.boxes]
+        roi: [palm_roi.boxes]
+    expect: {depends: true}
+  - id: two-detectors-do-not-depend-on-the-previous-frame
+    note: "the boxes of two detectors of the current frame: no input of the file has the suffix
+      @prev. The case comes from the section text, step 4"
+    function: depends_on_previous_frame
+    params: {}
+    input: {inputs: [det_a.boxes, det_b.boxes], nodes: {det_a: [frame.image], det_b: [frame.image]}}
+    expect: {depends: false}
   - id: candidate-that-goes-removes-no-candidate
     note: "t0, p0 and p1 are a chain: t0 and p0 have the IoU 0.6, and p0 and p1 have the IoU
       0.6. t0 and p1 have the IoU 50 / 150 and do not overlap. p0 goes. p1 is tested only

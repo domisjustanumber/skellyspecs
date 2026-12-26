@@ -41,12 +41,30 @@ def output_schema(params: dict[str, Any], input: dict[str, Any]) -> dict[str, bo
     return {"tracked": False}
 
 
+def depends_on_previous_frame(params: dict[str, Any], input: dict[str, Any]) -> dict[str, bool]:
+    """Whether an item of the `inputs` of the node depends on the previous frame (node.union_boxes, step 4).
+
+    input holds `inputs`, the port references of the node, and `nodes`: for each node id of the
+    file, the port references of its inputs, with its `run_if`. A reference with `@prev` depends
+    on the previous frame. Another reference depends on it when an input of its node does. The
+    same-frame edges make no cycle (V-pipeline.graph-4), so the search ends.
+    """
+    nodes = input["nodes"]
+
+    def depends(ref: str) -> bool:
+        return ref.endswith("@prev") or any(depends(other) for other in nodes.get(ref.split(".")[0], []))
+
+    return {"depends": any(depends(ref) for ref in input["inputs"])}
+
+
 def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
     """Give the candidates of the first item, then each later candidate that overlaps no candidate that stays (node.union_boxes, Behaviour).
 
     params holds keep and max_instances, and optionally iou_threshold. input holds `values`, one
-    value for each item of the `inputs` list, and optionally `running_mode`: with `image`, each
-    candidate stays. The result holds boxes: None for an empty output, else max_instances rows,
+    value for each item of the `inputs` list, and optionally `running_mode` and
+    `depends_on_previous_frame` (the result of the function of that name for the node; false
+    when absent). With the mode `image` and a true value, each candidate stays. The result
+    holds boxes: None for an empty output, else max_instances rows,
     each a copy of its candidate or None for a padding row.
     """
     unknown = sorted(set(params) - {"keep", "max_instances", *DEFAULTS})
@@ -55,7 +73,7 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
     params = {**DEFAULTS, **params}
     items = [[row for row in value or [] if row is not None] for value in input["values"]]
     stay = list(items[0]) if items else []
-    test = input.get("running_mode") != "image"
+    test = not (input.get("running_mode") == "image" and input.get("depends_on_previous_frame", False))
     for row in (row for item in items[1:] for row in item):
         if not (test and any(iou(row["box"], other["box"]) > params["iou_threshold"] for other in stay)):
             stay.append(row)
