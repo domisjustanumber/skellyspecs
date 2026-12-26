@@ -1,16 +1,17 @@
-# PF3N — The hand pipelines of the 2020 graph are not made; the hand pipeline follows the hand landmarker of MediaPipe 1.2.2
+# PF3N — The hand pipelines of the 2020 graph are not made; to confirm: the hand pipeline follows the hand landmarker of MediaPipe 1.2.2
 
-**Status:** accepted, 2026-12-26 (user: item 1; a session chose item 2, which is to confirm).
+**Status:** accepted, 2026-12-26 (user: item 1; a session chose item 2, which is to confirm; PR: pending). It stays accepted: no absorb document states item 1, which is a decision on two pipelines that are not made. [open-work.md](../open-work.md) lists the point that is to confirm.
 
 ## Decision
 
-This entry supersedes [ADR-W7YW](W7YW-the-tracked-hand-pipeline-is-form-a.md) in full. No rule
-of ADR-W7YW stays.
+This entry supersedes [ADR-W7YW](W7YW-the-tracked-hand-pipeline-is-form-a.md) in full. The
+rules of ADR-W7YW do not apply while its exporter is out of scope: the user said "for now".
 
-1. The user answered "71 agree." to this question: "Q71: remove the spec features that only
-   the 2020 hand models needed." Thus the two pipelines of ADR-W7YW are not made: the tracked
-   pipeline of form A, and the untracked pipeline that joins its one list of palm boxes. The
-   features that only they used go:
+1. The user said "completely drop the Qualcomm exporter for now". Thus the two pipelines of
+   ADR-W7YW are not made: the tracked pipeline of form A, and the untracked pipeline that joins
+   its one list of palm boxes. They were pipelines for the files of that exporter. The user
+   also answered "71 agree." to this question: "Q71: remove the spec features that only the
+   2020 hand models needed." Thus the features that only these pipelines used go:
    - the size rule `axis_aligned_bounds` of `boxes_from_points`
      ([ADR-2MYG](2MYG-boxes-from-points-axis-aligned-bounds.md), `rejected`);
    - the value `keep: last` of `union_boxes`

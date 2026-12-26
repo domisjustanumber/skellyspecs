@@ -1,11 +1,11 @@
 # 30ZA — No sidecar is made for the hand models of 2020
 
-**Status:** accepted, 2026-12-26 (user: the words of the Decision; a session chose item 2, which is to confirm).
+**Status:** accepted, 2026-12-26 (user: item 1; a session chose item 2, which is to confirm; PR: pending). It stays accepted: no absorb document states item 1, which is a decision on two sidecars that are not made. [open-work.md](../open-work.md) lists the point that is to confirm.
 
 ## Decision
 
-This entry supersedes [ADR-59Y4](59Y4-input-range-of-the-palm-detector.md) in full. No rule of
-ADR-59Y4 stays.
+This entry supersedes [ADR-59Y4](59Y4-input-range-of-the-palm-detector.md) in full. The rule
+of ADR-59Y4 does not apply while its exporter is out of scope: the user said "for now".
 
 1. The user said "completely drop the Qualcomm exporter for now", and answered "71 agree." to
    this question: "Q71: remove the spec features that only the 2020 hand models needed." Thus

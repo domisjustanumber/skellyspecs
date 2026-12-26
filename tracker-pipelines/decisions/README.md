@@ -17,7 +17,7 @@ These entries are `accepted`.
 | # | Decision | Status |
 |---|----------|--------|
 | [ZDT1](entries/ZDT1-the-host-chooses-the-precision-of-a-node-with-no-precision.md) | Spec change: the host chooses the precision of an `onnx_model` node with no `precision`; `fp32` where it knows a fault of `fp16` | accepted |
-| [PF3N](entries/PF3N-the-hand-pipeline-follows-the-hand-landmarker-of-mediapipe-1-2-2.md) | The hand pipelines of the 2020 graph are not made; the hand pipeline follows the hand landmarker of MediaPipe 1.2.2 | accepted |
+| [PF3N](entries/PF3N-the-hand-pipeline-follows-the-hand-landmarker-of-mediapipe-1-2-2.md) | The hand pipelines of the 2020 graph are not made; to confirm: the hand pipeline follows the hand landmarker of MediaPipe 1.2.2 | accepted |
 ### Proposed
 
 These entries are spec change proposals that wait for a decision of the user. Section is the spec
