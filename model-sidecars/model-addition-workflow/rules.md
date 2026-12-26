@@ -22,7 +22,9 @@
 - A `near-miss` or a `gap` compares the property with the spec text. If only a secondary source shows
   the property, still give the row its `near-miss` or `gap` verdict. Mark the source `(secondary)`.
   Name the missing primary evidence in the row. The proposal of the row names it in part 1. Before
-  the user accepts the proposal, part 1 must cite the primary evidence.
+  the user accepts the proposal, part 1 must cite the primary evidence. An accepted near-miss has
+  no proposal: its row must cite the primary evidence
+  ([Accepted near-misses](phase-1-intake.md#accepted-near-misses)).
 - An exporter document is a secondary source. A user decision cannot make it primary.
 - A committed check can map a claim of a document to an upstream file and line. The check table must
   pin a full 40-character SHA on the default branch of the upstream repo. If the check passes, cite

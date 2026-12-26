@@ -124,8 +124,9 @@ requires. Write an exporter defect in the last column.
 
 For each row that is not `exact`, write what differs or what is missing in the last column. For each
 blocking `near-miss` row and each `gap` row, link its proposal in
-[Proposals and reference files](#proposals-and-reference-files). For an accepted near-miss, cite the
-decision of the user and the measured effect, as "Accepted near-misses" in
+[Proposals and reference files](#proposals-and-reference-files). For each `near-miss` row, name the
+upstream chain that the difference is against. For an accepted near-miss, cite the decision of the
+user, the measured effect and the primary evidence, as "Accepted near-misses" in
 `model-sidecars/model-addition-workflow/phase-1-intake.md` says.
 
 **Near-misses seen so far.** Read "Near-misses seen so far" in
@@ -564,7 +565,7 @@ tells which row is blocking.
 | Batch conversion (`batch_conversion` of the manifest, and its reason for `to run`) | |
 | Reason (one sentence) | |
 | Missing evidence and runs: each `unverified` row and the evidence that it needs, and each result that is `to run` (or `none`) | |
-| Accepted near-misses: each row, with the entry and the item of the decision of the user, and the measured effect on the final outputs (or `none`) | |
+| Accepted near-misses: each row, with its upstream chain, the entry and the item of the decision of the user, and the measured effect on the final outputs (or `none`) | |
 | `out of scope` rows to tell the user | |
 | Spec defects that you found and did not propose (or `none`) | |
 | Notes and questions to the maintainer (or `none`) | |

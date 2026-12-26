@@ -103,7 +103,7 @@ A gap that a session of `skellyspecs` finds goes on the spec-defect list of the
 
 ### Step 2: Find the contract units
 
-1. Group the `near-miss` rows and the `gap` rows of the intake by contract unit. A unit can change
+1. Group the blocking `near-miss` rows and the `gap` rows of the intake by contract unit. A unit can change
    more than one section.
 2. Write one proposal for each group. Do not put two contract units in one proposal. List each
    changed section in the manifest `sections`. Put first the section that is the Section cell of the

@@ -108,10 +108,13 @@ A reference on the input tensor gets the input tensor of the sidecar path in pla
 
 - The preprocessing of the sidecar differs from the preprocessing of the upstream, and the user
   accepted each difference. The intake and the manifest name each accepted difference: each one
-  is an [accepted near-miss](phase-1-intake.md#accepted-near-misses) of the intake.
+  is an [accepted near-miss](phase-1-intake.md#accepted-near-misses) of the intake against the
+  parity reference. The manifest lists only the differences from the parity reference. A
+  difference from another chain is only in the intake.
 - The user accepted this reference for the model. The intake row cites that decision.
 
-Under this heading, the upstream is the library that `upstream` of the manifest names. The
+Under this heading, the upstream is the library that `upstream` of the manifest names: the
+parity reference. The
 manifest has `upstream_functions`, `input_environment` and `input_check` ([Manifest](#manifest)).
 For that model, the rules below replace three rules above: the tensor of step 3, the comparison
 of step 4, and the paragraph on an upstream with no Python API. The upstream values of step 5

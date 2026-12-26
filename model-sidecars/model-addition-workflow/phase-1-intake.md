@@ -86,12 +86,14 @@ These verdicts apply to each row of the intake
   precision, the order of steps or the threshold comparison. A detail that the spec does not define
   is also a near-miss when it changes the output for some input. A name or a path changes no
   tensor and no decoded output, so its row is never a `near-miss`. The verdict is a fact about the
-  sidecar against the upstream. An acceptance of the difference does not change it: the row stays
+  sidecar against an upstream chain. An acceptance of the difference does not change it: the row stays
   `near-miss`, and it never becomes `exact` ([Accepted near-misses](#accepted-near-misses)).
 - `gap`: the spec has no section and no field for the property, for example a
-  role for an ROI refiner. A property that the spec calls out of scope, or that the
-  spec lists in "Considered and deliberately not added"
-  ([`model-sidecars/changelog.md`](../changelog.md)), is also a gap.
+  role for an ROI refiner. A property that the spec calls out of scope is also a gap. So is a
+  property with no section and no field that the spec lists in "Considered and deliberately not
+  added" ([`model-sidecars/changelog.md`](../changelog.md)). A value of a field that the spec
+  has, when that list holds the value, is a `near-miss`: a field holds the property, and no value
+  of the field describes the upstream.
 - `unverified`: you do not have the evidence for a verdict. Name the missing evidence in the row. If
   you expect a verdict, write it there too.
 - `out of scope`: the step is before or after the runtime contract of this model. Examples: a step
@@ -119,31 +121,59 @@ sidecar (skellytracker ADR-V8FK).
 
 ## Accepted near-misses
 
-An accepted near-miss is a `near-miss` row whose difference the user accepted
-([ADR-1DGM](../decisions/entries/1DGM-an-accepted-near-miss-does-not-block-a-sidecar.md)). The row cites
-these two things:
+A model can have two upstream chains
+([ADR-1DGM](../decisions/entries/1DGM-an-accepted-near-miss-does-not-block-a-sidecar.md)):
+
+- The origin of the weights: the upstream code that the weights come from.
+- The parity reference: the library that `upstream` of the parity manifest names
+  ([Manifest](parity.md#manifest)).
+
+When a model has one upstream, the two chains are the same chain, and each rule below applies to
+it. Each `near-miss` row names the chain that its difference is against. A row that differs from
+the two chains says so, and it gives the two differences.
+
+An accepted near-miss is a `near-miss` row whose difference the user accepted. A `gap` row
+cannot be an accepted near-miss. The row cites these three things:
 
 - The decision of the user that accepts this difference: the entry and its item, which hold the
-  words of the user.
-- The measured effect of the difference on the final outputs, with the evidence.
+  words of the user. The words of the user, or the question that they answer, name five things:
+  the model, the property, the value of the upstream, the value of the sidecar and the measured
+  effect. The models of one hand-over that share the property can be named together. One
+  question to the user can list more than one difference. A decision that accepts a class of
+  differences, for example each step with an effect below the parity tolerance, does not make a
+  row accepted. An acceptance for one model is not cited for another model.
+- The measured effect of the difference on the final outputs, with the evidence. The row gives
+  the number of inputs of the measured set that reach the difference, and the effect on these
+  inputs. When no image of the set reaches the difference, for example a score that is equal to
+  a threshold, or a resize filter that only a small image uses, the row gives the effect on a
+  constructed input that reaches it. The row says that the input is constructed.
+- Primary evidence of the upstream value, from the source of the chain that the row names
+  ([Rules](rules.md#rules)). A secondary source alone does not make the row accepted.
 
 Only the user accepts a difference. An exporter does not accept a difference by itself: an entry
 with no word of the user does not make the row accepted.
 
 An accepted near-miss is not a blocking row, and it gets no proposal to phase 2. The sidecar has
-the value that the user accepted. Two limits apply:
+the value that the user accepted. Two limits apply to a difference against the parity reference:
 
-- An accepted near-miss of the preprocessing, with a
+- A difference of the preprocessing, with a
   [reference on the input tensor](parity.md#a-reference-on-the-input-tensor): the difference is
-  also in `input_check.accepted_differences` of the parity manifest
-  ([Manifest](parity.md#manifest)). The two lists agree: each list has each difference of the
-  other list.
-- Each other accepted near-miss, for example of the decode, of a threshold comparison or of the
-  unprojection, and an accepted near-miss of the preprocessing with a reference on the image:
-  the parity gate must give a `pass` with its limits as they are
-  ([The gate on the reference files](parity.md#the-gate-on-the-reference-files)). A difference
-  that needs a larger limit is not an accepted near-miss. It needs its own decision of the user
-  on the gate.
+  also in `input_check.accepted_differences` of the parity manifest. That list and the accepted
+  near-misses of the preprocessing against the parity reference agree: each list has each
+  difference of the other list.
+- Each other difference, for example of the decode, of a threshold comparison or of the
+  unprojection, and a difference of the preprocessing with a reference on the image: the parity
+  gate must give a `pass` with its limits as they are
+  ([The gate on the reference files](parity.md#the-gate-on-the-reference-files)). When the gate
+  gives a `fail` and this difference is the cause, the row is not an accepted near-miss: it is a
+  blocking row. A difference that needs a larger limit needs its own decision of the user on
+  the gate.
+
+The parity gate compares the package with the parity reference. Thus the gate does not see a
+difference against a chain that is not the parity reference, and the two limits do not apply to
+it. The only evidence of such a difference is the measurement that the row cites: where it
+applies, the measurement of the sidecar path against another full chain
+([A reference on the input tensor](parity.md#a-reference-on-the-input-tensor)).
 
 ## Blocking rows
 
@@ -164,10 +194,13 @@ Write one final verdict for the model
   [accepted near-miss](#accepted-near-misses), and parity passes. Row G6b can also be `gap`
   (step 4).
 - `does not describe`: a row is blocking, also when other rows are `unverified`.
-- `pending`: no row is blocking, but a row is `unverified` or parity is `to run`.
+- `pending`: no row is blocking, but a row is `unverified`, parity is `to run`, or the parity gate
+  gives `no result`. The result `no result` is not a pass.
 
 If parity fails, you missed or misjudged a property. Go back to step 1 and find it. Until you find
-it, the verdict is `pending`. Do not make the tolerance larger to pass.
+it, the verdict is `pending`. When the cause is a difference that the user accepted, that row is a
+blocking row ([Accepted near-misses](#accepted-near-misses)), and the verdict is
+`does not describe`. Do not make the tolerance larger to pass.
 
 The Final verdict table of the intake lists each accepted near-miss. It also gives the notes and
 questions to the maintainer.

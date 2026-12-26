@@ -9,25 +9,40 @@ The text is in
 [Blocking rows](../../model-addition-workflow/phase-1-intake.md#blocking-rows) and
 [Final verdict](../../model-addition-workflow/phase-1-intake.md#final-verdict) of phase 1.
 
-1. The verdict of an intake row is a fact about the sidecar against the upstream. An acceptance
-   of a difference does not change the verdict: the row stays `near-miss`.
-2. An accepted near-miss is a `near-miss` row that cites two things: the decision of the user
-   that accepts this difference, by entry and item, and the measured effect of the difference on
-   the final outputs, with the evidence.
-3. An accepted near-miss is not a blocking row. It gets no proposal to phase 2.
-4. The final verdict is `describes` when each row is `exact`, `out of scope` or an accepted
+1. The verdict of an intake row is a fact about the sidecar against an upstream chain. An
+   acceptance of a difference does not change the verdict: the row stays `near-miss`.
+2. A model can have two upstream chains: the origin of the weights and the parity reference, the
+   library that `upstream` of the parity manifest names. Each `near-miss` row names its chain.
+   With one upstream, the two chains are the same.
+3. An accepted near-miss is a `near-miss` row that cites three things: the decision of the user,
+   by entry and item; the measured effect on the final outputs; and primary evidence of the
+   upstream value.
+4. The words of the user, or the question that they answer, name the model, the property, the
+   two values and the measured effect. An acceptance of a class of differences does not make a
+   row accepted. An acceptance for one model is not cited for another model.
+5. The measurement gives the number of inputs that reach the difference. For a branch that no
+   image reaches, it gives the effect on a constructed input.
+6. An accepted near-miss is not a blocking row. It gets no proposal to phase 2.
+7. The final verdict is `describes` when each row is `exact`, `out of scope` or an accepted
    near-miss, and parity passes. Row G6b does not change. The Final verdict table of the intake
-   lists each accepted near-miss.
-5. An accepted near-miss of the preprocessing, with a
+   lists each accepted near-miss. The gate result `no result` gives `pending`.
+8. Two limits apply only to a difference against the parity reference. A difference of the
+   preprocessing, with a
    [reference on the input tensor](../../model-addition-workflow/parity.md#a-reference-on-the-input-tensor),
-   is also in `input_check.accepted_differences` of the parity manifest. The two lists agree.
-6. Each other accepted near-miss must be a difference with which the parity gate gives a `pass`
-   with its limits as they are. A difference that needs a larger limit needs its own decision
-   of the user on the gate.
-7. Only the user accepts a difference. An entry with no word of the user does not make a row
-   accepted.
-8. The reviewer makes sure that each accepted near-miss cites a decision of the user and a
-   measurement ([Session steps](../../model-addition-workflow/hand-over.md#session-steps)).
+   is also in `input_check.accepted_differences` of the parity manifest, and the two lists
+   agree. With each other difference, the parity gate gives a `pass` with its limits as they
+   are. If the gate fails because of the difference, the row is blocking. A larger limit needs
+   its own decision of the user on the gate.
+9. The gate does not see a difference against a chain that is not the parity reference. Its
+   only evidence is the measurement that the row cites.
+10. To confirm: a value of a field that the spec has, when "Considered and deliberately not
+    added" holds the value, is a `near-miss`, and the user can accept it. This narrows the text
+    that called each item of that list a gap. A property with no section and no field, or one
+    that the spec calls out of scope, stays a `gap`, and a `gap` cannot be accepted.
+11. Only the user accepts a difference. An entry with no word of the user does not make a row
+    accepted.
+12. The reviewer checks the chain, the parts of items 3 to 5 and the two limits
+    ([Session steps](../../model-addition-workflow/hand-over.md#session-steps)).
 
 ## Reason
 
@@ -42,7 +57,9 @@ is measured, needs no spec change: a proposal for it asks the user the same ques
 
 - A sidecar can have a value that does not describe the upstream exactly. The intake shows each
   such value: the row keeps the verdict `near-miss`, and the Final verdict table lists it.
-- The parity gate does not become weaker. Item 6 keeps its limits.
+- The parity gate does not become weaker. Item 8 keeps its limits.
+- A difference against the origin of the weights, when the parity reference is another chain,
+  has no gate: the measurement of the row is its only proof.
 - The reviewer has one more check for a model PR.
 
 ## Alternatives rejected
