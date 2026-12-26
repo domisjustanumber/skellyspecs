@@ -28,7 +28,6 @@ These entries are `accepted`.
 | [F6AT](entries/F6AT-replicate-border-of-an-affine-crop.md) | Spec change: `crop_policy.border_mode: replicate` gives a pixel outside the image the value of the nearest pixel, before the interpolation | accepted |
 | [741C](entries/741C-score-map-fit-generic-set.md) | Spec change: the fit procedure of the score map applies to each landmark schema; `fit` is required and lists the unannotated points | accepted |
 | [59Y4](entries/59Y4-input-range-of-the-palm-detector.md) | The sidecar of the palm detector of the 2020 hand graph gives the model values from -1 to 1; the format does not change | accepted |
-| [V2EK](entries/V2EK-parity-reference-on-the-input-tensor-and-a-top-down-coordinate-model.md) | Parity: a reference on the input tensor with `upstream_functions`; the arrays, limits and gate of a top-down `coordinate` model | accepted |
 
 ### Proposed
 

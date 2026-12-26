@@ -1,6 +1,6 @@
 # V2EK — Workflow change: a parity reference on the input tensor, and the parity files of a top-down coordinate model
 
-**Status:** accepted, 2026-12-25 (user: "Q43 yes", to the question of the Reason; a session chose the generic text of items 1 to 8; [open-work.md](../open-work.md) lists the points that are to confirm).
+**Status:** absorbed into [`parity.md#a-reference-on-the-input-tensor`](../../model-addition-workflow/parity.md#a-reference-on-the-input-tensor), [`parity.md#manifest`](../../model-addition-workflow/parity.md#manifest), [`parity.md#array-files`](../../model-addition-workflow/parity.md#array-files), [`parity.md#the-gate-on-the-reference-files`](../../model-addition-workflow/parity.md#the-gate-on-the-reference-files), [`tools/parity_check.py`](../../../tools/parity_check.py), 2026-12-25 (user; PR: pending). It was accepted on 2026-12-25 (user: "Q43 yes", to the question of the Reason; a session chose the generic text of items 1 to 8; [open-work.md](../open-work.md) lists the points that are to confirm).
 
 ## Decision
 
