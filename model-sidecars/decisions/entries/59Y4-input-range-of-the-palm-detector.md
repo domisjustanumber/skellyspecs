@@ -1,6 +1,6 @@
 # 59Y4 — The sidecar of the palm detector gives the model values from -1 to 1
 
-**Status:** accepted, 2026-12-25 (user: "Q41-42 yes, 46 yes", to the question of item 1, which was question 42; a session chose item 2; item 2 is to confirm). No absorb document states item 1: it is a value of one sidecar, and that sidecar is not an example yet.
+**Status:** superseded by [30ZA](30ZA-no-sidecar-for-the-hand-models-of-2020.md), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-25 (user: "Q41-42 yes, 46 yes", to the question of item 1, which was question 42; a session chose item 2; item 2 is to confirm). No absorb document states item 1: it is a value of one sidecar, and that sidecar is not an example yet.
 
 ## Decision
 

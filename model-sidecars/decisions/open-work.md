@@ -161,11 +161,15 @@ of a session that the question did not hold. The user confirms it or changes it.
   differences from the preprocessing of the library. The user accepted two by name: the input
   range of the palm detector
   ([ADR-59Y4](entries/59Y4-input-range-of-the-palm-detector.md)) and the border of the hand
-  model ([ADR-F6AT](entries/F6AT-replicate-border-of-an-affine-crop.md)). Asked: the resize of
+  model ([ADR-F6AT](entries/F6AT-replicate-border-of-an-affine-crop.md)). ADR-59Y4 is superseded:
+  the sidecar of that palm detector is not made. Asked: the resize of
   the palm detector (`area` and `half_up`; the library has a bilinear filter and rounds the
   size down), which no word of the user names, and the crop corners of the hand model at 256,
   where the library has 255: the user accepted that difference from the graph of 2020, not
   from the library.
+- **The normalization of the hand models**
+  ([ADR-30ZA](entries/30ZA-no-sidecar-for-the-hand-models-of-2020.md)). Not confirmed: each hand
+  model of the scope list takes its normalization from the hand landmarker of MediaPipe 1.2.2.
 - **The parity arrays of a one-stage model**
   ([ADR-5DVQ](entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md)). Not
   confirmed: with no score array, a keypoint that is missing on one side fails (item 6); a
@@ -181,39 +185,6 @@ of a session that the question did not hold. The user confirms it or changes it.
   option is a float64 activation, rounded once to float32: each host then gives the same score.
   skellytracker ADR-XXZ8 gives
   both options, the evidence and the edits of a change.
-
-- **The steps of the hand graph of MediaPipe of 2020 that the sidecar steps do not have.** The
-  user decided that the hand models follow that graph, and that a step becomes a feature only
-  when the user says so. Two steps are features now: the weighted merge of the palm rows
-  ([ADR-AWT7](entries/AWT7-weighted-merge-of-the-nms-selection.md)) and the replicate border
-  of the crop ([ADR-F6AT](entries/F6AT-replicate-border-of-an-affine-crop.md)). Each line is a known
-  difference of a hand pipeline of this spec from that graph. The numbers are secondary: entry 1Z5W of
-  Qualcomm-Exporter with the script `1z5w_geometry.py` (branch `v2`, local), all 5,000 images of
-  COCO val2017, each step alone against a Python port of the graph. They give how far the 21
-  points of a hand move, in pixels of the 256 px model input, as median / 95 % / maximum: for
-  3,507 hands, then for 334 clear hands. The measurement has no true positions.
-  - One linear warp ([Affine crop](../pre/resize-affine-crop.md#behaviour)), not an ROI in whole
-    pixels with nearest sampling and a resize: 7.5 / 33.3 / 92.5, then 2.3 / 11.9 / 50.6.
-  - ROI corners at `W`, not at `W - 1`: 8.0 / 34.3 / 78.6, then 3.0 / 12.0 / 37.2.
-  - The unprojection of the letterbox of the palm detector
-    ([Unprojection](../post/unprojection.md#behaviour)): 0.7 / 18.7 / 72.3, then
-    0.0 / 6.2 / 44.5. The pixels of the letterbox are the same.
-  - The interpolation of the letterbox of the palm detector
-    ([Interpolation](../pre/interpolation.md#fields)): the graph uses `area` only to make
-    an image smaller, and `linear` to make it larger. A sidecar has one value, and the palm
-    detector has `area`. The two differ only for an image with each side below 256 px, thus not
-    for a camera frame. Not measured.
-  - For comparison, an ROI that moves by 1 source pixel: 7.2 / 30.5 / 84.5, then
-    3.0 / 11.0 / 45.8.
-  - A palm with a score equal to the threshold 0.7: the graph keeps it, and
-    `nms.score_threshold` is strict ([ADR-Q6W6](entries/Q6W6-strict-score-comparisons.md)).
-  - Decided, and no difference: the input of the palm detector has values from -1 to 1, as the
-    graph gives them ([ADR-59Y4](entries/59Y4-input-range-of-the-palm-detector.md)).
-  - The differences of the pipeline are in the entries of the pipeline log
-    ([ADR-7HRC](../../tracker-pipelines/decisions/entries/7HRC-side-and-absent-instance-of-a-top-down-keypoint-model.md),
-    [ADR-NG47](../../tracker-pipelines/decisions/entries/NG47-boxes-from-points-takes-the-box-of-the-instance-source.md)),
-    and the depth is in
-    [ADR-VW9V](entries/VW9V-depth-of-a-keypoint-in-pixels.md).
 
 ## Spec defects
 
