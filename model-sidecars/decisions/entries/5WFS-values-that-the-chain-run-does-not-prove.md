@@ -48,7 +48,7 @@ hold the text.
   these inputs, by the limits of the user. The proof that the value is correct on other
   inputs is lost: the source line gives it.
 - Without conditions, a weak run can move each control that does not fail into the list and
-  get `pass`. The conditions of item 2 and the reviewer of item 3 prevent this.
+  get `pass`. Items 2 and 3 prevent this.
 - The gate keeps its two results (ADR-BJ1D item 10): skellytracker needs one of them. The
   list is in `chain_check` and in the Final verdict table, so that `pass` does not hide it.
 
