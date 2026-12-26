@@ -178,7 +178,9 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
     also holds instance_score: the value of the keypoints row for each box row, 0 for an empty row
     (pipeline.graph, Behaviour item 8). input can hold previous_boxes and reference_boxes: None for an
     empty input, else one [cx, cy, w, h, rotation] or None for each row. An input with no such key has
-    that port not connected. input holds boxes, in the same form, only for the size rule box.
+    that port not connected. input holds boxes, in the same form, only for the size rule box. With
+    that rule, input can hold class_index, one value for each row of boxes. The result then also holds
+    class_index: the value of the box row for each output row, -1 for an empty row.
     """
     params = {**DEFAULTS, **params}
     names, keypoints = input["point_names"], input["keypoints"]
@@ -199,7 +201,9 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
         row_box(params, names, xy, score, before, detected, box) if present else None
         for xy, score, present, before, detected, box in rows
     ]
-    if "instance_score" not in keypoints:
-        return {"boxes": boxes}
-    scores = [0.0 if roi is None else value for roi, value in zip(boxes, keypoints["instance_score"])]  # noqa: B905
-    return {"boxes": boxes, "instance_score": scores}
+    found: dict[str, Any] = {"boxes": boxes}
+    if "instance_score" in keypoints:
+        found["instance_score"] = [0.0 if roi is None else value for roi, value in zip(boxes, keypoints["instance_score"])]  # noqa: B905
+    if "class_index" in input:
+        found["class_index"] = [-1 if roi is None else value for roi, value in zip(boxes, input["class_index"])]  # noqa: B905
+    return found

@@ -12,7 +12,8 @@
      `alignment_start`, `alignment_end` and `target_rotation_deg`, or 0.
   3. The transform and the floors do not change: shift, `square_long`, `expand_ratio`, floors.
   4. A row of `boxes` that is not present gives an empty output row.
-  5. The output row has the `class_index` of the box row. Its `instance_score` does not change:
+  5. The output row has the `class_index` of the box row, and the output port has the
+     `class_names` of the input `boxes`. Its `instance_score` does not change:
      `boxes` and `keypoints` have one instance source.
   6. New rule `V-node.boxes_from_points-8`: the size rule `box` and a connected `boxes` input
      need each other. `V-node.boxes_from_points-4` also applies to `box`.

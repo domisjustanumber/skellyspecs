@@ -16,6 +16,9 @@ notes:
     (test_returns_no_boxes_when_center_points_below_min_visibility and
     test_returns_no_boxes_when_all_center_points_invalid). Decision:
     decisions/entries/3SF2-pipeline-spec-and-node-workflow.md item 4."
+  - "A case with the size rule `box` can give `class_index`: the class index of each row
+    of the input `boxes`. Its `expect` then holds the `class_index` of each output row,
+    -1 for an empty row."
   - "`previous_boxes` and `reference_boxes` are the optional inputs of the size floors. A
     case with no such key has that port not connected. Null is an empty input. Else the
     value holds one [cx, cy, w, h, rotation] or null (a row that is not present) for
@@ -493,3 +496,18 @@ cases:
     params: {points: [hand/a, hand/b], size_rule: axis_aligned_bounds, target_rotation_deg: 90}
     input: {point_names: [hand/a, hand/b, hand/c, hand/d], keypoints: null}
     expect: {error: V-node.boxes_from_points-4}
+  - id: box-rule-copies-the-class-index
+    note: "row 0 has the class index 2 of its box row. Row 1 has no present box row, so the
+      output row is empty and has the class index -1. The output port has the class_names
+      of the input boxes, so the index 2 names the same class
+      (tracker-pipelines/outputs.md, Behaviour item 5)"
+    params: {size_rule: box, expand_ratio: 2}
+    input:
+      point_names: [palm/wrist_center, palm/index_mcp, palm/middle_mcp]
+      keypoints:
+        xy: [[[100, 220], [90, 190], [100, 180]], [[100, 220], [90, 190], [100, 180]]]
+        score: [[1, 1, 1], [1, 1, 1]]
+        present: [true, true]
+      boxes: [[100, 200, 40, 50, 0], null]
+      class_index: [2, 1]
+    expect: {boxes: [[100, 200, 80, 100, 0], null], class_index: [2, -1]}
