@@ -25,6 +25,7 @@ These entries are `accepted`.
 | [DF79](entries/DF79-the-keypoint-gate-compares-whole-bins.md) | The keypoint gate compares the bin index of the two sides as integers | accepted |
 | [D5SZ](entries/D5SZ-overflow-test-of-an-fp16-file-before-the-hand-over.md) | The largest value of each float16 tensor of an fp16 file must be 32752 or smaller in the fp32 run on the parity inputs, before the hand-over | accepted |
 | [90PV](entries/90PV-parity-rows-of-a-model-with-packed-keypoints.md) | The parity file of a model with both roles and packed keypoints holds only the 100 rows with the highest score; a tie goes to the lower index | accepted |
+| [T862](entries/T862-keypoint-clamp-to-the-source-image.md) | Spec change: the optional `keypoint.decode.clamp_keypoints` clamps each unprojected keypoint to the source image | accepted |
 | [AWT7](entries/AWT7-weighted-merge-of-the-nms-selection.md) | Spec change: `nms.method: weighted` gives each survivor the score-weighted mean of the boxes and the keypoints of its cluster | accepted |
 | [F6AT](entries/F6AT-replicate-border-of-an-affine-crop.md) | Spec change: `crop_policy.border_mode: replicate` gives a pixel outside the image the value of the nearest pixel, before the interpolation | accepted |
 
@@ -39,7 +40,6 @@ proposals of a section here.
 | [741C](entries/741C-score-map-fit-generic-set.md) | Spec change: the fit procedure of the score map applies to each landmark schema; `fit` is required and lists the unannotated points | `post.keypoint.score_map` | proposed |
 | [708M](entries/708M-home-of-a-sidecar-with-both-roles.md) | Spec change: the `role` of a sidecar gives its branch of the storage layout (`V-common.identity-9`); when a sidecar has both roles | none | proposed |
 | [3H63](entries/3H63-score-of-a-keypoint-with-no-score-source.md) | Spec change: a keypoint with no score source has the score `1.0`; a keypoint with a coordinate that is not finite is missing | `post.keypoint.schema` | proposed |
-| [T862](entries/T862-keypoint-clamp-to-the-source-image.md) | Spec change: the optional `keypoint.decode.clamp_keypoints` clamps each unprojected keypoint to the source image | `post.keypoint.schema` | proposed |
 | [RRP1](entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md) | Spec change: the output semantics `crop_score` and `binary_class` of a top-down coordinate model, with a required threshold | `post.keypoint.schema` | proposed |
 | [VW9V](entries/VW9V-depth-of-a-keypoint-in-pixels.md) | Spec change: `z` with the new `depth_unit: input_pixel` is in model-input pixels, and the inverse of the resize does not change it; `pixel` is a source pixel | `post.keypoint.schema` | proposed |
 | [2GS8](entries/2GS8-texts-of-three-workflow-entries-until-the-user-decides.md) | Workflow change: fp16 against fp32 has no limits yet, a different hash of input B is not a failure, a result between two bins fails | none | proposed |

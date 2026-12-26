@@ -1,6 +1,6 @@
 # T862 — Spec change: keypoint-clamp
 
-**Status:** proposed, 2026-12-25 (skellyspecs session; no issue).
+**Status:** accepted, 2026-12-25 (user: "Yes to the clamp field, required fit record, and Qualcomm's switch", to a question on the clamp field, the required fit record and the switch of an exporter; a session chose the text of the items; items 4 and 6 are to confirm).
 
 ## Decision
 
@@ -89,9 +89,6 @@
 - No field, and a recorded difference from the upstream: the sidecar then does not describe the
   upstream output.
 
-## Before acceptance
+## Open work
 
-- The user must accept or refuse the text. The user decided the field on 2026-12-25.
-- Plan decision: the field applies with each decode method, and the resize method limits it.
-- Open question of the user: whether the YOLO26 pose pipeline of skellytracker sets the field to
-  `false`.
+[open-work.md](../open-work.md)

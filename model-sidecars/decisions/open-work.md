@@ -100,6 +100,15 @@ of a session that the question did not hold. The user confirms it or changes it.
   ADR-AWT7 and ADR-F6AT are for the palm detector and the hand model of that exporter. No
   session changed the list. The user decides: the models join the list, or the sentence on
   Qualcomm-Exporter stays and the list has an exception.
+- **The keypoint clamp**
+  ([ADR-T862](entries/T862-keypoint-clamp-to-the-source-image.md)). The user accepted the clamp
+  field. Not confirmed: the order of the clamp with a coordinate that is not finite (item 4),
+  and the scope of the field with `V-post.keypoint.schema-13`: each decode method, and only
+  the resize methods `letterbox`, `stretch` and `none` (item 6). Open question of the user:
+  whether the YOLO26 pose pipeline of skellytracker sets the field to `false`.
+- **The home of a sidecar with both roles**
+  ([ADR-708M](entries/708M-home-of-a-sidecar-with-both-roles.md)). The entry is `proposed`. No
+  answer of the user exists for it: the user accepts it or refuses it.
 - **The weighted merge**
   ([ADR-AWT7](entries/AWT7-weighted-merge-of-the-nms-selection.md)). Not confirmed: the names
   `nms.method`, `hard` and `weighted`; the four points where the text does not follow the
