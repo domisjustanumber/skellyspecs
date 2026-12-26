@@ -25,3 +25,9 @@ regexes = ['''9c41d07a55e2b318''']
 description = "Channel kind names of the Parquet descriptor (recording-files/parts/parquet-descriptor.md), in lists of the golden generator and its tests: format names, not credentials (ADR-G21H)"
 paths = ['''tools/.*\.py''', '''recording-files/tests/.*\.py''']
 regexes = ['''(RAW_)?KEYPOINTS_3D''']
+
+[[allowlists]]
+description = "A measured limit of a parity file under the key keypoint_score: a line whose value is only a number, not a credential (model-sidecars ADR-MJ9R keeps the measured value with no margin)"
+targetRules = ["generic-api-key"]
+regexTarget = "line"
+regexes = ['''^\s*keypoint_score:\s*[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?\s*$''']
