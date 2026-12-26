@@ -59,9 +59,11 @@
   reads no point (vector `box-rule-with-no-present-point`).
 - The size rule `box` reads the box after the sidecar decode. The sidecar default
   `clamp_boxes: true` changes the centre and the size of a box over the image edge, and the
-  2020 graph does not clamp. A Qualcomm-Exporter session reports 17 of 2,359 palms over the
-  edge; for the 8 with a hand, the points move by 6.6 / 19.2 / 21.8 pixels of the model input.
-  Its script is not tracked: the numbers are not evidence of this entry.
+  2020 graph does not clamp. Secondary, entry 18CG of Qualcomm-Exporter
+  (`decisions/scripts/18cg_box_rule.py`, 5,000 images; branch `v2`, local): 64 of 7,981 palm
+  boxes are over the image edge. For the 35 of them with a hand flag above 0.5, the clamp moves
+  the 21 points by 6.3 / 18.5 / 21.8 pixels of the model input (median / 95 % / maximum), and
+  2 hand flags decrease to 0.1 or less.
 
 ## Alternatives rejected
 
