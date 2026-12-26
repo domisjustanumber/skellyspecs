@@ -29,7 +29,8 @@ border.
 | Frames with other real hands, with the zero rectangle | 7 / 19 / 8 | 97 of 6,400 |
 
 The zero rectangle changes the real hands because a hand of size 0 in the list can stop the
-detector.
+detector. The 2020 graph sets the option for it at
+[`multi_hand_detection_cpu.pbtxt:172`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/graphs/hand_tracking/subgraphs/multi_hand_detection_cpu.pbtxt#L172).
 
 ## Tracked against untracked
 
@@ -66,7 +67,7 @@ overlap when their IoU is above 0.5. The palms are one list in descending score.
 | Hands | 1982 / 1784 / 1714 | 1705 / 1757 / 1651 | 1724 / 1756 / 1652 |
 | Breaks | 198 / 95 / 81 | 162 / 89 / 73 | 134 / 89 / 69 |
 | Jitter | 4.76 / 5.41 / 4.68 | 5.20 / 5.52 / 4.76 | 4.69 / 5.44 / 4.66 |
-| Jitter, 95 % | not reported here | 33.1 / 35.4 / 28.2 | 22.3 / 31.6 / 22.9 |
+| Jitter, 95 % | 29.5 / 30.5 / 22.8 | 33.1 / 35.4 / 28.2 | 22.3 / 31.6 / 22.9 |
 
 - The column "the higher score stays" removes a candidate when it overlaps a candidate that
   stays. The other reading, a candidate goes when it overlaps an earlier candidate, also one
