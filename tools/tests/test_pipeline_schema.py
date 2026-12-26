@@ -353,6 +353,21 @@ def test_the_reference_model_accepts_the_new_optional_forms() -> None:
 
 
 @needs_model
+def test_object_decode_cannot_hold_the_nms_method() -> None:
+    """`V-node.onnx_model-3`: a file cannot set `nms.method`, also not to the value of the sidecar. Another field of `nms` loads."""
+    model = mps.load_model().PipelineConfig
+
+    def config(nms: dict) -> dict:
+        params = {"key": "p@x", "size": "m", "object_decode": {"nms": nms}}
+        return _config([{"id": "palm", "type": "onnx_model", "inputs": {"image": "frame.image"}, "params": params}])
+
+    assert model.model_validate(config({"post_nms_top_k": 1})).nodes[-1].params.object_decode == {"nms": {"post_nms_top_k": 1}}
+    for method in ("weighted", "hard"):
+        with pytest.raises(ValueError, match="V-node.onnx_model-3"):
+            model.model_validate(config({"method": method}))
+
+
+@needs_model
 def test_keypoint_decode_holds_only_its_two_fields() -> None:
     """`V-node.onnx_model-7`: the reference model checks the name and the value type. The host checks the role."""
     model = mps.load_model().PipelineConfig

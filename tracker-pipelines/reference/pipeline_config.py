@@ -148,6 +148,9 @@ class OnnxModelParams(Strict):
 
     @model_validator(mode="after")
     def _keypoint_rules(self) -> OnnxModelParams:
+        nms = self.object_decode.get("nms")
+        if isinstance(nms, dict) and "method" in nms:
+            raise ValueError("V-node.onnx_model-3: object_decode must not hold nms.method: only the sidecar gives the method")
         changes = self.keypoint_decode
         if not isinstance(changes.get("clamp_keypoints", False), bool):
             raise ValueError("V-node.onnx_model-7: the value of clamp_keypoints must be true or false")
