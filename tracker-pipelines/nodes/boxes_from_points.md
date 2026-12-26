@@ -219,11 +219,16 @@ place of `keypoint_bbox` in a pipeline, but it does not reproduce `keypoint_bbox
   the box one more time ([Affine crop](../../model-sidecars/pre/resize-affine-crop.md#fields)).
   (google-ai-edge/mediapipe
   [`graphs/hand_tracking/subgraphs/multi_hand_detection_cpu.pbtxt:162-192`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/graphs/hand_tracking/subgraphs/multi_hand_detection_cpu.pbtxt#L162-L192))
-- For the hand landmark weights of 2020, the box from the previous hand landmarks has
-  `shift_y: -0.1`, `square_long: true` and `expand_ratio: 2.1`, not `2.0`. That graph takes the
-  axis-aligned bounds of the 12 points and then gives the box a rotation. The size rule `bounds`
-  measures in the rotated frame, so the box of this node is not equal to the box of that graph.
+- For the hand landmark weights of 2020, the box from the previous hand landmarks has the size
+  rule `axis_aligned_bounds` with the 12 points, a derived point with the weights 0.25, 0.5 and
+  0.25 for the MCP joints of the index, middle and ring fingers, the alignment from the wrist to
+  that point with `target_rotation_deg: 90`, then `shift_y: -0.1`, `square_long: true` and
+  `expand_ratio: 2.1`, not `2.0`. That graph takes the axis-aligned bounds of the 12 points and
+  then gives the box a rotation. The size rule `bounds` measures in the rotated frame, so it
+  gives another box
+  ([ADR-2MYG](../decisions/entries/2MYG-boxes-from-points-axis-aligned-bounds.md)).
   (google-ai-edge/mediapipe
+  [`graphs/hand_tracking/subgraphs/hand_landmark_cpu.pbtxt:179-193`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/graphs/hand_tracking/subgraphs/hand_landmark_cpu.pbtxt#L179-L193),
   [`graphs/hand_tracking/subgraphs/hand_landmark_cpu.pbtxt:217-230`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/graphs/hand_tracking/subgraphs/hand_landmark_cpu.pbtxt#L217-L230),
   [`graphs/hand_tracking/calculators/hand_detections_to_rects_calculator.cc:77-90`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/graphs/hand_tracking/calculators/hand_detections_to_rects_calculator.cc#L77-L90))
 - To make the loose Holistic face box, use the size rule `bounds` with the pose points 0 to 10, the

@@ -57,6 +57,7 @@ A `flag_when` node makes a `flag` from a `boxes` or a `keypoints` value: true or
 ## Authoring guidance
 
 - To run a detector only when the previous frame has no person, test the keypoints of the previous frame with `is_empty`. On frame 0 the `@prev` value is empty, so the detector runs.
+- To run a detector while a pipeline tracks fewer than `N` instances, test the boxes of the previous frame with `count_below` and `count: N`, as the hand graph of MediaPipe of 2020 does with `N` = 2. With `count: 1`, the mode is `is_empty`. (google-ai-edge/mediapipe [`graphs/hand_tracking/multi_hand_tracking_desktop_live.pbtxt:12-40`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/graphs/hand_tracking/multi_hand_tracking_desktop_live.pbtxt#L12-L40); [`calculators/util/collection_has_min_size_calculator.h:79-81`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/calculators/util/collection_has_min_size_calculator.h#L79-L81))
 - To pass a value only on a frame with a flag, use [`gate`](gate.md) with the flag as its `condition`.
 
 ## Examples
