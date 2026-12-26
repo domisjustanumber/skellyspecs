@@ -16,6 +16,7 @@ These entries are `accepted`.
 
 | # | Decision | Status |
 |---|----------|--------|
+| [W7YW](entries/W7YW-the-tracked-hand-pipeline-is-form-a.md) | The tracked hand pipeline is form A of the 2020 graph: 2 hands, the new palm box wins, 3 rows; the untracked one joins its palm boxes | accepted |
 ### Proposed
 
 These entries are spec change proposals that wait for a decision of the user. Section is the spec

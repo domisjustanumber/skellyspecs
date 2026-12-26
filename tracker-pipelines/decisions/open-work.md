@@ -41,6 +41,13 @@ root [open-work.md](../../decisions/open-work.md).
   is not decided. The camera layer proposes `bytes`. The name of the rotation field
   `rotation_deg` is also not decided ([ADR-P245](entries/P245-jpeg-frame-input.md)).
 
+## Points that wait for the user
+
+- **The hand pipelines** ([ADR-W7YW](entries/W7YW-the-tracked-hand-pipeline-is-form-a.md)). The user accepted three questions on
+  2026-12-25. Not confirmed, as text of a session: the nodes and the params of the two files
+  (item 4), and the zero rectangle of the 2020 graph, which is not copied (item 5). The
+  exporter session asks the user about the zero rectangle.
+
 ## Ideas
 
 These ideas are optional. They have no stage.
