@@ -653,3 +653,21 @@ cases:
       roi: [10, 6, 4, 4, 0]
       rows: [[10, 20, 30, 40, 50, 60], [11, 21, 31, 41, 51, 61], [12, 22, 32, 42, 52, 62]]
     expect: {border: [62, 62, 62]}
+  - id: replicate-border-right-of-the-image-reads-two-edge-pixels
+    note: "border_mode replicate with the linear filter. The ROI is fully right of the source.
+      Pixel (0, 0) of the crop maps to (10, 0.5). Each pixel that the filter reads has the
+      value of a pixel of the right edge: 130 of pixel (3, 0) and 140 of pixel (3, 1). The
+      result is their mean, 135. The producer is cv2.warpAffine of OpenCV 5.1.0 with
+      cv2.BORDER_REPLICATE"
+    function: border
+    params:
+      target_size: [4, 4]
+      expand_ratio: 1
+      maintain_aspect_ratio: true
+      border_mode: replicate
+    input:
+      src_w: 4
+      src_h: 4
+      roi: [12, 2.5, 4, 4, 0]
+      rows: [[10, 50, 90, 130], [20, 60, 100, 140], [30, 70, 110, 150], [40, 80, 120, 160]]
+    expect: {border: [135, 135, 135]}

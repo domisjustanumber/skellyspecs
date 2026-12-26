@@ -137,9 +137,11 @@ into the image. `constant` is `cv2.BORDER_CONSTANT` and `replicate` is `cv2.BORD
 `cv2.warpAffine`. The output of that call is the reference result
 ([Resize limit](interpolation.md#resize-limit)).
 
-An ROI can be partly or fully outside the source image. Each pixel of a crop that is fully outside
-has the value `border` with `constant`, and the value of a pixel on an edge of the source image
-with `replicate`.
+An ROI can be partly or fully outside the source image: such an ROI is valid. With `replicate`,
+each pixel outside the image that the filter reads has the value of a pixel on an edge of the
+image. Thus, when each pixel that the filter reads for a crop is outside the image or on an edge
+of it, the crop holds only values that the filter interpolates between edge pixels. With `cubic`,
+such a value can be outside the range of those pixels, as it can inside the image.
 
 ### Inverse
 
