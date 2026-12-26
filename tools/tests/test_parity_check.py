@@ -54,6 +54,36 @@ def test_the_keypoint_arrays_of_a_one_stage_model_pass(tmp_path: Path) -> None:
     assert parity_check.parity_problems(folder) == []
 
 
+def test_a_reference_on_the_input_tensor_names_the_function_of_each_final_array(tmp_path: Path) -> None:
+    """The arrays of a top-down model with the `coordinate` decode, with `upstream_functions` (ADR-V2EK)."""
+    arrays = {
+        "a_roi0__roi": np.array([10.0, 12.0, 30.0, 30.0, 0.5]),  # float64
+        "a_roi0__raw_landmarks": np.zeros((21, 3), dtype=np.float32),
+        "a_roi0__raw_flag": np.float32(0.9),
+        "a_roi0__final_keypoints": np.zeros((21, 2)),  # float64
+        "a_roi0__final_depth": np.zeros(21, dtype=np.float32),
+        "a_roi0__final_crop_score": np.float32(0.9),
+    }
+    folder = parity_folder(tmp_path, **arrays)
+    path = folder / "parity.yaml"
+    manifest = yaml.safe_load(path.read_text(encoding="utf-8"))
+    assert parity_check.parity_problems(folder) == []  # a reference on the image: no `upstream_functions`
+
+    def problems(functions: object) -> list[str]:
+        path.write_text(yaml.safe_dump({**manifest, "upstream_functions": functions}), encoding="utf-8")
+        return parity_check.parity_problems(folder)
+
+    named = {"final_keypoints": "lib.map_back, lib 1.0", "final_depth": "lib.Model.forward, lib 1.0", "final_crop_score": "lib.Model.forward, lib 1.0"}
+    assert problems(named) == []
+    assert problems({**named, "final_boxes": "lib.nms, lib 1.0"}) == [
+        "m.fp32.npz: upstream_functions must have exactly one key for each kind of final array: ['final_crop_score', 'final_depth', 'final_keypoints']"
+    ]
+    del named["final_depth"]
+    assert problems(named)[0].startswith("m.fp32.npz: upstream_functions must have exactly one key")
+    for bad in ({}, [], "lib.nms", {"final_keypoints": ""}, {"raw_rows": "lib.nms"}):
+        assert problems(bad) == ["parity.yaml upstream_functions must map each kind of final array, for example final_boxes, to the name of its upstream function"]
+
+
 def test_an_array_file_of_300_kib_is_in_the_limit(tmp_path: Path) -> None:
     """ADR-5NVK: the limit of a parity array file is 512 KiB, not 256 KiB."""
     folder = parity_folder(tmp_path)
@@ -89,6 +119,8 @@ def test_the_parity_check_refuses_an_object_array_and_a_bad_manifest(tmp_path: P
     assert "m.fp32.npz: not a readable .npz file" in parity_check.parity_problems(folder)
     old = {**yaml.safe_load((folder / "parity.yaml").read_text(encoding="utf-8")), "parity_format": 1}
     (folder / "parity.yaml").write_text(yaml.safe_dump(old), encoding="utf-8")
-    assert parity_check.parity_problems(folder) == [f"parity.yaml must have exactly the keys {sorted(parity_check.PARITY_KEYS)}, with parity_format 2"]
+    assert parity_check.parity_problems(folder) == [
+        f"parity.yaml must have exactly the keys {sorted(parity_check.PARITY_KEYS)}, with parity_format 2; ['upstream_functions'] is optional"
+    ]
     (folder / "parity.yaml").write_text("parity_format: 3\n", encoding="utf-8")
     assert parity_check.parity_problems(folder)[0].startswith("parity.yaml must have exactly the keys")

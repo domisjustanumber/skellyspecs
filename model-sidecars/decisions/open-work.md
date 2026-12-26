@@ -126,13 +126,17 @@ of a session that the question did not hold. The user confirms it or changes it.
   with no area, float64, the strict `nms.score_threshold` with `post_nms_top_k` and a NaN
   score, the corners in order); and the rule that a sidecar with `weighted` has no
   `class_field` and only packed keypoints with `x` and `y`.
-- **Parity with a weighted merge.** Two points wait for the decision of the user on the parity
-  reference of the palm detector. No rule exists yet. First,
-  [the gate](../model-addition-workflow/parity.md#the-gate-on-the-reference-files) excuses a
-  row near a threshold only for hard NMS: with a merge, such a row changes a cluster, and the
-  box and the points of a survivor move. Second, the rounding allowance of
-  [ADR-2XB7](entries/2XB7-rounding-allowance-of-the-final-check.md) is one float32 step, and
-  a float32 merge can differ from float64 by more: no tracked script measured it.
+- **Parity on the input tensor, and of a top-down coordinate model**
+  ([ADR-V2EK](entries/V2EK-parity-reference-on-the-input-tensor-and-a-top-down-coordinate-model.md)).
+  The user accepted the references of the two hand models. Not confirmed, as generic text of a
+  session: the key `upstream_functions` and the permitted steps of the parity script; that the
+  final arrays hold the crop score, the class value and the depth of the upstream model, and
+  the gate applies the sidecar rule; the raw limit of a coordinate output; no rounding
+  allowance for a depth; "fewer than half of the items" for the items that are not compared;
+  the first rows of clusters in the excuse of a row that one side keeps. A pair with a changed
+  cluster has no allowance, and the rounding allowance of
+  [ADR-2XB7](entries/2XB7-rounding-allowance-of-the-final-check.md) does not change: the
+  measurements are secondary, and no host ran the weighted merge.
 - **The parity arrays of a one-stage model**
   ([ADR-5DVQ](entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md)). Not
   confirmed: with no score array, a keypoint that is missing on one side fails (item 6); a

@@ -101,6 +101,37 @@ the upstream runtime itself, for example from a build of the upstream that write
 use your own copy of the upstream algorithm as the reference. If you cannot run the upstream, the
 result is `to run`.
 
+## A reference on the input tensor
+
+The user can accept, for one model, a reference that gets the input tensor of the sidecar path in
+place of the image ([ADR-V2EK](../decisions/entries/V2EK-parity-reference-on-the-input-tensor-and-a-top-down-coordinate-model.md)). Use it only when the intake records a difference of the preprocessing of the
+sidecar from the preprocessing of the upstream as a difference that the user accepted. The
+manifest then has `upstream_functions` ([Manifest](#manifest)). For that model, these rules
+replace the rules above that they contradict:
+
+- The upstream model and each upstream function after it run on the input tensor of the item:
+  the tensor of `inputs`. They do not run on the image.
+- An upstream function is code of the upstream library, or code of a repository that the
+  upstream library loads at a fixed commit. Code of the exporter is not a reference. The final
+  arrays of one file can come from different upstream functions.
+- Each step of the parity script before, between and after the upstream functions is code of the
+  exporter. Permitted steps are: the selection of the values that a function takes, a change of
+  the type of a value, and the map of a position to source pixels. The intake lists each step.
+- When an upstream function computes in the type of its input, give it float64 values.
+- When an upstream function gives a position in model-input coordinates, the parity script maps
+  the position to source pixels with the Inverse of the resize method of the sidecar, in
+  float64. The final check then does not check that Inverse.
+- Step 4 is a measurement. Give the difference of the tensor of the sidecar path from the tensor
+  of the upstream preprocessing, and its cause. A difference is not a failure, and the result is
+  not `to run`.
+- The difference of the sidecar path from the full chain of the upstream, with the preprocessing
+  of the upstream, is a measurement in the intake. It is not a part of pass or fail.
+- The final check does not check the preprocessing, because the two sides get the same tensor.
+  Only two things check the preprocessing: the SHA-256 of `inputs`, and the vector cases of the
+  sections of the preprocessing. Thus the final check compares an item only when the input
+  tensor of the package has the SHA-256 of `inputs`
+  ([The gate on the reference files](#the-gate-on-the-reference-files), step 3).
+
 ## Reference files
 
 A `model` bundle can hold the folder `parity/`: the output of the parity run, as data. The model
@@ -124,6 +155,8 @@ exporter: <exporter repo>
 commit: <40 hex>                  # the commit of the script
 script: <path of the parity script in the exporter repo>
 upstream: {library: <name>, version: <version>}
+upstream_functions:               # optional: a reference on the input tensor
+  <final array>: <the upstream function, its repository and its commit or version>
 onnx_runtime: <version>           # the ONNX Runtime of the raw values
 seed: <integer>
 images:
@@ -156,7 +189,20 @@ files:
   - the arrays `<image key>__final_row_keypoints` and `<image key>__final_row_keypoint_scores`,
     and the keys `keypoint` and `keypoint_score` of `final_limit` (ADR-5DVQ);
   - only the 100 rows with the highest score for a model with both roles and packed keypoints
-    ([ADR-90PV](../decisions/entries/90PV-parity-rows-of-a-model-with-packed-keypoints.md)).
+    ([ADR-90PV](../decisions/entries/90PV-parity-rows-of-a-model-with-packed-keypoints.md));
+  - the optional key `upstream_functions`, with final values from upstream functions on the
+    input tensor ([ADR-V2EK](../decisions/entries/V2EK-parity-reference-on-the-input-tensor-and-a-top-down-coordinate-model.md));
+  - the arrays, the limits and the gate of a top-down model with the `coordinate` decode
+    (ADR-V2EK).
+
+  The two last changes do not increase the value: no program release read the value 2
+  (ADR-18SZ item 4). A file of the value 2 that has none of them does not change.
+- `upstream_functions` is optional. When it is present, the reference is on the input tensor
+  ([A reference on the input tensor](#a-reference-on-the-input-tensor)). It has one key for each
+  kind of final array of the array files: the part of the array name after `__`, for example
+  `final_boxes`. Each value is a string that names the upstream function of these arrays, with
+  its repository and its commit or its version. `upstream` names the library that the parity
+  script installs.
 - No image goes into a bundle or into git. The manifest names each image. The reviewer gets a
   dataset image from its local copy of the dataset, and it makes a made image.
 - A dataset image of the manifest must be an image of [`parity-images.yaml`](parity-images.yaml),
@@ -175,14 +221,20 @@ files:
   - `vconcat`, with `width`: each image of `from`, resized to the width `width` and the height
     `round(h * width / w)`, one below the other in the order of `from`.
 - An item is one image of a model whose `role` includes `object_detector`, or one person of a
-  top-down `keypoint_detector` model. The key of a person is `<image key>_<name>`. `inputs` lists the
+  top-down `keypoint_detector` model. The key of a person is `<image key>_<name>`. For a top-down
+  model with the `coordinate` decode, an item is one ROI of one image, with a key of the same
+  form ([Array files](#array-files)). `inputs` lists the
   items in the order of the run. Each value is the SHA-256 of the bytes of the input tensor of the
   item: the tensor of your host preprocessing, in the `input.dtype` of the precision, with no batch
   axis, in C order.
 - `raw_limit` gives, for each output, the largest permitted difference of a raw value. Use 0.05
   for a box output in pixels and 0.0001 for a score output with fp32. Use 1.0 and 0.002 with fp16.
-  Use 0.01 for a SimCC output. Write a different value only with a measurement, and give the
-  measurement in the intake.
+  Use 0.01 for a SimCC output. For a `keypoint_coordinates` output, use the value of a box
+  output in pixels, divided by the factor that changes `keypoint.decode.coordinate_space` to
+  model-input pixels: 1 for `pixel`, the larger side of the model input for `normalized_01`, and
+  half of that side for `normalized_11`. Use the value of a score output for an output with the
+  semantic `crop_score` or `binary_class` (ADR-V2EK). Write a different value only with a
+  measurement, and give the measurement in the intake.
 - For a `packed_detections` output, the value of `raw_limit` can be a mapping from the kind of a
   column to its limit: `{box: <number>, score: <number>, keypoint: <number>,
   keypoint_score: <number>}`. `box` is the four box columns. `score` is the column of
@@ -210,12 +262,19 @@ files:
   model-input pixels, measured as `box` is. It has `keypoint_score`, measured as `score` is, only
   when the array file has the keypoint scores. The `final_limit` of a `keypoint_detector` does
   not apply to this model ([ADR-5DVQ](../decisions/entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md)).
+- `final_limit` of a top-down model with the `coordinate` decode has `keypoint`: the export
+  error of `x` and `y` in model-input pixels, over the items whose instance is present on the
+  two sides. It has `depth` only with `keypoint.geometry: 3d`: the export error of `z`, in
+  `keypoint.decode.depth_unit`. It has `crop_score` and `binary_class` only when the sidecar has
+  the output: the export error of that value over each item. Each one is the measured value,
+  with no margin (ADR-MJ9R). `bins` and `outlier_fraction` do not apply to this model (ADR-V2EK).
 
 ### Array files
 
 The raw values come from the ONNX file of the size and the precision, on the CPU EP of ONNX
 Runtime, with the input tensor of `inputs`. The final values come from the upstream library on the
-same image. `<output name>` is a name of `outputs[].name` of the sidecar. The values of `seed` come
+same image. With `upstream_functions`, they come from the upstream functions on the input tensor
+of the item ([A reference on the input tensor](#a-reference-on-the-input-tensor)). `<output name>` is a name of `outputs[].name` of the sidecar. The values of `seed` come
 from `numpy.random.default_rng(seed)`.
 
 For each image of an `object_detector` model:
@@ -255,6 +314,30 @@ And one time for each SimCC output of the file:
 | `sample_index_<output name>` | int64. Indices chosen with `seed` into the output of all persons, stacked in the order of `inputs` and flattened in C order. The outputs share 4096 indices equally. |
 | `sample_value_<output name>` | float32. The values at these indices. |
 
+For each item of a top-down `keypoint_detector` model with the `coordinate` decode (ADR-V2EK):
+
+| Array | Content |
+|---|---|
+| `<item key>__roi` | float64, (5). The ROI `(c_x, c_y, w, h, rotation)` that the crop gets, before `crop_policy`: source pixels, and radians ([Affine crop](../pre/resize-affine-crop.md#behaviour)). It replaces `<person key>__box`, which has no rotation. |
+| `<item key>__raw_<output name>` | float32. Each value of the output for the item, with no batch axis. An output with one value for each crop gives an array with no axis. |
+| `<item key>__final_keypoints` | float64, (P, 2). `x` and `y` of the upstream, in source pixels, in the order of `keypoint.point_names`. |
+| `<item key>__final_depth` | float32, (P). Only with `keypoint.geometry: 3d`. `z` of each point as the upstream model gives it, before each conversion. |
+| `<item key>__final_crop_score`, `<item key>__final_binary_class` | float32, no axis. Only when the sidecar has the output. The value of the upstream model, with no threshold. |
+
+- The author gives the ROIs of the items: the output of an instance source on the images of the
+  set, for example a detector and the box rule of its pipeline. The intake names the source and
+  its version. A stored ROI is data. The gate does not run the instance source.
+- `__roi` and `__final_keypoints` are float64. A float32 rotation changes the crop. A float32
+  position in source pixels has a rounding error above the rounding allowance of the gate. Call
+  the upstream function that maps a position to source pixels with float64 values. The float32
+  arrays of the other forms do not change.
+- The file holds no decision on a crop score, a class or a depth: it holds the value of the
+  upstream model. The gate applies the rule of the sidecar to the two sides
+  ([Crop score and binary class](../post/keypoint/schema.md#crop-score-and-binary-class);
+  [Depth](../post/keypoint/schema.md#depth)). Thus the final arrays also have values for an item
+  whose instance is not present.
+- There is no array of keypoint scores: a `keypoint_coordinates` output has no score source.
+
 A model of another role or with another output form needs a proposal for its arrays.
 
 ### The gate on the reference files
@@ -272,6 +355,13 @@ The reviewer does these steps in skellytracker for each array file. The package 
    - Not equal: the reviewer reports "raw check not run: input differs" for the item. This is not
      a failure. A crop of two OpenCV builds can differ.
 3. Compare the final output of the package with the final values, for each item.
+   - Items that are not compared (ADR-V2EK): for a file with `upstream_functions`, and for a
+     top-down model with the `coordinate` decode, this step compares an item only when step 2
+     found its input tensor equal. A small change of the input tensor moves such an output by
+     more than its limit. The reviewer reports each other item of the file with its key and the
+     reason, for example "not compared: input differs" or "not compared: image not reproduced".
+     An item that is not compared does not pass. The gate fails when the reviewer compares fewer
+     than half of the items of the file, and when it compares no item.
    - Rounding allowance: the upstream library computes a final coordinate in float32, and the
      package computes it in float64 ([Precision](../pre/interpolation.md#precision)). Thus the
      check of a coordinate permits one float32 step at the model input size more than the
@@ -288,6 +378,13 @@ The reviewer does these steps in skellytracker for each array file. The package 
      is within `score` of `min_score` or of `nms.score_threshold`; or its IoU with a kept box can
      be on the other side of `nms.iou_threshold` when each coordinate of the two boxes moves by at
      most `box`. Apart from the rounding allowance, there is no other margin.
+     With `nms.method: weighted`, the rows of the two sides are the rows after the merge. The
+     IoU of the second case is then that of two first rows of clusters before the merge,
+     because the merge reads these boxes: the first row of the cluster of the row that one side
+     keeps, and the first row of another cluster. The reviewer takes them from the candidates
+     of the package. For a row that only the stored side keeps, the first row is the candidate
+     of the package that has the largest IoU with that row. A pair has no other allowance when
+     a candidate is in its cluster on one side only: each value must be in its limit (ADR-V2EK).
    - A model with both roles and packed keypoints: do the `object_detector` check. Then compare
      the keypoints of each pair of a stored row and a package row. First apply the missing rule
      of [Decoded keypoints](../post/keypoint/schema.md#decoded-keypoints) to the stored
@@ -310,6 +407,29 @@ The reviewer does these steps in skellytracker for each array file. The package 
      difference of exactly `bins` ([ADR-DF79](../decisions/entries/DF79-the-keypoint-gate-compares-whole-bins.md)). The median over the persons of the fraction of outliers must be `outlier_fraction` or
      smaller. There is no rule for the largest distance: one changed bin inside the export error
      can move a keypoint far.
+   - A top-down `keypoint_detector` with the `coordinate` decode (ADR-V2EK): each compared item
+     must pass each of these checks. There is no median and no fraction of outliers.
+     1. Presence. Apply the crop score rule of
+        [Crop score and binary class](../post/keypoint/schema.md#crop-score-and-binary-class)
+        to `__final_crop_score` and to the crop score of the package. The two results must
+        agree. When they do not agree, the item passes only when the crop score of the package
+        is within `crop_score` of `keypoint.decode.min_crop_score`. The gate then compares
+        nothing else of the item. With no crop score output, each instance is present.
+     2. Class, when the instance is present on the two sides. Apply the class rule of that
+        heading to `__final_binary_class` and to the value of the package. When the two
+        classes do not agree, the item passes only when the value of the package is within
+        `binary_class` of `0.5`.
+     3. `x` and `y`, when the instance is present on the two sides. A point that is missing on
+        one side only fails. Map the positions of the two sides to model-input pixels with the
+        exact inverse of the unprojection of the item, in float64: for `affine_crop`, this is
+        the warp matrix `M` of the item. Each difference of `x` and of `y` must be within
+        `keypoint` plus the rounding allowance. The comparison is in model-input pixels,
+        because an ROI can have a rotation: a limit for each axis of the source image is then
+        wrong.
+     4. Depth, when the instance is present on the two sides. Apply the conversion of
+        [Depth](../post/keypoint/schema.md#depth) to `__final_depth`, in float64. Each
+        difference from `z` of the package must be within `depth`. A depth has no rounding
+        allowance.
 4. The reference files do not check a GPU EP. `certify` compares each GPU EP with the CPU run of
    the package, with the thresholds of the EP catalog. The exporter compares each fp16 file with
    its fp32 file on a GPU EP before the hand-over
