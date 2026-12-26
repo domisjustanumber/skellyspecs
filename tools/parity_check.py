@@ -1,9 +1,10 @@
 """The check of the parity files of a model: `parity.yaml` and its array files (ADR-T41E).
 
-The optional key `upstream_functions` of `parity.yaml` is a mapping with one key for each kind of
-final array of the array files: the part of the array name after `__`, for example `final_boxes`.
-Each value is a string that is not empty: the name of the upstream function of these arrays
-(ADR-V2EK).
+A reference on the input tensor has three more keys in `parity.yaml` (ADR-V2EK). `upstream_functions`
+is a mapping with one key for each kind of final array of the array files: the part of the array
+name after `__`, for example `final_boxes`. Each value is a string that is not empty: the name of
+the upstream function of these arrays. `input_environment` and `input_check` are in
+`model-sidecars/model-addition-workflow/parity.md`, "Manifest".
 """
 
 from __future__ import annotations
@@ -23,7 +24,11 @@ SHA64 = re.compile(r"^[0-9a-f]{64}$")
 PARITY_LIMIT = 512 * 1024  # ADR-5NVK
 PARITY_ARRAY_FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*\.(fp32|fp16)\.npz$")
 PARITY_KEYS = {"parity_format", "exporter", "commit", "script", "upstream", "onnx_runtime", "seed", "images", "files"}
-PARITY_OPTIONAL_KEYS = {"upstream_functions"}  # ADR-V2EK
+PARITY_OPTIONAL_KEYS = {"upstream_functions", "input_environment", "input_check"}  # ADR-V2EK: all three, or none
+INPUT_ENVIRONMENT_KEYS = {"package", "accelerated_branch", "threads", "system"}
+INPUT_CHECK_KEYS = {"accepted_differences", "inputs", "maximum"}
+INPUT_CHECK_LIMIT = 0.01  # grey levels: the limit of the channel order and normalization check
+COORDINATE_LIMITS = ("depth", "crop_score", "binary_class")  # each with its final array; `keypoint` always
 PARITY_FILE_KEYS = {"path", "sha256", "raw_limit", "final_limit", "inputs"}
 PARITY_IMAGE_KEYS = ({"key", "source", "id", "sha256", "stop_gap"}, {"key", "made", "pixels_sha256", "stop_gap"})
 # The standard parity image set (ADR-Z6JT): the only dataset images of a `parity.yaml`.
@@ -40,21 +45,86 @@ def _final_kinds(path: Path) -> set[str]:
     return {name for name in names if name.startswith("final_")}
 
 
+def _npy_header(archive: zipfile.ZipFile, member: str) -> dict:
+    """Return the header of the `.npy` member: `descr` and `shape`. It is empty for a member that is not one."""
+    with archive.open(member) as handle:
+        head = handle.read(12)
+        size = int.from_bytes(head[8:10] if head[6:7] == b"\x01" else head[8:12], "little")
+        text = (head[10:] if head[6:7] == b"\x01" else b"") + handle.read(size)
+    header = ast.literal_eval(text[:size].decode("latin-1"))
+    return header if member.endswith(".npy") and head[:6] == b"\x93NUMPY" and isinstance(header.get("descr"), str) else {}
+
+
 def _npz_problems(path: Path) -> list[str]:
     """Return why the array file `path` is not a zip of plain `.npy` arrays. It loads no array."""
     try:
         with zipfile.ZipFile(path) as archive:
             for member in archive.namelist():
-                with archive.open(member) as handle:
-                    head = handle.read(12)
-                    size = int.from_bytes(head[8:10] if head[6:7] == b"\x01" else head[8:12], "little")
-                    text = (head[10:] if head[6:7] == b"\x01" else b"") + handle.read(size)
-                descr = ast.literal_eval(text[:size].decode("latin-1")).get("descr")
-                if not member.endswith(".npy") or head[:6] != b"\x93NUMPY" or not isinstance(descr, str) or "O" in descr:
+                if "O" in _npy_header(archive, member).get("descr", "O"):
                     return [f"{member} is not a plain array: an array file holds only numeric .npy arrays"]
     except (zipfile.BadZipFile, ValueError, SyntaxError, AttributeError, OSError):
         return ["not a readable .npz file"]
     return []
+
+
+def _text(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _tensor_reference_problems(data: dict) -> list[str]:
+    """Return the findings of the three keys of a reference on the input tensor (ADR-V2EK)."""
+    if not PARITY_OPTIONAL_KEYS <= set(data):
+        return [f"parity.yaml must have each of {sorted(PARITY_OPTIONAL_KEYS)}, or none of them"] if PARITY_OPTIONAL_KEYS & set(data) else []
+    problems = []
+    functions, environment, check = data["upstream_functions"], data["input_environment"], data["input_check"]
+    if not (isinstance(functions, dict) and functions and all(_text(kind) and kind.startswith("final_") and _text(name) for kind, name in functions.items())):
+        problems.append("parity.yaml upstream_functions must map each kind of final array, for example final_boxes, to the name of its upstream function")
+    if not (
+        isinstance(environment, dict) and set(environment) == INPUT_ENVIRONMENT_KEYS and environment["threads"] == 1
+        and all(_text(environment[key]) for key in INPUT_ENVIRONMENT_KEYS - {"threads"})
+    ):
+        problems.append(f"parity.yaml input_environment must have exactly the keys {sorted(INPUT_ENVIRONMENT_KEYS)}: threads is 1, and each other value is a string that is not empty")
+    if not (
+        isinstance(check, dict) and set(check) == INPUT_CHECK_KEYS and _text(check["inputs"])
+        and isinstance(check["accepted_differences"], list) and check["accepted_differences"] and all(map(_text, check["accepted_differences"]))
+        and isinstance(check["maximum"], (int, float)) and 0 <= check["maximum"] <= INPUT_CHECK_LIMIT
+    ):
+        problems.append(
+            f"parity.yaml input_check must have exactly the keys {sorted(INPUT_CHECK_KEYS)}: accepted_differences is a list of strings that is not empty,"
+            f" inputs is a string, and maximum is {INPUT_CHECK_LIMIT} grey levels or smaller"
+        )
+    return problems
+
+
+def _coordinate_problems(path: Path, item: dict, tensor_reference: bool) -> list[str]:
+    """Return the findings of an array file of a top-down model with the `coordinate` decode (ADR-V2EK).
+
+    A file is of this form when it has an `__roi` array, or when `final_limit` has `keypoint` and
+    not `box`. The function reads the type and the shape from the header of an array.
+    """
+    try:
+        with zipfile.ZipFile(path) as archive:
+            arrays = {member.removesuffix(".npy"): _npy_header(archive, member) for member in archive.namelist()}
+    except (zipfile.BadZipFile, ValueError, SyntaxError, AttributeError, OSError):
+        return []  # `_npz_problems` reports the file
+    kinds = {name.rpartition("__")[2] for name in arrays}
+    limit = item["final_limit"] if isinstance(item["final_limit"], dict) else {}
+    if "roi" not in kinds and not ("keypoint" in limit and "box" not in limit):
+        return []
+    problems = [] if tensor_reference else ["a file of a top-down model with the coordinate decode needs upstream_functions"]
+    wanted = {"keypoint"} | {key for key in COORDINATE_LIMITS if f"final_{key}" in kinds}
+    if set(limit) != wanted:
+        problems.append(f"final_limit must have exactly the keys {sorted(wanted)}: keypoint, and one for each other kind of final array")
+    items = set(item["inputs"]) if isinstance(item["inputs"], dict) else set()
+    for kind, shape, right in (("roi", "(5)", lambda s: s == (5,)), ("final_keypoints", "(P, 2)", lambda s: len(s) == 2 and s[1] == 2)):
+        keys = {name.rpartition("__")[0] for name in arrays if name.rpartition("__")[2] == kind}
+        if keys != items:
+            problems.append(f"each item of inputs, and no other key, must have the array <item key>__{kind}: {sorted(keys ^ items)}")
+        for key in sorted(keys):
+            header = arrays[f"{key}__{kind}"]
+            if header.get("descr", "")[1:] != "f8" or not right(header.get("shape", ())):
+                problems.append(f"{key}__{kind} must be float64 with the shape {shape}")
+    return problems
 
 
 def _image_set_problems(images: list, repo: Path) -> list[str]:
@@ -106,13 +176,9 @@ def parity_problems(folder: Path, repo: Path = REPO_ROOT) -> list[str]:
     if not isinstance(data, dict) or set(data) - PARITY_OPTIONAL_KEYS != PARITY_KEYS or data["parity_format"] != 2:
         return [f"parity.yaml must have exactly the keys {sorted(PARITY_KEYS)}, with parity_format 2; {sorted(PARITY_OPTIONAL_KEYS)} is optional"]
     problems = [] if SHA40.match(str(data["commit"])) else ["parity.yaml commit must be 40 hex digits"]
-    functions = data.get("upstream_functions")
-    if functions is not None and not (
-        isinstance(functions, dict) and functions
-        and all(isinstance(kind, str) and kind.startswith("final_") and isinstance(name, str) and name.strip() for kind, name in functions.items())
-    ):
-        problems.append("parity.yaml upstream_functions must map each kind of final array, for example final_boxes, to the name of its upstream function")
-        functions = None
+    reference_problems = _tensor_reference_problems(data)
+    problems += reference_problems
+    functions = None if reference_problems else data.get("upstream_functions")
     if not isinstance(data["images"], list) or not isinstance(data["files"], list):
         return [*problems, "parity.yaml images and files must be lists"]
     for number, image in enumerate(data["images"], 1):
@@ -139,5 +205,6 @@ def parity_problems(folder: Path, repo: Path = REPO_ROOT) -> list[str]:
         problems += [f"{item['path']}: {p}" for p in _npz_problems(path)]
         if functions is not None and _final_kinds(path) != set(functions):
             problems.append(f"{item['path']}: upstream_functions must have exactly one key for each kind of final array: {sorted(_final_kinds(path))}")
+        problems += [f"{item['path']}: {p}" for p in _coordinate_problems(path, item, "upstream_functions" in data)]
     problems += [f"{name}: not parity.yaml and not an array file of parity.yaml" for name in names if name not in listed | {"parity.yaml"}]
     return problems

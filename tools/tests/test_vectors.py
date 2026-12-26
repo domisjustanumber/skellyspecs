@@ -1545,3 +1545,15 @@ def test_the_conformance_vectors_load_no_maintenance_tool() -> None:
     command = [sys.executable, "-c", code]
     result = subprocess.run(command, cwd=mv.REPO_ROOT / "tools", capture_output=True, text=True, check=True)  # noqa: S603
     assert result.stdout.strip() == "set()"
+
+
+def test_the_first_row_of_a_merged_row_has_the_nearest_score_and_not_the_largest_iou() -> None:
+    """The example of the gate on the reference files in `parity.md`, for `nms.method: weighted` (ADR-V2EK)."""
+    nms = mv.load_reference("post.object.selection.nms")
+    boxes, scores = np.array([[0, 0, 10, 10], [2, 0, 12, 10], [4, 0, 14, 10]], float), np.array([0.9, 0.85, 0.85])
+    (cluster,) = nms.weighted_clusters(boxes, scores, 0.3)
+    row = nms.weighted_mean(boxes[cluster], scores[cluster])
+    assert np.allclose(row, [1.961538, 0, 11.961538, 10], atol=5e-7)
+    iou = nms.box_iou(row, boxes)
+    assert (iou > 0.3).all() and iou.argmax() == 1  # the candidates of the rule, and the wrong choice
+    assert np.abs(scores - scores[cluster[0]]).argmin() == cluster[0] == 0

@@ -482,10 +482,11 @@ parity script for this model, name it and its commit, and record what it does no
 | Test images (paths or dataset IDs), and the branch that each image runs | |
 | Branches that no real image reaches, and the coverage of each (vector cases, or a committed check and its commit), or `none` | |
 | Upstream reference: library, version, config and command | |
-| Reference on the input tensor ("A reference on the input tensor"): the accepted difference of the preprocessing and its entry, the upstream function of each final array, and each step of the parity script around these functions, or `none` | |
+| Reference on the input tensor ("A reference on the input tensor"): the decision of the user for this reference, each accepted difference of the preprocessing with its entry, the upstream function of each final array, and each step of the parity script around these functions, or `none` | |
+| Channel order and normalization check, with a reference on the input tensor: the inputs, each exact map, the largest difference in grey levels (limit 0.01) and the negative control, or `not applicable` | |
 | Difference from the full chain of the upstream, with a reference on the input tensor: metric and value (a measurement, not a gate), or `not applicable` | |
 | Export error: the ONNX file on the upstream tensor, compared with the upstream model (metric and value) | |
-| Preprocessed input: maximum absolute difference for each image (expect 0; if not 0, the cause) | |
+| Preprocessed input: maximum absolute difference for each image (expect 0; if not 0, the cause; with a reference on the input tensor, each cause is an accepted difference) | |
 | Row count for each image: sidecar path and upstream | |
 | Boxes, scores and classes in source-image coordinates (`object_detector` role): metric and value | |
 | Keypoints and keypoint scores in source-image coordinates (`keypoint_detector` role): metric and value | |

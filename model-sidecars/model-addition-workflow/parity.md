@@ -103,34 +103,76 @@ result is `to run`.
 
 ## A reference on the input tensor
 
-The user can accept, for one model, a reference that gets the input tensor of the sidecar path in
-place of the image ([ADR-V2EK](../decisions/entries/V2EK-parity-reference-on-the-input-tensor-and-a-top-down-coordinate-model.md)). Use it only when the intake records a difference of the preprocessing of the
-sidecar from the preprocessing of the upstream as a difference that the user accepted. The
-manifest then has `upstream_functions` ([Manifest](#manifest)). For that model, these rules
-replace the rules above that they contradict:
+A reference on the input tensor gets the input tensor of the sidecar path in place of the image
+([ADR-V2EK](../decisions/entries/V2EK-parity-reference-on-the-input-tensor-and-a-top-down-coordinate-model.md)). Use it for a model only when these two conditions are true:
 
-- The upstream model and each upstream function after it run on the input tensor of the item:
-  the tensor of `inputs`. They do not run on the image.
-- An upstream function is code of the upstream library, or code of a repository that the
-  upstream library loads at a fixed commit. Code of the exporter is not a reference. The final
-  arrays of one file can come from different upstream functions.
+- The preprocessing of the sidecar differs from the preprocessing of the upstream, and the user
+  accepted each difference. The intake and the manifest name each accepted difference.
+- The user accepted this reference for the model. The intake row cites that decision.
+
+Under this heading, the upstream is the library that `upstream` of the manifest names. The
+manifest has `upstream_functions`, `input_environment` and `input_check` ([Manifest](#manifest)).
+For that model, the rules below replace three rules above: the tensor of step 3, the comparison
+of step 4, and the paragraph on an upstream with no Python API. The upstream values of step 5
+come from the upstream functions.
+
+- The upstream model and each upstream function after it get the input tensor of the item: the
+  tensor of `inputs`. They do not get the image. In step 3, the ONNX file gets the same tensor.
+- An upstream function is code of the upstream, or code of a repository that the upstream loads
+  at a fixed commit. The final arrays of one file can come from different upstream functions.
+- Code of the exporter is not a reference. A port of an algorithm by the exporter is permitted
+  only for a measurement against another chain. Such a measurement is not a part of the result
+  of a gate.
 - Each step of the parity script before, between and after the upstream functions is code of the
-  exporter. Permitted steps are: the selection of the values that a function takes, a change of
-  the type of a value, and the map of a position to source pixels. The intake lists each step.
-- When an upstream function computes in the type of its input, give it float64 values.
+  exporter. The intake lists each step. Only these steps are permitted:
+  - the selection of the values that a function takes;
+  - a change of the type of a value;
+  - the scale of a position to model-input pixels, with the factor of its coordinate space;
+  - the map of a position to source pixels;
+  - the pairing of the results of two functions that get the same rows: result `i` of the one
+    with result `i` of the other. The script stops when the two counts differ;
+  - a constant class index, for a model with one class.
+- When an upstream function after the model computes in the type of its input, give it float64
+  values. The model gets the tensor in its `input.dtype`.
 - When an upstream function gives a position in model-input coordinates, the parity script maps
   the position to source pixels with the Inverse of the resize method of the sidecar, in
-  float64. The final check then does not check that Inverse.
-- Step 4 is a measurement. Give the difference of the tensor of the sidecar path from the tensor
-  of the upstream preprocessing, and its cause. A difference is not a failure, and the result is
-  not `to run`.
-- The difference of the sidecar path from the full chain of the upstream, with the preprocessing
-  of the upstream, is a measurement in the intake. It is not a part of pass or fail.
+  float64. The final check then does not check that Inverse or the scale before it: the vector
+  cases of the resize method check them.
+- Step 4 has two parts: a measurement, and a pass gate.
+  - The measurement: give the difference of the tensor of the sidecar path from the tensor of
+    the upstream preprocessing, for each image, and its cause. Each cause must be an accepted
+    difference. The measurement has no limit, and its result is not `to run`.
+  - The pass gate is the channel order and normalization check. It compares the tensor of the
+    sidecar path with the tensor of the upstream preprocessing on inputs where no accepted
+    difference changes a value. Examples: for an accepted difference of the resize, an image
+    that needs no resize; for an accepted difference of the border, the pixels of a crop that
+    touch no border. For an accepted difference that is an exact map of each value, for example
+    another input range, first apply the inverse of the map to the tensor of the sidecar path.
+    The intake gives the inputs and each such map.
+  - Give the largest absolute difference in grey levels: the difference of two values of the
+    range 0 to 255 of the image. The limit is 0.01 grey levels.
+  - One or more inputs of the check must have colour: a grey image does not show a wrong colour
+    order. The negative control is the sidecar path with the wrong colour order (step 1).
+  - The two sides run in one process, with one build of the image library. This environment can
+    differ from `input_environment`.
+  - The check proves the colour order, the normalization, the layout and the type of the tensor,
+    and the pad of an input that has one. It does not prove a step that an accepted difference
+    changes, for example the filter of the resize or the matrix of a crop: the vector cases of
+    the section prove the code of that step.
+  - The check needs the upstream library, so the exporter runs it. The intake and `input_check`
+    of the manifest record it. The reviewer reads the record.
+- The difference of the sidecar path from another full chain, for example the upstream with its
+  own preprocessing, is a measurement in the intake. It is not a part of the result of a gate.
 - The final check does not check the preprocessing, because the two sides get the same tensor.
-  Only two things check the preprocessing: the SHA-256 of `inputs`, and the vector cases of the
-  sections of the preprocessing. Thus the final check compares an item only when the input
-  tensor of the package has the SHA-256 of `inputs`
+  The vector cases of the sections of the preprocessing prove its code, on each machine. The
+  SHA-256 of `inputs` proves that the package made the tensor of the parity run. Thus the gate
+  gives a `pass` only when each input tensor of the package has that SHA-256
   ([The gate on the reference files](#the-gate-on-the-reference-files), step 3).
+- An image library can give another pixel with another version, another accelerated branch or
+  another count of threads. Thus the reviewer can check this form of parity only in the
+  environment that `input_environment` records. The parity script and the reviewer set one
+  thread and the recorded branch before the preprocessing. For OpenCV, these are
+  `cv2.setNumThreads(1)` and the environment variable `OPENCV_IPP`.
 
 ## Reference files
 
@@ -155,8 +197,17 @@ exporter: <exporter repo>
 commit: <40 hex>                  # the commit of the script
 script: <path of the parity script in the exporter repo>
 upstream: {library: <name>, version: <version>}
-upstream_functions:               # optional: a reference on the input tensor
+upstream_functions:               # only with a reference on the input tensor
   <final array>: <the upstream function, its repository and its commit or version>
+input_environment:                # only with, and required with, upstream_functions
+  package: <the package of the image library, with its full version>
+  accelerated_branch: <the text of the library for its accelerated branch, or none>
+  threads: 1
+  system: <the system and the architecture>
+input_check:                      # only with, and required with, upstream_functions
+  accepted_differences: [<each accepted difference of the preprocessing from the upstream>]
+  inputs: <the inputs of the check>
+  maximum: <the largest difference, in grey levels>
 onnx_runtime: <version>           # the ONNX Runtime of the raw values
 seed: <integer>
 images:
@@ -190,8 +241,8 @@ files:
     and the keys `keypoint` and `keypoint_score` of `final_limit` (ADR-5DVQ);
   - only the 100 rows with the highest score for a model with both roles and packed keypoints
     ([ADR-90PV](../decisions/entries/90PV-parity-rows-of-a-model-with-packed-keypoints.md));
-  - the optional key `upstream_functions`, with final values from upstream functions on the
-    input tensor ([ADR-V2EK](../decisions/entries/V2EK-parity-reference-on-the-input-tensor-and-a-top-down-coordinate-model.md));
+  - the optional keys `upstream_functions`, `input_environment` and `input_check`, with final
+    values from upstream functions on the input tensor ([ADR-V2EK](../decisions/entries/V2EK-parity-reference-on-the-input-tensor-and-a-top-down-coordinate-model.md));
   - the arrays, the limits and the gate of a top-down model with the `coordinate` decode
     (ADR-V2EK).
 
@@ -201,8 +252,24 @@ files:
   ([A reference on the input tensor](#a-reference-on-the-input-tensor)). It has one key for each
   kind of final array of the array files: the part of the array name after `__`, for example
   `final_boxes`. Each value is a string that names the upstream function of these arrays, with
-  its repository and its commit or its version. `upstream` names the library that the parity
-  script installs.
+  its repository and its commit or its version. For the class array of a model with one class,
+  the value can be `constant: one class`. `upstream` names the library that the parity script
+  installs.
+- `input_environment` records the environment that gives the input tensors of `inputs`. Each
+  image library has these kinds of fact:
+  - `package`: the package of the image library of the host preprocessing, with its full
+    version. For OpenCV, this is the wheel, for example `opencv-contrib-python 5.1.0.95`:
+    `cv2.__version__` gives only `5.1.0`.
+  - `accelerated_branch`: the full text that the library gives for its accelerated code, which
+    names the branch for the processor. For OpenCV, this is the text of
+    `cv2.ipp.getIppVersion()`. It is `none` for a library or a build with no such code.
+  - `threads`: the count of threads of the image library. It is 1.
+  - `system`: the system and the architecture, for example `Windows, x86-64`.
+- `input_check` records the channel order and normalization check
+  ([A reference on the input tensor](#a-reference-on-the-input-tensor)). `accepted_differences`
+  is a list with one string for each accepted difference. `inputs` is a string that says which
+  inputs the check used. `maximum` is the largest difference in grey levels: it must be 0.01 or
+  smaller.
 - No image goes into a bundle or into git. The manifest names each image. The reviewer gets a
   dataset image from its local copy of the dataset, and it makes a made image.
 - A dataset image of the manifest must be an image of [`parity-images.yaml`](parity-images.yaml),
@@ -268,6 +335,8 @@ files:
   `keypoint.decode.depth_unit`. It has `crop_score` and `binary_class` only when the sidecar has
   the output: the export error of that value over each item. Each one is the measured value,
   with no margin (ADR-MJ9R). `bins` and `outlier_fraction` do not apply to this model (ADR-V2EK).
+- Do not round a value of `final_limit` down. Write each digit of the measured value, or round
+  the value up: a limit below the measured value fails the file that gave it.
 
 ### Array files
 
@@ -324,6 +393,7 @@ For each item of a top-down `keypoint_detector` model with the `coordinate` deco
 | `<item key>__final_depth` | float32, (P). Only with `keypoint.geometry: 3d`. `z` of each point as the upstream model gives it, before each conversion. |
 | `<item key>__final_crop_score`, `<item key>__final_binary_class` | float32, no axis. Only when the sidecar has the output. The value of the upstream model, with no threshold. |
 
+- A file of this form has `upstream_functions`.
 - The author gives the ROIs of the items: the output of an instance source on the images of the
   set, for example a detector and the box rule of its pipeline. The intake names the source and
   its version. A stored ROI is data. The gate does not run the instance source.
@@ -344,24 +414,45 @@ A model of another role or with another output form needs a proposal for its arr
 
 The reviewer does these steps in skellytracker for each array file. The package runs on the CPU EP.
 
+The gate gives each array file one of three results. This file uses only these three words for
+the result of the gate. A check of an item, a row or a keypoint passes or fails, as the steps
+say.
+
+- `fail`: one or more checks of the steps fail.
+- `no result`: no check fails, and the reviewer did not make each comparison that a `pass` needs
+  (step 3). Only a file with `upstream_functions` can have this result. `no result` is not a
+  `pass`.
+- `pass`: each other case.
+
+The acceptance gate of a model PR needs a `pass` for each array file
+([Phase 3](phase-3-skellytracker.md)).
+
 1. Get each image. A dataset image must have the `sha256` of the manifest. A made image must have
    the `pixels_sha256` of the manifest. Another OpenCV build can give other pixels for a resize.
-   The reviewer reports such an image as "image not reproduced" and does not use it. The gate fails
-   when the reviewer can use fewer than half of the images.
+   The reviewer reports such an image as "image not reproduced" and does not use it. The result
+   is `fail` when the reviewer can use fewer than half of the images. For a file with
+   `upstream_functions`, this share does not apply: step 3 gives the result.
 2. For each item, compare the SHA-256 of the input tensor of the package with `inputs`.
    - Equal: each raw value of the package must be within `raw_limit` of the stored value. For a
      peak, the value of the package at the stored bin must be within `raw_limit` of the stored
      value.
-   - Not equal: the reviewer reports "raw check not run: input differs" for the item. This is not
-     a failure. A crop of two OpenCV builds can differ.
+   - Not equal: the reviewer reports "raw check not run: input differs" for the item. No check
+     fails by this. A crop of two OpenCV builds can differ.
 3. Compare the final output of the package with the final values, for each item.
-   - Items that are not compared (ADR-V2EK): for a file with `upstream_functions`, and for a
-     top-down model with the `coordinate` decode, this step compares an item only when step 2
-     found its input tensor equal. A small change of the input tensor moves such an output by
-     more than its limit. The reviewer reports each other item of the file with its key and the
-     reason, for example "not compared: input differs" or "not compared: image not reproduced".
-     An item that is not compared does not pass. The gate fails when the reviewer compares fewer
-     than half of the items of the file, and when it compares no item.
+   - A file with `upstream_functions` (ADR-V2EK): this step compares an item only when step 2
+     found its input tensor equal. A small change of the input tensor moves a final value by
+     more than its limit, so a comparison on another tensor proves nothing. The result is the
+     first of these that applies:
+     1. `fail`, when a check of a compared item fails. The items that are not compared do not
+        change this result.
+     2. `no result`, when an image of the manifest is not reproduced, or when an item has
+        another input tensor. The reviewer reports each such image and each such item with its
+        key.
+     3. `pass`: the reviewer compared each item of each image of the manifest, and no check
+        failed.
+
+     With `no result`, run the gate again in the environment of `input_environment`
+     ([A reference on the input tensor](#a-reference-on-the-input-tensor)).
    - Rounding allowance: the upstream library computes a final coordinate in float32, and the
      package computes it in float64 ([Precision](../pre/interpolation.md#precision)). Thus the
      check of a coordinate permits one float32 step at the model input size more than the
@@ -382,9 +473,15 @@ The reviewer does these steps in skellytracker for each array file. The package 
      IoU of the second case is then that of two first rows of clusters before the merge,
      because the merge reads these boxes: the first row of the cluster of the row that one side
      keeps, and the first row of another cluster. The reviewer takes them from the candidates
-     of the package. For a row that only the stored side keeps, the first row is the candidate
-     of the package that has the largest IoU with that row. A pair has no other allowance when
-     a candidate is in its cluster on one side only: each value must be in its limit (ADR-V2EK).
+     of the package. For a row that only the stored side keeps, look at the candidates of the
+     package whose IoU with that row is above `nms.iou_threshold`. The first row is the one of
+     them whose score is nearest to the stored score: the merge keeps the score of its first
+     row. The candidate with the largest IoU is not always the first row. Example with the
+     threshold 0.3: the candidates `[0, 0, 10, 10]`, `[2, 0, 12, 10]` and `[4, 0, 14, 10]` with
+     the scores 0.9, 0.85 and 0.85 are one cluster. Its row is `[1.961538, 0, 11.961538, 10]`
+     with the score 0.9. The second candidate has the largest IoU with that row, and the first
+     candidate is the first row. A pair has no other allowance when a candidate is in its
+     cluster on one side only: each value must be in its limit (ADR-V2EK).
    - A model with both roles and packed keypoints: do the `object_detector` check. Then compare
      the keypoints of each pair of a stored row and a package row. First apply the missing rule
      of [Decoded keypoints](../post/keypoint/schema.md#decoded-keypoints) to the stored
@@ -409,16 +506,15 @@ The reviewer does these steps in skellytracker for each array file. The package 
      can move a keypoint far.
    - A top-down `keypoint_detector` with the `coordinate` decode (ADR-V2EK): each compared item
      must pass each of these checks. There is no median and no fraction of outliers.
-     1. Presence. Apply the crop score rule of
+     1. Crop score. The crop score of the package must be within `crop_score` of
+        `__final_crop_score`. Then apply the crop score rule of
         [Crop score and binary class](../post/keypoint/schema.md#crop-score-and-binary-class)
-        to `__final_crop_score` and to the crop score of the package. The two results must
-        agree. When they do not agree, the item passes only when the crop score of the package
-        is within `crop_score` of `keypoint.decode.min_crop_score`. The gate then compares
-        nothing else of the item. With no crop score output, each instance is present.
-     2. Class, when the instance is present on the two sides. Apply the class rule of that
-        heading to `__final_binary_class` and to the value of the package. When the two
-        classes do not agree, the item passes only when the value of the package is within
-        `binary_class` of `0.5`.
+        to each of the two values. The two results can then differ only when the two values
+        are within `crop_score` of `keypoint.decode.min_crop_score`. No check fails by such a
+        difference. With no crop score output, each instance is present.
+     2. Class value. The value of the package must be within `binary_class` of
+        `__final_binary_class`. The classes of the two sides can then differ only when the two
+        values are within `binary_class` of `0.5`. No check fails by such a difference.
      3. `x` and `y`, when the instance is present on the two sides. A point that is missing on
         one side only fails. Map the positions of the two sides to model-input pixels with the
         exact inverse of the unprojection of the item, in float64: for `affine_crop`, this is
@@ -430,6 +526,13 @@ The reviewer does these steps in skellytracker for each array file. The package 
         [Depth](../post/keypoint/schema.md#depth) to `__final_depth`, in float64. Each
         difference from `z` of the package must be within `depth`. A depth has no rounding
         allowance.
+
+     Checks 1, 2 and 4 apply one rule of the sidecar to the two sides. Thus they prove only that
+     the export error changes no value by more than its limit. They do not prove
+     `keypoint.decode.min_crop_score`, the names of `keypoint.binary_class` or
+     `keypoint.decode.depth_unit`. The intake gives the source of each of these values, and
+     [Crop score and binary class](../post/keypoint/schema.md#crop-score-and-binary-class)
+     says how the author finds the class names.
 4. The reference files do not check a GPU EP. `certify` compares each GPU EP with the CPU run of
    the package, with the thresholds of the EP catalog. The exporter compares each fp16 file with
    its fp32 file on a GPU EP before the hand-over

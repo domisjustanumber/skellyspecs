@@ -54,34 +54,66 @@ def test_the_keypoint_arrays_of_a_one_stage_model_pass(tmp_path: Path) -> None:
     assert parity_check.parity_problems(folder) == []
 
 
-def test_a_reference_on_the_input_tensor_names_the_function_of_each_final_array(tmp_path: Path) -> None:
-    """The arrays of a top-down model with the `coordinate` decode, with `upstream_functions` (ADR-V2EK)."""
-    arrays = {
-        "a_roi0__roi": np.array([10.0, 12.0, 30.0, 30.0, 0.5]),  # float64
-        "a_roi0__raw_landmarks": np.zeros((21, 3), dtype=np.float32),
-        "a_roi0__raw_flag": np.float32(0.9),
-        "a_roi0__final_keypoints": np.zeros((21, 2)),  # float64
-        "a_roi0__final_depth": np.zeros(21, dtype=np.float32),
-        "a_roi0__final_crop_score": np.float32(0.9),
+def coordinate_arrays(key: str, crop_score: float) -> dict[str, np.ndarray]:
+    """The arrays of one item of a top-down model with the `coordinate` decode: made-up values."""
+    return {
+        f"{key}__roi": np.array([10.0, 12.0, 30.0, 30.0, 0.5]),  # float64
+        f"{key}__raw_landmarks": np.zeros((21, 3), dtype=np.float32),
+        f"{key}__raw_flag": np.float32(crop_score),
+        f"{key}__final_keypoints": np.zeros((21, 2)),  # float64
+        f"{key}__final_depth": np.zeros(21, dtype=np.float32),
+        f"{key}__final_crop_score": np.float32(crop_score),
     }
-    folder = parity_folder(tmp_path, **arrays)
-    path = folder / "parity.yaml"
-    manifest = yaml.safe_load(path.read_text(encoding="utf-8"))
-    assert parity_check.parity_problems(folder) == []  # a reference on the image: no `upstream_functions`
 
-    def problems(functions: object) -> list[str]:
-        path.write_text(yaml.safe_dump({**manifest, "upstream_functions": functions}), encoding="utf-8")
+
+def test_a_whole_file_of_a_reference_on_the_input_tensor(tmp_path: Path) -> None:
+    """A top-down model with the `coordinate` decode: two items, and the instance of one is not present (ADR-V2EK)."""
+    good = coordinate_arrays("a_roi0", 0.9) | coordinate_arrays("a_roi1", 0.1)
+    folder = parity_folder(tmp_path, **good)
+    path = folder / "parity.yaml"
+    base = yaml.safe_load(path.read_text(encoding="utf-8"))
+    named = {"final_keypoints": "lib.map_back, lib 1.0", "final_depth": "lib.Model.forward, lib 1.0", "final_crop_score": "lib.Model.forward, lib 1.0"}
+    reference = {
+        "upstream_functions": named,
+        "input_environment": {"package": "opencv-contrib-python 5.1.0.95", "accelerated_branch": "ippIP AVX2 (l9)", "threads": 1, "system": "Windows, x86-64"},
+        "input_check": {"accepted_differences": ["the border repeats the edge"], "inputs": "the pixels of each crop that touch no border", "maximum": 0.0},
+    }
+    limits = {"keypoint": 0.00026, "depth": 0.00015, "crop_score": 0.000002}
+
+    def problems(arrays: dict = good, final_limit: dict = limits, inputs: tuple = ("a_roi0", "a_roi1"), **manifest: object) -> list[str]:
+        np.savez_compressed(folder / "m.fp32.npz", **arrays)
+        base["files"][0] |= {
+            "sha256": hashlib.sha256((folder / "m.fp32.npz").read_bytes()).hexdigest(), "final_limit": final_limit,
+            "raw_limit": {"landmarks": 0.0002, "flag": 0.0001}, "inputs": {key: "d" * 64 for key in inputs},
+        }
+        path.write_text(yaml.safe_dump({key: value for key, value in (base | reference | manifest).items() if value is not None}), encoding="utf-8")
         return parity_check.parity_problems(folder)
 
-    named = {"final_keypoints": "lib.map_back, lib 1.0", "final_depth": "lib.Model.forward, lib 1.0", "final_crop_score": "lib.Model.forward, lib 1.0"}
-    assert problems(named) == []
-    assert problems({**named, "final_boxes": "lib.nms, lib 1.0"}) == [
+    assert problems() == []
+    assert problems(upstream_functions={**named, "final_classes": "constant: one class"})[0].startswith("m.fp32.npz: upstream_functions must have exactly one key")
+    assert problems(upstream_functions={**named, "final_boxes": "lib.nms, lib 1.0"}) == [
         "m.fp32.npz: upstream_functions must have exactly one key for each kind of final array: ['final_crop_score', 'final_depth', 'final_keypoints']"
     ]
-    del named["final_depth"]
-    assert problems(named)[0].startswith("m.fp32.npz: upstream_functions must have exactly one key")
     for bad in ({}, [], "lib.nms", {"final_keypoints": ""}, {"raw_rows": "lib.nms"}):
-        assert problems(bad) == ["parity.yaml upstream_functions must map each kind of final array, for example final_boxes, to the name of its upstream function"]
+        assert problems(upstream_functions=bad) == ["parity.yaml upstream_functions must map each kind of final array, for example final_boxes, to the name of its upstream function"]
+    # The three keys of the reference come together.
+    assert problems(input_check=None) == [f"parity.yaml must have each of {sorted(parity_check.PARITY_OPTIONAL_KEYS)}, or none of them"]
+    assert problems(upstream_functions=None, input_environment=None, input_check=None) == ["m.fp32.npz: a file of a top-down model with the coordinate decode needs upstream_functions"]
+    assert problems(input_environment={**reference["input_environment"], "threads": 28})[0].startswith("parity.yaml input_environment must have exactly the keys")
+    assert problems(input_check={**reference["input_check"], "maximum": 0.68})[0].startswith("parity.yaml input_check must have exactly the keys")
+    assert problems(input_check={**reference["input_check"], "accepted_differences": []})[0].startswith("parity.yaml input_check must have exactly the keys")
+    # The arrays and the limits of the form.
+    assert problems(final_limit={"bins": 1}) == ["m.fp32.npz: final_limit must have exactly the keys ['crop_score', 'depth', 'keypoint']: keypoint, and one for each other kind of final array"]
+    assert problems(inputs=("a_roi0",)) == [
+        "m.fp32.npz: each item of inputs, and no other key, must have the array <item key>__roi: ['a_roi1']",
+        "m.fp32.npz: each item of inputs, and no other key, must have the array <item key>__final_keypoints: ['a_roi1']",
+    ]
+    assert problems({name: array for name, array in good.items() if name != "a_roi1__roi"}) == [
+        "m.fp32.npz: each item of inputs, and no other key, must have the array <item key>__roi: ['a_roi1']"
+    ]
+    assert problems(good | {"a_roi0__roi": good["a_roi0__roi"][:4].astype(np.float32)}) == ["m.fp32.npz: a_roi0__roi must be float64 with the shape (5)"]
+    assert problems(good | {"a_roi1__final_keypoints": np.zeros((21, 2), dtype=np.float32)}) == ["m.fp32.npz: a_roi1__final_keypoints must be float64 with the shape (P, 2)"]
+    assert problems(good | {"a_roi1__final_keypoints": np.zeros((21, 3))}) == ["m.fp32.npz: a_roi1__final_keypoints must be float64 with the shape (P, 2)"]
 
 
 def test_an_array_file_of_300_kib_is_in_the_limit(tmp_path: Path) -> None:
@@ -120,7 +152,7 @@ def test_the_parity_check_refuses_an_object_array_and_a_bad_manifest(tmp_path: P
     old = {**yaml.safe_load((folder / "parity.yaml").read_text(encoding="utf-8")), "parity_format": 1}
     (folder / "parity.yaml").write_text(yaml.safe_dump(old), encoding="utf-8")
     assert parity_check.parity_problems(folder) == [
-        f"parity.yaml must have exactly the keys {sorted(parity_check.PARITY_KEYS)}, with parity_format 2; ['upstream_functions'] is optional"
+        f"parity.yaml must have exactly the keys {sorted(parity_check.PARITY_KEYS)}, with parity_format 2; {sorted(parity_check.PARITY_OPTIONAL_KEYS)} is optional"
     ]
     (folder / "parity.yaml").write_text("parity_format: 3\n", encoding="utf-8")
     assert parity_check.parity_problems(folder)[0].startswith("parity.yaml must have exactly the keys")
