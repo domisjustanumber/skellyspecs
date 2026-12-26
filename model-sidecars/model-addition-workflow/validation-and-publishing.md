@@ -89,7 +89,8 @@ These rules are in skellytracker ADR-NPX6.
     detections.
   - The comparison has no limit for a depth value `z` of a keypoint.
   - An fp16 file passes on an EP when each score mean and the two shares are in their limits.
-    A file with no pair fails. Do not hand over a file that fails as it is.
+    A share with no position passes: a model with no keypoints has no keypoint position. A
+    file with no pair fails. Do not hand over a file that fails as it is.
   - The comparison finds a fault that changes many values. It does not find a fault that
     changes few values: the overflow test below is for that fault. Each fp16 file must pass
     both.

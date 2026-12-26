@@ -1,6 +1,6 @@
 # V59Y — Workflow change: the limits of the comparison of fp16 with fp32 on a GPU EP
 
-**Status:** accepted, 2026-12-25 (user: "Q47 yes", to the question of the Reason, for items 2 and 3; item 1 is kept from ADR-P55N; a session chose items 4 to 10; items 4 to 10 are to confirm).
+**Status:** absorbed into [`validation-and-publishing.md#opset-and-gpu-placement`](../../model-addition-workflow/validation-and-publishing.md#opset-and-gpu-placement), 2026-12-25 (user; PR: pending). It was accepted on 2026-12-25 (user: "Q47 yes", to the question of the Reason, for items 2 and 3; the earlier question of the same round, which the Reason quotes and which the same answer covered, gave the move limits of item 3; item 1 is kept from ADR-P55N; a session chose items 4 to 10; [open-work.md](../open-work.md) holds the points of items 4 to 10 that are to confirm).
 
 ## Decision
 

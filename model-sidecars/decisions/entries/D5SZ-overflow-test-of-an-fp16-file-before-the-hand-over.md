@@ -1,6 +1,6 @@
 # D5SZ — Workflow change: the overflow test of an fp16 file before the hand-over
 
-**Status:** accepted, 2026-12-25 (user: an fp16 file is refused when a value that it computes in fp16 is above half of the fp16 limit, measured in the fp32 run on real inputs; a session and three exporter sessions chose the text on the twins and on the run).
+**Status:** absorbed into [`validation-and-publishing.md#opset-and-gpu-placement`](../../model-addition-workflow/validation-and-publishing.md#opset-and-gpu-placement), 2026-12-25 (user; PR: pending). Item 6 ended: [ADR-V59Y](V59Y-limits-of-the-comparison-of-fp16-with-fp32-on-a-gpu-ep.md) gives the comparison its limits. It was accepted on 2026-12-25 (user: an fp16 file is refused when a value that it computes in fp16 is above half of the fp16 limit, measured in the fp32 run on real inputs; a session and three exporter sessions chose the text on the twins and on the run).
 
 ## Decision
 

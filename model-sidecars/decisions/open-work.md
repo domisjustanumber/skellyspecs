@@ -67,8 +67,11 @@ of a session that the question did not hold. The user confirms it or changes it.
   ([ADR-V59Y](entries/V59Y-limits-of-the-comparison-of-fp16-with-fp32-on-a-gpu-ep.md)). The user accepted the two limits. Not confirmed: the words "each
   GPU EP that you can run"; the two shares (detections, keypoints); the pairs (one to one, the
   same class, the largest IoU first, an IoU above 0; the instances of one crop); no keypoint
-  threshold; the four kinds of score; the moves and the box diagonal; the inputs; a file with
-  no pair fails; the record in the intake. No exporter ran each of these definitions: one run
+  threshold; the four kinds of score; which box diagonal applies; the inputs; a file with no
+  pair fails; a share with no position passes; the record in the intake. The move limits are
+  of the user: the question of the same round gave them ("A keypoint moves too far beyond 1
+  percent of the box diagonal or 1 px, whichever is larger. A box counts when it overlaps by
+  less than 0.9 and also moves more than 1 px."). No exporter ran each of these definitions: one run
   used a keypoint threshold of 0.4, and one used a detector threshold that is not of the
   sidecar. The comparison has no limit for a depth value `z`: the known user is the hand model
   of Qualcomm-Exporter, and no measurement gives a limit.

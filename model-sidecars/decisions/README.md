@@ -21,9 +21,7 @@ These entries are `accepted`.
 | [7QDA](entries/7QDA-pack-runs-in-the-checkout-environment.md) | `pack` runs in the environment of the `skellyspecs` checkout, as `pack --dry-run` | accepted |
 | [5DVQ](entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md) | Parity arrays `__final_row_keypoints` and `__final_row_keypoint_scores` of a one-stage model; a `raw_limit` for each kind of column | accepted |
 | [2XB7](entries/2XB7-rounding-allowance-of-the-final-check.md) | The final check of a coordinate permits one float32 step at the model input size more than the limit | accepted |
-| [V59Y](entries/V59Y-limits-of-the-comparison-of-fp16-with-fp32-on-a-gpu-ep.md) | fp16 against fp32 on a GPU EP before the hand-over: each score mean at most 0.05, and at most 10 % of the detections and of the keypoints fail | accepted |
 | [DF79](entries/DF79-the-keypoint-gate-compares-whole-bins.md) | The keypoint gate compares the bin index of the two sides as integers | accepted |
-| [D5SZ](entries/D5SZ-overflow-test-of-an-fp16-file-before-the-hand-over.md) | The largest value of each float16 tensor of an fp16 file must be 32752 or smaller in the fp32 run on the parity inputs, before the hand-over | accepted |
 | [90PV](entries/90PV-parity-rows-of-a-model-with-packed-keypoints.md) | The parity file of a model with both roles and packed keypoints holds only the 100 rows with the highest score; a tie goes to the lower index | accepted |
 | [T862](entries/T862-keypoint-clamp-to-the-source-image.md) | Spec change: the optional `keypoint.decode.clamp_keypoints` clamps each unprojected keypoint to the source image | accepted |
 | [AWT7](entries/AWT7-weighted-merge-of-the-nms-selection.md) | Spec change: `nms.method: weighted` gives each survivor the score-weighted mean of the boxes and the keypoints of its cluster | accepted |
