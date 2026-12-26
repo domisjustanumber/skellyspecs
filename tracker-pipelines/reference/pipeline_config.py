@@ -426,14 +426,15 @@ class NoParams(Strict):
 
 
 class UnionBoxesParams(Strict):
-    keep: Literal["last"] = param(
-        description="The candidate that stays when two candidates overlap. `last`: the later candidate.",
+    keep: Literal["first"] = param(
+        description="The candidates that stay. `first`: each candidate of the first input, and each later candidate that overlaps "
+        "no candidate that stays.",
         set_during_run=False,
-        source="ADR-2JKJ; MediaPipe AssociationCalculator",
+        source="ADR-2JKJ; MediaPipe HandAssociationCalculator",
     )
     iou_threshold: float = param(
         0.5, description="Two candidates overlap when the IoU of their upright boxes is greater than this value.",
-        set_during_run=True, source="ADR-2JKJ; MediaPipe hand graph of 2020, min_similarity_threshold", ge=0.0, le=1.0,
+        set_during_run=True, source="ADR-2JKJ; MediaPipe hand landmarker, min_tracking_confidence", ge=0.0, le=1.0,
     )
     max_instances: int = param(
         description="The number of instance rows `I` of the output.", set_during_run=False, source="ADR-2JKJ", ge=1,

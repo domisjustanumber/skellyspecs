@@ -485,7 +485,7 @@ LOOP = [
     {"id": "palm", "type": "onnx_model", "inputs": {"image": "frame.image", "run_if": "need_palm.flag"},
      "params": {"key": "palm@x", "size": "default", "max_instances": 2}},
     {"id": "roi", "type": "union_boxes", "inputs": ["next_roi.boxes", "palm.boxes"],
-     "params": {"keep": "last", "iou_threshold": 0.5, "max_instances": 3}},
+     "params": {"keep": "first", "iou_threshold": 0.5, "max_instances": 3}},
     {"id": "hands", "type": "onnx_model", "inputs": {"image": "frame.image", "boxes": "roi.boxes"},
      "params": {"key": "hand@x", "size": "default"}},
 ]
@@ -502,7 +502,7 @@ def test_a_value_of_an_earlier_frame_with_more_than_one_row_has_its_own_instance
     model = mps.load_model().PipelineConfig
 
     def loop(node: dict, rows: int = 3) -> dict:
-        return _config([*_loop(params={"keep": "last", "max_instances": rows})["nodes"][2:], node], outputs={"hands": "hands.keypoints"})
+        return _config([*_loop(params={"keep": "first", "max_instances": rows})["nodes"][2:], node], outputs={"hands": "hands.keypoints"})
 
     def hold(previous: str, current: str) -> dict:
         return {"id": "held", "type": "hold_boxes", "inputs": {"previous": previous, "current": current}}
@@ -520,16 +520,16 @@ def test_a_value_of_an_earlier_frame_with_more_than_one_row_has_its_own_instance
 
 
 @needs_model
-def test_union_boxes_takes_a_list_and_only_keep_last() -> None:
+def test_union_boxes_takes_a_list_and_only_keep_first() -> None:
     model = mps.load_model().PipelineConfig
     roi = model.model_validate(_loop()).model_dump(mode="json")["nodes"][5]
     assert roi["inputs"] == ["next_roi.boxes", "palm.boxes"]
-    assert roi["params"] == {"keep": "last", "iou_threshold": 0.5, "max_instances": 3}
-    whole, real = (model.model_validate(_loop(params={"keep": "last", "iou_threshold": value, "max_instances": 3})).model_dump_json()
+    assert roi["params"] == {"keep": "first", "iou_threshold": 0.5, "max_instances": 3}
+    whole, real = (model.model_validate(_loop(params={"keep": "first", "iou_threshold": value, "max_instances": 3})).model_dump_json()
                    for value in (0, 0.0))
     assert whole == real  # one resolved form, so one `pipeline_sha256`
-    for union in ({"params": {"keep": "first", "max_instances": 3}}, {"params": {}}, {"params": {"keep": "last"}},  # `keep` and `max_instances` have no default
-                  {"params": {"keep": "last", "iou_threshold": 1.5, "max_instances": 3}},
+    for union in ({"params": {"keep": "last", "max_instances": 3}}, {"params": {}}, {"params": {"keep": "first"}},  # `keep` and `max_instances` have no default
+                  {"params": {"keep": "first", "iou_threshold": 1.5, "max_instances": 3}},
                   {"inputs": {"boxes": "palm.boxes"}}, {"inputs": []}, {"inputs": ["hands.keypoints@prev"]}):
         with pytest.raises(ValueError):
             model.model_validate(_loop(**union))

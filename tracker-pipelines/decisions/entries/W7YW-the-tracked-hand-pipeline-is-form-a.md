@@ -1,6 +1,6 @@
 # W7YW — The tracked hand pipeline is form A, and the untracked one joins its palm boxes
 
-**Status:** accepted, 2026-12-25 (user: items 1 to 3; a session chose items 4 to 6; items 4 and 5 are to confirm; item 3 is to confirm: the owner answered the question in the word "merge"; asked again).
+**Status:** superseded by [PF3N](PF3N-the-hand-pipeline-follows-the-hand-landmarker-of-mediapipe-1-2-2.md), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-25 (user: items 1 to 3; a session chose items 4 to 6; items 4 and 5 are to confirm; item 3 is to confirm: the owner answered the question in the word "merge"; asked again).
 
 ## Decision
 

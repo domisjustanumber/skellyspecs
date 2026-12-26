@@ -43,24 +43,12 @@ root [open-work.md](../../decisions/open-work.md).
 
 ## Points that wait for the user
 
-- **The hand pipelines** ([ADR-W7YW](entries/W7YW-the-tracked-hand-pipeline-is-form-a.md)). The user accepted three questions on
-  2026-12-25. Not confirmed, as text of a session: the nodes and the params of the two files
-  (item 4), and the zero rectangle of the 2020 graph, which is not copied (item 5). The
-  exporter session asks the user about the zero rectangle.
-  - Item 3 is confirmed. The status of the entry says "asked again". On 2026-12-25 the user
-    answered "Q48 yes" to the corrected question "Should the untracked pipeline use the
-    overlap step as the 2020 graph has it, keeping the weaker palm?", with the table of
-    [Which palm stays](evidence/hand-loop-measurements.md#which-palm-stays-in-the-untracked-pipeline)
-    in view. Thus `keep: first` stays not added, by the decision of the user
-    ([ADR-2JKJ](entries/2JKJ-union-boxes-and-prev-with-more-than-one-row.md)).
-  - The source of "The cost, told to the owner" of item 2: messages of the coordinating
-    session to the user of 2026-12-25 and 2026-12-26. They gave the cost of 3 slots of the
-    limit 3 and the new counts 47 / 30 / 32. The user did not change the answer "Q51 yes".
-- **The precision of a node with no `precision`**
-  ([ADR-ZDT1](entries/ZDT1-the-host-chooses-the-precision-of-a-node-with-no-precision.md)). The user accepted item 1 on 2026-12-26. Not
-  confirmed: the general rule with no EP name (item 2); a given `precision` is always used
-  (item 3); no new version (item 4); `precision` of a node item of the timing header is the
-  precision that the node used (item 5).
+- **The hand pipeline** ([ADR-PF3N](entries/PF3N-the-hand-pipeline-follows-the-hand-landmarker-of-mediapipe-1-2-2.md)). The user
+  removed the features of the hand graph of 2020 on 2026-12-26. Not confirmed, as text of a
+  session: the hand pipeline is a copy of the hand landmarker of MediaPipe 1.2.2 (item 2).
+- **The node `union_boxes`** ([ADR-2JKJ](entries/2JKJ-union-boxes-and-prev-with-more-than-one-row.md)).
+  Not confirmed: the value `keep: first`, which replaces `keep: last`, and no overlap test in
+  the running mode `image`.
 
 ## Proposed entries that one host implements
 

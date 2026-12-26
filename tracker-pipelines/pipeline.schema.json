@@ -1798,15 +1798,15 @@
           "maximum": 1.0,
           "minimum": 0.0,
           "set_during_run": true,
-          "source": "ADR-2JKJ; MediaPipe hand graph of 2020, min_similarity_threshold",
+          "source": "ADR-2JKJ; MediaPipe hand landmarker, min_tracking_confidence",
           "title": "Iou Threshold",
           "type": "number"
         },
         "keep": {
-          "const": "last",
-          "description": "The candidate that stays when two candidates overlap. `last`: the later candidate.",
+          "const": "first",
+          "description": "The candidates that stay. `first`: each candidate of the first input, and each later candidate that overlaps no candidate that stays.",
           "set_during_run": false,
-          "source": "ADR-2JKJ; MediaPipe AssociationCalculator",
+          "source": "ADR-2JKJ; MediaPipe HandAssociationCalculator",
           "title": "Keep",
           "type": "string"
         },

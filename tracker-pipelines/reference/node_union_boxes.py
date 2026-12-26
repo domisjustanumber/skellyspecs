@@ -3,9 +3,9 @@
 Note:
 
 - Section ID: node.union_boxes.
-- Source: the section text tracker-pipelines/nodes/union_boxes.md. Its rule `keep: last` follows
-  AssociationCalculator of google-ai-edge/mediapipe at b133b0f2004c831c2be004291d3fcf7a378a48f4
-  (mediapipe/calculators/util/association_calculator.h, lines 137 to 211).
+- Source: the section text tracker-pipelines/nodes/union_boxes.md. Its rule `keep: first` follows
+  HandAssociationCalculator of google-ai-edge/mediapipe at 2c2d4a7454d6358e0d6f0b54e254d231fe4cc78f
+  (mediapipe/tasks/cc/vision/hand_landmarker/calculators/hand_association_calculator.cc, lines 82 to 113).
 - Imported section modules: none. Fixtures: none.
 
 A value is None (an empty input) or one row or None (a padding row) for each instance. A row is a
@@ -42,23 +42,24 @@ def output_schema(params: dict[str, Any], input: dict[str, Any]) -> dict[str, bo
 
 
 def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
-    """Give the candidates that no later candidate overlaps, in candidate order (node.union_boxes, Behaviour).
+    """Give the candidates of the first item, then each later candidate that overlaps no candidate that stays (node.union_boxes, Behaviour).
 
     params holds keep and max_instances, and optionally iou_threshold. input holds `values`, one
-    value for each item of the `inputs` list. The result holds boxes: None for an empty output, else
-    max_instances rows, each a copy of its candidate or None for a padding row.
+    value for each item of the `inputs` list, and optionally `running_mode`: with `image`, each
+    candidate stays. The result holds boxes: None for an empty output, else max_instances rows,
+    each a copy of its candidate or None for a padding row.
     """
     unknown = sorted(set(params) - {"keep", "max_instances", *DEFAULTS})
-    if unknown or params.get("keep") != "last" or "max_instances" not in params:
-        raise ValueError(f"V-pipeline.graph-7: keep must be last, max_instances has no default, and the node has no param {unknown}")
+    if unknown or params.get("keep") != "first" or "max_instances" not in params:
+        raise ValueError(f"V-pipeline.graph-7: keep must be first, max_instances has no default, and the node has no param {unknown}")
     params = {**DEFAULTS, **params}
-    candidates = [row for value in input["values"] for row in value or [] if row is not None]
-    if not candidates:
+    items = [[row for row in value or [] if row is not None] for value in input["values"]]
+    stay = list(items[0]) if items else []
+    test = input.get("running_mode") != "image"
+    for row in (row for item in items[1:] for row in item):
+        if not (test and any(iou(row["box"], other["box"]) > params["iou_threshold"] for other in stay)):
+            stay.append(row)
+    if not stay:
         return {"boxes": None}
-    stay = [
-        row
-        for index, row in enumerate(candidates)
-        if not any(iou(row["box"], later["box"]) > params["iou_threshold"] for later in candidates[index + 1 :])
-    ]
     rows = stay[: params["max_instances"]]
     return {"boxes": rows + [None] * (params["max_instances"] - len(rows))}

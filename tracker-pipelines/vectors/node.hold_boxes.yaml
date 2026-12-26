@@ -163,7 +163,7 @@ cases:
           - id: roi
             type: union_boxes
             inputs: [next_roi.boxes, palm.boxes]
-            params: {keep: last, iou_threshold: 0.5, max_instances: 3}
+            params: {keep: first, iou_threshold: 0.5, max_instances: 3}
           - id: hands
             type: onnx_model
             inputs: {image: frame.image, boxes: roi.boxes}
@@ -203,7 +203,7 @@ cases:
           - id: roi
             type: union_boxes
             inputs: [next_roi.boxes, palm.boxes]
-            params: {keep: last, iou_threshold: 0.5, max_instances: 3}
+            params: {keep: first, iou_threshold: 0.5, max_instances: 3}
           - id: hands
             type: onnx_model
             inputs: {image: frame.image, boxes: roi.boxes}
@@ -244,7 +244,7 @@ cases:
           - id: roi
             type: union_boxes
             inputs: [next_roi.boxes, palm.boxes]
-            params: {keep: last, iou_threshold: 0.5, max_instances: 1}
+            params: {keep: first, iou_threshold: 0.5, max_instances: 1}
           - id: hands
             type: onnx_model
             inputs: {image: frame.image, boxes: roi.boxes}
