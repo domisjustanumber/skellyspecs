@@ -143,25 +143,25 @@ of a session that the question did not hold. The user confirms it or changes it.
   score, the corners in order); and the rule that a sidecar with `weighted` has no
   `class_field` and only packed keypoints with `x` and `y`.
 - **A chain reference, and parity of a top-down coordinate model**
-  ([ADR-BJ1D](entries/BJ1D-a-chain-reference-replaces-the-reference-on-the-input-tensor.md)).
-  The user set the limits of the two parts of the chain run of the hand models. Not
-  confirmed: that the answer of the user on the
-  features of the hand models of 2020 also ends the reference on the input tensor and the gate
-  result `no result`. Not confirmed, as generic text of a session: the two conditions of a
-  chain reference; the part `image` for each chain run, and the two parts for each pipeline
-  with an `@prev` input; the pairing rule; the distance of a pair as its largest keypoint
-  distance; the rates as shares of the instances of the upstream side; `to run` with no limit;
-  a negative control for each value and for each constant of a graph, and the result `fail`
-  when a control fails in no part
-  ([ADR-5WFS](entries/5WFS-values-that-the-chain-run-does-not-prove.md) proposes a list of
-  values for that case); the key `chain_check`, with `final_output` as a statement of
-  the author that the reviewer checks; that the array file of a model of a model chain has no
-  final array, and that the reviewer runs the upstream program and one control; a recording
-  outside the standard parity image set. No rule: an upstream program with no mode for single
-  images. Still not confirmed from ADR-V2EK: float64 for `__roi` and `__final_keypoints`;
-  the ROIs from the author; that the final arrays hold the crop score, the class value and the
-  depth of the upstream model; the raw limit of a coordinate output; no rounding allowance
-  for a depth; the first row of a cluster by the nearest score.
+  ([ADR-5WFS](entries/5WFS-a-value-of-the-chain-run-is-confirmed-by-its-control-or-by-the-upstream-source.md)).
+  The user set the limits of the two parts of the chain run of the hand models, and confirmed
+  four values of the hand models from the upstream source. Not confirmed: that the answer of
+  the user on the features of the hand models of 2020 also ends the reference on the input
+  tensor and the gate result `no result`. Not confirmed, as generic text of a session: the two
+  conditions of a chain reference; the part `image` for each chain run, and the two parts for
+  each pipeline with an `@prev` input; the pairing rule; the distance of a pair as its largest
+  keypoint distance; the rates as shares of the instances of the upstream side; `to run` with
+  no limit; a negative control for each value and for each constant of a graph; the source
+  check as a rule for each model chain, with its conditions, and the two kinds of value with
+  no control; the key `chain_check`, with `final_output` as a statement of the author that the
+  reviewer checks, and its key `source_checks`; that the array file of a model of a model
+  chain has no final array, and that the reviewer runs the upstream program, one control and
+  the control of each source check; a recording outside the standard parity image set. No
+  rule: an upstream program with no mode for single images. Still not confirmed from
+  ADR-V2EK: float64 for `__roi` and `__final_keypoints`; the ROIs from the author; that the
+  final arrays hold the crop score, the class value and the depth of the upstream model; the
+  raw limit of a coordinate output; no rounding allowance for a depth; the first row of a
+  cluster by the nearest score.
 - **The normalization of the hand models**
   ([ADR-30ZA](entries/30ZA-no-sidecar-for-the-hand-models-of-2020.md)). Not confirmed: each hand
   model of the scope list takes its normalization from the hand landmarker of MediaPipe 1.2.2.

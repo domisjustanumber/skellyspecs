@@ -25,7 +25,7 @@ These entries are `accepted`.
 | [2XB7](entries/2XB7-rounding-allowance-of-the-final-check.md) | The final check of a coordinate permits one float32 step at the model input size more than the limit | accepted |
 | [DF79](entries/DF79-the-keypoint-gate-compares-whole-bins.md) | The keypoint gate compares the bin index of the two sides as integers | accepted |
 | [90PV](entries/90PV-parity-rows-of-a-model-with-packed-keypoints.md) | The parity file of a model with both roles and packed keypoints holds only the 100 rows with the highest score; a tie goes to the lower index | accepted |
-| [BJ1D](entries/BJ1D-a-chain-reference-replaces-the-reference-on-the-input-tensor.md) | Parity: a chain reference with `chain_check` replaces the reference on the input tensor; the gate has two results, `pass` and `fail` | accepted |
+| [5WFS](entries/5WFS-a-value-of-the-chain-run-is-confirmed-by-its-control-or-by-the-upstream-source.md) | Parity: a chain reference with `chain_check`; the control or the upstream source confirms each value of the chain run; the gate has `pass` and `fail` | accepted |
 | [30ZA](entries/30ZA-no-sidecar-for-the-hand-models-of-2020.md) | No sidecar is made for the hand models of 2020; to confirm: a hand model of the scope list takes its normalization from MediaPipe 1.2.2 | accepted |
 
 ### Proposed
@@ -44,7 +44,6 @@ proposals of a section here.
 | [VW9V](entries/VW9V-depth-of-a-keypoint-in-pixels.md) | Spec change: with `depth_unit: pixel`, the host scales `z` to source pixels with the factor of `x` of each unprojection step; no `input_pixel` | `post.keypoint.schema` | proposed |
 | [2GS8](entries/2GS8-texts-of-three-workflow-entries-until-the-user-decides.md) | Workflow change: a different hash of input B is not a failure, a result between two bins fails; its item on fp16 is withdrawn (V59Y) | none | proposed |
 | [6CTF](entries/6CTF-a-graph-output-that-outputs-does-not-list.md) | Spec change: the ONNX graph can have an output tensor that `outputs` does not list; the host does not read it | `common.outputs` | proposed |
-| [5WFS](entries/5WFS-values-that-the-chain-run-does-not-prove.md) | Workflow change: a negative control that fails in no part can be in the list `unproven` of `chain_check`, under five conditions | none | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).

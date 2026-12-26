@@ -1,6 +1,6 @@
 # BJ1D — Workflow change: a chain reference replaces the parity reference on the input tensor
 
-**Status:** accepted, 2026-12-26 (user: items 1 to 4; a session wrote items 5 to 10, which are to confirm, and the reading of item 1; PR: pending). It stays accepted: no absorb document of this repository holds the limits of the hand models of items 2 to 4. [A chain reference](../../model-addition-workflow/parity.md#a-chain-reference), [Manifest](../../model-addition-workflow/parity.md#manifest), [Array files](../../model-addition-workflow/parity.md#array-files) and [The gate on the reference files](../../model-addition-workflow/parity.md#the-gate-on-the-reference-files) state items 5 to 10. [open-work.md](../open-work.md) lists the points that are to confirm.
+**Status:** superseded by [5WFS](5WFS-a-value-of-the-chain-run-is-confirmed-by-its-control-or-by-the-upstream-source.md), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26 (user: items 1 to 4; a session wrote items 5 to 10, which are to confirm, and the reading of item 1).
 
 ## Decision
 

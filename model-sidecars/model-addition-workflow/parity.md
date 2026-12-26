@@ -175,50 +175,50 @@ of step 5.
   its limit: also `depth_median` and `depth_p95` when the part compares `z`, and `other_class`
   when it compares the class. While the user has not set a limit of a part, the chain run is
   not done, and parity is `to run` in the intake.
-- **Negative controls.** The intake lists each value that the chain run must prove: each
-  value of a sidecar or of the pipeline file, and each constant of a step that the export put
-  into the graph of a file. Examples are a rotation target, a border mode, a divisor of the
-  depth and the anchors of a box decode. For each one, the run has a negative control: a part
-  of the run with a wrong value. For a constant of a graph, the exporter makes a file with the
-  wrong constant. A control fails in a part when one or more quantities of that part are above
-  their limits. Each control must fail in one part or more, or its value is in the list
-  `unproven` (the next item): do the control in the part that tests the value. A value on the
-  path from the first model needs the part `image`, when few instances of the part `stepwise`
-  use that path.
-- **Values that the run does not prove.** A control that fails in no part does not prove its
-  value. The result of the chain run is then `fail`, unless the value is in the list
-  `unproven` of `chain_check`. A value can be in that list only when each of these is true:
-  - The upstream source gives the value, at the version that the intake pins. The list cites
-    the file and the line. The default of an option counts. When the value says that the
-    upstream does not have a step, the intake names each step of the upstream that was read,
-    with its lines.
-  - The exporter did not make the value and did not choose it. A constant of a step that the
-    export put into a graph, and a value that is not the value of the upstream source, cannot
-    be in the list.
-  - The control ran in each part that uses the value. The list has each quantity of the
-    control in each of these parts. A value with no control run cannot be in the list.
+- **Negative controls.** The intake lists each value of the chain run: each value of a
+  sidecar or of the pipeline file, and each constant of a step that the export put into the
+  graph of a file. Examples are a rotation target, a border mode, a divisor of the depth and
+  the anchors of a box decode. For each one, the run has a negative control: a part of the
+  run with a wrong value. For a constant of a graph, the exporter makes a file with the wrong
+  constant. A control fails in a part when one or more quantities of that part are above
+  their limits. Do the control in the part that tests the value. A value on the path from the
+  first model needs the part `image`, when few instances of the part `stepwise` use that path.
+- **The two checks of a value.** One of two checks confirms each value of the list. A value
+  that no check confirms gives the result `fail`
+  ([ADR-5WFS](../decisions/entries/5WFS-a-value-of-the-chain-run-is-confirmed-by-its-control-or-by-the-upstream-source.md)).
+  1. The control check: the negative control of the value fails in one part or more.
+  2. The source check: compare the value with the value that the upstream source gives, at
+     the version that the intake pins. When the two are equal, the value is confirmed. When
+     they are different, the result of the chain run is `fail`.
+
+  The source check is only for a value whose control ran in each part that uses the value
+  and failed in no part. These rules apply to it:
+  - A value with no control run cannot have the source check.
+  - A value that the exporter made or chose, and a constant of a step that the export put
+    into a graph, cannot have the source check.
+  - `source_checks` of `chain_check` has the value, each quantity of its control in each part
+    where the control ran, and the file and the line of the upstream source. The default of
+    an option counts as the value of the source. When the value says that the upstream does
+    not have a step, the intake names each step of the upstream that was read, with its
+    lines.
   - When the control changes the final output of one input or more, the intake gives the
     number of those inputs, and the median and the 95 % point of the distance of the run and
-    of the control on them. No limit applies to these numbers: the user reads them.
-  - The user accepted the value by its name, with the numbers of its control. The intake
-    cites the decision.
-
-  The Final verdict table of the intake lists each value of `unproven`.
-- **Values that the run cannot prove.** Two kinds of value have no negative control. The
-  first kind has no other form that loads: the host refuses each other value. The second
-  kind is a value that no step between the source image and the port of the final output
-  reads: a label, a skeleton edge, or a value of a node after that port. A control that ran
-  and changed no output on these inputs does not make its value a value of this kind: such a
-  value goes in `unproven`. A value of the two kinds is not in `controls` and not in
-  `unproven`. For each one, the intake names the check that it has in place of a control: the
-  rule that refuses the other form, or the test that compares the value.
+    of the control on them. These numbers are information: no limit applies to them.
+- **Values with no control.** Two kinds of value have no negative control. The first kind
+  has no other form that loads: the host refuses each other value. The second kind is a
+  value that no step between the source image and the port of the final output reads: a
+  label, a skeleton edge, or a value of a node after that port. A control that ran and
+  changed no output on these inputs does not make its value a value of this kind: such a
+  value has the source check. A value of the two kinds is not in `controls` and not in
+  `source_checks`. For each one, the intake names the check that it has in place of a
+  control: the rule that refuses the other form, or the test that compares the value.
 - **Environment.** An image library can give another pixel with another version. The manifest
   records the package of the image library with its full version, and the upstream program
   with its version and its mode in each part.
 - **Result.** A part passes when each of its quantities is at its limit or below it. The result
-  of the chain run is `pass` when each part passes, and each negative control fails in one part
-  or more or has its value in `unproven`. Each other result is `fail`. The result has no third
-  value. A chain run that is not done has no result: parity is then `to run` in the intake.
+  of the chain run is `pass` when each part passes and one of the two checks confirms each
+  value. Each other result is `fail`. The result has no third value. A chain run that is not
+  done has no result: parity is then `to run` in the intake.
 - **The record.** The exporter does the chain run and records it in the intake and in
   `chain_check` of the manifest of each model of the model chain. The reviewer does each part
   again with the package, and one negative control or more
@@ -265,12 +265,11 @@ chain_check:                      # only with a chain reference
     - value: <a value of a sidecar or of the pipeline file, or a constant of a graph>
       wrong: <the wrong value of the control>
       measured: {<part>: {<quantity>: <number>}}
-  unproven:                       # [] when each control fails
+  source_checks:                  # [] when each control fails
     - value: <as in controls>
       wrong: <the wrong value of the control>
       measured: {<part>: {<quantity>: <number>}}
       source: <the file and the line of the upstream source that gives the value>
-      accepted: <the decision of the user>
 onnx_runtime: <version>           # the ONNX Runtime of the raw values
 seed: <integer>
 images:
@@ -326,11 +325,11 @@ files:
   - `controls` has one item or more. `measured` of a control has one key or more of `parts`.
     The value of each is a mapping with one or more keys of the `limit` of that part. One or
     more values of the control must be above their limits.
-  - `unproven` is a list, and it can be empty
-    ([Values that the run does not prove](#a-chain-reference)). `measured` of an item has one
-    key or more of `parts`. The value of each is a mapping with each key of the `limit` of
+  - `source_checks` is a list, and it can be empty: it has one item for each value with the
+    source check ([The two checks of a value](#a-chain-reference)). `measured` of an item has
+    one key or more of `parts`. The value of each is a mapping with each key of the `limit` of
     that part, and no value is above its limit. The `value` of an item is not the `value` of
-    an item of `controls` or of another item of `unproven`.
+    an item of `controls` or of another item of `source_checks`.
   - Each other value is a string.
 - No image goes into a bundle or into git. The manifest names each image. The reviewer gets a
   dataset image from its local copy of the dataset, and it makes a made image.
@@ -594,11 +593,11 @@ The acceptance gate of a model PR needs a `pass` for each array file
    ([A chain reference](#a-chain-reference)). Use the pipeline file, the inputs, the pairing
    rule and the limits of `chain_check`, and the upstream program and the image library in the
    versions of `environment`. Do each part of `parts`, one negative control or more of
-   `controls`, and the control of each value of `unproven`. Read the source line of each value
-   of `unproven`, and the decision of the user that the intake cites for it. Compare the values
-   that the intake lists for the chain run with `chain_check`: each one is in `controls`, in
-   `unproven`, or among the values that the intake names with their other check. Do the run
-   one time for the model chain, not one time for each model. Compare
+   `controls`, and the control of each item of `source_checks`. Read the source line of each
+   item of `source_checks`. Compare the values that the intake lists for the chain run with
+   `chain_check`: each one is in `controls`, in `source_checks`, or among the values that the
+   intake names with their other check. Do the run one time for the model chain, not one time
+   for each model. Compare
    `chain_check` with the files: `final_output.depth` is true when the sidecar of the last
    model has `keypoint.geometry: 3d`, `final_output.class` is true when an instance of the
    final output has one of two or more classes, and `parts` has `stepwise` when the pipeline
@@ -606,9 +605,8 @@ The acceptance gate of a model PR needs a `pass` for each array file
    each of these cases: a quantity of a part of this run is above its limit, the control of
    the reviewer fails in no part, a value of the intake is in none of the three groups,
    `chain_check` does not agree with the files, or the reviewer did not do this run. It is
-   also `fail` in each of these cases for an item of `unproven`: its control is above a limit,
-   its source does not give the value, no decision of the user names the value, or the
-   exporter made or chose the value.
+   also `fail` in each of these cases for an item of `source_checks`: its control is above a
+   limit, its source does not give the value, or the exporter made or chose the value.
 5. The reference files do not check a GPU EP. `certify` compares each GPU EP with the CPU run of
    the package, with the thresholds of the EP catalog. The exporter compares each fp16 file with
    its fp32 file on a GPU EP before the hand-over

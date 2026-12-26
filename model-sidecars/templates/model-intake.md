@@ -487,7 +487,7 @@ parity script for this model, name it and its commit, and record what it does no
 | Upstream reference: library, version, config and command | |
 | Chain reference ("A chain reference"): the decision of the user for this reference, the models of the model chain, the pipeline file with its SHA-256, the upstream program with its version and its mode in each part, and the inputs with their SHA-256, or `none` | |
 | Chain run: the pairing rule; if the run compares `z` and the class; for each part (`image`, and `stepwise` for a pipeline with an `@prev` input) the limit of each quantity with the decision of the user and the measured value of each quantity; the result; or `not applicable`. Write `to run` while the user has not set a limit of a part | |
-| Negative controls of the chain run: each value that the run must prove (of a sidecar, of the pipeline file, and each constant of a step that the export put into a graph), its wrong value, and the measured quantities of the control in each part where it ran (each control must fail in one part or more, or its value is in `unproven` of `chain_check`), or `not applicable`. Start with the count: `N of M controls fail`. For a value with no control: the check that it has in place of a control | |
+| Negative controls of the chain run: each value that the run must prove (of a sidecar, of the pipeline file, and each constant of a step that the export put into a graph), its wrong value, and the measured quantities of the control in each part where it ran, or `not applicable`. Start with the count: `N of M controls fail`. For each control that fails in no part, the source check: the file and the line of the upstream source, the value there, and the numbers on the inputs that the control changes. For a value with no control: the check that it has in place of a control | |
 | Export error: the ONNX file on the upstream tensor, compared with the upstream model (metric and value) | |
 | Preprocessed input: maximum absolute difference for each image (expect 0; if not 0, the cause; `not applicable` with a chain reference) | |
 | Row count for each image: sidecar path and upstream | |
@@ -569,7 +569,6 @@ tells which row is blocking.
 | Reason (one sentence) | |
 | Missing evidence and runs: each `unverified` row and the evidence that it needs, and each result that is `to run` (or `none`) | |
 | Accepted near-misses: each row, with its upstream chain, the entry and the item of the decision of the user, and the measured effect on the final outputs (or `none`) | |
-| Values that the chain run does not prove (`unproven` of `chain_check`): each value, with its upstream source line, the quantities of its control in each part, the numbers on the inputs that the control changes, and the decision of the user (or `none`) | |
 | `out of scope` rows to tell the user | |
 | Spec defects that you found and did not propose (or `none`) | |
 | Notes and questions to the maintainer (or `none`) | |
