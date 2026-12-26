@@ -164,8 +164,8 @@ of a session that the question did not hold. The user confirms it or changes it.
     for a camera frame. Not measured.
   - For comparison, an ROI that moves by 1 source pixel: 7.2 / 30.5 / 84.5, then
     3.0 / 11.0 / 45.8.
-  - A palm with a score equal to the threshold 0.7: the graph keeps it, and `min_score` is
-    strict ([ADR-Q6W6](entries/Q6W6-strict-score-comparisons.md)).
+  - A palm with a score equal to the threshold 0.7: the graph keeps it, and
+    `nms.score_threshold` is strict ([ADR-Q6W6](entries/Q6W6-strict-score-comparisons.md)).
   - Decided, and no difference: the input of the palm detector has values from -1 to 1, as the
     graph gives them. On 2026-12-25 the user answered yes to the question "Should the palm
     detector's sidecar feed the model values from -1 to 1, as the 2020 graph does, even though

@@ -85,7 +85,7 @@ These verdicts apply to each row of the intake
   precision, the order of steps or the threshold comparison. A detail that the spec does not define
   is also a near-miss when it changes the output for some input. A name or a path changes no
   tensor and no decoded output, so its row is never a `near-miss`.
-- `gap`: the spec has no section and no field for the property, for example a border mode or a
+- `gap`: the spec has no section and no field for the property, for example a
   role for an ROI refiner. A property that the spec calls out of scope, or that the
   spec lists in "Considered and deliberately not added"
   ([`model-sidecars/changelog.md`](../changelog.md)), is also a gap.

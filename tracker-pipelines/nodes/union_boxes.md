@@ -10,7 +10,7 @@ status: {spec: draft}
 
 > This section is a draft. Its fields and rules can change before the section becomes `stable`.
 
-A `union_boxes` node makes one list of boxes from the present rows of one or more `boxes` inputs. When two boxes overlap, the box that is later in the list stays. It is a glue node. A pipeline uses it to join the boxes of the previous frame with the boxes of a new detection, or to remove the overlapping boxes of one detection ([ADR-2JKJ](../decisions/entries/2JKJ-union-boxes-and-prev-with-more-than-one-row.md)).
+A `union_boxes` node makes one list of boxes from the present rows of one or more `boxes` inputs. When two boxes overlap, the box that is later in the list stays. It is a glue node. A pipeline uses it to put the boxes of the previous frame and the boxes of a new detection in one list, or to remove the overlapping boxes of one detection ([ADR-2JKJ](../decisions/entries/2JKJ-union-boxes-and-prev-with-more-than-one-row.md)).
 
 ## Fields
 
@@ -65,7 +65,7 @@ A `union_boxes` node makes one list of boxes from the present rows of one or mor
 - Put the boxes of the previous frame first and the boxes of the new detection last. The new detection then replaces the box that it overlaps. When more candidates stay than `max_instances`, the rows of an earlier item come first.
 - To give the instances a track id, put an [`associate`](associate.md) node after the model that takes the boxes. The rows of this node change their index from frame to frame.
 - For the boxes of the previous frame, take the `@prev` value of the keypoints of the model, not of a node after it that holds or smooths a row. Such a node can keep an instance that the model lost.
-- With one input, the node removes the overlapping boxes of one detection.
+- With one input, the node removes the overlapping boxes of one detection. The rows of a detector are in descending score, so of two rows that overlap, the row with the lower score stays. Thus the node is not an NMS. For an NMS, use the `nms` selection of the sidecar of the detector ([NMS selection](../../model-sidecars/post/object/selection-nms.md#behaviour)).
 
 ## Examples
 
