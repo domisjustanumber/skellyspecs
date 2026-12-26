@@ -6,7 +6,7 @@ selectors:
   - role=object_detector
 implemented_by:
   validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
-  decode: skellytracker/core/detectors/generic/object_detector.py::decode_objects  # partial. It runs the shared steps (unproject_and_filter in skellytracker/core/detectors/processing/post/object_decode.py) for the selections nms and top_k. The mode none has no decode: its section has no reference example, no verified vector and no reference implementation.
+  decode: skellytracker/core/detectors/generic/object_detector.py::decode_objects  # It runs the shared steps (unproject_and_filter in skellytracker/core/detectors/processing/post/object_decode.py) for the selections none, top_k and nms.
 external_impl:
   - OpenMMLab-Exporter: onnx_runtime/decode_nms.py::NmsDecoder
 tests:
@@ -17,7 +17,7 @@ tests:
   - skellytracker/tests/processing/test_postprocess.py
   - skellytracker/tests/detectors/test_generic_detectors.py
 vectors: vectors/post.object.decode.yaml
-status: {spec: stable, validate: implemented, decode: partial}
+status: {spec: stable, validate: implemented, decode: implemented}
 ---
 
 # Object decode

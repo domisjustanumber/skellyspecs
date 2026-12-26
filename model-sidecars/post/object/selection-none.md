@@ -6,15 +6,16 @@ selectors:
   - object.decode.selection=none
 implemented_by:
   validate: skellytracker/core/model_spec/rules/__init__.py::check_sidecar
-  decode: skellytracker/core/detectors/processing/object_detection_decode.py::decode_nms_baked_in  # partial: the score is column 4; no class filter, clamp or size filter; the caller gives the threshold
+  decode: skellytracker/core/detectors/processing/post/object_selection_none.py::decode_none
 external_impl: []
 tests:
   - skellytracker/tests/sidecar/test_model_validation.py
   - skellytracker/tests/test_object_detection_decode.py
   - skellytracker/tests/test_yolox_detector.py
   - skellytracker/tests/model_spec/test_model_validation.py
+  - skellytracker/tests/processing/test_postprocess.py
 vectors: vectors/post.object.selection.none.yaml
-status: {spec: stable, validate: implemented, decode: partial}
+status: {spec: stable, validate: implemented, decode: implemented}
 ---
 
 # Selection: none
