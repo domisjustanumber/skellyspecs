@@ -33,6 +33,8 @@ METHOD = "affine_crop"
 DEFAULT_EXPAND_RATIO = 1.25
 DEFAULT_MAINTAIN_ASPECT_RATIO = True
 DEFAULT_PAD_VALUE = 0
+DEFAULT_BORDER_MODE = "constant"
+BORDER_MODES = {"constant": cv2.BORDER_CONSTANT, "replicate": cv2.BORDER_REPLICATE}
 # Rule V-pre.resize.affine_crop-3: the fields that an affine_crop resize must not declare.
 NOT_ALLOWED_RESIZE_FIELDS = ("pad_value", "pad_position", "rounding")
 
@@ -140,16 +142,17 @@ def warp_matrix(src: np.ndarray, dst: np.ndarray) -> np.ndarray:
     return cv2.getAffineTransform(np.asarray(src, np.float32), np.asarray(dst, np.float32))
 
 
-def policy_values(crop_policy: Mapping[str, Any] | None) -> tuple[float, bool, Any]:
+def policy_values(crop_policy: Mapping[str, Any] | None) -> tuple[float, bool, Any, str]:
     """pre.resize.affine_crop, Fields: crop_policy with its defaults.
 
-    Returns (expand_ratio, maintain_aspect_ratio, pad_value).
+    Returns (expand_ratio, maintain_aspect_ratio, pad_value, border_mode).
     """
     policy = dict(crop_policy or {})
     return (
         policy.get("expand_ratio", DEFAULT_EXPAND_RATIO),
         policy.get("maintain_aspect_ratio", DEFAULT_MAINTAIN_ASPECT_RATIO),
         policy.get("pad_value", DEFAULT_PAD_VALUE),
+        policy.get("border_mode", DEFAULT_BORDER_MODE),
     )
 
 
@@ -202,12 +205,15 @@ def warp_image(
     interpolation: str = "linear",
     pad_value: float | Sequence[float] = DEFAULT_PAD_VALUE,
     compute_dtype: str = "uint8",
+    border_mode: str = DEFAULT_BORDER_MODE,
 ) -> np.ndarray:
     """pre.resize.affine_crop, Behaviour: warp the image with M to (T_w, T_h).
 
     The image is HWC (or HW), in the channel order of input.color_format. The warp runs in
-    compute_dtype (section pre.resize.interpolation). The border mode is constant. The
-    destination pixel (x, y) samples the source at M^-1 (x, y, 1) (ADR-G79P).
+    compute_dtype (section pre.resize.interpolation). The destination pixel (x, y) samples the
+    source at M^-1 (x, y, 1) (ADR-G79P). Border: with the border mode constant, a pixel outside
+    the image has pad_value. With replicate, it has the value of the nearest pixel of the image,
+    and cv2.warpAffine does not read pad_value.
     """
     t_h, t_w = (int(value) for value in target_size)
     source = np.ascontiguousarray(np.asarray(image).astype(pre_resize_interpolation.COMPUTE_DTYPES[compute_dtype]))
@@ -217,7 +223,7 @@ def warp_image(
         np.asarray(matrix, dtype=np.float64),
         (t_w, t_h),
         flags=pre_resize_interpolation.INTERPOLATION_FLAGS[interpolation],
-        borderMode=cv2.BORDER_CONSTANT,
+        borderMode=BORDER_MODES[border_mode],
         borderValue=border_value(pad_value, channels),
     )
 
@@ -237,7 +243,7 @@ def affine_crop(
         raise ValueError("the resize method is not affine_crop")
     target_size = resize["target_size"]
     geometry = crop_geometry(roi, target_size, resize.get("crop_policy"))
-    pad_value = policy_values(resize.get("crop_policy"))[2]
+    pad_value, border_mode = policy_values(resize.get("crop_policy"))[2:]
     crop = warp_image(
         image,
         geometry["matrix"],
@@ -245,6 +251,7 @@ def affine_crop(
         resize.get("interpolation", "linear"),
         pad_value,
         resize.get("compute_dtype", "uint8"),
+        border_mode,
     )
     return crop, geometry
 
@@ -277,7 +284,8 @@ def check_rules(sidecar: Mapping[str, Any]) -> list[str]:
     -1: crop_policy.expand_ratio is a positive number; crop_policy.maintain_aspect_ratio is a boolean.
     -2: a top-down keypoint.estimator_type needs input.resize.method affine_crop.
     -3: each size declares input.resize.target_size; no pad_value, pad_position or rounding.
-    Rules -1 and -3 apply to an affine_crop resize. Rule -2 applies to each sidecar.
+    -4: crop_policy.border_mode is constant or replicate; no crop_policy.pad_value with replicate.
+    Rules -1, -3 and -4 apply to an affine_crop resize. Rule -2 applies to each sidecar.
     """
     failed: set[str] = set()
     top = dict(((sidecar.get("input") or {}).get("resize")) or {})
@@ -297,6 +305,10 @@ def check_rules(sidecar: Mapping[str, Any]) -> list[str]:
                     failed.add(f"V-{SECTION_ID}-1")
             if "maintain_aspect_ratio" in policy and not isinstance(policy["maintain_aspect_ratio"], bool):
                 failed.add(f"V-{SECTION_ID}-1")
+            if "border_mode" in policy:
+                mode = policy["border_mode"]
+                if not (isinstance(mode, str) and mode in BORDER_MODES) or (mode == "replicate" and "pad_value" in policy):
+                    failed.add(f"V-{SECTION_ID}-4")
             if "target_size" not in own:
                 failed.add(f"V-{SECTION_ID}-3")
             if any(name in resize for name in NOT_ALLOWED_RESIZE_FIELDS):
@@ -308,7 +320,8 @@ def check_rules(sidecar: Mapping[str, Any]) -> list[str]:
 
 def case_policy(params: Mapping[str, Any]) -> dict[str, Any]:
     """The crop_policy of a vector case: the crop_policy keys of params."""
-    return {key: params[key] for key in ("expand_ratio", "maintain_aspect_ratio", "pad_value") if key in params}
+    keys = ("expand_ratio", "maintain_aspect_ratio", "pad_value", "border_mode")
+    return {key: params[key] for key in keys if key in params}
 
 
 def case_roi(input: Mapping[str, Any]) -> tuple[Any, ...]:
@@ -338,12 +351,25 @@ def inverse(params: Mapping[str, Any], input: Mapping[str, Any]) -> dict[str, li
 
 
 def border(params: Mapping[str, Any], input: Mapping[str, Any]) -> dict[str, list[float]]:
-    """pre.resize.affine_crop, Behaviour: the value of crop pixel (0, 0) for a 3-channel image.
+    """pre.resize.affine_crop, Border: the value of crop pixel (0, 0) for a 3-channel image.
 
-    The case puts pixel (0, 0) outside the source image, so the value is the border value.
+    The case puts pixel (0, 0) at a position that reads a pixel outside the source image.
+    input.rows gives the source image, one value for each pixel, the same in each channel.
+    Without it, each source pixel is 0. params.interpolation is the filter, with the default linear.
     """
     geometry = crop_geometry(case_roi(input), params["target_size"], case_policy(params))
-    image = np.zeros((int(input["src_h"]), int(input["src_w"]), 3), dtype=np.uint8)
-    pad_value = policy_values(case_policy(params))[2]
-    crop = warp_image(image, geometry["matrix"], params["target_size"], "linear", pad_value)
+    gray = np.zeros((int(input["src_h"]), int(input["src_w"])), dtype=np.uint8)
+    if "rows" in input:
+        gray = np.asarray(input["rows"], dtype=np.uint8)
+        if gray.shape != (int(input["src_h"]), int(input["src_w"])):
+            raise ValueError("rows must have src_h rows of src_w values")
+    pad_value, border_mode = policy_values(case_policy(params))[2:]
+    crop = warp_image(
+        np.repeat(gray[:, :, None], 3, axis=2),
+        geometry["matrix"],
+        params["target_size"],
+        params.get("interpolation", "linear"),
+        pad_value,
+        border_mode=border_mode,
+    )
     return {"border": [value.item() for value in crop[0, 0]]}

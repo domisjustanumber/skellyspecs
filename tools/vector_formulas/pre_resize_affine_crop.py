@@ -81,10 +81,41 @@ def inverse(params: dict[str, Any], input: dict[str, Any]) -> dict[str, list[flo
     return {"source_xy": [float(source[0]), float(source[1])]}
 
 
+def _weights(filter_name: str, fraction: float) -> dict[int, float]:
+    """The weight of each pixel offset that a filter reads, for a sample `fraction` after pixel 0."""
+    if filter_name == "linear":
+        return {0: 1 - fraction, 1: fraction}
+    if filter_name != "cubic":
+        defect(f"no weights for the filter {filter_name}")
+    a = -0.75  # the cubic convolution of `cv2.INTER_CUBIC`
+
+    def weight(distance: float) -> float:
+        d = abs(distance)
+        return (a + 2) * d**3 - (a + 3) * d**2 + 1 if d <= 1 else a * (d**3 - 5 * d**2 + 8 * d - 4)
+
+    return {offset: weight(offset - fraction) for offset in (-1, 0, 1, 2)}
+
+
 def border(params: dict[str, Any], input: dict[str, Any]) -> dict[str, list[float]]:
-    """Behaviour: the `border` of the warp. A scalar `pad_value` s gives [s, s, s]."""
-    pad = params["pad_value"]
-    return {"border": list(pad) if isinstance(pad, list) else [pad, pad, pad]}
+    """Border: the value of crop pixel (0, 0), one value for each channel.
+
+    `constant`: a scalar `pad_value` s gives [s, s, s]. The case puts each pixel that the filter
+    reads outside the source. `replicate`: the filter reads the nearest pixel of the source
+    `input.rows` in place of each pixel outside it. The result rounds to an integer.
+    """
+    if params.get("border_mode", "constant") == "constant":
+        pad = params["pad_value"]
+        return {"border": list(pad) if isinstance(pad, list) else [pad, pad, pad]}
+    rows = input["rows"]
+    x, y = inverse(params, {**input, "model_xy": [0, 0]})["source_xy"]
+    filter_name = params.get("interpolation", "linear")
+    value = 0.0
+    for dy, wy in _weights(filter_name, y - math.floor(y)).items():
+        for dx, wx in _weights(filter_name, x - math.floor(x)).items():
+            row = min(max(math.floor(y) + dy, 0), len(rows) - 1)
+            column = min(max(math.floor(x) + dx, 0), len(rows[0]) - 1)
+            value += wy * wx * rows[row][column]
+    return {"border": [round(value)] * 3}
 
 
 def _pixel_0_0_outside_source(

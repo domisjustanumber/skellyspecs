@@ -105,8 +105,9 @@ of a session that the question did not hold. The user confirms it or changes it.
 
 - **The steps of the hand graph of MediaPipe of 2020 that the sidecar steps do not have.** The
   user decided that the hand models follow that graph, and that a step becomes a feature only
-  when the user says so. No feature is added now. Each line is a known difference of a hand
-  pipeline of this spec from that graph. The numbers are secondary: entry 1Z5W of
+  when the user says so. One step is a feature now: the replicate border of the crop
+  ([ADR-F6AT](entries/F6AT-replicate-border-of-an-affine-crop.md)). Each line is a known
+  difference of a hand pipeline of this spec from that graph. The numbers are secondary: entry 1Z5W of
   Qualcomm-Exporter with the script `1z5w_geometry.py` (branch `v2`, local), all 5,000 images of
   COCO val2017, each step alone against a Python port of the graph. They give how far the 21
   points of a hand move, in pixels of the 256 px model input, as median / 95 % / maximum: for
@@ -115,12 +116,6 @@ of a session that the question did not hold. The user confirms it or changes it.
     weighted NMS of the graph: 7.1 / 36.5 / 81.8, then 4.2 / 14.8 / 55.0.
   - One linear warp ([Affine crop](../pre/resize-affine-crop.md#behaviour)), not an ROI in whole
     pixels with nearest sampling and a resize: 7.5 / 33.3 / 92.5, then 2.3 / 11.9 / 50.6.
-  - The constant border of the crop, not a replicate border: 0.0 / 2.7 / 49.6, then
-    0.0 / 11.7 / 49.6. Only a crop over the image edge moves: 389 of 3,505 hands. The row
-    `crop_policy.border_mode` of
-    [Considered and deliberately not added](../changelog.md#considered-and-deliberately-not-added)
-    says that only constant borders are used. That graph has a replicate border
-    ([`hand_landmark_cpu.pbtxt:20`](https://github.com/google-ai-edge/mediapipe/blob/b133b0f2004c831c2be004291d3fcf7a378a48f4/mediapipe/graphs/hand_tracking/subgraphs/hand_landmark_cpu.pbtxt#L20)).
   - ROI corners at `W`, not at `W - 1`: 8.0 / 34.3 / 78.6, then 3.0 / 12.0 / 37.2.
   - The unprojection of the letterbox of the palm detector
     ([Unprojection](../post/unprojection.md#behaviour)): 0.7 / 18.7 / 72.3, then

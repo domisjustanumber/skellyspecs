@@ -33,7 +33,8 @@ This resize is the top-down crop. The host warps a region of interest (ROI) of t
 |-------|------|----------|-------------|
 | `input.resize.crop_policy.expand_ratio` | float | no | This factor multiplies the width and the height of the ROI before the affine warp. The default is `1.25`. |
 | `input.resize.crop_policy.maintain_aspect_ratio` | bool | no | The default is `true`. When the value is `true`, the host enlarges the expanded ROI along its shorter side to the target aspect ratio `T_w / T_h`. When the value is `false`, the host warps the expanded ROI directly. This distorts the aspect ratio. |
-| `input.resize.crop_policy.pad_value` | int, float, or array[3] | no | This is the constant border value for pixels outside the source image. The default is `0`. An array gives one value for each channel, in the channel order of `input.color_format`. A scalar `s` gives the same value to each channel: it means `[s, s, s]` (skellytracker ADR-BJF9). |
+| `input.resize.crop_policy.border_mode` | enum | no | The value is `constant` or `replicate`. The default is `constant`. It gives the value of a pixel outside the source image ([Border](#border)). |
+| `input.resize.crop_policy.pad_value` | int, float, or array[3] | no | This is the border value of `border_mode: constant`, for pixels outside the source image. The default is `0`. An array gives one value for each channel, in the channel order of `input.color_format`. A scalar `s` gives the same value to each channel: it means `[s, s, s]` (skellytracker ADR-BJF9). |
 
 [`input.resize`](../common/input.md#inputresize) and [Interpolation](interpolation.md) define `target_size` and `interpolation`. [Letterbox resize](resize-letterbox.md#behaviour) names `[T_h, T_w]`.
 
@@ -82,9 +83,12 @@ else:
     P2 = (f32(c_x + (h * 0.5) * sn), f32(c_y - (h * 0.5) * cs)) Q2 = (T_w / 2, 0)
 
 M        = the affine map that takes P0, P1, P2 onto Q0, Q1, Q2, solved in float64
-pad      = crop_policy.pad_value
-border   = [pad] * 3 if pad is a scalar else pad
-dst      = warpAffine(src, M, (T_w, T_h), <interpolation>, borderMode=constant, borderValue=border)
+if crop_policy.border_mode is constant:
+    pad    = crop_policy.pad_value
+    border = [pad] * 3 if pad is a scalar else pad
+    dst    = warpAffine(src, M, (T_w, T_h), <interpolation>, borderMode=constant, borderValue=border)
+else:
+    dst    = warpAffine(src, M, (T_w, T_h), <interpolation>, borderMode=replicate)
 ```
 
 - `f32(v)` rounds one value to float32 (IEEE 754 binary32, round to nearest, ties to even).
@@ -118,6 +122,21 @@ centres are at integer coordinates ([Pixel centres](interpolation.md#pixel-centr
 + `TopdownAffine`. For an ROI with rotation `r`, the points have the form of mmpose
 `get_warp_matrix` with `rot` = `r` in degrees (`TopdownAffine` with `bbox_rotation`).
 
+### Border
+
+`W` and `H` are the width and the height of the source image. `crop_policy.border_mode` gives the
+value of a pixel `(x, y)` that is not in the source image:
+
+- `constant`: the pixel has the value `border`.
+- `replicate`: the pixel has the value of the source pixel
+  `(min(max(x, 0), W - 1), min(max(y, 0), H - 1))`. This is the nearest pixel of the source image.
+
+The interpolation filter reads these values as pixels of the image. Thus the border applies before
+the interpolation, to each pixel that the filter reads. The host does not move the sample position
+into the image. `constant` is `cv2.BORDER_CONSTANT` and `replicate` is `cv2.BORDER_REPLICATE` of
+`cv2.warpAffine`. The output of that call is the reference result
+([Resize limit](interpolation.md#resize-limit)).
+
 ### Inverse
 
 The host applies the inverse as part of [Unprojection](../post/unprojection.md).
@@ -133,6 +152,7 @@ The positions are pixel indices of `cv2.warpAffine`. The inverse adds no `0.5` o
 - [ ] `V-pre.resize.affine_crop-1` If `input.resize.crop_policy.expand_ratio` is present, it must be a positive float. If `crop_policy.maintain_aspect_ratio` is present, it must be a boolean.
 - [ ] `V-pre.resize.affine_crop-2` If `keypoint.estimator_type` is `top_down`, the sidecar must declare `input.resize.method: affine_crop` (skellytracker ADR-KY2J).
 - [ ] `V-pre.resize.affine_crop-3` Each size must declare `input.resize.target_size`. An `affine_crop` resize must not declare `pad_value`, `pad_position` or `rounding` (skellytracker ADR-90CE).
+- [ ] `V-pre.resize.affine_crop-4` If `input.resize.crop_policy.border_mode` is present, it must be `constant` or `replicate`. If it is `replicate`, `crop_policy.pad_value` must be absent ([ADR-F6AT](../decisions/entries/F6AT-replicate-border-of-an-affine-crop.md)).
 
 See also [Input](../common/input.md#validation-rules), [Sizes and artifacts](../common/sizes-and-artifacts.md#validation-rules) and [Keypoint schema](../post/keypoint/schema.md#validation-rules).
 
