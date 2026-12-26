@@ -12,9 +12,10 @@
      change it.
   3. `V-node.flag_when-1` also says: the mode `count_below` needs `count`, and the other modes
      have none.
-  4. The resolved form of each `flag_when` node has `count`, as it has `threshold` and `points`:
-     `null` when the config does not give it. Thus the `pipeline_sha256` of a file with a
-     `flag_when` node changes. No example file has such a node.
+  4. The resolved form of a `flag_when` node has `count` only with the mode `count_below`
+     ([File](../../file.md#behaviour) item 8). Thus the `pipeline_sha256` of a file with a
+     `flag_when` node of another mode does not change. The first text of this item wrote
+     `count: null` for each node, which changed that hash.
   5. Vectors: five cases. The reference module and the reference config have the rule.
 - Target spec version: `2.0.0`. The value stays `"2.0.0-alpha.3"`
   ([ADR-18SZ](../../../decisions/entries/18SZ-the-sidecars-and-pipelines-branches-count-as-a-program-release.md)).
@@ -39,8 +40,8 @@
 ## Consequences
 
 - skellytracker, to do: the mode and the param in its node.
-- A stored resolved form of a file with a `flag_when` node has another `pipeline_sha256` than
-  before. A record tap of such a file does not replay.
+- A stored resolved form of a file with a `flag_when` node of another mode keeps its
+  `pipeline_sha256`, so a record tap of such a file replays.
 
 ## Alternatives rejected
 

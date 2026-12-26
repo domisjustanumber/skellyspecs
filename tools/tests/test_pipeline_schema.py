@@ -405,6 +405,28 @@ def test_side_from_class_needs_two_class_names_and_is_absent_when_not_given() ->
 
 
 @needs_model
+def test_a_flag_when_node_of_an_older_mode_has_no_count_and_keeps_the_pipeline_hash() -> None:
+    """The resolved form of a `flag_when` node holds `count` only with the mode `count_below` (ADR-1T1X).
+
+    The reference model of the commit before the param gave the hash below for this config:
+    `tracker-pipelines/reference/pipeline_config.py` at 8933612.
+    """
+    model = mps.load_model().PipelineConfig
+
+    def flag(params: dict) -> dict:
+        return _config([{"id": "lost", "type": "flag_when", "inputs": {"value": "body.keypoints@prev"}, "params": params}])
+
+    dump = model.model_validate(flag({"mode": "is_empty"})).model_dump(mode="json")
+    assert dump["nodes"][-1]["params"] == {"mode": "is_empty", "threshold": None, "points": None}
+    hashed = {key: dump[key] for key in ("schema_version", "nodes", "outputs")}
+    canonical = json.dumps(hashed, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    assert hashlib.sha256(canonical).hexdigest() == "fc8524f3b02cf173fe2d60956117ab67d872c3cbdfd7c77209fe1df044b1fb07"
+    counted = model.model_validate(flag({"mode": "count_below", "count": 2})).model_dump(mode="json")
+    assert counted["nodes"][-1]["params"]["count"] == 2
+    assert model.model_validate(counted) == model.model_validate(flag({"mode": "count_below", "count": 2}))  # a dump loads again
+
+
+@needs_model
 def test_an_empty_keypoint_decode_is_absent_and_keeps_the_pipeline_hash() -> None:
     """The resolved form of a config with no `keypoint_decode` has the hash that it had before the param (ADR-S1BF).
 

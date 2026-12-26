@@ -413,6 +413,14 @@ class FlagWhenParams(Strict):
             raise ValueError("V-node.flag_when-2: points is only for the mode score_above")
         return self
 
+    @model_serializer(mode="wrap")
+    def _no_count_of_another_mode(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        """Leave out `count` when the mode does not take it, so that the hash of a file with an older mode stays (pipeline.file, Behaviour item 8)."""
+        data = handler(self)
+        if self.mode != "count_below":
+            data.pop("count", None)
+        return data
+
 
 class NoParams(Strict):
     """A node type with no params."""
