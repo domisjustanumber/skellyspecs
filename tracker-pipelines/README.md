@@ -72,6 +72,7 @@ The node types are a closed set. A new node type is a spec change (skellytracker
 | `node.gate` | [nodes/gate.md](nodes/gate.md) | node |
 | `node.first_of` | [nodes/first_of.md](nodes/first_of.md) | node |
 | `node.union_boxes` | [nodes/union_boxes.md](nodes/union_boxes.md) | node |
+| `node.unique_keypoints` | [nodes/unique_keypoints.md](nodes/unique_keypoints.md) | node |
 | `node.assign_keypoints` | [nodes/assign_keypoints.md](nodes/assign_keypoints.md) | node |
 | `node.associate` | [nodes/associate.md](nodes/associate.md) | node |
 | `node.merge` | [nodes/merge.md](nodes/merge.md) | node |
@@ -94,7 +95,7 @@ Do not edit these files by hand. `tools/make_pipeline_schema.py` makes them from
 | node | One step of the graph, with an `id`, a `type`, named `inputs` and `params`. |
 | port | A named input or output of a node, with a port type. A reference to an output port is `<node>.<port>`. |
 | inference node | A node of the type `onnx_model` or `mediapipe_tasks` (skellytracker ADR-9PDQ item 1). |
-| glue node | A node of a type that the pipeline spec defines and that runs no model: `boxes_from_points`, `hold_boxes`, `gate`, `first_of`, `union_boxes`, `assign_keypoints`, `associate`, `merge`, `flag_when`, `smooth_keypoints`, `smooth_boxes` and `redetect_trigger`. |
+| glue node | A node of a type that the pipeline spec defines and that runs no model: `boxes_from_points`, `hold_boxes`, `gate`, `first_of`, `union_boxes`, `unique_keypoints`, `assign_keypoints`, `associate`, `merge`, `flag_when`, `smooth_keypoints`, `smooth_boxes` and `redetect_trigger`. |
 | box | A region of the source image: `(cx, cy, w, h, rotation)` in source-image pixels, with `rotation` in radians, clockwise, in `[-π, π)`. A detector box has rotation 0. The sidecar crop takes a box as its ROI ([Graph](graph.md#behaviour) item 3). |
 | instance row | One row of a `boxes` or `keypoints` value: one instance, present or padding ([Graph](graph.md#behaviour) item 8). |
 | instance source | The node that makes the instance rows of a value: an object detector, a one-stage model, a `mediapipe_tasks` node or a `union_boxes` node. For a value of an earlier frame at `I` > 1, it is the id of that node with one `@prev` for each frame back, for example `roi@prev` ([Graph](graph.md#behaviour) item 8). |
@@ -133,6 +134,7 @@ A pipeline file and its run are valid when all of the following rules hold.
 - [Gate node](nodes/gate.md#validation-rules): `V-node.gate-1` to `V-node.gate-5`
 - [First-of node](nodes/first_of.md#validation-rules): `V-node.first_of-1`, `V-node.first_of-2`
 - [Union-boxes node](nodes/union_boxes.md#validation-rules): `V-node.union_boxes-1`
+- [Unique-keypoints node](nodes/unique_keypoints.md#validation-rules): `V-node.unique_keypoints-1`, `V-node.unique_keypoints-2`
 - [Assign keypoints node](nodes/assign_keypoints.md#validation-rules): `V-node.assign_keypoints-1` to `V-node.assign_keypoints-5`. They are the rules `V-node.merge-1` to `V-node.merge-5` of the first form, with no change.
 - [Associate node](nodes/associate.md#validation-rules): `V-node.associate-1` to `V-node.associate-3`
 - [Merge node](nodes/merge.md#validation-rules): `V-node.merge-6` to `V-node.merge-10`. The IDs `V-node.merge-1` to `V-node.merge-5` are not used again.

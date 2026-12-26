@@ -49,6 +49,9 @@ root [open-work.md](../../decisions/open-work.md).
 - **The node `union_boxes`** ([ADR-2JKJ](entries/2JKJ-union-boxes-and-prev-with-more-than-one-row.md)).
   Not confirmed: the value `keep: first`, which replaces `keep: last`, and no overlap test in
   the running mode `image`.
+- **The node `unique_keypoints`** ([ADR-RQ86](entries/RQ86-unique-keypoints-node.md)). Proposed
+  by a session, and no host implements it. Not confirmed: the name, the rules for a missing
+  point, and params with no default.
 
 ## Proposed entries that one host implements
 

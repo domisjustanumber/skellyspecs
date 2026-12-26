@@ -537,3 +537,25 @@ def test_union_boxes_takes_a_list_and_only_keep_first() -> None:
         model.model_validate(_config(LOOP, outputs={"boxes": "roi.boxes"}))
     with pytest.raises(ValueError, match="V-node.flag_when-1"):
         model.model_validate(_config([{"id": "few", "type": "flag_when", "inputs": {"value": "person.boxes"}, "params": {"mode": "count_below"}}]))
+
+
+@needs_model
+def test_unique_keypoints_needs_each_param_and_three_different_base_points() -> None:
+    """node.unique_keypoints: no param has a default, and `V-node.unique_keypoints-1` refuses a name that is there two times."""
+    model = mps.load_model().PipelineConfig
+    params = {"base_points": ["hand/a", "hand/b", "hand/c"], "distance_ratio": 0.2, "min_points": 10, "iou_threshold": 0.2}
+
+    def config(**change: object) -> dict:
+        node = {"id": "unique", "type": "unique_keypoints", "inputs": {"keypoints": "body.keypoints"}, "params": {**params, **change}}
+        return _config([node], outputs={"wholebody": "unique.keypoints"})
+
+    model.model_validate(config())
+    with pytest.raises(ValueError, match="V-node.unique_keypoints-1"):
+        model.model_validate(config(base_points=["hand/a", "hand/b", "hand/a"]))
+    with pytest.raises(ValueError, match="V-pipeline.graph-8"):
+        model.model_validate(config(base_points=["hand/a", "hand/b", "c"]))
+    for name in params:
+        node = {"id": "unique", "type": "unique_keypoints", "inputs": {"keypoints": "body.keypoints"},
+                "params": {key: value for key, value in params.items() if key != name}}
+        with pytest.raises(ValueError, match=name):
+            model.model_validate(_config([node]))

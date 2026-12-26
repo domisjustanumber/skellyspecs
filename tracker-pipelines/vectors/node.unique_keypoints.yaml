@@ -1,0 +1,207 @@
+# tools/make_vectors.py writes `expect`. Edit the other keys, then run it.
+# Hosts ignore `checks`. The names are the self-checks of the generator.
+section: node.unique_keypoints
+notes:
+  - "Normative text: tracker-pipelines/nodes/unique_keypoints.md."
+  - "`point_names` holds the point names of the input, in column order, known at load.
+    `keypoints` is null (an empty input) or one row or null (a padding row) for each
+    instance. A row holds `xy`: one [x, y] for each point, in source-image pixels, with
+    NaN for a missing point."
+  - "`present` is null for an empty output. Else it holds one boolean for each row: true
+    for a row that is a copy of its input row, and false for a padding row."
+  - "In the notes, the base points a, b and c of row 0 are at (0, 0), (100, 0) and (0,
+    100), when the case gives no other positions. Their largest distance is 141.421356,
+    so the limit with the ratio 0.2 is 28.284271. The point box of row 0 is 100 by 100."
+tolerance: 0
+unverified: "No independent implementation has run these cases yet."
+cases:
+  - id: rows-far-apart-stay
+    note: "row 1 is row 0 moved by 500 pixels: no point is near, and the point boxes do not
+      overlap. The case comes from the section text, steps 5 to 7"
+    params:
+      base_points: [hand/a, hand/b, hand/c]
+      distance_ratio: 0.2
+      min_points: 3
+      iou_threshold: 0.2
+    input:
+      point_names: [hand/a, hand/b, hand/c, hand/d]
+      keypoints:
+        - {xy: [[0, 0], [100, 0], [0, 100], [100, 100]]}
+        - {xy: [[500, 0], [600, 0], [500, 100], [600, 100]]}
+    expect: {present: [true, true]}
+  - id: later-row-near-an-earlier-row-is-a-duplicate
+    note: "row 1 is row 0 moved by 5 pixels. Each of the four points is near, and the IoU of
+      the point boxes is 9500 / 10500. Row 1 is a padding row, at its index. The case
+      comes from the section text, steps 5 to 8"
+    params:
+      base_points: [hand/a, hand/b, hand/c]
+      distance_ratio: 0.2
+      min_points: 3
+      iou_threshold: 0.2
+    input:
+      point_names: [hand/a, hand/b, hand/c, hand/d]
+      keypoints:
+        - {xy: [[0, 0], [100, 0], [0, 100], [100, 100]]}
+        - {xy: [[5, 0], [105, 0], [5, 100], [105, 100]]}
+    expect: {present: [true, false]}
+  - id: fewer-near-points-than-min-points-is-no-duplicate
+    note: "the points a and b of row 1 are 5 pixels from those of row 0. The points c and d are
+      40 pixels away, which is more than the limit. Two points are near, and min_points is
+      3. The IoU of the point boxes is above the threshold. The case comes from the
+      section text, step 6"
+    params:
+      base_points: [hand/a, hand/b, hand/c]
+      distance_ratio: 0.2
+      min_points: 3
+      iou_threshold: 0.2
+    input:
+      point_names: [hand/a, hand/b, hand/c, hand/d]
+      keypoints:
+        - {xy: [[0, 0], [100, 0], [0, 100], [100, 100]]}
+        - {xy: [[5, 0], [105, 0], [0, 140], [100, 140]]}
+    expect: {present: [true, true]}
+  - id: distance-equal-to-the-limit-is-not-near
+    note: "the base points are at (0, 0), (100, 0) and (50, 0): the base length is 100 and the
+      limit is 20. Row 1 is row 0 moved by 20 pixels, so each distance is 20, which is not
+      less than the limit. No point is near. The IoU of the point boxes is 8000 / 12000.
+      The case comes from the section text, step 5"
+    params:
+      base_points: [hand/a, hand/b, hand/c]
+      distance_ratio: 0.2
+      min_points: 1
+      iou_threshold: 0.2
+    input:
+      point_names: [hand/a, hand/b, hand/c, hand/d]
+      keypoints:
+        - {xy: [[0, 0], [100, 0], [50, 0], [50, 100]]}
+        - {xy: [[20, 0], [120, 0], [70, 0], [70, 100]]}
+    expect: {present: [true, true]}
+  - id: iou-equal-to-the-threshold-is-no-duplicate
+    note: "the ratio 2 makes each point near. The point box of row 1 is the left half of the
+      point box of row 0: the IoU is 5000 / 10000 = 0.5, which is not greater than 0.5.
+      The case comes from the section text, step 6"
+    params:
+      base_points: [hand/a, hand/b, hand/c]
+      distance_ratio: 2
+      min_points: 4
+      iou_threshold: 0.5
+    input:
+      point_names: [hand/a, hand/b, hand/c, hand/d]
+      keypoints:
+        - {xy: [[0, 0], [100, 0], [0, 100], [100, 100]]}
+        - {xy: [[0, 0], [50, 0], [0, 100], [50, 100]]}
+    expect: {present: [true, true]}
+  - id: row-that-goes-removes-no-row
+    note: "row 1 is row 0 moved by 20 pixels and row 2 is row 0 moved by 40 pixels. Row 1 is a
+      duplicate of row 0. Row 2 is near row 1, but row 1 does not stay. Row 2 is 40 pixels
+      from row 0, which is more than the limit, so row 2 stays. The case comes from the
+      section text, step 7"
+    params:
+      base_points: [hand/a, hand/b, hand/c]
+      distance_ratio: 0.2
+      min_points: 3
+      iou_threshold: 0.2
+    input:
+      point_names: [hand/a, hand/b, hand/c, hand/d]
+      keypoints:
+        - {xy: [[0, 0], [100, 0], [0, 100], [100, 100]]}
+        - {xy: [[20, 0], [120, 0], [20, 100], [120, 100]]}
+        - {xy: [[40, 0], [140, 0], [40, 100], [140, 100]]}
+    expect: {present: [true, false, true]}
+  - id: padding-row-stays-a-padding-row
+    note: "row 1 is a padding row. Row 2 is equal to row 0, so it is a duplicate: of two equal
+      rows, the row with the lower index stays. The case comes from the section text,
+      steps 2 and 7"
+    params:
+      base_points: [hand/a, hand/b, hand/c]
+      distance_ratio: 0.2
+      min_points: 3
+      iou_threshold: 0.2
+    input:
+      point_names: [hand/a, hand/b, hand/c, hand/d]
+      keypoints:
+        - {xy: [[0, 0], [100, 0], [0, 100], [100, 100]]}
+        - null
+        - {xy: [[0, 0], [100, 0], [0, 100], [100, 100]]}
+    expect: {present: [true, false, false]}
+  - id: row-with-a-missing-base-point-is-not-compared
+    note: "the base point b of row 0 is missing, so row 0 has no base length. Row 1 has the
+      other points of row 0 and all its base points. Row 1 is not a duplicate of row 0.
+      The case comes from the section text, steps 3 and 6"
+    params:
+      base_points: [hand/a, hand/b, hand/c]
+      distance_ratio: 0.2
+      min_points: 3
+      iou_threshold: 0.2
+    input:
+      point_names: [hand/a, hand/b, hand/c, hand/d]
+      keypoints:
+        - {xy: [[0, 0], [.nan, .nan], [0, 100], [100, 100]]}
+        - {xy: [[0, 0], [100, 0], [0, 100], [100, 100]]}
+    expect: {present: [true, true]}
+  - id: missing-point-is-not-near
+    note: "row 1 is equal to row 0, but its point d is missing. Three points are near, and
+      min_points is 4. The point box of row 1 has the points a, b and c. The case comes
+      from the section text, steps 4 and 5"
+    params:
+      base_points: [hand/a, hand/b, hand/c]
+      distance_ratio: 0.2
+      min_points: 4
+      iou_threshold: 0.2
+    input:
+      point_names: [hand/a, hand/b, hand/c, hand/d]
+      keypoints:
+        - {xy: [[0, 0], [100, 0], [0, 100], [100, 100]]}
+        - {xy: [[0, 0], [100, 0], [0, 100], [.nan, .nan]]}
+    expect: {present: [true, true]}
+  - id: one-row-stays
+    note: "one present row has no earlier row. The case comes from the section text, step 7"
+    params:
+      base_points: [hand/a, hand/b, hand/c]
+      distance_ratio: 0.2
+      min_points: 3
+      iou_threshold: 0.2
+    input:
+      point_names: [hand/a, hand/b, hand/c, hand/d]
+      keypoints: [{xy: [[0, 0], [100, 0], [0, 100], [100, 100]]}]
+    expect: {present: [true]}
+  - id: no-present-row-gives-an-empty-output
+    note: "the input has only padding rows, so it is empty and the node does not run. The case
+      comes from the section text, step 1"
+    params:
+      base_points: [hand/a, hand/b, hand/c]
+      distance_ratio: 0.2
+      min_points: 3
+      iou_threshold: 0.2
+    input: {point_names: [hand/a, hand/b, hand/c, hand/d], keypoints: [null, null]}
+    expect: {present: null}
+  - id: base-point-must-be-a-point-of-the-input
+    note: "hand/x is not a point name of the input. It tests V-node.unique_keypoints-1"
+    checks: [refused]
+    params:
+      base_points: [hand/a, hand/b, hand/x]
+      distance_ratio: 0.2
+      min_points: 3
+      iou_threshold: 0.2
+    input: {point_names: [hand/a, hand/b, hand/c, hand/d], keypoints: null}
+    expect: {error: V-node.unique_keypoints-1}
+  - id: base-points-must-be-three-different-names
+    note: "hand/a is in the list two times. It tests V-node.unique_keypoints-1"
+    checks: [refused]
+    params:
+      base_points: [hand/a, hand/b, hand/a]
+      distance_ratio: 0.2
+      min_points: 3
+      iou_threshold: 0.2
+    input: {point_names: [hand/a, hand/b, hand/c, hand/d], keypoints: null}
+    expect: {error: V-node.unique_keypoints-1}
+  - id: min-points-above-the-number-of-points
+    note: "the input has four points, and min_points is 5. It tests V-node.unique_keypoints-2"
+    checks: [refused]
+    params:
+      base_points: [hand/a, hand/b, hand/c]
+      distance_ratio: 0.2
+      min_points: 5
+      iou_threshold: 0.2
+    input: {point_names: [hand/a, hand/b, hand/c, hand/d], keypoints: null}
+    expect: {error: V-node.unique_keypoints-2}

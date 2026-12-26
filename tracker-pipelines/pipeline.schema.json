@@ -1825,6 +1825,96 @@
       ],
       "title": "UnionBoxesParams",
       "type": "object"
+    },
+    "UniqueKeypointsNode": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "default": "",
+          "description": "Text for people about the node. It can have more than one line.",
+          "title": "Description",
+          "type": "string"
+        },
+        "id": {
+          "description": "The node id. `pipeline` and `frame` are reserved.",
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Input name to `<node>.<port>`, with an optional `@prev`.",
+          "title": "Inputs",
+          "type": "object"
+        },
+        "params": {
+          "$ref": "#/$defs/UniqueKeypointsParams"
+        },
+        "type": {
+          "const": "unique_keypoints",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "params"
+      ],
+      "title": "UniqueKeypointsNode",
+      "type": "object"
+    },
+    "UniqueKeypointsParams": {
+      "additionalProperties": false,
+      "properties": {
+        "base_points": {
+          "description": "Three point names of the input. The base length of a row is the largest distance between them.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "set_during_run": false,
+          "source": "ADR-RQ86",
+          "title": "Base Points",
+          "type": "array"
+        },
+        "distance_ratio": {
+          "description": "A point is near when its two positions are nearer than this ratio times the larger base length of the two rows.",
+          "exclusiveMinimum": 0.0,
+          "set_during_run": true,
+          "source": "ADR-RQ86",
+          "title": "Distance Ratio",
+          "type": "number"
+        },
+        "iou_threshold": {
+          "description": "A row is a duplicate only when the IoU of the two point boxes is greater than this value.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "set_during_run": true,
+          "source": "ADR-RQ86",
+          "title": "Iou Threshold",
+          "type": "number"
+        },
+        "min_points": {
+          "description": "A row is a duplicate only when this number of points or more are near.",
+          "minimum": 1,
+          "set_during_run": false,
+          "source": "ADR-RQ86",
+          "title": "Min Points",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "base_points",
+        "distance_ratio",
+        "min_points",
+        "iou_threshold"
+      ],
+      "title": "UniqueKeypointsParams",
+      "type": "object"
     }
   },
   "additionalProperties": false,
@@ -1865,7 +1955,8 @@
             "redetect_trigger": "#/$defs/RedetectTriggerNode",
             "smooth_boxes": "#/$defs/SmoothBoxesNode",
             "smooth_keypoints": "#/$defs/SmoothKeypointsNode",
-            "union_boxes": "#/$defs/UnionBoxesNode"
+            "union_boxes": "#/$defs/UnionBoxesNode",
+            "unique_keypoints": "#/$defs/UniqueKeypointsNode"
           },
           "propertyName": "type"
         },
@@ -1890,6 +1981,9 @@
           },
           {
             "$ref": "#/$defs/UnionBoxesNode"
+          },
+          {
+            "$ref": "#/$defs/UniqueKeypointsNode"
           },
           {
             "$ref": "#/$defs/AssignKeypointsNode"

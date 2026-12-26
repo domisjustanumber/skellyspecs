@@ -441,6 +441,31 @@ class UnionBoxesParams(Strict):
     )
 
 
+class UniqueKeypointsParams(Strict):
+    base_points: list[str] = param(
+        description="Three point names of the input. The base length of a row is the largest distance between them.",
+        set_during_run=False, source="ADR-RQ86", min_length=3, max_length=3,
+    )
+    distance_ratio: float = param(
+        description="A point is near when its two positions are nearer than this ratio times the larger base length of the two rows.",
+        set_during_run=True, source="ADR-RQ86", gt=0.0,
+    )
+    min_points: int = param(
+        description="A row is a duplicate only when this number of points or more are near.",
+        set_during_run=False, source="ADR-RQ86", ge=1,
+    )
+    iou_threshold: float = param(
+        description="A row is a duplicate only when the IoU of the two point boxes is greater than this value.",
+        set_during_run=True, source="ADR-RQ86", ge=0.0, le=1.0,
+    )
+
+    @model_validator(mode="after")
+    def _check(self) -> UniqueKeypointsParams:
+        if len(set(self.base_points)) != 3:
+            raise ValueError("V-node.unique_keypoints-1: base_points must hold three different names")
+        return self
+
+
 class AssignKeypointsParams(Strict):
     slots: dict[str, str] = param(
         description="Slot name to the target point that anchors the slot, for example `left_hand: body/left_wrist`. "
@@ -820,6 +845,18 @@ class UnionBoxesNode(VariadicNodeBase):
     passes_boxes = (VARIADIC,)
 
 
+class UniqueKeypointsNode(NodeBase):
+    type: Literal["unique_keypoints"]
+    params: UniqueKeypointsParams
+    input_ports = {"keypoints": ("keypoints",)}
+    output_ports = {"keypoints": ("keypoints",)}
+    required_inputs = ("keypoints",)
+    rows_from = "keypoints"
+
+    def point_names(self) -> list[str]:
+        return list(self.params.base_points)
+
+
 class AssignKeypointsNode(NodeBase):
     type: Literal["assign_keypoints"]
     params: AssignKeypointsParams
@@ -901,7 +938,7 @@ class RedetectTriggerNode(NodeBase):
 # Each node type, one time. `make_pipeline_schema.py` reads NODE_TYPES.
 _Nodes = (
     OnnxModelNode | MediapipeTasksNode | BoxesFromPointsNode | HoldBoxesNode | GateNode | FirstOfNode | UnionBoxesNode
-    | AssignKeypointsNode | AssociateNode | MergeNode | FlagWhenNode | SmoothKeypointsNode | SmoothBoxesNode | RedetectTriggerNode
+    | UniqueKeypointsNode | AssignKeypointsNode | AssociateNode | MergeNode | FlagWhenNode | SmoothKeypointsNode | SmoothBoxesNode | RedetectTriggerNode
 )
 NODE_TYPES: tuple[type[NodeBase], ...] = get_args(_Nodes)
 NodeConfig = Annotated[_Nodes, Field(discriminator="type")]
