@@ -1,6 +1,6 @@
 # J3Y3 — H.264 camera files: one rule for the all-intra form and the 15-frame form
 
-**Status:** absorbed into [`SPEC.md#section-6-continued-h264-camera-files`](../../SPEC.md#section-6-continued-h264-camera-files), [`conformance.md#h264-camera-files-section-6-continued`](../../conformance.md#h264-camera-files-section-6-continued), 2026-12-25 (commit on dom/sidecars-pipelines-jpegs; was accepted, 2026-12-25 (user: items 1 to 4 and 7, and gate 1 for the text of all items; agent: items 5, 6 and 8 to 12)).
+**Status:** absorbed into [`SPEC.md#section-6-continued-h264-camera-files`](../../SPEC.md#section-6-continued-h264-camera-files), [`conformance.md#h264-camera-files-section-6-continued`](../../conformance.md#h264-camera-files-section-6-continued), 2026-12-25 (commit on dom/sidecars-pipelines-jpegs; was accepted, 2026-12-25 (user: items 1 to 4 and 7, and gate 1 for the text of all items; user: gate 2, the text and items 13 to 15; agent: items 5, 6 and 8 to 12)).
 
 ## Decision
 
@@ -29,6 +29,15 @@ The agent chose these details:
     frames. A camera that sent no parameter sets before the take is `missing` for the whole take.
 11. **An annotated video stays MJPEG** (SFF-916).
 12. **The draft form** of SPEC.md section 2 until gate 2, with a list of the changes to other text at gate 2.
+
+The agent chose these details for gate 2:
+
+13. **An absent `MatrixCoefficients` has the value 2**, its Matroska default. FFmpeg writes no element for 2.
+14. **The interface of the tests** ([INTERFACE_NOTES_capture.md](../../tests/conformance/INTERFACE_NOTES_capture.md)). A camera of
+    `TakeWriter` gives the frames from before the take, the colour range that the writer knows, and whether
+    the camera sends only key frames. `write_frame` gets `lost_data`, `repair_take` gets `fill_tail`, and
+    `camera_details` gets `video_codec`.
+15. **The golden folder G19** and its choices ([CAPTURE_VECTORS_CHOICES.md](../../golden/CAPTURE_VECTORS_CHOICES.md#12-g19)).
 
 ## Reason
 

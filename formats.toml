@@ -120,8 +120,8 @@ rules = [
     "recording-files/parts/*.md",
 ]
 rules_version = "2.0.0-alpha.1"
-rules_sha256 = "3e9d961f31c5b3cbec7c4bfa6381e8a10802d843790369fe2132d3d62173d515"
-rules_note = "SFF-710: an internal draft change does not change N. SFF-909 to SFF-916 are the H.264 camera files, approved at gate 1 (ADR-J3Y3)."
+rules_sha256 = "74a3b598e1e50c5e23d3e354297c430c4420ca3f7eb5287e6fb8cb7de00c1b2d"
+rules_note = "SFF-710: an internal draft change does not change N. SFF-909 to SFF-916 are the H.264 camera files, and other sections link to them (ADR-J3Y3)."
 scan = [
     "recording-files/README.md",
     "recording-files/SPEC.md",

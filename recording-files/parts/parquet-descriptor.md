@@ -199,7 +199,7 @@ components are those of the channel. Static channels have no rows.
 
 | Name | Object |
 |---|---|
-| `camera:<camera_label>:image` | `{camera_key, calibration_camera, width, height}` (closed; **v2**: `camera_key` in place of `camera_id`, and `calibration_camera`, the name of the camera table of the TOML, in place of `calibration_camera_id`). `width` and `height` are the size of the stored JPEG. |
+| `camera:<camera_label>:image` | `{camera_key, calibration_camera, width, height}` (closed; **v2**: `camera_key` in place of `camera_id`, and `calibration_camera`, the name of the camera table of the TOML, in place of `calibration_camera_id`). `width` and `height` are the size of the stored frame. |
 | `calibrated_world`, `camera_plane` | `{name, basis, units, alignment, additional_transform}`. `basis` is `blender_x_right_y_forward_z_up`. SPEC.md SFF-809 gives the axis map from the world of the calibration TOML to `calibrated_world`. `units` is `px` for `camera_plane` and `mm` for `calibrated_world`. `alignment` is null or `{outcome, rotation_wxyz, translation_mm, anchor_segment}`, with `outcome` one of `preserved_reference`, `disabled`, `foot_support`, `body_reference`, `insufficient_evidence`. `additional_transform` is null or `{matrix}`: 16 floats, row-major, a rigid transform with the bottom row [0, 0, 0, 1]. |
 | `<model_id>:segment_parents` | `{parents, root_reference}`: rotations relative to the parent segment; a root uses the named world frame |
 

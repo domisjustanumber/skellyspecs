@@ -6,7 +6,7 @@ The committed bytes are the reference
 ([ADR-G21H](../decisions/entries/G21H-gate-2-tests-location-and-interfaces.md) item 10).
 A change to a golden file needs a decision entry ([AGENTS.md section 3](../AGENTS.md#3-project-rules)).
 
-G1 to G16 and G18 exist. G17 does not exist: it waits for the skellysync decisions. G1 is the worked
+G1 to G16, G18 and G19 exist. G17 does not exist: it waits for the skellysync decisions. G1 is the worked
 example for the other folders. The user reviewed G1 on 2026-11-16 and accepted its conventions for
 the other folders ([ADR-94YQ](../decisions/entries/94YQ-golden-g1-review-decisions.md), ADR-G21H item 5).
 Each file `G<NN>…_CHOICES.md` and `CAPTURE_VECTORS_CHOICES.md` lists the choices of its folders
@@ -89,7 +89,7 @@ the encoders can give other bytes.
 files, because the default environment has no PyAV.
 
 The scripts are `tools/make_golden.py` (the command), `tools/goldgen/common.py`,
-`folder_common.py` and `capture_cases.py` (the shared code) and one module `tools/goldgen/g<NN>.py`
+`folder_common.py`, `capture_cases.py` and `h264.py` (the shared code) and one module `tools/goldgen/g<NN>.py`
 for each folder.
 
 ## G1: what the take holds

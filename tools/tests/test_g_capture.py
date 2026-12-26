@@ -1,4 +1,4 @@
-"""Cross-checks of the golden folders G2, G4, G5, G6, G11, G12 and G18 (recording-files/golden/CAPTURE_VECTORS_CHOICES.md).
+"""Cross-checks of the golden folders G2, G4, G5, G6, G11, G12, G18 and G19 (recording-files/golden/CAPTURE_VECTORS_CHOICES.md).
 
 Each check reads the committed files and computes a value again from the text of the spec. Of the
 generator, the checks use only the walk `complete_blocks`, which they compare with the offsets of
@@ -495,3 +495,54 @@ def test_g18_no_block():
     assert all(int(row[4]) & 16 and row[5] == row[2] == "" for row in rows) and footer[-2].startswith("# repair ")
     assert [w["detail"] for w in manifest["warnings"]] == ["last_frame=none reason=hang", "blocks=0 rows=6"]
     assert all(record[2] is record[4] is None for record in take["files"][1]["records"])
+
+
+# ---------------------------------------------------------------- G19
+
+
+def _idr(payload: bytes) -> bool:
+    """True when the block payload holds an IDR picture. A 4-byte length is before each NAL unit (SFF-910)."""
+    kinds, at = [], 0
+    while at < len(payload):
+        size = int.from_bytes(payload[at : at + 4], "big")
+        kinds.append(payload[at + 4] & 31)
+        at += 4 + size
+    assert at == len(payload)
+    return 5 in kinds
+
+
+def test_g19_rows_against_the_blocks():
+    """The codec keys, the flag `key` and the `missing` rows of G19 (decision J3Y3; SFF-910, SFF-912, SFF-913)."""
+    folder = GOLDEN / "G19" / "take"
+    manifest = json.loads((folder / "recording_manifest.json").read_bytes())
+    assert manifest["warnings"] == [] and [item["state"] for item in take_of("G19", "take")["files"]] == ["finished"] * 3
+    missing = [[0, 5, 6, 39], [20], []]
+    keys = [list(range(40)), [0, 15, 30], []]
+    for index, camera in enumerate(manifest["cameras"]):
+        header, rows, _ = read_sidecar(folder / camera["timing"])
+        media = (folder / camera["video"]).read_bytes()
+        blocks = complete_blocks(media)
+        assert blocks == [(int(row[5]), int(row[6])) for row in rows] and len(rows) == 40
+        flags = [int(row[4]) for row in rows]
+        assert [p for p, flag in enumerate(flags) if flag & 16] == missing[index]
+        assert [p for p, flag in enumerate(flags) if flag & 256] == keys[index]
+        assert [key for key in ("video_codec", "encoder") if key in header] == [["video_codec"], ["video_codec", "encoder"], []][index]
+        if index < 2:
+            assert [p for p, (at, size) in enumerate(blocks) if _idr(media[at : at + size])] == keys[index]
+    first = [(int(row[5]), int(row[6])) for row in read_sidecar(folder / manifest["cameras"][0]["timing"])[1]]
+    media = (folder / manifest["cameras"][0]["video"]).read_bytes()
+    assert len({media[first[p][0] : sum(first[p])] for p in missing[0]}) == 1, "the same bytes for each placeholder"
+
+
+def test_g19_frames_show_their_position():
+    """Each frame of the H.264 files decodes to its mark, and each placeholder to black (SFF-913)."""
+    av = pytest.importorskip("av")
+    pytest.importorskip("numpy")
+    folder = GOLDEN / "G19" / "take"
+    for index, missing in enumerate(({0, 5, 6, 39}, {20}, set())):
+        camera = json.loads((folder / "recording_manifest.json").read_bytes())["cameras"][index]
+        with av.open(str(folder / camera["video"])) as container:
+            lumas = [frame.to_ndarray()[:48] for frame in container.decode(video=0)]
+        marks = [sum(int(luma[:, 8 * k : 8 * k + 8].mean() > 130) << k for k in range(8)) for luma in lumas]
+        assert marks == [0 if p in missing else p for p in range(40)]
+        assert {p for p, luma in enumerate(lumas) if luma.max() <= 2} == missing

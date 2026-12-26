@@ -68,7 +68,7 @@ def _dht_tables(data: bytes) -> list[bytes]:
     return tables
 
 
-@pytest.mark.parametrize("vector", ["mjpeg_source", "raw_source", "raw_source_nv12", "h264_request", "no_dht"])
+@pytest.mark.parametrize("vector", ["mjpeg_source", "raw_source", "raw_source_nv12", "no_dht"])
 def test_sft_712_jpeg_bytes(writer, tmp_path, vector):
     """SFT-712 Writer: JPEG bytes. Checks: SFF-734, SFF-800.
 
@@ -104,12 +104,8 @@ def test_sft_712_jpeg_bytes(writer, tmp_path, vector):
             assert [data[b.offset : b.offset + b.size] for b in c.parse_mkv(data).blocks] == sent["jpegs"][index]
         return
     raw = {"raw_source": ("YUYV", c.yuyv), "raw_source_nv12": ("NV12", c.nv12)}  # ADR-KJ91: NV12
-    capture_format, frame = raw.get(vector, ("H264", None))
+    capture_format, frame = raw[vector]
     requested = dict(c.camera(0)["requested"], capture_format=capture_format)
-    if vector == "h264_request":
-        with pytest.raises(ValueError):
-            writer.TakeWriter(folder, "synthetic_take", [c.camera(0, requested=requested)], None, writer=c.WRITER)
-        return
     take = writer.TakeWriter(folder, "synthetic_take", [c.camera(0, requested=requested)], None, writer=c.WRITER)
     for position in range(5):
         arrival = take.take_start_host_ns + 33_333_333 * (position + 1)

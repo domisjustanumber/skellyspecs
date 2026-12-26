@@ -508,8 +508,8 @@ This spec describes one **take folder**: the files of one synchronised capture a
 the programs add to it later ([ADR-2C9V](../decisions/entries/2C9V-whole-take-folder-scope-and-package.md)).
 It gives the names, the layouts, the meaning of each field, the clocks, the writing rules, the rules
 for crashed and repaired files, and how a reader opens a folder. Another program can implement the
-format from this spec and the standards that it names (Matroska, JPEG, ISO BMFF, Opus, CSV, JSON,
-TOML, Apache Parquet).
+format from this spec and the standards that it names (Matroska, JPEG, ITU-T H.264, ITU-T H.273,
+ISO/IEC 14496-15, ISO BMFF, Opus, CSV, JSON, TOML, Apache Parquet).
 
 For a file in a format of another project (`.blend`, MP4, NPY, NPZ, a notebook, a log), this spec
 gives the name, the container and the codec, and the content mapping. It does not re-specify the
@@ -532,7 +532,7 @@ Terms:
 | take folder | The folder that holds one take. A user can rename it (section 4). |
 | `<rec>` | The recording name: the name of the take when the writer started it. It does not change when the take folder is renamed (section 4). |
 | media folder | The subfolder `synchronized_videos/` of a take folder. |
-| camera file | An MKV file of this format with one JPEG video track (section 6). |
+| camera file | An MKV file of this format with one video track (section 6). It has one of three forms: JPEG, all-intra H.264 or 15-frame H.264 ([section 6, continued](#section-6-continued-h264-camera-files)). |
 | audio file | An MP4 file of this format with one Opus track (section 9). |
 | media file | A camera file or an audio file. |
 | timing sidecar | The CSV file that holds the timing of one media file (sections 7, 8 and 10). |
@@ -544,7 +544,7 @@ Terms:
 | unfinished file | A file that its writer did not close, for example after a crash (section 12). |
 | repaired file | An unfinished file that a repair changed into a finished file (section 12), or a file that the program that recorded the take completed (SFF-894). |
 | `missing` row | A row of a video sidecar with the flag `missing`: the camera gave no usable frame for it (SFF-756). |
-| placeholder | The black JPEG in the block of a `missing` row (SFF-756). |
+| placeholder | The black picture in the block of a `missing` row: a JPEG (SFF-756), or an H.264 picture in an H.264 camera file (SFF-913). |
 | writer | A program that writes files of this format. A writer with live capture is a **capture writer** (skellycam). A writer that makes files from other files is a **conversion writer** (skellysync, the only converter of old recordings; skellycam converts no recording, [ADR-A8Y2](../decisions/entries/A8Y2-skellysync-is-the-only-converter-of-old-recordings.md)). freemocap writes the folder files. |
 | reader | A program that reads files of this format. A player is a reader. |
 | host clock | The monotonic clock of the computer that recorded the take (section 11). |
@@ -845,7 +845,7 @@ manifest computes the summary from the files
 - `cameras` is in order of `group_position`. `user_name` and `model` are `user_name` and
   `device.model` of the camera config (section 13), so the text rule of `user_name` also applies
   here. `exposure_us` is `controls.exposure_us.value`
-  of that config, or null. `stored_px` is the size of the first stored JPEG that is not a
+  of that config, or null. `stored_px` is the size of the first stored frame that is not a
   placeholder, or the mode size of SFF-756 when there is none ([ADR-5B03](decisions/entries/5B03-choices-for-the-format-changes-f1-to-f10.md) item 5; "that is
   not a placeholder", [ADR-76NN](decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 12). `gaps`,
   `filled` and `missing` are the counts of the `# end` line (`missing`:
@@ -895,23 +895,22 @@ A camera file is a Matroska file ([RFC 9559](https://www.rfc-editor.org/rfc/rfc9
 `matroska` ([ADR-6RSB](decisions/entries/6RSB-camera-files-mjpeg-mkv-and-csv-timing.md)). It
 holds no version field and no writer string of this format: its timing sidecar holds them (SFF-707).
 
-**SFF-732** (writer) A camera file has exactly one track: a video track with CodecID `V_MJPEG`
-and a track number below 128. It has no other track.
+**SFF-732** (writer) A JPEG camera file has exactly one track: a video track with CodecID `V_MJPEG`
+and a track number below 128. It has no other track. For an H.264 camera file, see SFF-909.
 
-**SFF-733** (writer) Each block holds one JPEG image (a frame or a placeholder) in one
-`SimpleBlock` with the keyframe flag. No block is laced. The blocks are in position order
-([ADR-76NN](decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 11).
+**SFF-733** (writer) In a JPEG camera file, each block holds one JPEG image (a frame or a
+placeholder) in one `SimpleBlock` with the keyframe flag. No block is laced. The blocks are in
+position order ([ADR-76NN](decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 11). For an H.264 camera file, see SFF-910.
 
 **SFF-734** (writer) A capture writer stores the JPEG bytes that an MJPEG camera sent,
 unchanged. For a camera that sends raw frames, it encodes each frame to JPEG
-([ADR-VPD9](decisions/entries/VPD9-spec-draft-v2-details.md)). It does not capture H.264. It
-refuses a request for H.264 capture. There are two exceptions to "unchanged": (1) the block of a
+([ADR-VPD9](decisions/entries/VPD9-spec-draft-v2-details.md)). There are two exceptions to "unchanged": (1) the block of a
 `missing` row is the placeholder of SFF-756; (2) when the camera sent a JPEG with no DHT segment
 before its first SOS, the capture writer inserts the standard tables of ITU-T T.81 Annex K.3 as one
 DHT segment immediately before the first SOS, and stores those bytes. It changes no other byte
 ([ADR-6AT7](decisions/entries/6AT7-format-changes-f1-to-f10-missing-frames-and-short-files.md) item 3).
 The order of the four tables in that segment is the choice of the writer
-([ADR-5B03](decisions/entries/5B03-choices-for-the-format-changes-f1-to-f10.md) item 6).
+([ADR-5B03](decisions/entries/5B03-choices-for-the-format-changes-f1-to-f10.md) item 6). For a camera that sends H.264, see SFF-911.
 
 **SFF-735** (writer) A writer stores each frame in the orientation of the sensor. It does not
 rotate the pixels. It writes no rotation element (for example `Projection` or `ProjectionPoseRoll`)
@@ -929,7 +928,7 @@ writer refuses a nominal rate above 1000 frames per second.
 frame, for example in an APPn segment of the JPEG. A take folder holds no overlay file
 ([ADR-DM9S](decisions/entries/DM9S-spec-v2-details-part-7.md)).
 
-**SFF-738** (reader) A reader MUST NOT require a JFIF or APP0 segment, a DHT segment or a
+**SFF-738** (reader) This requirement is for a JPEG camera file. A reader MUST NOT require a JFIF or APP0 segment, a DHT segment or a
 fixed marker order in a JPEG. It MUST accept bytes after the entropy-coded data. A frame is the bytes
 of its block payload. A reader ignores an EXIF orientation tag.
 
@@ -977,7 +976,8 @@ frame,source_frame_number,arrival_ns,sample_ns,flags,byte_offset,byte_size,crc32
 **SFF-742** (writer) A header line has the form `# <key>=<value>`, with one key on each line.
 A key holds only `a`–`z`, `0`–`9` and `_`. A value holds no line end. The first header line is
 `# skellyspecs=video_timing` or `# skellyspecs=audio_timing`. The header holds each key that
-section 8 or 10 lists for its kind, in the order of that list.
+section 8 or 10 lists for its kind, in the order of that list. The keys `video_codec` and `encoder`
+are present only as SFF-912 gives.
 
 **SFF-743** (writer) After the header lines, the column line holds the column names of
 section 8 or 10, in that order. The last column is `crc32`.
@@ -1008,7 +1008,8 @@ use its fit lines: a reader uses the fit lines only of a finished or repaired si
 
 **SFF-748** (reader) A reader refuses a timing sidecar (state `invalid`) whose header lacks a
 key that its kind requires (reason `missing_metadata`), or has a value in a wrong form (reason
-`bad_metadata`). The range of `group_position` (0 to `group_size` − 1 in the header table of
+`bad_metadata`). It does not refuse a sidecar because `video_codec` or `encoder` is absent
+(SFF-912, SFF-914). The range of `group_position` (0 to `group_size` − 1 in the header table of
 section 8) is not a form check: a reader reads a sidecar with a `group_position` at or above
 `group_size` normally, and the count of SFF-869 reports the extra file (`extra_files`)
 ([ADR-QDF0](decisions/entries/QDF0-label-form-and-group-position-range.md)).
@@ -1035,6 +1036,8 @@ The header of a video timing sidecar holds these keys, in this order:
 | `camera_label` | The label (SFF-720) |
 | `nominal_rate` | `num/den` |
 | `display_rotation` | 0, 90, 180 or 270 |
+| `video_codec` | `h264`, only for an H.264 camera file (SFF-912) |
+| `encoder` | The encoder of an H.264 camera file, only when the writer encoded the frames (SFF-912) |
 
 The columns are:
 
@@ -1045,8 +1048,8 @@ The columns are:
 | `arrival_ns` | The arrival time (relative), or empty in a `missing` row (SFF-756) |
 | `sample_ns` | The sample time (relative), or empty |
 | `flags` | The flags of the frame (SFF-756) |
-| `byte_offset` | The offset of the JPEG payload of the block of the row (the frame or the placeholder) from the start of the camera file, or empty in a `missing` row with no block (SFF-754) |
-| `byte_size` | The number of bytes of the JPEG payload of the block of the row, or empty in a `missing` row with no block |
+| `byte_offset` | The offset of the payload of the block of the row (the frame or the placeholder) from the start of the camera file, or empty in a `missing` row with no block (SFF-754) |
+| `byte_size` | The number of bytes of the payload of the block of the row, or empty in a `missing` row with no block |
 | `crc32` | The row CRC (SFF-744) |
 
 The footer of a finished file has zero or more `# fit` and `# fit_segment` lines (section 11), then
@@ -1189,7 +1192,8 @@ to bit 1, because it copies no frame. Bit 2 (4): `encode_skip`, the writer did n
 frames before this frame because the JPEG encoder failed. Bit 3 (8): `repeat`, the source frame
 number is equal to the source frame number of the row before. Bit 4 (16): `missing`, the camera gave
 no usable frame for this row. Bit 5 (32): `camera_time`, and bit 6 (64): `driver_time`, the kind of
-`sample_ns` (SFF-907). A writer writes 0 to the other bits
+`sample_ns` (SFF-907). Bit 8 (256): `key`, only in the sidecar of an H.264 camera file (SFF-912). A
+writer writes 0 to the other bits
 ([ADR-W6HV](decisions/entries/W6HV-spec-v2-details-part-3.md),
 [ADR-ATW0](decisions/entries/ATW0-spec-v2-details-part-6.md)).
 
@@ -1199,7 +1203,7 @@ placeholder: a baseline JPEG of one colour, black, with the width, the height, t
 components and the H/V sampling factors of each component of the camera's frames. When the writer
 knows no frame of the camera, it uses the mode size (the width and the height of the capture mode
 that the writer opened; [ADR-76NN](decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 10) and the factors 2x1, 1x1, 1x1. Its Huffman and
-quantisation tables are the writer's choice. The writer compares layouts by the size, the number of
+quantisation tables are the writer's choice. The placeholder of an H.264 camera file is that of SFF-913. The writer compares layouts by the size, the number of
 components and the H/V factors only. In a `missing` row, `source_frame_number`, `arrival_ns` and
 `sample_ns` hold the values of the frame that had the error, or are empty when the camera gave no
 frame. The `missing` rows after the last block of a short file have no block (SFF-754)
@@ -1209,9 +1213,10 @@ Guidance for programs: in skellycam, the flag `encode_skip` replaces the log mes
 skip ([ADR-Z641](decisions/entries/Z641-program-guidance-gate-2-scope-and-no-push.md) item 1).
 
 **SFF-757** (writer) (provisional: live byte offsets, desk test DT5) `byte_offset` and
-`byte_size` give the JPEG payload of the block of the row (the frame or the placeholder) in the
+`byte_size` give the payload of the block of the row (the frame or the placeholder) in the
 camera file. They are correct while the file is live, and they do not change when the file is
 closed. A row with no block has both fields empty (SFF-754; [ADR-76NN](decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 4).
+For the payload of an H.264 camera file, see SFF-910 and SFF-912.
 
 **SFF-758** (writer) In the `# end` line, `rows` is the number of data rows, `gaps` the number of
 rows with the `gap` flag, `filled` the number with the `filled` flag, `missing` the number with the
@@ -1570,7 +1575,8 @@ number of rows with byte fields before the first bad row, the repair also keeps 
 with empty byte fields that follow them, up to the first bad row. These rows do not count as blocks
 ([ADR-6AT7](decisions/entries/6AT7-format-changes-f1-to-f10-missing-frames-and-short-files.md) item 2; the wording, [ADR-76NN](decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 7). A later repair MAY replace the tail of a
 short file with placeholders (SFF-756) ([ADR-6AT7](decisions/entries/6AT7-format-changes-f1-to-f10-missing-frames-and-short-files.md) item 2).
-Such a repair cuts the sidecar before its first row with empty byte fields. It appends a placeholder
+Such a repair cuts the sidecar before its first row with empty byte fields. For an H.264 camera
+file, the placeholder is that of SFF-915. The repair appends a placeholder
 block to the camera file for each cut row, and it appends each cut row again with the byte fields
 of its placeholder ([ADR-5B03](decisions/entries/5B03-choices-for-the-format-changes-f1-to-f10.md) item 4). A program runs it only after the question of SFF-793 and the
 agreement of the user. Its `# repair` line has the bytes that it cut from the sidecar in
@@ -1641,7 +1647,7 @@ A camera config has these members:
 | `user_name` | The name that the user gave the camera: null, or a text of 1 to 128 bytes of UTF-8 with no control character |
 | `key_origin` | The origin of `camera_key` (SFF-752): `"computed"` (the key is the hash of form 1, 2 or 3, built from the `device` values of this file), `"confirmed_by_user"` (a remembered key that the camera has because the user confirmed the camera, in this session or an earlier one), `"assigned"` (form 4, made in this session, confirmed by nobody) or `"provisional"` (a capture writer that cannot read the identity of SFF-752 made the key from its own camera identifier; the key is not stable across computers or sessions, and a program does not remember it, [ADR-6AT7](decisions/entries/6AT7-format-changes-f1-to-f10-missing-frames-and-short-files.md) item 6). null when `camera_key` is 0. |
 | `device` | `model` (the product text that the camera reports about itself: the USB product string), `os_name` (the name that the capture API lists for the camera) ([ADR-E68K](decisions/entries/E68K-camera-match-repair-order-and-g5-g6-files.md) item 2), `vendor_id` and `product_id` (4 lowercase hexadecimal characters, or null), `serial` (or null), `port_path` (or null), `os_device_id` (a text, or null: the persistent identifier of the OS, SFF-752), `backend` (for example `media_foundation`, `v4l2`, `avfoundation`) and `os_index` (the OS index at capture, or null) |
-| `requested` | `width`, `height` and `framerate` (a number, or `"camera_default"`), `capture_format` (`MJPG`, `YUYV` or `NV12`, [ADR-KJ91](decisions/entries/KJ91-capture-format-nv12.md)) and `exposure_mode` (`auto`, `manual` or `recommend`) |
+| `requested` | `width`, `height` and `framerate` (a number, or `"camera_default"`), `capture_format` (`MJPG`, `YUYV`, `NV12` or `H264` (SFF-911), [ADR-KJ91](decisions/entries/KJ91-capture-format-nv12.md)) and `exposure_mode` (`auto`, `manual` or `recommend`) |
 | `controls` | An object of the control values that the writer read back at the take start. Each key is a control name with its unit (SFF-802). Each value is `{"value": <number or null>, "auto": <true, false or null>}`. A writer MUST write the keys in the order of the list of SFF-802 ([ADR-W389](decisions/entries/W389-format-rules-from-the-golden-conventions.md) item 4). |
 | `exposure_step` | The result of the exposure step, or null: `selected_exposure_us`, `method` and `samples` (an array of `{exposure_us, mean_luma}`) |
 
@@ -1791,7 +1797,7 @@ Camera table keys:
 | `camera_key` | The `camera_key` of the camera |
 | `camera_label` | The `camera_label` |
 | `index` | The `group_position` of the camera |
-| `size` | [width, height] of the stored JPEG frames, in pixels |
+| `size` | [width, height] of the stored frames, in pixels |
 | `matrix` | K, as 3 rows: [[fx, 0, cx], [0, fy, cy], [0, 0, 1]] |
 | `distortions` | [k1, k2, p1, p2, 0.0] |
 | `rotation` | The Rodrigues vector of R (3 floats) |
@@ -1809,7 +1815,7 @@ only when `aligned` is true, and `alignment_result.method` is `alignment_method`
 copy of the capture info JSON and no path.
 
 **SFF-808** (writer) Each camera table has the keys of the table. `size` is the size of the
-stored JPEG frames, in sensor orientation. `world_orientation` and `world_position` agree with
+stored frames, in sensor orientation. `world_orientation` and `world_position` agree with
 `rotation` and `translation`.
 
 **SFF-809** (writer) When `aligned` is false, the world frame is the OpenCV camera frame of the
@@ -1946,9 +1952,9 @@ no player time, [open-work.md](decisions/open-work.md)) A frame with no strict p
 (SFF-781) has no camera `timestamp_s`, and S and n count only the cameras that have one
 ([ADR-76NN](decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 8).
 
-**SFF-829** (writer) 2D values are pixels of the stored JPEG, in sensor orientation, before
+**SFF-829** (writer) 2D values are pixels of the stored frame, in sensor orientation, before
 `display_rotation`. The `width` and `height` of each camera image reference are the width and height
-of the stored JPEG frames. freemocap rotates the 2D values by `display_rotation` (SFF-751) to show
+of the stored frames. freemocap rotates the 2D values by `display_rotation` (SFF-751) to show
 them ([ADR-P76Y](decisions/entries/P76Y-tracking-parquet.md) item 4).
 
 **SFF-830** (writer) 3D points of a take with two or more cameras are in millimetres in the
@@ -2250,7 +2256,8 @@ unchanged. A `missing` row of the camera file with a placeholder block gives tha
 unchanged. A `missing` row with no block gives no block. Each JPEG that the writer encodes is a
 baseline JPEG. Its quantization tables are Tables K.1 and K.2 of ITU-T T.81, each value scaled by
 the IJG rule for quality 90: ⌊(value × 20 + 50) / 100⌋, and 1 when the result is 0. This is the
-quality of the skellycam JPEG encoder ([ADR-4WBW](decisions/entries/4WBW-annotated-videos-in-mjpeg-mkv.md)).
+quality of the skellycam JPEG encoder ([ADR-4WBW](decisions/entries/4WBW-annotated-videos-in-mjpeg-mkv.md)). For the annotated video of an H.264 camera
+file, see SFF-916.
 
 **SFF-851** (writer) An annotated frame shows the 2D keypoints and the connections of each
 tracker of the run, coloured by body region (centre, left, right, hands, face), and the detected
@@ -2429,7 +2436,7 @@ SFF-868) and no `summary_stale` (SFF-729). Its own state `invalid` is the report
 | `take_uuid` | The manifest, each timing sidecar, both info JSONs, the Parquet descriptor and the journal header hold the take's `take_uuid` |
 | `camera_key` | The `camera_key` of each manifest camera is in exactly one video sidecar, in `camera_configs` of the capture info JSON, in one camera table of the calibration TOML (when the take has one) and in one camera source of the Parquet (when it has one) |
 | `frames` | Each Parquet `frame_number` of a camera is from 0 to the number of rows of its video sidecar minus 1. The finished camera files of the take have the same number of rows |
-| `dimensions` | `width` and `height` of each image reference frame `camera:<camera_label>:image` of the Parquet (SFF-829) are the width and height of the stored JPEG frames of that camera file. The check compares nothing else ([ADR-XR63](decisions/entries/XR63-reader-rules-of-the-golden-review.md) item 6) |
+| `dimensions` | `width` and `height` of each image reference frame `camera:<camera_label>:image` of the Parquet (SFF-829) are the width and height of the stored frames of that camera file. The check compares nothing else ([ADR-XR63](decisions/entries/XR63-reader-rules-of-the-golden-review.md) item 6) |
 | `rotation` | The capture info JSON holds no rotation. The `display_rotation` of the summary agrees with the sidecar |
 | `files` | Each path of the manifest, and each file name of the Parquet camera sources, names a file that exists. For a file name `<name>` of a Parquet camera source, the check tests `synchronized_videos/<name>` (SFF-826) |
 | `hashes` | The `sha256` of the manifest calibration is the SHA-256 of the TOML. `parquet_sha256` of the processing info JSON is the SHA-256 of the Parquet |
@@ -2870,7 +2877,8 @@ is a video timing sidecar (sections 7 and 8) of the annotated video. Its header 
 copy of those of the camera sidecar, with these changes: `format_version` and
 `writer` are those of the writer of the annotated video. Its rows are a copy of the rows of the camera
 sidecar, in order, with these changes: `byte_offset` and `byte_size` give the block of the row in the
-annotated video, and `crc32` is computed again (SFF-744). A row with no block keeps empty byte
+annotated video, and `crc32` is computed again (SFF-744). For the sidecar of an H.264 camera file, see
+SFF-916. A row with no block keeps empty byte
 fields ([ADR-4WBW](decisions/entries/4WBW-annotated-videos-in-mjpeg-mkv.md)).
 
 **SFF-897** (writer, reader) This requirement belongs to section 18.2. `cameras` of the manifest
@@ -3089,9 +3097,8 @@ have the same known kind
 
 ### Section 6, continued: H.264 camera files
 
-Status: **gate 1 approved on 2026-12-25, draft form until gate 2** ([ADR-J3Y3](decisions/entries/J3Y3-h264-camera-files-one-rule-for-two-forms.md)).
-SFF-909 to SFF-916 belong to sections 6, 7, 8, 12 and 18.2. Each one has the draft form of section 2.
-Until gate 2, the other sections describe JPEG camera files only.
+SFF-909 to SFF-916 belong to sections 6, 7, 8, 12 and 18.2
+([ADR-J3Y3](decisions/entries/J3Y3-h264-camera-files-one-rule-for-two-forms.md)).
 
 A camera file has one of three forms:
 
@@ -3108,7 +3115,7 @@ of this spec applies to an H.264 camera file, except where SFF-909 to SFF-916 gi
 Terms: a **key frame** is an IDR picture of H.264 (ITU-T H.264). A **key row** is a row whose block
 holds a key frame.
 
-**Draft SFF-909** (writer) This requirement belongs to section 6 and replaces SFF-732 for an H.264
+**SFF-909** (writer) This requirement belongs to section 6 and replaces SFF-732 for an H.264
 camera file. The file has exactly one track: a video track with CodecID `V_MPEG4/ISO/AVC` and a
 track number below 128. `CodecPrivate` is the `AVCDecoderConfigurationRecord` of ISO/IEC 14496-15,
 with 4-byte NAL unit lengths [@matroskaCodecMappings]. The stream is 8-bit 4:2:0 and progressive.
@@ -3117,13 +3124,14 @@ and `PixelWidth` and `PixelHeight` hold it. The element `Range` of the track giv
 1 for limited, 2 for full. When the stream also signals a range, the two agree. When a camera does
 not signal its range, the writer takes the value from what it knows of the camera, and does not
 change the stream. The element `MatrixCoefficients` gives the colour matrix with the values of
-ITU-T H.273, and 2 (unspecified) when the writer does not know it. A writer that encodes stored JPEG
+ITU-T H.273, and 2 (unspecified) when the writer does not know it. 2 is the Matroska default, so an
+absent element has that value. A writer that encodes stored JPEG
 frames signals the matrix of the JPEG (5) in the stream and in the track. `CodecPrivate` holds the
 parameter sets of each frame and each placeholder of the file. The sets of the camera or of the
 encoder come first, and the profile, compatibility and level bytes of the record are theirs. A file
 with no block can have no `CodecPrivate`, no `Range` and no `MatrixCoefficients`.
 
-**Draft SFF-910** (writer) This requirement belongs to section 6 and replaces SFF-733 for an H.264
+**SFF-910** (writer) This requirement belongs to section 6 and replaces SFF-733 for an H.264
 camera file. Each block holds one frame or one placeholder (SFF-913) in one `SimpleBlock`: its NAL
 units, each with its 4-byte length before it, and no start code. No block is laced. The blocks are
 in position order. The stream has no B-frame, and its output order is equal to its decode order, so
@@ -3134,7 +3142,7 @@ with the same bytes. Two IDR pictures that follow each other can have the same `
 example after a lost frame. The writer does not change it. This is an exception to ITU-T H.264. One
 block is one picture, so a reader MUST NOT find the limits of a picture from `idr_pic_id`.
 
-**Draft SFF-911** (writer) This requirement belongs to section 6 and replaces SFF-734 for a camera
+**SFF-911** (writer) This requirement belongs to section 6 and replaces SFF-734 for a camera
 that sends H.264. A capture writer stores the bytes of each NAL unit that the camera sent, unchanged
 and in order. It replaces each start code with the length of SFF-910, and removes the zero bytes
 after each NAL unit, up to the next start code or the end of the frame. The only other exception to
@@ -3155,7 +3163,7 @@ not complete when the capture reports lost data in it, or when it has no slice. 
 capture error gets a `missing` row, and the capture continues. A frame that holds no parameter set
 has no error for that reason. The `capture_format` of the camera config (section 13) is `H264`.
 
-**Draft SFF-912** (writer) This requirement belongs to sections 7 and 8. The header of the sidecar
+**SFF-912** (writer) This requirement belongs to sections 7 and 8. The header of the sidecar
 of an H.264 camera file has these keys after `display_rotation`, in this order:
 
 | Key | Value |
@@ -3168,7 +3176,7 @@ has neither key. Bit 8 (256) of `flags` (SFF-756) is `key`: the row is a key row
 keyframe flag of the block. In the sidecar of a JPEG camera file, it is 0. The `# end` line and the
 manifest do not count it (SFF-758). `byte_offset` and `byte_size` give the block payload of the row.
 
-**Draft SFF-913** (writer) This requirement belongs to section 8. SFF-754 applies to an H.264 camera
+**SFF-913** (writer) This requirement belongs to section 8. SFF-754 applies to an H.264 camera
 file: it has one block for each row, with the same two exceptions. The block of a `missing` row is a
 placeholder: one coded picture of one colour, black, with the frame size of the file. Each decoded
 luma sample is at most 2 steps from black: 0 when `Range` is 2, and 16 when `Range` is 1. Each
@@ -3186,7 +3194,7 @@ is 1, `MatrixCoefficients` is 2, and the writer chooses the profile and the leve
 A writer that encodes stored frames gives its encoder a black picture for the row. That placeholder
 can be a key frame or not.
 
-**Draft SFF-914** (reader) This requirement belongs to sections 6, 8 and 23. A reader refuses a pair
+**SFF-914** (reader) This requirement belongs to sections 6, 8 and 23. A reader refuses a pair
 (state `invalid`, reason `bad_metadata`) in each of these cases:
 
 - `video_codec` has a value other than `h264`;
@@ -3204,33 +3212,19 @@ and `MatrixCoefficients` of the track. A reader does not refuse a file because m
 that hold no key frame follow each other. A reader MUST NOT change its behaviour because of
 `encoder`.
 
-**Draft SFF-915** (writer) This requirement belongs to section 12. SFF-795 and SFF-797 apply to an
+**SFF-915** (writer) This requirement belongs to section 12. SFF-795 and SFF-797 apply to an
 H.264 pair, and the placeholder of the tail repair is that of SFF-913. Its parameter sets are in the
 `CodecPrivate` of the file, because a repair does not change a byte before its cut. Each placeholder
 of the tail repair is a key frame, and the row that the repair appends for it gets the flag `key`. A
 program that cannot make such a placeholder does not make the tail repair. The completion of SFF-894
 does not change.
 
-**Draft SFF-916** (writer) This requirement belongs to section 18.2. The annotated video of an H.264
+**SFF-916** (writer) This requirement belongs to section 18.2. The annotated video of an H.264
 camera file is an MJPEG file, as SFF-850 gives, with one block for each block of the camera file.
 The writer decodes each frame and encodes it to JPEG, also for a position that the run did not
 process. A picture of limited range becomes a full-range JPEG. The block of a `missing` row is the
 placeholder of SFF-756, with the layout of the other JPEGs of the file. The annotated sidecar
 (SFF-896) has no `video_codec` and no `encoder`, and its rows have no flag `key`.
-
-**Changes to other text at gate 2.** The commit that removes the word "Draft" also makes these
-changes. None of them changes a rule for a JPEG camera file:
-
-| Place | Change |
-|---|---|
-| Section 1, SFF-728 (`stored_px`), section 15 (`size`), SFF-808, SFF-829, SFF-872 (`dimensions`) | "stored JPEG" becomes "stored frame". The term "camera file" names the three forms, and the term "placeholder" the black picture of each form. The list of standards gets ITU-T H.264, ITU-T H.273 and ISO/IEC 14496-15 |
-| SFF-732, SFF-733, SFF-734, SFF-738 | They say that they are for a JPEG camera file. SFF-734 loses the refusal of H.264 capture |
-| Section 8, SFF-756, SFF-757, SFF-795, SFF-850, SFF-896 | They link to the rule for an H.264 camera file. In SFF-757 and in the rows `byte_offset` and `byte_size` of the column table, "JPEG payload" becomes "payload". Section 8 gets the two header keys, and SFF-756 gets bit 8 |
-| SFF-742, SFF-748 | `video_codec` and `encoder` are present only as SFF-912 gives. A reader does not refuse a sidecar because one of them is absent |
-| `parts/parquet-descriptor.md` (the image frame) | "stored JPEG" becomes "stored frame" |
-| Section 13 (`capture_format`), SFT-735 | They get the value `H264` |
-| SFT-712 | It loses the request for H.264 capture |
-| `README.md`, `AGENTS.md` (the purpose) | They name the three forms |
 
 ## Appendix A. Golden folders
 
@@ -3264,6 +3258,7 @@ in the case `confirmed_key` of G1
 | G16 | Files with code: a pickle (`.pkl`) in the take folder; an NPY with an object array that the manifest lists | 22 |
 | G17 | (provisional) A skellysync folder | 19 |
 | G18 | Missing frames: a finished take of 3 cameras with no audio. Camera 0 has a frame with a capture error: a `missing` row with its times and a placeholder. Camera 1 stops during the take: `missing` rows with no times and placeholders, and the warning `camera_dead`. The process of camera 2 hangs in the write of block 8 and ends: a short file that the program completed (SFF-894), with `missing` rows with no block, a `# repair` line, no fit line, and the warnings `camera_dead` and `camera_file_short`. The case `no_block` has 2 cameras: row 0 of camera 0 is a `missing` row with its times, and the process of camera 1 ends before its first block, so its camera file holds no Cluster ([ADR-6AT7](decisions/entries/6AT7-format-changes-f1-to-f10-missing-frames-and-short-files.md); the case `no_block`: [ADR-76NN](decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 13) | 5, 6, 8, 11, 12 |
+| G19 | H.264 camera files: a finished take of 3 cameras with 40 frames each and no audio. Each frame shows its position as a mark. Camera 0 is all-intra H.264 with no signalled colour range, and rows 0, 5, 6 and 39 are `missing`. Camera 1 is H.264 with a key frame every 15 frames and an `encoder` key, and row 20 is `missing` with a placeholder that is not a key frame. Camera 2 is JPEG | 6 to 8 |
 
 ### Layout and cases
 
@@ -3287,6 +3282,7 @@ results are beside the case folder: `<case>.full.json` (the scope `full`) and `<
 - G6: `repaired` and `interrupted_repair`, from `audio_torn_fragment`. Each sidecar of
   `interrupted_repair` is `unfinished`, with `fit` false and `missing_fit` (SFF-798).
 - G18: `take` and `no_block`.
+- G19: `take`.
 - G7: `no_manifest` and `other_take_manifest`. `other_take_manifest` has `manifest` `invalid`, the
   warning `manifest_missing`, the manifest in `other_files` and `orphan_file` (SFF-867).
 - G8: `renamed`.

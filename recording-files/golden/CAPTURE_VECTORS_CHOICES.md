@@ -1,4 +1,4 @@
-# Choices made for G2, G4, G5, G6, G11, G12 and G18 that the spec does not give
+# Choices made for G2, G4, G5, G6, G11, G12, G18 and G19 that the spec does not give
 
 **Accepted by the user on 2026-11-16 as conventions of the golden folders**
 ([ADR-2MQE](../decisions/entries/2MQE-tests-prerelease-serial-and-exports.md) item 7). An item is a
@@ -20,10 +20,11 @@ item 29 as a convention of the golden folders
 ([ADR-SM53](../decisions/entries/SM53-choices-for-the-decisions-of-round-7.md) item 3), and the
 values of the jitter of item 47 (ADR-SM53 item 4), on 2026-11-17. The user accepted items 48 to
 52 of section 11 (G18) on 2026-11-21 ([ADR-5B03](../decisions/entries/5B03-choices-for-the-format-changes-f1-to-f10.md) item 8), and item 53 (the case `no_block`) on 2026-11-21
-([ADR-76NN](../decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 13). No other item is open.
+([ADR-76NN](../decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 13). The user accepted
+items 54 to 58 (G19) at gate 2 on 2026-12-25. No other item is open.
 
-This file is for the seven golden folders that `tools/goldgen/capture_cases.py` makes: G02, G04, G05,
-G06, G11, G12 and G18. Most choices apply to more than one folder, so the folders have one file.
+This file is for the eight golden folders that `tools/goldgen/capture_cases.py` makes: G02, G04, G05,
+G06, G11, G12, G18 and G19. Most choices apply to more than one folder, so the folders have one file.
 The conventions of [G01_CHOICES.md](G01_CHOICES.md) apply and are not repeated here: the writer
 string, the take keys, the frame size of 64 × 48 pixels, the JPEG quality, the fit `goldgen-truth`,
 the JSON white space, the synthetic devices, `SHA256SUMS` and `<case>.truth.json`.
@@ -362,3 +363,26 @@ G18 shows the changes F-1, F-2 and F-4
 - **G18 `no_block`**: camera 0 `finished`, `fit` true, 6 rows; camera 1 `repaired`, `fit` false,
   `missing_fit`, 6 rows, each `records` item with null times. `frames` is `not_checked` in the two
   scopes: only one camera file is `finished` (SFF-872).
+
+## 12. G19
+
+G19 shows H.264 camera files
+([ADR-J3Y3](../decisions/entries/J3Y3-h264-camera-files-one-rule-for-two-forms.md) item 15).
+
+54. **The case.** One case `take`: the cameras 0, 1 and 2 of `capture_cases.camera`, 40 frames each, the
+    rate 30/1 and no audio. Each `missing` row keeps its times, as a frame with a capture error does. So
+    the manifest has no warning.
+55. **The mark of a frame.** 8 vertical bars of 8 pixels. Bar k is bright (luma 200) when bit k of the
+    position is 1, else grey (luma 60). The chroma is grey. Position 0 is grey and not black.
+56. **Camera 0.** x264 in PyAV encodes each frame as a key frame with its own parameter sets, at crf 18.
+    The generator removes the text of x264 (the SEI unit), because a camera sends none. The stream
+    signals no colour range, and `Range` is 2. The placeholder is the black picture that needs no
+    encoder: 56 bytes for a frame of 64 x 48 pixels.
+57. **Camera 1.** x264 encodes the pictures at crf 23 with `keyint=15`, `bframes=0` and `scenecut=0`, so
+    the key frames are rows 0, 15 and 30. The stream signals the full range and the matrix 5. The
+    first block keeps the SEI unit of x264. The value of `encoder` names the build of x264 that this unit
+    gives. The placeholder of row 20 is a black picture that x264 made. It is not a key frame.
+58. **Camera 2.** Pillow writes the same marks as JPEG frames.
+
+- **G19 `take`**: each camera `finished`, `fit` true, 40 rows, no warning but `prerelease`. `frames` is
+  `ok` for `full` and `not_checked` for `player`.

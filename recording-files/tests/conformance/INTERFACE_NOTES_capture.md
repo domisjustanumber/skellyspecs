@@ -1,8 +1,9 @@
-# Interface notes: the capture tests (SFT-700 to SFT-734, SFT-771 to SFT-773)
+# Interface notes: the capture tests (SFT-700 to SFT-734, SFT-771 to SFT-773, SFT-780 to SFT-788)
 
 These notes belong to the test files `test_s02_03_conventions.py`, `test_s04_05_folder_manifest.py`,
 `test_s06_camera.py`, `test_s07_10_sidecars_audio.py`, `test_s11_timing.py`,
-`test_s12_crash_repair.py` and `test_s08_12_missing_frames.py`, and to `checks_capture.py` and `conftest.py`. They record what the tests
+`test_s12_crash_repair.py`, `test_s08_12_missing_frames.py`, `test_s08_sample_kind.py` and `test_s06_h264.py`, and to `checks_capture.py`,
+`checks_h264.py` and `conftest.py`. They record what the tests
 assume of the test adapter of an implementation: the Python adapter and the JavaScript adapter. `INTERFACE_NOTES_folder.md` holds
 the same for SFT-735 to SFT-770.
 The status of each choice is: proposed. The user did not review this file. The exception is the
@@ -28,14 +29,14 @@ process of SFT-730 also imports that module, with the `sys.path` of the test pro
 | `js_reader` (fixture) | `js_reader(folder, records=False) -> bytes`: the standard output of `node <JavaScript adapter>/bin/read-folder.mjs <folder> [--records]`. The test needs exit code 0. The output must be the `player` result. | The command (now the command of the JavaScript adapter) and `<folder>`. The flag `--records`, and the rule that the command gives the scope `player`, are assumed by the tests, not decided. | SFT-702, SFT-703, SFT-727, SFT-729 |
 | `TakeWriter` | `TakeWriter(folder, rec, cameras, audio, *, writer, trace=None, mode="capture")`. See section 2 for the arguments. The constructor returns after it writes the manifest (`state` `recording`) and the capture info JSON. | The name only. Each argument is assumed by the tests, not decided. | SFT-700, SFT-703, SFT-705, SFT-708, SFT-711, SFT-712, SFT-715, SFT-717, SFT-720, SFT-722, SFT-725, SFT-726, SFT-730 |
 | `TakeWriter.take_start_host_ns` | An `int`: the take start on the host clock, in ns. The tests read it after the constructor returns. | Assumed by the tests, not decided | SFT-708, SFT-712, SFT-717, SFT-722 |
-| `TakeWriter.write_frame` | `write_frame(index, data, host_ns, *, source_frame_number, sample_ns=None, sample_kind=None)`. `index` is the `group_position` of the camera. `data` is a `bytes` object: a JPEG, or a raw YUYV frame when the camera config has `capture_format` `YUYV`. `host_ns` is an absolute host time (the take start plus the row time). `sample_ns` is absolute too, or `None`. `sample_kind` is the kind of `sample_ns` (SFF-907): `"camera"`, `"driver"`, or `None` for an unknown kind. Only SFT-780 gives it. `source_frame_number` is an `int` or `None`. `data` is `None` for a frame with a capture error: the writer writes a `missing` row with the times that it gets and a placeholder (SFF-756). | The name only | SFT-700, SFT-708, SFT-711, SFT-712, SFT-717, SFT-722, SFT-730, SFT-771, SFT-780 |
+| `TakeWriter.write_frame` | `write_frame(index, data, host_ns, *, source_frame_number, sample_ns=None, sample_kind=None, lost_data=False)`. `index` is the `group_position` of the camera. `data` is a `bytes` object: a JPEG, or a raw YUYV frame when the camera config has `capture_format` `YUYV`, or the bytes of one frame with its start codes when it has `H264`. `lost_data=True` says that the capture reports lost data in this H.264 frame. Only SFT-783 and SFT-784 give it. `host_ns` is an absolute host time (the take start plus the row time). `sample_ns` is absolute too, or `None`. `sample_kind` is the kind of `sample_ns` (SFF-907): `"camera"`, `"driver"`, or `None` for an unknown kind. Only SFT-780 gives it. `source_frame_number` is an `int` or `None`. `data` is `None` for a frame with a capture error: the writer writes a `missing` row with the times that it gets and a placeholder (SFF-756). | The name only | SFT-700, SFT-708, SFT-711, SFT-712, SFT-717, SFT-722, SFT-730, SFT-771, SFT-780, SFT-782 to SFT-784 |
 | `TakeWriter.camera_stopped` | `camera_stopped(index, reason)`: the camera of `group_position` `index` stopped during the take. The test writes no frame of it after the call. At `close`, the writer writes a `missing` row with no times and a placeholder for each later multi-camera frame, to the largest number of rows of the take, and adds the warning `camera_dead` with the `detail` `last_frame=<p> reason=<reason>` (SFF-727, SFF-756). | Assumed by the tests, not decided ([ADR-5B03](../../decisions/entries/5B03-choices-for-the-format-changes-f1-to-f10.md) item 8) | SFT-771 |
 | `TakeWriter.write_audio` | `write_audio(pcm, host_ns, *, adc_ns=None, dropped_before=0, overflow=False)`. `pcm` is interleaved 16-bit little-endian PCM at 48 kHz, with `min(device_channels, 2)` channels. `dropped_before` is the number of samples that the device dropped before this block. | The name only | SFT-700, SFT-708, SFT-720, SFT-722 |
 | `TakeWriter.add_warning` | `add_warning(code, *, camera_key, detail)`. The manifest gets `{"code", "source": "skellycam", "camera_key", "detail"}`. | The name only | SFT-708 |
 | `TakeWriter.close` | `close()`. It sets `state` `finished`, writes the summary and the `# end` lines, and adds the warning `camera_gap` for a camera with a gap. | The name only | All tests that record a take |
-| `repair_take` | `repair_take(folder, *, writer, trace=None)`. `writer` is the writer string of the program that repairs. The tests do not read the return value. | The name only | SFT-730, SFT-733 |
+| `repair_take` | `repair_take(folder, *, writer, trace=None, fill_tail=False)`. `writer` is the writer string of the program that repairs. `fill_tail=True` runs the tail repair of SFF-795 after the agreement of the user. A program that has no tail repair for H.264 raises `ValueError` and changes nothing. The tests do not read the return value. | The name only | SFT-730, SFT-733, SFT-780, SFT-787 |
 | `release_check` | `release_check() -> dict`. The test reads the key `"opus_encoder"`. Its value must be `"libopus"`. | The name only | SFT-721 |
-| `camera_details` | `camera_details(folder, name) -> dict`. `name` is the `name` of a `files` item. The keys that the tests read: `format_version` (text, for example `"2.0.0-alpha.1"`), `writer` (text), `display_rotation` (int), `nominal_rate` (a pair of ints, `[num, den]`) and `strict_ns` (a list with one int for each usable frame that has a player time: the strict player times of SFF-782). | The name only | SFT-703, SFT-709, SFT-713, SFT-718, SFT-728 |
+| `camera_details` | `camera_details(folder, name) -> dict`. `name` is the `name` of a `files` item. The keys that the tests read: `format_version` (text, for example `"2.0.0-alpha.1"`), `writer` (text), `display_rotation` (int), `nominal_rate` (a pair of ints, `[num, den]`) and `strict_ns` (a list with one int for each usable frame that has a player time: the strict player times of SFF-782) and `video_codec` (`"mjpeg"` or `"h264"`). | The name only | SFT-703, SFT-709, SFT-713, SFT-718, SFT-728, SFT-785 |
 | `frame_spans` | `frame_spans(folder, name, method=<default>) -> list` of `(offset, size)` pairs, one for each usable frame, in position order. The tests give `method` `"walk"` or `"csv"` in SFT-714 and no `method` in SFT-713. | The name only. `method` and its values are assumed by the tests, not decided. | SFT-713, SFT-714 |
 | `read_frame` | `read_frame(folder, name, position) -> bytes`: the bytes of the block payload. The reader does not decode them. | The name only | SFT-713, SFT-714, SFT-718 |
 | `position_at` | `position_at(folder, name, t_ns) -> int or None`: the position of the frame shown at the take time `t_ns` (SFF-783). It is never a `missing` row. `None` when no frame is shown: before the player time of position 0, or before the first row that is not `missing`. | The name only | SFT-728 |
@@ -64,16 +65,28 @@ The members are those of SFF-885. The tests read them from the parsed canonical 
 |---|---|---|
 | `folder` | A `pathlib.Path` that does not exist yet, or that holds one earlier take (SFT-705). | Assumed by the tests, not decided |
 | `rec` | The text `"synthetic_take"`, or `"take_a"` and `"take_b"`. | Assumed by the tests, not decided |
-| `cameras` | A list of dicts. A dict has `camera_key` (a text or `None`), `key_origin` (`"computed"`, `"confirmed_by_user"`, `"assigned"` or `None`), `user_name`, `device` (`model`, `os_name`, `vendor_id`, `product_id`, `serial`, `port_path`, `os_device_id`, `backend`, `os_index`), `requested` (`width`, `height`, `framerate`, `capture_format`, `exposure_mode`), `controls` (a dict of `{name: {"value", "auto"}}`), `exposure_step`, `nominal_rate` (text such as `"30/1"`) and `display_rotation` (int). The position of a dict in the list is its `group_position`. When `camera_key` is `None`, the writer computes the key from `device` (SFF-752). | Assumed by the tests, not decided |
+| `cameras` | A list of dicts. A dict has `camera_key` (a text or `None`), `key_origin` (`"computed"`, `"confirmed_by_user"`, `"assigned"` or `None`), `user_name`, `device` (`model`, `os_name`, `vendor_id`, `product_id`, `serial`, `port_path`, `os_device_id`, `backend`, `os_index`), `requested` (`width`, `height`, `framerate`, `capture_format`, `exposure_mode`), `controls` (a dict of `{name: {"value", "auto"}}`), `exposure_step`, `nominal_rate` (text such as `"30/1"`) and `display_rotation` (int). A camera with `capture_format` `H264` also has `h264`, and a camera whose stored frames a conversion encodes has `encode`: see below. The position of a dict in the list is its `group_position`. When `camera_key` is `None`, the writer computes the key from `device` (SFF-752). | Assumed by the tests, not decided |
 | `audio` | `None`, or a dict with `device_name`, `host_api` and `device_channels`. | Assumed by the tests, not decided |
 | `writer` | A keyword. The writer string, for example `"skellycam 2.0.0"`. | Assumed by the tests, not decided |
 | `trace` | A keyword. A callable `trace(event, path)`. See section 3. | Assumed by the tests, not decided |
 | `mode` | A keyword. `"conversion"` makes a converter run (SFT-705, SFT-717). The default is a capture. | Assumed by the tests, not decided |
 
 The writer refuses with a `ValueError`. The constructor raises it for a nominal rate of `1001/1`
-(SFT-711), for `capture_format` `H264` (SFT-712) and for a folder that holds a file of another take
+(SFT-711), for a camera whose H.264 it cannot store (SFT-783) and for a folder that holds a file of another take
 (SFT-705). In the last case the test also asserts that no file changes, so the refusal comes before
 the first write. The exception class is assumed by the tests, not decided.
+
+The two members of a camera for H.264 ([ADR-J3Y3](../../decisions/entries/J3Y3-h264-camera-files-one-rule-for-two-forms.md) item 14) are assumed by the
+tests, not decided:
+
+- `h264` is a dict for a camera with `capture_format` `H264`. `frames_before` is a list of the frames
+  that the camera sent before the take, each with its start codes. The list is empty when the camera
+  sent none before the wait of SFF-911 ended. So the constructor has the parameter sets, or knows that
+  it gets none, and the tests need no wait. `full_range` is what the writer knows of the camera: `True`,
+  `False`, or `None` when it knows nothing. `key_frames_only` is `False` for a camera that is set to
+  send P-frames.
+- `encode` is `"h264"` for a camera of a conversion whose stored JPEG frames the writer encodes to the
+  15-frame form. `write_frame` gets the JPEG frames.
 
 The camera in SFT-717 (`encoder_failure`) sends a raw `YUYV` frame. An empty `bytes` object at one
 position makes the JPEG encoder fail. The writer stores no frame for it. The next stored row has the
@@ -136,9 +149,13 @@ A write of a whole file with any other event (for example `write` of the manifes
 
 ## 5. Parts that the tests do not run
 
+- `test_sft_783_opencv` and `test_sft_783_opencv_on_golden` need OpenCV, which is in the dependency group `specs`. Without it, they
+  are skipped. To run them: `uv run --group conformance --group specs pytest recording-files/tests/conformance/test_s06_h264.py`.
+- No test checks that a reader uses `Range` and `MatrixCoefficients` of the track to show a frame
+  (SFF-914): the adapter gives the stored bytes and decodes nothing.
 - A test with the mark `external` is skipped here: SFT-705 (the freemocap part), SFT-703 (the export
   inventory and the BVH metadata), SFT-708 (freemocap and the detection of two warnings), SFT-711
-  (Blender), SFT-712 (capture hardware), SFT-730 (a kill of freemocap) and SFT-733 (the user question).
+  (Blender), SFT-712 (capture hardware), SFT-730 (a kill of freemocap), SFT-733 (the user question) and SFT-788 (freemocap).
 - A test with the mark `provisional` is skipped: SFT-714 (CSV offsets, DT5), SFT-717 (the bit `filled`),
   SFT-724 (audio latency), SFT-725 (Linux and macOS), SFT-730 (fsync) and SFT-733 (the repaired camera
   file, DT-R1).

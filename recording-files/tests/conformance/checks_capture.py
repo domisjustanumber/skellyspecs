@@ -92,6 +92,7 @@ TAKE_KEYS = [
 ]  # fmt: skip
 COMMON_KEYS = ["skellyspecs", "format_version", "writer", *TAKE_KEYS]
 VIDEO_KEYS = [*COMMON_KEYS, "group_position", "camera_key", "camera_label", "nominal_rate", "display_rotation"]
+CODEC_KEYS = ["video_codec", "encoder"]  # only in the sidecar of an H.264 camera file (SFF-912)
 AUDIO_KEYS = [*COMMON_KEYS, "sample_rate", "channels", "codec", "file_sample_offset", "audio_latency_ns"]
 VIDEO_COLUMNS = ["frame", "source_frame_number", "arrival_ns", "sample_ns", "flags", "byte_offset", "byte_size", "crc32"]
 AUDIO_COLUMNS = ["block", "first_sample", "n_samples", "host_ns", "adc_ns", "flags", "crc32"]
@@ -114,6 +115,7 @@ HEX16 = re.compile(r"[0-9a-f]{16}")
 UUID4 = re.compile(r"[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}")  # SFF-703
 GAP, FILLED, ENCODE_SKIP, REPEAT, MISSING = 1, 2, 4, 8, 16  # SFF-756
 CAMERA_TIME, DRIVER_TIME = 32, 64  # SFF-907
+KEY = 256  # SFF-912, only for an H.264 camera file
 OVERFLOW, SILENCE = 1, 2  # SFF-768
 
 
@@ -266,10 +268,12 @@ def audio_fitted_ns(segments: list[dict], row: int, sample: int) -> int | None:
 # ---------------------------------------------------------------- Matroska (section 6)
 
 EBML, SEGMENT, CLUSTER, SIMPLE_BLOCK, BLOCK_GROUP = 0x1A45DFA3, 0x18538067, 0x1F43B675, 0xA3, 0xA0
-INFO, TRACKS, TRACK_ENTRY, VIDEO, PROJECTION = 0x1549A966, 0x1654AE6B, 0xAE, 0xE0, 0x7670
+INFO, TRACKS, TRACK_ENTRY, VIDEO, PROJECTION, COLOUR = 0x1549A966, 0x1654AE6B, 0xAE, 0xE0, 0x7670, 0x55B0
 DOC_TYPE, DOC_TYPE_VERSION, TIMESTAMP_SCALE, CLUSTER_TIMESTAMP = 0x4282, 0x4287, 0x2AD7B1, 0xE7
 TRACK_NUMBER, TRACK_TYPE, CODEC_ID, DEFAULT_DURATION = 0xD7, 0x83, 0x86, 0x23E383
-MASTERS = {EBML, SEGMENT, CLUSTER, INFO, TRACKS, TRACK_ENTRY, VIDEO, PROJECTION}
+CODEC_PRIVATE = 0x63A2
+VIDEO_NUMBERS = {0xB0: "width", 0xBA: "height", 0x55B1: "matrix", 0x55B9: "range"}  # of Video and of Colour
+MASTERS = {EBML, SEGMENT, CLUSTER, INFO, TRACKS, TRACK_ENTRY, VIDEO, PROJECTION, COLOUR}
 # The elements that end a Cluster of unknown size: the children of the Segment.
 SEGMENT_CHILDREN = {0x114D9B74, INFO, TRACKS, CLUSTER, 0x1C53BB6B, 0x1254C367, 0x1941A469, 0x1043A770}
 
@@ -327,7 +331,7 @@ class Mkv:
     doc_type: str = ""
     doc_type_version_at: int = 0  # the offset of the payload of DocTypeVersion
     timestamp_scale: int | None = None
-    tracks: list = field(default_factory=list)  # each: number, type, codec, default_duration
+    tracks: list = field(default_factory=list)  # each: number, type, codec, default_duration, codec_private, VIDEO_NUMBERS
     blocks: list = field(default_factory=list)  # the complete SimpleBlocks, in file order
     ids: set = field(default_factory=set)
 
@@ -358,6 +362,10 @@ def parse_mkv(data: bytes) -> Mkv:
             out.tracks[-1][{TRACK_NUMBER: "number", TRACK_TYPE: "type", DEFAULT_DURATION: "default_duration"}[element_id]] = number
         elif parent == TRACK_ENTRY and element_id == CODEC_ID:
             out.tracks[-1]["codec"] = payload.decode()
+        elif parent == TRACK_ENTRY and element_id == CODEC_PRIVATE:
+            out.tracks[-1]["codec_private"] = payload
+        elif parent in (VIDEO, COLOUR) and element_id in VIDEO_NUMBERS:
+            out.tracks[-1][VIDEO_NUMBERS[element_id]] = number
         elif element_id == CLUSTER_TIMESTAMP:
             cluster_time = number
         elif element_id == SIMPLE_BLOCK:
@@ -1012,11 +1020,14 @@ def check_manifest(folder: Path) -> dict:
         if not recording:
             (end,) = sidecar.lines("end")
             mkv = (folder / item["video"]).read_bytes()
-            # The first stored JPEG that is not a placeholder (ADR-76NN item 12), else the mode size
+            # An H.264 camera file: the frame size of its track (SFF-909). A JPEG camera file: the first stored JPEG that is not a placeholder (ADR-76NN item 12), else the mode size
             # (ADR-5B03 item 5): no file holds the mode size, so any size passes.
             real = [row for row in sidecar.rows if row["byte_offset"] and not int(row["flags"]) & MISSING]
             first = mkv[int(real[0]["byte_offset"]) : int(real[0]["byte_offset"]) + int(real[0]["byte_size"])] if real else None
-            stored = "{}x{}".format(*jpeg_size(first)) if real else camera_summary["stored_px"]
+            if "video_codec" in sidecar.header:
+                stored = "{width}x{height}".format(**parse_mkv(mkv).tracks[0])
+            else:
+                stored = "{}x{}".format(*jpeg_size(first)) if real else camera_summary["stored_px"]
             assert re.fullmatch(r"[1-9][0-9]*x[1-9][0-9]*", stored or "")
             expected.update(stored_px=stored, gaps=int(end["gaps"]), filled=int(end["filled"]), missing=int(end["missing"]))
             arrivals = [value for value in sidecar.integers("arrival_ns") if value is not None]
@@ -1088,6 +1099,8 @@ def check_sidecar_common(path: Path) -> Sidecar:
     lines = sidecar.data.decode("utf-8").split("\n")
     assert sidecar.torn == 0 and lines[-1] == "", "each line ends with LF"
     keys, columns = (VIDEO_KEYS, VIDEO_COLUMNS) if sidecar.kind == "video" else (AUDIO_KEYS, AUDIO_COLUMNS)
+    if sidecar.kind == "video" and "video_codec" in sidecar.header:
+        keys = [*keys, *(key for key in CODEC_KEYS if key in sidecar.header)]
     assert list(sidecar.header) == keys, "the header keys of the kind, in order (SFF-742)"
     assert lines[: len(keys)] == [f"# {key}={value}" for key, value in sidecar.header.items()]
     assert all(re.fullmatch(r"[a-z0-9_]+", key) for key in sidecar.header)
@@ -1142,12 +1155,13 @@ def check_video_sidecars(folder: Path, capture: bool = True) -> list[Sidecar]:
         assert sidecar.integers("frame") == list(range(len(sidecar.rows))), "the rows count from 0"
         numbers, flags = sidecar.integers("source_frame_number"), sidecar.integers("flags")
         samples = sidecar.integers("sample_ns")
+        codec_bits = KEY if "video_codec" in sidecar.header else 0
         for k, flag in enumerate(flags):
             before = numbers[k - 1] if k else None
             known = k > 0 and numbers[k] is not None and before is not None
             assert bool(flag & GAP) == (known and numbers[k] not in (before, before + 1)), f"the flag `gap` of row {k}"
             assert bool(flag & REPEAT) == (known and numbers[k] == before), f"the flag `repeat` of row {k}"
-            assert flag & ~(GAP | FILLED | ENCODE_SKIP | REPEAT | MISSING | CAMERA_TIME | DRIVER_TIME) == 0
+            assert flag & ~(GAP | FILLED | ENCODE_SKIP | REPEAT | MISSING | CAMERA_TIME | DRIVER_TIME | codec_bits) == 0
             kinds = (0, CAMERA_TIME, DRIVER_TIME) if samples[k] is not None else (0,)
             assert flag & (CAMERA_TIME | DRIVER_TIME) in kinds, f"the kind of `sample_ns` of row {k} (SFF-907)"
         (end,) = sidecar.lines("end")

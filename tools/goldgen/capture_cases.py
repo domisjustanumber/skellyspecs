@@ -1,4 +1,4 @@
-"""Shared code of the golden folders G2, G4, G5, G6, G11 and G12 (recording-files/SPEC.md Appendix A).
+"""Shared code of the golden folders G2, G4, G5, G6, G11, G12, G18 and G19 (recording-files/SPEC.md Appendix A).
 
 `common.write_take` writes only a finished take with mono audio and one fit segment for each file.
 This module makes each device pair in memory, with the bytes of its media file before and after the
@@ -250,9 +250,12 @@ def _video_pair(take: dict, group_size: int, audio_count: int, position: int, ca
         common.jpeg_frame(camera["width"], camera["height"], p, camera["shade"], p in camera["flash_positions"])
         for p in range(count)
     ]
-    before, after = mux_mkv(jpegs, rate, camera["width"], camera["height"])
+    if "video" in camera:  # an H.264 camera file that its folder module muxed
+        before = after = camera["video"]
+    else:
+        before, after = mux_mkv(jpegs, rate, camera["width"], camera["height"])
     payloads = complete_blocks(after)
-    assert [size for _, size in payloads] == [len(j) for j in jpegs]
+    assert [after[at : at + size] for at, size in payloads] == camera.get("blocks", jpegs)
     assert payloads[: len(complete_blocks(before))] == complete_blocks(before), "SFF-757: the close moves no block"
 
     rows = []
@@ -268,7 +271,7 @@ def _video_pair(take: dict, group_size: int, audio_count: int, position: int, ca
         "camera_label": label,
         "nominal_rate": f"{rate.numerator}/{rate.denominator}",
         "display_rotation": camera["display_rotation"],
-    }
+    } | camera.get("header", {})
     return {
         "kind": "camera", "name": stem + ".mkv", "timing": stem + ".csv", "camera_key": camera["camera_key"],
         "camera_label": label, "head": common.sidecar(header, VIDEO_COLUMNS, [], []), "rows": rows,

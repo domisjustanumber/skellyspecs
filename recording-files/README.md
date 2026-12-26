@@ -1,7 +1,7 @@
 # The skellyspecs recording format
 
-The skellyspecs recording format defines the take folder of skellycam, skellysync and freemocap recordings: MJPEG
-video in MKV and Opus audio in fragmented MP4, each with a CSV timing sidecar, and every folder file
+The skellyspecs recording format defines the take folder of skellycam, skellysync and freemocap recordings: JPEG,
+all-intra H.264 or 15-frame H.264 video in MKV, and Opus audio in fragmented MP4, each with a CSV timing sidecar, and every folder file
 that the programs add, such as the manifest, the info JSONs, the calibration TOML and the tracking
 Parquet ([ADR-2C9V](../decisions/entries/2C9V-whole-take-folder-scope-and-package.md)). The
 [specification](SPEC.md) gives the names, the layouts, the meaning of each field, the clocks, the
@@ -22,8 +22,10 @@ The format describes one take folder: the files of one synchronised capture and 
 programs add to it later ([ADR-2C9V](../decisions/entries/2C9V-whole-take-folder-scope-and-package.md),
 [ADR-5XNA](decisions/entries/5XNA-folder-layout-names-and-manifest.md)). It covers these files:
 
-- each camera file: an MKV file with one MJPEG track and index timestamps, with its CSV timing
-  sidecar ([ADR-6RSB](decisions/entries/6RSB-camera-files-mjpeg-mkv-and-csv-timing.md));
+- each camera file: an MKV file with one video track and index timestamps, with its CSV timing
+  sidecar. The track is JPEG, all-intra H.264 or H.264 with a key frame at least every 15 frames
+  ([ADR-6RSB](decisions/entries/6RSB-camera-files-mjpeg-mkv-and-csv-timing.md),
+  [ADR-J3Y3](decisions/entries/J3Y3-h264-camera-files-one-rule-for-two-forms.md));
 - the audio file: Opus in fragmented MP4, with its CSV timing sidecar
   ([ADR-92TM](decisions/entries/92TM-opus-audio-in-fragmented-mp4.md));
 - the recording manifest, the capture info JSON, the processing info JSON and the calibration TOML
