@@ -524,12 +524,15 @@ def test_union_boxes_takes_a_list_and_only_keep_first() -> None:
     model = mps.load_model().PipelineConfig
     roi = model.model_validate(_loop()).model_dump(mode="json")["nodes"][5]
     assert roi["inputs"] == ["next_roi.boxes", "palm.boxes"]
-    assert roi["params"] == {"keep": "first", "iou_threshold": 0.5, "max_instances": 3}
+    assert roi["params"] == {"keep": "first", "iou_threshold": 0.5, "max_instances": 3, "image_overlap_test": True}
+    off = model.model_validate(_loop(params={"keep": "first", "max_instances": 3, "image_overlap_test": False}))
+    assert off.model_dump(mode="json")["nodes"][5]["params"]["image_overlap_test"] is False
     whole, real = (model.model_validate(_loop(params={"keep": "first", "iou_threshold": value, "max_instances": 3})).model_dump_json()
                    for value in (0, 0.0))
     assert whole == real  # one resolved form, so one `pipeline_sha256`
     for union in ({"params": {"keep": "last", "max_instances": 3}}, {"params": {}}, {"params": {"keep": "first"}},  # `keep` and `max_instances` have no default
                   {"params": {"keep": "first", "iou_threshold": 1.5, "max_instances": 3}},
+                  {"params": {"keep": "first", "max_instances": 3, "image_overlap_test": "image"}},
                   {"inputs": {"boxes": "palm.boxes"}}, {"inputs": []}, {"inputs": ["hands.keypoints@prev"]}):
         with pytest.raises(ValueError):
             model.model_validate(_loop(**union))
@@ -540,8 +543,8 @@ def test_union_boxes_takes_a_list_and_only_keep_first() -> None:
 
 
 @needs_model
-def test_unique_keypoints_needs_each_param_and_three_different_base_points() -> None:
-    """node.unique_keypoints: no param has a default, and `V-node.unique_keypoints-1` refuses a name that is there two times."""
+def test_unique_keypoints_needs_each_param_and_two_or_more_different_base_points() -> None:
+    """node.unique_keypoints: no param has a default, and `V-node.unique_keypoints-1` refuses one name and a name that is there two times."""
     model = mps.load_model().PipelineConfig
     params = {"base_points": ["hand/a", "hand/b", "hand/c"], "distance_ratio": 0.2, "min_points": 10, "iou_threshold": 0.2}
 
@@ -550,8 +553,12 @@ def test_unique_keypoints_needs_each_param_and_three_different_base_points() -> 
         return _config([node], outputs={"wholebody": "unique.keypoints"})
 
     model.model_validate(config())
+    model.model_validate(config(base_points=["hand/a", "hand/b"]))
+    model.model_validate(config(base_points=["hand/a", "hand/b", "hand/c", "hand/d"]))
     with pytest.raises(ValueError, match="V-node.unique_keypoints-1"):
         model.model_validate(config(base_points=["hand/a", "hand/b", "hand/a"]))
+    with pytest.raises(ValueError, match="base_points"):
+        model.model_validate(config(base_points=["hand/a"]))
     with pytest.raises(ValueError, match="V-pipeline.graph-8"):
         model.model_validate(config(base_points=["hand/a", "hand/b", "c"]))
     for name in params:

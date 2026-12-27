@@ -38,7 +38,7 @@ proposals of a section here.
 |---|----------|---------|--------|
 | [708M](entries/708M-home-of-a-sidecar-with-both-roles.md) | Spec change: the `role` of a sidecar gives its branch of the storage layout (`V-common.identity-9`); when a sidecar has both roles | none | proposed |
 | [3H63](entries/3H63-score-of-a-keypoint-with-no-score-source.md) | Spec change: a keypoint with no score source has the score `1.0`; a keypoint with a coordinate that is not finite is missing | `post.keypoint.schema` | proposed |
-| [RRP1](entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md) | Spec change: the output semantics `crop_score` and `binary_class` of a top-down coordinate model, with a required threshold | `post.keypoint.schema` | proposed |
+| [RRP1](entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md) | Spec change: the output semantics `crop_score` and `binary_class` of a top-down model, with a required threshold | `post.keypoint.schema` | proposed |
 | [A1C0](entries/A1C0-deciding-eps-and-lost-inputs-of-the-comparison-of-fp16-with-fp32.md) | Workflow change: the comparison of fp16 with fp32 decides on the deciding EPs only, and an fp16 file that loses one input fails | none | proposed |
 | [1DGM](entries/1DGM-an-accepted-near-miss-does-not-block-a-sidecar.md) | Workflow change: a `near-miss` row that the user accepted, with a measured effect, stays `near-miss` and does not block a sidecar | none | proposed |
 | [VW9V](entries/VW9V-depth-of-a-keypoint-in-pixels.md) | Spec change: with `depth_unit: pixel`, the host scales `z` to source pixels with the factor of `x` of each unprojection step; no `input_pixel` | `post.keypoint.schema` | proposed |

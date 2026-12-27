@@ -46,12 +46,14 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, list[Any]]:
 
 
 def crop_instance(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
-    """Crop score and binary class: one instance of a top-down model with no keypoint score source.
+    """Crop score and binary class: one instance of a top-down model.
 
     `params.min_crop_score` is `keypoint.decode.min_crop_score`, and `params.binary_class` is
     `keypoint.binary_class`. Each is present only when the sidecar has the output.
     `input.crop_score` and `input.class_value` are the two output values of the crop.
     `input.keypoints` holds the coordinates of each keypoint after the unprojection.
+    `input.scores` holds the score of the decode of each keypoint. It is absent for a model
+    with no keypoint score source: each score is then `1.0`.
     """
     present = True
     if "min_crop_score" in params:
@@ -62,10 +64,10 @@ def crop_instance(params: dict[str, Any], input: dict[str, Any]) -> dict[str, An
         if not np.isnan(value):
             name = params["binary_class"]["high" if value > np.float32(0.5) else "low"]
     coordinates, scores = [], []
-    for point in input["keypoints"]:
-        missing = not present or not all(math.isfinite(value) for value in point)
+    for point, score in zip(input["keypoints"], input.get("scores", [1.0] * len(input["keypoints"])), strict=True):
+        missing = not present or not score > 0 or not all(math.isfinite(value) for value in point)  # `not score > 0` is true for NaN
         coordinates.append([math.nan] * len(point) if missing else point)
-        scores.append(0.0 if missing else 1.0)
+        scores.append(0.0 if missing else score)
     return {"present": present, "class": name, "coordinates": coordinates, "scores": scores}
 
 

@@ -472,7 +472,9 @@ For each item of a top-down `keypoint_detector` model with the `coordinate` deco
   whose instance is not present.
 - There is no array of keypoint scores: a `keypoint_coordinates` output has no score source.
 
-A model of another role or with another output form needs a proposal for its arrays.
+A model of another role or with another output form needs a proposal for its arrays. A model
+with SimCC outputs and a `crop_score` or `binary_class` output also needs one: no array of this
+text holds these two outputs for it.
 
 ### The gate on the reference files
 

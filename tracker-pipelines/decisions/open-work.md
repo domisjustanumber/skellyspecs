@@ -52,11 +52,10 @@ root [open-work.md](../../decisions/open-work.md).
   final output, and the nodes of the package do each other step; `to run` for a pipeline with
   no stepwise run; and the free run only in the pipeline intake.
 - **The node `union_boxes`** ([ADR-2JKJ](entries/2JKJ-union-boxes-and-prev-with-more-than-one-row.md)).
-  Not confirmed: the value `keep: first`, which replaces `keep: last`; and no overlap test in
-  the running mode `image`, only for a node with an item that depends on the previous frame
-  (an `@prev` input, also through a node or a `run_if`).
+  Not confirmed: the value `keep: first`, which replaces `keep: last`; and the param
+  `image_overlap_test`, which replaces the rule that read the graph.
 - **The node `unique_keypoints`** ([ADR-RQ86](entries/RQ86-unique-keypoints-node.md)). Proposed
-  by a session, and no host implements it. Not confirmed: the name, the rules for a missing
+  by a session. Not confirmed: the name, two or more base points, the rules for a missing
   point, and params with no default.
 
 ## Proposed entries that one host implements

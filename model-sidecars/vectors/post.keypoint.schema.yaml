@@ -16,12 +16,15 @@ notes:
     `keypoint.decode.clamp_keypoints`. When a case gives it, `input.src_w` and
     `input.src_h` are the width and the height of the source image."
   - "A case with `function: crop_instance` runs the heading Crop score and binary class
-    on one instance of a top-down model with no keypoint score source.
-    `params.min_crop_score` is `keypoint.decode.min_crop_score`, and
-    `params.binary_class` is `keypoint.binary_class`: each is present only when the
-    sidecar has the output. `input.crop_score` and `input.class_value` are the two
-    output values of the crop, as float32. `input.keypoints` holds `x, y, z` of each
-    keypoint after the unprojection. `expect.class` is null when the instance has no
+    on one instance of a top-down model. `params.min_crop_score` is
+    `keypoint.decode.min_crop_score`, and `params.binary_class` is
+    `keypoint.binary_class`: each is present only when the sidecar has the output.
+    `input.crop_score` and `input.class_value` are the two output values of the crop, as
+    float32. `input.keypoints` holds `x, y, z` of each keypoint after the unprojection,
+    or `x, y` for a 2D model. `input.scores` holds the score of the decode of each
+    keypoint, for a model with a keypoint score source, for example the raw score of the
+    `simcc` decode. A case with no `input.scores` is of a model with no keypoint score
+    source. The case has no score map. `expect.class` is null when the instance has no
     class."
   - "A case with `function: depth` runs the heading Depth on `z` of one keypoint.
     `params.depth_unit` is `keypoint.decode.depth_unit`. `params.scale` is the space of
@@ -375,6 +378,29 @@ cases:
           decode: {method: coordinate, depth_unit: pixel, min_crop_score: 0.1}
           binary_class: {high: right, low: left}
     expect: {failed: [V-post.keypoint.schema-10]}
+  - id: crop-score-and-binary-class-of-a-simcc-model-are-valid
+    note: "a top-down model with the simcc decode, one crop_score output and one binary_class
+      output. The rule V-post.keypoint.schema-14 needs only estimator_type top_down: it
+      passes, with -15 and -16."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs:
+          - {name: x, dtype: {fp32: float32}, shape: [-1, 2, 384], semantic: simcc_x}
+          - {name: "y", dtype: {fp32: float32}, shape: [-1, 2, 512], semantic: simcc_y}
+          - {name: presence, dtype: {fp32: float32}, shape: [-1], semantic: crop_score}
+          - {name: side, dtype: {fp32: float32}, shape: [-1, 1], semantic: binary_class}
+        keypoint:
+          estimator_type: top_down
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: simcc, min_crop_score: 0.1}
+          binary_class: {high: right, low: left}
+    expect: {failed: [V-post.keypoint.schema-10]}
   - id: crop-score-with-the-shape-b-1
     note: "the two outputs have the shape [B, 1]. The rule V-post.keypoint.schema-14 passes."
     function: none
@@ -687,6 +713,50 @@ cases:
       class: null
       coordinates: [[10, 20, -3], [.nan, .nan, .nan]]
       scores: [1, 0]
+  - id: simcc-present-instance-keeps-the-score-of-the-decode
+    note: "a simcc model: the keypoints have the raw scores 3.5 and 0.25 of the decode. The
+      crop score 0.5 is above 0.1: the instance is present, each keypoint keeps its score,
+      and the class is high"
+    function: crop_instance
+    params: {min_crop_score: 0.1, binary_class: {high: right, low: left}}
+    input: {crop_score: 0.5, class_value: 0.9, keypoints: [[10, 20], [30, 40]], scores: [3.5, 0.25]}
+    expect: {present: true, class: right, coordinates: [[10, 20], [30, 40]], scores: [3.5, 0.25]}
+  - id: simcc-instance-that-is-not-present
+    note: "the same simcc keypoints with the crop score 0.05, below 0.1: the instance is not
+      present. Each keypoint is missing, with the score 0, and the instance has no class"
+    function: crop_instance
+    params: {min_crop_score: 0.1, binary_class: {high: right, low: left}}
+    input:
+      crop_score: 0.05
+      class_value: 0.9
+      keypoints: [[10, 20], [30, 40]]
+      scores: [3.5, 0.25]
+    expect: {present: false, class: null, coordinates: [[.nan, .nan], [.nan, .nan]], scores: [0, 0]}
+  - id: simcc-crop-score-equal-to-the-threshold
+    note: "the same simcc keypoints with the crop score equal to the float32 value of 0.1: the
+      comparison is strict, and the instance is not present"
+    function: crop_instance
+    params: {min_crop_score: 0.1, binary_class: {high: right, low: left}}
+    input: {crop_score: 0.1, class_value: 0.9, keypoints: [[10, 20], [30, 40]], scores: [3.5, 0.25]}
+    expect: {present: false, class: null, coordinates: [[.nan, .nan], [.nan, .nan]], scores: [0, 0]}
+  - id: simcc-crop-score-is-nan
+    note: "the same simcc keypoints with the crop score NaN: the instance is not present"
+    function: crop_instance
+    params: {min_crop_score: 0.1, binary_class: {high: right, low: left}}
+    input:
+      crop_score: .nan
+      class_value: 0.9
+      keypoints: [[10, 20], [30, 40]]
+      scores: [3.5, 0.25]
+    expect: {present: false, class: null, coordinates: [[.nan, .nan], [.nan, .nan]], scores: [0, 0]}
+  - id: simcc-present-instance-with-a-score-that-is-not-above-zero
+    note: "the instance is present. Keypoint 0 has the raw score 0 and keypoint 1 has the raw
+      score NaN: each is missing by the missing rule, as with no crop score. The class
+      value 0.2 gives the class low"
+    function: crop_instance
+    params: {min_crop_score: 0.1, binary_class: {high: right, low: left}}
+    input: {crop_score: 0.99, class_value: 0.2, keypoints: [[10, 20], [30, 40]], scores: [0, .nan]}
+    expect: {present: true, class: left, coordinates: [[.nan, .nan], [.nan, .nan]], scores: [0, 0]}
   - id: depth-normalized-01-affine-crop
     note: "z is -0.25 of the model input width 256: -64 model-input pixels. The ROI is 100
       wide, and the crop is 250 wide after expand_ratio 2.5: the depth factor is 250 /

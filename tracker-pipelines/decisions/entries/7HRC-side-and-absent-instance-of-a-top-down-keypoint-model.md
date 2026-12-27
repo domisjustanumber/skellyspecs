@@ -1,6 +1,6 @@
 # 7HRC — Spec change: side-and-absent-instance-of-a-top-down-keypoint-model
 
-**Status:** proposed, 2026-12-25 (skellyspecs session). The session of 2026-12-26 replaced the user of the entry: the user removed what only the hand graph of 2020 needed, and the hand model of MediaPipe 1.2.2 has the two outputs.
+**Status:** proposed, 2026-12-25 (skellyspecs session). The session of 2026-12-26 replaced the user of the entry: the user removed what only the hand graph of 2020 needed, and the hand model of MediaPipe 1.2.2 has the two outputs. On 2026-12-26 the user answered a request to accept the new features: "R3&4 need to be generic so they can be used by future models that do similar things, not hand specific". This is a requirement and no acceptance. The sidecar spec then allowed the two outputs for each top-down model, also with the `simcc` decode ([ADR-RRP1](../../../model-sidecars/decisions/entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md)).
 
 ## Decision
 
@@ -9,6 +9,7 @@
   ([ADR-RRP1](../../../model-sidecars/decisions/entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md),
   `proposed`). If the user refuses that entry, this change goes back.
 - Change: what an `onnx_model` node does with the two new outputs of a top-down keypoint model.
+  The rules are for each top-down keypoint model, with the decode `coordinate` or `simcc`.
   1. An instance that is not present by the crop score gives a padding row at its index:
      `present` false, each point missing, `side` -1. No row is dropped, and the order does not
      change. The model ran, so `node_ran` is true. This is no error and no warning.
@@ -33,8 +34,8 @@
 - A row that is dropped or moved breaks the rule that row `i` of each port of one instance
   source is one instance. The padding row is the form of
   [ADR-2P5T](2P5T-a-box-with-no-valid-crop-gives-a-row-that-is-not-present.md).
-- Without item 1, a tracking loop does not see a lost hand: each point of a coordinate model
-  with no score source has the score 1.0.
+- Without item 1, a tracking loop does not see a lost instance: for example, each point of a
+  coordinate model with no score source has the score 1.0.
 - The side needs an explicit param: the class names are labels of the author of the sidecar.
   A node with no param keeps its old outputs.
 - The sided port was a property of the instance source. A hand model after a palm detector is

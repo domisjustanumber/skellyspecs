@@ -1792,6 +1792,14 @@
     "UnionBoxesParams": {
       "additionalProperties": false,
       "properties": {
+        "image_overlap_test": {
+          "default": true,
+          "description": "`true`: the overlap test in each running mode. `false`: no overlap test in the running mode `image`, where each candidate stays.",
+          "set_during_run": false,
+          "source": "ADR-2JKJ",
+          "title": "Image Overlap Test",
+          "type": "boolean"
+        },
         "iou_threshold": {
           "default": 0.5,
           "description": "Two candidates overlap when the IoU of their upright boxes is greater than this value.",
@@ -1870,12 +1878,11 @@
       "additionalProperties": false,
       "properties": {
         "base_points": {
-          "description": "Three point names of the input. The base length of a row is the largest distance between them.",
+          "description": "Two or more point names of the input. The base length of a row is the largest distance between two of them.",
           "items": {
             "type": "string"
           },
-          "maxItems": 3,
-          "minItems": 3,
+          "minItems": 2,
           "set_during_run": false,
           "source": "ADR-RQ86",
           "title": "Base Points",

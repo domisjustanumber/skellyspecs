@@ -185,7 +185,85 @@ cases:
       iou_threshold: 0.2
     input: {point_names: [hand/a, hand/b, hand/c, hand/d], keypoints: null}
     expect: {error: V-node.unique_keypoints-1}
-  - id: base-points-must-be-three-different-names
+  - id: two-base-points-give-the-distance-between-them
+    note: "the base points are a and b: the base length is 100, so the limit with the ratio 0.2
+      is 20. Row 1 is row 0 moved by 19 pixels on x: each point is near, and the IoU of
+      the point boxes is 8100 / 11900 = 0.68. Row 1 is a duplicate. With the three base
+      points a, b and c, the limit is 28.284271. The case comes from the section text,
+      step 3"
+    params: {base_points: [hand/a, hand/b], distance_ratio: 0.2, min_points: 3, iou_threshold: 0.2}
+    input:
+      point_names: [hand/a, hand/b, hand/c, hand/d]
+      keypoints:
+        - {xy: [[0, 0], [100, 0], [0, 100], [100, 100]]}
+        - {xy: [[19, 0], [119, 0], [19, 100], [119, 100]]}
+    expect: {present: [true, false]}
+  - id: two-base-points-give-a-smaller-limit-than-three
+    note: "row 1 is row 0 moved by 25 pixels on x. With the base points a and b the limit is
+      20, so no point is near, and row 1 stays. With the base points a, b and c the limit
+      is 28.284271, and row 1 is a duplicate (the next case). The case comes from the
+      section text, steps 3 and 5"
+    params: {base_points: [hand/a, hand/b], distance_ratio: 0.2, min_points: 3, iou_threshold: 0.2}
+    input:
+      point_names: [hand/a, hand/b, hand/c, hand/d]
+      keypoints:
+        - {xy: [[0, 0], [100, 0], [0, 100], [100, 100]]}
+        - {xy: [[25, 0], [125, 0], [25, 100], [125, 100]]}
+    expect: {present: [true, true]}
+  - id: three-base-points-with-the-same-rows
+    note: "the rows of the case before, with the base points a, b and c: the limit is
+      28.284271, each point is near, and row 1 is a duplicate"
+    params:
+      base_points: [hand/a, hand/b, hand/c]
+      distance_ratio: 0.2
+      min_points: 3
+      iou_threshold: 0.2
+    input:
+      point_names: [hand/a, hand/b, hand/c, hand/d]
+      keypoints:
+        - {xy: [[0, 0], [100, 0], [0, 100], [100, 100]]}
+        - {xy: [[25, 0], [125, 0], [25, 100], [125, 100]]}
+    expect: {present: [true, false]}
+  - id: four-base-points-take-the-largest-distance-of-each-pair
+    note: "the base points are a, b, c and e. The point e is at (300, 0), so the largest
+      distance is 316.227766, between c and e, a pair that is not next to each other in
+      the list. The limit with the ratio 0.2 is 63.245553. Row 1 is row 0 moved by 60
+      pixels on x: each point is near, and the IoU of the point boxes is 24000 / 36000 =
+      0.67. Row 1 is a duplicate. With the base points a, b and c, the limit is 28.284271
+      and row 1 stays. The case comes from the section text, step 3"
+    params:
+      base_points: [hand/a, hand/b, hand/c, hand/e]
+      distance_ratio: 0.2
+      min_points: 3
+      iou_threshold: 0.2
+    input:
+      point_names: [hand/a, hand/b, hand/c, hand/d, hand/e]
+      keypoints:
+        - {xy: [[0, 0], [100, 0], [0, 100], [100, 100], [300, 0]]}
+        - {xy: [[60, 0], [160, 0], [60, 100], [160, 100], [360, 0]]}
+    expect: {present: [true, false]}
+  - id: row-with-a-missing-base-point-of-four-is-not-compared
+    note: "the rows of the case before. The base point e of row 1 is missing, so row 1 has no
+      base length, and it is not a duplicate. The case comes from the section text, steps
+      3 and 6"
+    params:
+      base_points: [hand/a, hand/b, hand/c, hand/e]
+      distance_ratio: 0.2
+      min_points: 3
+      iou_threshold: 0.2
+    input:
+      point_names: [hand/a, hand/b, hand/c, hand/d, hand/e]
+      keypoints:
+        - {xy: [[0, 0], [100, 0], [0, 100], [100, 100], [300, 0]]}
+        - {xy: [[60, 0], [160, 0], [60, 100], [160, 100], [.nan, .nan]]}
+    expect: {present: [true, true]}
+  - id: one-base-point-is-refused
+    note: "the list has one name. It tests V-node.unique_keypoints-1"
+    checks: [refused]
+    params: {base_points: [hand/a], distance_ratio: 0.2, min_points: 3, iou_threshold: 0.2}
+    input: {point_names: [hand/a, hand/b, hand/c, hand/d], keypoints: null}
+    expect: {error: V-node.unique_keypoints-1}
+  - id: base-point-must-be-in-the-list-one-time-only
     note: "hand/a is in the list two times. It tests V-node.unique_keypoints-1"
     checks: [refused]
     params:

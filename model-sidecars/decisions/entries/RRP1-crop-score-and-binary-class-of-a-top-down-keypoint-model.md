@@ -1,20 +1,21 @@
 # RRP1 — Spec change: crop-score-and-binary-class-of-a-top-down-keypoint-model
 
-**Status:** proposed, 2026-12-25 (skellyspecs session). The session of 2026-12-26 replaced the model of the entry: the user removed what only the hand models of 2020 needed, and the hand landmark model of MediaPipe 1.2.2 uses the two outputs.
+**Status:** proposed, 2026-12-25 (skellyspecs session). The session of 2026-12-26 replaced the model of the entry: the user removed what only the hand models of 2020 needed, and the hand landmark model of MediaPipe 1.2.2 uses the two outputs. On 2026-12-26 the user answered a request to accept the new features: "R3&4 need to be generic so they can be used by future models that do similar things, not hand specific". This is a requirement and no acceptance. A session then allowed the two outputs for each top-down model, also with the `simcc` decode.
 
 ## Decision
 
 - Sections: `common.outputs` and `post.keypoint.schema`, the new heading
   [Crop score and binary class](../../post/keypoint/schema.md#crop-score-and-binary-class).
-- Change: two output semantics for a top-down model with the `coordinate` decode.
+- Change: two output semantics for a model with `keypoint.estimator_type: top_down`, with
+  each decode method.
   1. `semantic: crop_score`: one float value for each crop, shape `(B)` or `(B, 1)`, in `[0, 1]`.
      The graph applies the activation. The host applies none.
   2. `keypoint.decode.min_crop_score`: required with the output, invalid without it, no default.
      An instance is present only when its crop score is `>` the threshold, in float32. Equal,
      smaller and NaN are not present.
   3. Each keypoint of an instance that is not present is missing: coordinates NaN, score `0`.
-     A keypoint of a present instance keeps the score `1.0` of
-     [ADR-3H63](3H63-score-of-a-keypoint-with-no-score-source.md).
+     A keypoint of a present instance keeps the score of its decode: the `simcc` score, or
+     the `1.0` of [ADR-3H63](3H63-score-of-a-keypoint-with-no-score-source.md).
   4. `semantic: binary_class`: one float value in `[0, 1]` for each crop, activated in the graph.
      `keypoint.binary_class: {high: <name>, low: <name>}` gives the two class names. `> 0.5`
      gives `high`. `0.5` or less gives `low`. NaN gives no class, and an instance that is not
@@ -23,7 +24,7 @@
      author measures which name is `high`.
   6. New rules `V-post.keypoint.schema-14`, `-15` and `-16`. `V-common.outputs-3` lists the two
      semantics as keypoint semantics.
-  7. Vectors: twelve validator cases and nine numeric cases, with the new function
+  7. Vectors: thirteen validator cases and fourteen numeric cases, with the new function
      `crop_instance` of `tools/vector_formulas/post_keypoint_schema.py`. No reference module and
      no default of `reference/sidecar_normalize.py` changes: the two fields have no default.
 - Target spec version: `2.0.0`.
@@ -40,13 +41,12 @@
   `presence`: a later model has a presence of each point. `crop_score` says what the model
   scores: its crop.
 - The threshold is under `keypoint.decode`, because it makes keypoints missing. It has no
-  default: a default would be the number of one vendor.
-- `keypoint.binary_class` has no `output` key: the semantic finds the output, as for each other
-  output, and `V-post.keypoint.schema-14` allows one such output.
+  default: see Alternatives rejected.
+- `keypoint.binary_class` has no `output` key: the semantic finds the one output.
+- Each top-down model has a crop, and a bottom-up model has none.
 - The polarity is explicit. The upstream gives the raw value to its label `Right` by a line of
   its graph, not by a property of the tensor (Evidence). Only a measurement on labelled images
   shows the side of a high value, so no rule takes it from the position of a name.
-- The sections are `stable`, so the text has no `draft` status: the change adds no section.
 
 ## Evidence
 
@@ -75,17 +75,14 @@ All upstream lines are of google-ai-edge/mediapipe at the commit of version 1.2.
 
 ## Consequences
 
-- skellytracker implements the two semantics, the three rules, the check of each crop and the
-  class of each instance.
-- The exporter writes `min_crop_score` and the two class names from a measurement.
+- skellytracker implements the change for the `coordinate` decode. `simcc` is to do there.
+- The exporter writes `min_crop_score` and the class names from a measurement.
 
 ## Alternatives rejected
 
-- The name `instance_score`: see Reason.
 - A default threshold `0.1` or `0.5`: the number of one vendor.
 - A list of class names with a positional rule: see Reason.
-- Dropped rows for an instance that is not present: the row layout is a decision of the
-  pipeline spec.
+- Dropped rows for an instance that is not present: the pipeline spec decides the rows.
 - [Considered and deliberately not added](../../changelog.md#considered-and-deliberately-not-added)
   lists the forms that this change does not add.
 
@@ -93,5 +90,6 @@ All upstream lines are of google-ai-edge/mediapipe at the commit of version 1.2.
 
 - The user must accept or refuse the change.
 - Plan decision: the names `crop_score`, `min_crop_score` and `binary_class`.
+- To confirm: the two outputs with the `simcc` decode, which no measured model has.
 - Plan decision: the range `[0, 1)` of the threshold.
 - Plan decision: the float32 comparison, as each other score comparison of the spec.

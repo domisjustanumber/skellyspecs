@@ -439,12 +439,16 @@ class UnionBoxesParams(Strict):
     max_instances: int = param(
         description="The number of instance rows `I` of the output.", set_during_run=False, source="ADR-2JKJ", ge=1,
     )
+    image_overlap_test: bool = param(
+        True, description="`true`: the overlap test in each running mode. `false`: no overlap test in the running mode `image`, where each candidate stays.",
+        set_during_run=False, source="ADR-2JKJ",
+    )
 
 
 class UniqueKeypointsParams(Strict):
     base_points: list[str] = param(
-        description="Three point names of the input. The base length of a row is the largest distance between them.",
-        set_during_run=False, source="ADR-RQ86", min_length=3, max_length=3,
+        description="Two or more point names of the input. The base length of a row is the largest distance between two of them.",
+        set_during_run=False, source="ADR-RQ86", min_length=2,
     )
     distance_ratio: float = param(
         description="A point is near when its two positions are nearer than this ratio times the larger base length of the two rows.",
@@ -461,8 +465,8 @@ class UniqueKeypointsParams(Strict):
 
     @model_validator(mode="after")
     def _check(self) -> UniqueKeypointsParams:
-        if len(set(self.base_points)) != 3:
-            raise ValueError("V-node.unique_keypoints-1: base_points must hold three different names")
+        if len(set(self.base_points)) != len(self.base_points):
+            raise ValueError("V-node.unique_keypoints-1: base_points must hold each name one time only")
         return self
 
 

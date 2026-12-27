@@ -15,17 +15,18 @@ mapping with `xy` (one [x, y] for each point, NaN for a missing point) and the o
 from __future__ import annotations
 
 import math
+from itertools import combinations
 from typing import Any
 
 PARAMS = ("base_points", "distance_ratio", "min_points", "iou_threshold")
 
 
 def base_length(xy: list[list[float]], base: list[int]) -> float | None:
-    """The largest distance between the three base points, or None when one is missing (node.unique_keypoints, step 3)."""
+    """The largest distance between two of the base points, or None when one is missing (node.unique_keypoints, step 3)."""
     points = [xy[index] for index in base]
     if not all(math.isfinite(value) for point in points for value in point):
         return None
-    return max(math.dist(points[a], points[b]) for a, b in ((0, 1), (1, 2), (2, 0)))
+    return max(math.dist(p, q) for p, q in combinations(points, 2))
 
 
 def point_box(xy: list[list[float]]) -> tuple[float, float, float, float]:
@@ -62,8 +63,9 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
     if set(params) != set(PARAMS):
         raise ValueError(f"V-pipeline.graph-7: the node needs exactly the params {list(PARAMS)}")
     names = input["point_names"]
-    if len(params["base_points"]) != 3 or len(set(params["base_points"])) != 3 or not set(params["base_points"]) <= set(names):
-        raise ValueError("V-node.unique_keypoints-1: base_points must hold three different point names of the input")
+    base_points = params["base_points"]
+    if len(base_points) < 2 or len(set(base_points)) != len(base_points) or not set(base_points) <= set(names):
+        raise ValueError("V-node.unique_keypoints-1: base_points must hold two or more point names of the input, each one time only")
     if params["min_points"] > len(names):
         raise ValueError("V-node.unique_keypoints-2: min_points is greater than the number of points of the input")
     rows = input["keypoints"]
