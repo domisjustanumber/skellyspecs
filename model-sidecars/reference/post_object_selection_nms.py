@@ -218,10 +218,10 @@ def weighted_mean(values: Any, scores: Any) -> np.ndarray:
 def select_weighted(boxes: Any, scores: Any, class_indices: Any, nms: Mapping[str, Any]) -> list[np.ndarray]:
     """Return the clusters of the input rows in output order, each with its first row first (steps 1, 4 and 5).
 
-    The arguments are those of select_nms. Each candidate has one class, because the sidecar has
-    no class source (V-post.object.selection.nms-2). The clusters are in descending score order
-    of their first rows, and a tie goes to the lower row: this is the order of step 5. When
-    post_nms_top_k is set, the first post_nms_top_k clusters stay.
+    The arguments are those of select_nms. The merge runs for each class id, or over all
+    candidates when class_agnostic is true. The clusters of all classes are in descending score
+    order of their first rows, and a tie goes to the lower row: this is the order of step 5.
+    When post_nms_top_k is set, the first post_nms_top_k clusters stay.
 
     Source: the section text, heading "Weighted merge".
     """
@@ -231,7 +231,9 @@ def select_weighted(boxes: Any, scores: Any, class_indices: Any, nms: Mapping[st
     if not box.shape[0] == score.size == classes.size:
         raise ValueError(f"boxes, scores and class_indices need the same row count: {box.shape[0]}, {score.size}, {classes.size}")
     rows = np.flatnonzero((score.astype(np.float32) > np.float32(nms["score_threshold"])) & (classes >= 0))
-    clusters = [rows[cluster] for cluster in weighted_clusters(box[rows], score[rows], nms["iou_threshold"])]
+    groups = [rows] if nms["class_agnostic"] else [rows[classes[rows] == c] for c in np.unique(classes[rows])]
+    clusters = [group[cluster] for group in groups for cluster in weighted_clusters(box[group], score[group], nms["iou_threshold"])]
+    clusters.sort(key=lambda cluster: (-score[cluster[0]], cluster[0]))
     return clusters if nms["post_nms_top_k"] is None else clusters[: nms["post_nms_top_k"]]
 
 
@@ -343,8 +345,6 @@ def decode_image(
         class_indices = post_object_decode.filter_classes(np.asarray(class_indexes).reshape(-1), classes, decode)
     points = None if keypoints is None else float_array(keypoints).reshape(score.size, -1, 2)
     if nms["method"] == "weighted":
-        if "class_field" in decode:
-            raise ValueError("V-post.object.selection.nms-2: a sidecar with nms.method: weighted must not have class_field")
         clusters = select_weighted(model, score, class_indices, nms)
         rows = np.asarray([cluster[0] for cluster in clusters], np.int64)
         # The mean reads the corners in order, as the IoU does.

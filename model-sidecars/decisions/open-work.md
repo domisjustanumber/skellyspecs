@@ -140,8 +140,12 @@ of a session that the question did not hold. The user confirms it or changes it.
   `nms.method`, `hard` and `weighted`; the mean of the keypoints, which the question does not
   name; the five points where the text does not follow the source (equal scores, a first row
   with no area, float64, the strict `nms.score_threshold` with `post_nms_top_k` and a NaN
-  score, the corners in order); and the rule that a sidecar with `weighted` has no
-  `class_field` and only packed keypoints with `x` and `y`.
+  score, the corners in order); and the rule that a sidecar with `weighted` has only packed
+  keypoints with `x` and `y`.
+- **The weighted merge of a model with a class source**
+  ([ADR-4F2N](entries/4F2N-weighted-merge-of-a-model-with-a-class-source.md)). Proposed by a
+  session, after the requirement of the user that the new features are generic. Not confirmed:
+  each rule. No model with a class source and this merge is measured.
 - **A chain reference, and parity of a top-down coordinate model**
   ([ADR-5WFS](entries/5WFS-a-value-of-the-chain-run-is-confirmed-by-its-control-or-by-the-upstream-source.md)).
   The user set the limits of the two parts of the chain run of the hand models, and confirmed

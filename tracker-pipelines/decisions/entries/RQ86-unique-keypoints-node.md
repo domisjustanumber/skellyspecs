@@ -69,8 +69,8 @@
 
 ## Consequences
 
-- skellytracker implements the node with three base points. Two or more base points are to
-  do there.
+- skellytracker implements the node, with two or more base points (its commit
+  `6b82e565f19f74ab80ce47d5c9bafe53e41e481b`, local).
 - A hand pipeline puts the node after the hand landmark model and before `associate`.
 
 ## Alternatives rejected

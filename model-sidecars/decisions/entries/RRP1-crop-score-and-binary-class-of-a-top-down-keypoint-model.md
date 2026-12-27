@@ -75,7 +75,7 @@ All upstream lines are of google-ai-edge/mediapipe at the commit of version 1.2.
 
 ## Consequences
 
-- skellytracker implements the change for the `coordinate` decode. `simcc` is to do there.
+- skellytracker implements the change (its commit `1e84be2c`, local).
 - The exporter writes `min_crop_score` and the class names from a measurement.
 
 ## Alternatives rejected

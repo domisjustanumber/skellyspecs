@@ -76,7 +76,7 @@
 
 ## Consequences
 
-- skellytracker implements the node with `keep: first` and the source `<id>@prev`. The param `image_overlap_test` is to do there.
+- skellytracker implements the node, with the param `image_overlap_test`, and the source `<id>@prev` (its commit `6b82e565f19f74ab80ce47d5c9bafe53e41e481b`, local).
 - A `gate` at `I` > 1 on two instance sources no longer loads. No example has one.
 
 ## Alternatives rejected

@@ -34,7 +34,10 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
         # Weighted merge: the cluster of the first row gives one survivor with the means.
         while pool:
             first = pool[0]
-            cluster = [first] + [c for c in pool[1:] if decode.iou(first.box, c.box) > params["iou_threshold"]]
+            cluster = [first] + [
+                c for c in pool[1:]
+                if (agnostic or c.class_id == first.class_id) and decode.iou(first.box, c.box) > params["iou_threshold"]
+            ]
             total = sum(c.score for c in cluster)
             # The mean reads the corners in order, as the IoU does.
             boxes = {c.row: [min(c.box[0], c.box[2]), min(c.box[1], c.box[3]), max(c.box[0], c.box[2]), max(c.box[1], c.box[3])] for c in cluster}

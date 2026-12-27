@@ -806,11 +806,11 @@ cases:
             nms: {iou_threshold: 0.3, score_threshold: 0.5, method: soft}
             box_space: pixel
     expect: {failed: [V-post.object.selection.nms-2]}
-  - id: weighted-nms-has-no-class-field
+  - id: weighted-nms-with-a-class-field-is-valid
     note: "nms.method is weighted, and object.decode.class_field gives a class source. The
-      weighted merge has no rule for classes. The sidecar shows only its outputs and
-      object blocks. The case checks only the rules of this section. It tests
-      V-post.object.selection.nms-2."
+      weighted merge reads nms.class_agnostic, so the sidecar is valid. The sidecar shows
+      only its outputs and object blocks. The case checks only the rules of this section.
+      It tests V-post.object.selection.nms-2."
     function: none
     params: {}
     input:
@@ -830,7 +830,7 @@ cases:
             box_format: xyxy
             nms: {iou_threshold: 0.3, score_threshold: 0.5, method: weighted}
             box_space: pixel
-    expect: {failed: [V-post.object.selection.nms-2]}
+    expect: {failed: []}
   - id: weighted-nms-keypoints-have-only-x-and-y
     note: "nms.method is weighted, and the packed keypoints have a score component. The
       weighted merge has a rule for x and y only. The sidecar shows only its role,
@@ -1023,3 +1023,145 @@ cases:
           point_names: [first, second]
           decode: {method: coordinate}
     expect: {failed: []}
+  - id: weighted-per-class-merges-each-class-by-itself
+    note: "method weighted with a class source and class_agnostic false. The IoU of the two
+      rows is 0.6667, but they have different classes: each row is a cluster of one row.
+      The survivors of the two classes are in descending score order, so the row of class
+      1 is first. The case comes from the section text"
+    params:
+      classes: [person, car]
+      method: weighted
+      iou_threshold: 0.3
+      score_threshold: 0.05
+      score_field: score
+      class_field: class_index
+      class_agnostic: false
+      min_score: 0
+    input:
+      fields: [x1, y1, x2, y2, score, class_index]
+      rows: [[0, 0, 40, 40, 0.5, 0], [8, 0, 48, 40, 1, 1]]
+    expect:
+      kept_rows: [1, 0]
+      scores: [1, 0.5]
+      class_indices: [1, 0]
+      boxes_xyxy: [[8, 0, 48, 40], [0, 0, 40, 40]]
+      boxes_space: model_input
+  - id: weighted-per-class-is-the-default
+    note: "the same input with no class_agnostic: the default is false, and the result is that
+      of the case before. The case comes from the section text"
+    params:
+      classes: [person, car]
+      method: weighted
+      iou_threshold: 0.3
+      score_threshold: 0.05
+      score_field: score
+      class_field: class_index
+      min_score: 0
+    input:
+      fields: [x1, y1, x2, y2, score, class_index]
+      rows: [[0, 0, 40, 40, 0.5, 0], [8, 0, 48, 40, 1, 1]]
+    expect:
+      kept_rows: [1, 0]
+      scores: [1, 0.5]
+      class_indices: [1, 0]
+      boxes_xyxy: [[8, 0, 48, 40], [0, 0, 40, 40]]
+      boxes_space: model_input
+  - id: weighted-class-agnostic-merges-over-the-classes
+    note: "the same input with class_agnostic true: the two rows are one cluster. Row 1 has the
+      highest score and is the first row, so the survivor has its score, its row index and
+      its class 1. The class 0 of row 0 does not change the class. The box is the weighted
+      mean. The case comes from the section text"
+    params:
+      classes: [person, car]
+      method: weighted
+      iou_threshold: 0.3
+      score_threshold: 0.05
+      score_field: score
+      class_field: class_index
+      class_agnostic: true
+      min_score: 0
+    input:
+      fields: [x1, y1, x2, y2, score, class_index]
+      rows: [[0, 0, 40, 40, 0.5, 0], [8, 0, 48, 40, 1, 1]]
+    expect:
+      kept_rows: [1]
+      scores: [1]
+      class_indices: [1]
+      boxes_xyxy: [[5.333333, 0, 45.333333, 40]]
+      boxes_space: model_input
+  - id: weighted-tie-between-classes-goes-to-the-lower-first-row
+    note: "method weighted for each class. Class 0 has one cluster of the rows 2 and 0, with
+      the first row 2. Class 1 has the row 1. The two survivors have the score 0.75. The
+      tie goes to the lower row index of the first row: row 1, then row 2. A host that
+      sorts by the class, or by the lowest row of a cluster, gives the other order. The
+      case comes from the section text"
+    params:
+      classes: [person, car]
+      method: weighted
+      iou_threshold: 0.3
+      score_threshold: 0.05
+      score_field: score
+      class_field: class_index
+      class_agnostic: false
+      min_score: 0
+    input:
+      fields: [x1, y1, x2, y2, score, class_index]
+      rows: [[8, 0, 48, 40, 0.5, 0], [100, 100, 140, 140, 0.75, 1], [0, 0, 40, 40, 0.75, 0]]
+    expect:
+      kept_rows: [1, 2]
+      scores: [0.75, 0.75]
+      class_indices: [1, 0]
+      boxes_xyxy: [[100, 100, 140, 140], [3.2, 0, 43.2, 40]]
+      boxes_space: model_input
+  - id: weighted-post-nms-top-k-is-over-the-classes
+    note: "method weighted for each class, with post_nms_top_k 2. No two boxes overlap, so each
+      class gives two survivors. The limit is on the one sorted list of all classes: the
+      rows 0 and 2 stay. A limit for each class keeps the four rows, and a limit that
+      takes class 0 first keeps the rows 0 and 1. The case comes from the section text"
+    params:
+      classes: [person, car]
+      method: weighted
+      iou_threshold: 0.3
+      score_threshold: 0.05
+      score_field: score
+      class_field: class_index
+      class_agnostic: false
+      post_nms_top_k: 2
+      min_score: 0
+    input:
+      fields: [x1, y1, x2, y2, score, class_index]
+      rows:
+        - [0, 0, 10, 10, 1, 0]
+        - [100, 0, 110, 10, 0.5, 0]
+        - [0, 100, 10, 110, 0.875, 1]
+        - [100, 100, 110, 110, 0.75, 1]
+    expect:
+      kept_rows: [0, 2]
+      scores: [1, 0.875]
+      class_indices: [0, 1]
+      boxes_xyxy: [[0, 0, 10, 10], [0, 100, 10, 110]]
+      boxes_space: model_input
+  - id: weighted-class-filter-is-before-the-merge
+    note: "method weighted with class_agnostic true and keep_classes person. Row 1 (class 1,
+      car) is dropped before the merge: it is in no cluster, and its score is not a
+      weight. The survivor is row 0 with its own box, not the mean [2.666667, 0,
+      42.666667, 40]. The case comes from the section text"
+    params:
+      classes: [person, car]
+      method: weighted
+      iou_threshold: 0.3
+      score_threshold: 0.05
+      score_field: score
+      class_field: class_index
+      class_agnostic: true
+      keep_classes: [person]
+      min_score: 0
+    input:
+      fields: [x1, y1, x2, y2, score, class_index]
+      rows: [[0, 0, 40, 40, 1, 0], [8, 0, 48, 40, 0.5, 1]]
+    expect:
+      kept_rows: [0]
+      scores: [1]
+      class_indices: [0]
+      boxes_xyxy: [[0, 0, 40, 40]]
+      boxes_space: model_input
