@@ -32,6 +32,7 @@ proposals of a section here.
 
 | # | Decision | Section | Status |
 |---|----------|---------|--------|
+| [RT9B](entries/RT9B-heatmap-decode.md) | Spec change: a decode method `heatmap` for models that give one score map for each keypoint | `post.keypoint.decode.heatmap` | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).

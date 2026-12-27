@@ -1,0 +1,101 @@
+# tools/make_vectors.py writes `expect`. Edit the other keys, then run it.
+# Hosts ignore `checks`. The names are the self-checks of the generator.
+section: post.keypoint.decode.heatmap
+notes:
+  - "Normative text: model-sidecars/post/keypoint/decode-heatmap.md."
+  - "`params` holds the fields of `keypoint.decode`. `heatmap` has the shape (B, P, H,
+    W), and `keypoint_offsets` has the shape (B, 2 * P, H, W). The host reads them as
+    float32."
+  - "`cells` is (col, row) of each keypoint. `keypoints` are in model-input pixels (x,
+    y), before the unprojection. `scores` has the shape (B, P)."
+  - "`.nan` is a NaN. In `expect`, `.nan` agrees only with a NaN."
+tolerance: 0.00001
+unverified: "No independent host has run these cases yet. HeatmapPredictor of DeepLabCut 3.0.2
+  gives the same keypoints and scores for the 11 cases that it can express, and for
+  200 random maps within 0.00003 px (a run of 2026-12-27; the script is not committed:
+  secondary)."
+cases:
+  - id: centre-of-the-highest-cell
+    note: "the cell (col 2, row 1): x = 2.5 * 8 = 20 and y = 1.5 * 8 = 12"
+    params: {score_activation: none, stride: 8, cell_offset: 0.5, refinement: none}
+    input: {heatmap: [[[[0.1, 0.2, 0.1], [0, 0.3, 0.9]]]]}
+    expect: {cells: [[[2, 1]]], keypoints: [[[20, 12]]], scores: [[0.9]]}
+  - id: offsets-refine-the-position
+    note: "the first channel is x and the second channel is y: x = 20 + 7.2801 * 0.5 and y = 12
+      - 7.2801 * 0.25"
+    params:
+      score_activation: none
+      stride: 8
+      cell_offset: 0.5
+      refinement: offsets
+      offset_scale: 7.2801
+    input:
+      heatmap: [[[[0.1, 0.2, 0.1], [0, 0.3, 0.9]]]]
+      keypoint_offsets: [[[[9, 9, 9], [9, 9, 0.5]], [[9, 9, 9], [9, 9, -0.25]]]]
+    expect: {cells: [[[2, 1]]], keypoints: [[[23.64005, 10.179975]]], scores: [[0.9]]}
+  - id: two-keypoints-use-their-own-offsets
+    note: "channels 0 and 1 belong to keypoint 0, and channels 2 and 3 belong to keypoint 1"
+    params:
+      score_activation: none
+      stride: 8
+      cell_offset: 0.5
+      refinement: offsets
+      offset_scale: 7.2801
+    input:
+      heatmap: [[[[0.9, 0]], [[0, 0.8]]]]
+      keypoint_offsets: [[[[0.125, 9]], [[0.25, 9]], [[9, 0.5]], [[9, 1]]]]
+    expect:
+      cells: [[[0, 0], [1, 0]]]
+      keypoints: [[[4.910012, 5.820025], [15.64005, 11.2801]]]
+      scores: [[0.9, 0.8]]
+  - id: two-images-decode-by-themselves
+    note: "each batch row gives its own cell"
+    params: {score_activation: none, stride: 8, cell_offset: 0.5, refinement: none}
+    input: {heatmap: [[[[0.9, 0], [0, 0]]], [[[0, 0], [0, 0.7]]]]}
+    expect: {cells: [[[0, 0]], [[1, 1]]], keypoints: [[[4, 4]], [[12, 12]]], scores: [[0.9], [0.7]]}
+  - id: tie-takes-the-lowest-row
+    note: "the cells (1, 0) and (0, 1) have the same value: the cell of the lower row wins"
+    params: {score_activation: none, stride: 8, cell_offset: 0.5, refinement: none}
+    input: {heatmap: [[[[0, 0.5], [0.5, 0]]]]}
+    expect: {cells: [[[1, 0]]], keypoints: [[[12, 4]]], scores: [[0.5]]}
+  - id: tie-in-a-row-takes-the-lowest-col
+    note: "two equal values in one row"
+    params: {score_activation: none, stride: 8, cell_offset: 0.5, refinement: none}
+    input: {heatmap: [[[[0, 0.5, 0.5]]]]}
+    expect: {cells: [[[1, 0]]], keypoints: [[[12, 4]]], scores: [[0.5]]}
+  - id: offset-zero-is-the-start-of-the-cell
+    note: "cell_offset 0 and the stride 4: x = 2 * 4 and y = 1 * 4"
+    params: {score_activation: none, stride: 4, cell_offset: 0, refinement: none}
+    input: {heatmap: [[[[0.1, 0.2, 0.1], [0, 0.3, 0.9]]]]}
+    expect: {cells: [[[2, 1]]], keypoints: [[[8, 4]]], scores: [[0.9]]}
+  - id: sigmoid-gives-the-score
+    note: "sigmoid(0) = 0.5 is the highest value"
+    params: {score_activation: sigmoid, stride: 8, cell_offset: 0.5, refinement: none}
+    input: {heatmap: [[[[-3, 0], [-1, -2]]]]}
+    expect: {cells: [[[1, 0]]], keypoints: [[[12, 4]]], scores: [[0.5]]}
+  - id: score-above-one-is-one
+    note: "the raw value 1.25 gives the score 1, and the position does not change"
+    params: {score_activation: none, stride: 8, cell_offset: 0.5, refinement: none}
+    input: {heatmap: [[[[0.2, 1.25]]]]}
+    expect: {cells: [[[1, 0]]], keypoints: [[[12, 4]]], scores: [[1]]}
+  - id: score-below-zero-is-zero
+    note: "all values are negative: the cell stays, and the score 0 makes the keypoint missing
+      later"
+    params: {score_activation: none, stride: 8, cell_offset: 0.5, refinement: none}
+    input: {heatmap: [[[[-0.5, -0.25]]]]}
+    expect: {cells: [[[1, 0]]], keypoints: [[[12, 4]]], scores: [[0]]}
+  - id: nan-wins-and-gives-the-score-nan
+    note: "the first NaN is the cell, and the score is NaN: the keypoint is missing later"
+    params: {score_activation: none, stride: 8, cell_offset: 0.5, refinement: none}
+    input: {heatmap: [[[[0.9, .nan], [.nan, 0.1]]]]}
+    expect: {cells: [[[1, 0]]], keypoints: [[[12, 4]]], scores: [[.nan]]}
+  - id: position-can-be-outside-the-input
+    note: "the offset moves the keypoint left of the input, and the decode does not limit it"
+    params:
+      score_activation: none
+      stride: 8
+      cell_offset: 0.5
+      refinement: offsets
+      offset_scale: 7.2801
+    input: {heatmap: [[[[0.9, 0]]]], keypoint_offsets: [[[[-1, 0]], [[0, 0]]]]}
+    expect: {cells: [[[0, 0]]], keypoints: [[[-3.2801, 4]]], scores: [[0.9]]}

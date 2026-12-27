@@ -34,7 +34,7 @@ The `keypoint` block is required when `role` includes `keypoint_detector`. It de
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `keypoint.estimator_type` | enum | yes | The value is `top_down` or `bottom_up`. A top-down model sees one instance in each crop (skellytracker ADR-KY2J). The host makes each crop with `affine_crop` from a box or an ROI of an upstream node. A bottom-up model emits all instances in one pass (for example RTMO or YOLO26-pose). |
+| `keypoint.estimator_type` | enum | yes | The value is `top_down` or `bottom_up`. A top-down model sees one instance in each crop (skellytracker ADR-KY2J). The host makes each crop with `affine_crop` from a box or an ROI of an upstream node. A bottom-up model emits all instances in one pass (for example RTMO or YOLO26-pose). A bottom-up model with the decode `heatmap` emits one instance for each image ([Instances](decode-heatmap.md#instances)). |
 | `keypoint.geometry` | enum | yes | The output kind of the family: `2d` or `3d`. A catalog can filter models by it. With `3d`, the model emits a third coordinate, the root-relative depth in `keypoint.decode.depth_unit`. Its form is one of these: `(B, P, 3)` keypoints (`coordinate`), an `instance_keypoints` tensor `(B, I, P, 4)` or a `z` packed component (bottom-up `coordinate`). |
 | `keypoint.landmark_schema` | string | yes | The `name` of a registered landmark schema, for example `COCO_WholeBody` (`V-post.keypoint.schema-10`; [Landmark schema](landmark-schema.md#behaviour); skellytracker ADR-23F5). |
 | `keypoint.point_names` | array[string] or `$ref` | yes | The ordered list of keypoint names that the model outputs. The i-th name is the i-th model output index. |
@@ -52,7 +52,7 @@ Additional fields on keypoint output tensors:
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `keypoint_axis` | int | conditional | The axis that holds the keypoints in a keypoint output. The default is `1` for `(B, P, …)` tensors (`simcc_x`/`simcc_y`/`keypoint_coordinates`). For `instance_keypoints` `(B, I, P, …)`, the field is required and its value is `2`. |
+| `keypoint_axis` | int | conditional | The axis that holds the keypoints in a keypoint output. The default is `1` for `(B, P, …)` tensors (`simcc_x`/`simcc_y`/`keypoint_coordinates`/`heatmap`). For `instance_keypoints` `(B, I, P, …)`, the field is required and its value is `2`. |
 | `keypoint_count` | int | no | The number of keypoints in a keypoint output. If the author sets this field, it must equal `len(point_names)`. If the author omits it, its value is `len(point_names)`. |
 
 An output with the semantic `crop_score` or `binary_class` holds one value for each crop. Its shape is `(B)` or `(B, 1)`. It has no `keypoint_axis` and no `keypoint_count` ([Crop score and binary class](#crop-score-and-binary-class)).
@@ -94,17 +94,18 @@ This field declares how the raw output tensors of the model become keypoints.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `keypoint.decode.method` | enum | yes | The value is `simcc` or `coordinate`. |
+| `keypoint.decode.method` | enum | yes | The value is `simcc`, `coordinate` or `heatmap`. |
 | `keypoint.decode.depth_unit` | enum | required when `keypoint.geometry: 3d` (skellytracker ADR-90CE) | The unit of the root-relative depth coordinate `z` of a decoded keypoint: `m`, `mm` or `pixel`. With `pixel`, the model gives `z` in the scale of `x` of its input, and the host scales `z` to the source image as it scales `x` ([Depth](#depth)). |
 | `keypoint.decode.clamp_keypoints` | bool | no | The default is `false`. When `true`, the host clamps each unprojected keypoint to the source image: `x` to `[0, W]` and `y` to `[0, H]`, with `W` and `H` the width and the height of the source image. The clamp applies with each decode method. The value `true` is valid only with the resize method `letterbox`, `stretch` or `none` (`V-post.keypoint.schema-13`; see [Decoded keypoints](#decoded-keypoints); [ADR-T862](../../decisions/entries/T862-keypoint-clamp-to-the-source-image.md)). |
 | `keypoint.decode.min_crop_score` | float | conditional | The threshold of the crop score. An instance is present only when its crop score is `>` this value. It is required when the sidecar has an output with the semantic `crop_score`, and it is invalid without one. This spec gives no default ([Crop score and binary class](#crop-score-and-binary-class)). |
 
-Method-specific field: [`keypoint.decode.coordinate_space`](decode-coordinate.md#fields).
+Method-specific fields: [`keypoint.decode.coordinate_space`](decode-coordinate.md#fields) and the fields of the [heatmap decode](decode-heatmap.md#fields).
 
 Decode methods:
 
 - [SimCC decode](decode-simcc.md#behaviour)
 - [Coordinate decode](decode-coordinate.md#behaviour)
+- [Heatmap decode](decode-heatmap.md#behaviour)
 
 #### Shape key
 
@@ -119,7 +120,7 @@ Decode methods:
 
 ### Decoded keypoints
 
-Each decode method gives a score for each keypoint. Each decode method states the range of its score. A keypoint has a score source when its decode takes the score from the model output: the score of the `simcc` decode, the `score` value of an `instance_keypoints` tensor, or the `score` component of `packed_keypoints`. A keypoint of a `keypoint_coordinates` output has no score source. A keypoint of a `packed_keypoints` object with no `score` in its `components` has no score source. A keypoint with no score source has the score `1.0`.
+Each decode method gives a score for each keypoint. Each decode method states the range of its score. A keypoint has a score source when its decode takes the score from the model output: the score of the `simcc` decode, the score of the `heatmap` decode, the `score` value of an `instance_keypoints` tensor, or the `score` component of `packed_keypoints`. A keypoint of a `keypoint_coordinates` output has no score source. A keypoint of a `packed_keypoints` object with no `score` in its `components` has no score source. A keypoint with no score source has the score `1.0`.
 
 **Keypoint clamp.** When `keypoint.decode.clamp_keypoints` is `true`, the host clamps each keypoint after the unprojection and before the missing rule. It sets `x` to `[0, W]` and `y` to `[0, H]`. `W` and `H` are the width and the height of the source image. The bounds `0`, `W` and `H` are in the ranges. The clamp applies to each keypoint, with any score, for each decode method and each output form. It does not change the score, and it does not change `z`. The clamp changes positive infinity to the upper bound and negative infinity to `0`. NaN stays NaN. When `clamp_keypoints` is `false` or absent, the host does not change the coordinates. `object.decode.clamp_boxes` does not clamp a keypoint. The bounds `0`, `W` and `H` are the edges of the source image only when a coordinate is a position on the image plane. For the resize methods `fit` and `affine_crop`, a coordinate is a pixel index, and the edges of the image are `-0.5`, `W - 0.5` and `H - 0.5` ([Pixel centres](../../pre/interpolation.md#pixel-centres)). Thus a sidecar can have `clamp_keypoints: true` only with the resize method `letterbox`, `stretch` or `none`. A clamp for the pixel-index convention needs a model whose upstream clamp is measured ([ADR-T862](../../decisions/entries/T862-keypoint-clamp-to-the-source-image.md)).
 
@@ -161,11 +162,11 @@ A top-down model can have two more outputs, each with one value for each crop. T
 ### Keypoint (`keypoint_detector`)
 
 - [ ] `V-post.keypoint.schema-1` The sidecar must declare `keypoint` (with `estimator_type`, `geometry` and `landmark_schema`), `keypoint.decode`, `keypoint.point_names` and `keypoint.skeletons` (skellytracker ADR-90CE; skellytracker ADR-23F5).
-- [ ] `V-post.keypoint.schema-3` `keypoint.estimator_type` must be `top_down` or `bottom_up` (skellytracker ADR-KY2J). `keypoint.decode.method` must be `simcc` or `coordinate`.
+- [ ] `V-post.keypoint.schema-3` `keypoint.estimator_type` must be `top_down` or `bottom_up` (skellytracker ADR-KY2J). `keypoint.decode.method` must be `simcc`, `coordinate` or `heatmap` ([ADR-RT9B](../../decisions/entries/RT9B-heatmap-decode.md)).
 - [ ] `V-post.keypoint.schema-4` The names in `keypoint.point_names` must be unique.
 - [ ] `V-post.keypoint.schema-5` Every `keypoint.skeletons[].edges` endpoint must appear in `keypoint.point_names` or `keypoint.derived_points`. The `keypoint.skeletons[].name` values must be unique.
 - [ ] `V-post.keypoint.schema-6` The names in `keypoint.derived_points` must be unique. Each derivation must be a string (passthrough), a list of names (mean) or a name→number map (weighted). The weights of a weighted derivation must sum to 1, within an absolute tolerance of `1e-6`. Every referenced source name must appear in `keypoint.point_names`.
-- [ ] `V-post.keypoint.schema-7` A `simcc` decoder must declare exactly one `simcc_x` output and exactly one `simcc_y` output. It must have `keypoint.geometry: 2d`: the spec has no 3D SimCC decode (skellytracker ADR-9HBB). A `coordinate` decoder must declare exactly one `keypoint_coordinates` output (single-person). For a `bottom_up` model, this decoder must instead declare one primary detection output. It must also declare either one `instance_keypoints` output, or `packed_keypoints` on the `packed_detections` output. It must not declare both (skellytracker ADR-90CE).
+- [ ] `V-post.keypoint.schema-7` A `simcc` decoder must declare exactly one `simcc_x` output and exactly one `simcc_y` output. It must have `keypoint.geometry: 2d`: the spec has no 3D SimCC decode (skellytracker ADR-9HBB). A `coordinate` decoder must declare exactly one `keypoint_coordinates` output (single-person). For a `bottom_up` model, this decoder must instead declare one primary detection output. It must also declare either one `instance_keypoints` output, or `packed_keypoints` on the `packed_detections` output. It must not declare both (skellytracker ADR-90CE). `V-post.keypoint.decode.heatmap-4` gives the outputs of a `heatmap` decoder.
 - [ ] `V-post.keypoint.schema-8` If the author sets `keypoint_count` on a keypoint output, it must equal `len(keypoint.point_names)`.
 - [ ] `V-post.keypoint.schema-9` `keypoint.geometry` must be `2d` or `3d`. When it is `3d`, `keypoint.decode.depth_unit` must be present and must be one of `m`, `mm` or `pixel`. `depth_unit` must not be present unless `keypoint.geometry: 3d` (skellytracker ADR-90CE).
 - [ ] `V-post.keypoint.schema-10` `keypoint.landmark_schema` must be the `name` of a schema of the registry ([Landmark schema](landmark-schema.md#behaviour)). `keypoint.point_names` must equal the point names of that schema: the same names, in the same order (skellytracker ADR-23F5).
