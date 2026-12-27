@@ -73,6 +73,12 @@ cases:
     params: {score_activation: sigmoid, stride: 8, cell_offset: 0.5, refinement: none}
     input: {heatmap: [[[[-3, 0], [-1, -2]]]]}
     expect: {cells: [[[1, 0]]], keypoints: [[[12, 4]]], scores: [[0.5]]}
+  - id: sigmoid-comes-before-the-maximum
+    note: "in float32, the sigmoid of 18 and of 25 is 1.0: a tie, so the first cell wins, as in
+      DeepLabCut"
+    params: {score_activation: sigmoid, stride: 8, cell_offset: 0.5, refinement: none}
+    input: {heatmap: [[[[18, 25], [20, 0]]]]}
+    expect: {cells: [[[0, 0]]], keypoints: [[[4, 4]]], scores: [[1]]}
   - id: score-above-one-is-one
     note: "the raw value 1.25 gives the score 1, and the position does not change"
     params: {score_activation: none, stride: 8, cell_offset: 0.5, refinement: none}

@@ -31,6 +31,9 @@
 
 ## Alternatives rejected
 
+- **The maximum of the raw heatmap, and then the sigmoid of that value.** It finds the higher of two
+  peaks whose sigmoid is 1.0 in float32. DeepLabCut takes the first one, and the user decided to give the
+  result of DeepLabCut. The vector `sigmoid-comes-before-the-maximum` holds this.
 - **Decode in the graph.** The model then gives `keypoint_coordinates`. That output has no score source,
   and each exporter must write its own decode.
 - **The stride from the shapes, as for SimCC.** It is wrong for DeepLabCut (see Reason).
