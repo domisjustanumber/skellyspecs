@@ -205,13 +205,20 @@ of step 5.
     number of those inputs, and the median and the 95 % point of the distance of the run and
     of the control on them. These numbers are information: no limit applies to them.
 - **Values with no control.** Two kinds of value have no negative control. The first kind
-  has no other form that loads: the host refuses each other value. The second kind is a
+  has no other form that the host runs: the host refuses each other value. The host
+  refuses a value when it does not load the file. It also refuses a value when it loads
+  the file and then refuses the run of each part that reads the value
+  ([ADR-5WFS](../decisions/entries/5WFS-a-value-of-the-chain-run-is-confirmed-by-its-control-or-by-the-upstream-source.md)).
+  A part that does not read the value is not a control of it. Example: a wrong `@prev`
+  input of a node loads, the host refuses the part `stepwise`, and the part `image` has
+  no earlier frame. The second kind is a
   value that no step between the source image and the port of the final output reads: a
   label, a skeleton edge, or a value of a node after that port. A control that ran and
   changed no output on these inputs does not make its value a value of this kind: such a
   value has the source check. A value of the two kinds is not in `controls` and not in
   `source_checks`. For each one, the intake names the check that it has in place of a
-  control: the rule that refuses the other form, or the test that compares the value.
+  control: the rule that refuses the other form, the error with which the host refuses
+  the run, or the test that compares the value.
 - **Environment.** An image library can give another pixel with another version. The manifest
   records the package of the image library with its full version, and the upstream program
   with its version and its mode in each part.
