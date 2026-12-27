@@ -48,11 +48,7 @@ root [open-work.md](../../decisions/open-work.md).
 ## Points that wait for the user
 
 No text of this log waits for the user. On 2026-12-26 the user accepted the points of two
-review questions: the status of each entry gives the question and the answer. One question
-of the user on a pipeline is open: whether the YOLO26 pose pipeline of skellytracker sets
-`clamp_keypoints` to `false`
-([ADR-S1BF](entries/S1BF-keypoint-decode-changes-of-an-onnx-model-node.md);
-[the open work of the sidecar spec](../../model-sidecars/decisions/open-work.md#points-that-wait-for-the-user)).
+review questions: the status of each entry gives the question and the answer.
 
 ## Ideas
 

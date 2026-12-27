@@ -93,11 +93,6 @@ user that is open. The user confirms a text or changes it. On 2026-12-26 the use
 the points of six review questions. The status of each entry gives the question and the
 answer, and [Repository state](#repository-state) holds the open facts of these entries.
 
-- **The keypoint clamp**
-  ([ADR-T862](entries/T862-keypoint-clamp-to-the-source-image.md);
-  [ADR-S1BF](../../tracker-pipelines/decisions/entries/S1BF-keypoint-decode-changes-of-an-onnx-model-node.md)).
-  Open question of the user: whether the YOLO26 pose pipeline of skellytracker sets
-  `clamp_keypoints` to `false`.
 - **The finite test of a keypoint**
   ([ADR-3H63](entries/3H63-score-of-a-keypoint-with-no-score-source.md)). The user accepted
   the score `1.0` and the missing rule. Not confirmed: `z` is one of the coordinates of the
