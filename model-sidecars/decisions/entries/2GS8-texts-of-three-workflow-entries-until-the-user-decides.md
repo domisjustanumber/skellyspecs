@@ -1,6 +1,6 @@
 # 2GS8 — Workflow change: the texts of three workflow entries until the user decides
 
-**Status:** proposed, 2026-12-25 (skellyspecs session, after two reviews and the review of an exporter session; no issue).
+**Status:** absorbed into [`batch-conversion-check.md#output`](../../model-addition-workflow/batch-conversion-check.md#output), [`parity.md#the-gate-on-the-reference-files`](../../model-addition-workflow/parity.md#the-gate-on-the-reference-files), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26 (user: "Otherwise yes to R1-6", to the question "R2 - How a model proves it matches the original. This covers how small differences are recorded, how the proof files are laid out, and the two-part hand test you've already seen, written so it works for any chain of models. One wording fix is still needed: the text covers a wrong setting that won't load, but not one that loads and is then refused when it runs. Do you accept these, with that fix?"; the question lists this entry; PR: pending). From that date it supersedes [ADR-492R](../../../decisions/entries/492R-the-bundle-holds-the-script-and-the-hashes-of-input-b.md). Item 1 was withdrawn on 2026-12-25. A session wrote the entry on 2026-12-25, after two reviews and the review of an exporter session.
 
 ## Decision
 
@@ -69,11 +69,3 @@ Each item is secondary.
 - A change of the three accepted entries: the body of a decided entry does not change
   ([Rules](../../../.agents/skills/change-decision-log/SKILL.md#rules)).
 - New limits for item 1 in this entry: the user did not decide them.
-
-## Open work
-
-[open-work.md](../open-work.md#points-that-wait-for-the-user)
-
-## Before acceptance
-
-- The user must accept or refuse each of the items 2 and 3.

@@ -1,7 +1,6 @@
 # DF79 — Workflow change: the keypoint gate compares whole bins
 
-**Status:** accepted, 2026-12-25 (user: the question of the whole bins; a session chose the float64
-inverse and the rounding of item 2).
+**Status:** absorbed into [`parity.md#the-gate-on-the-reference-files`](../../model-addition-workflow/parity.md#the-gate-on-the-reference-files), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-25 (user: the question of the whole bins; a session chose the float64 inverse and the rounding of item 2). On 2026-12-26 the user accepted the float64 inverse, the rounding, and the failure of a result that is more than 0.01 from an integer, which [ADR-2GS8](2GS8-texts-of-three-workflow-entries-until-the-user-decides.md) added (user: "Otherwise yes to R1-6", to the question "R2 - How a model proves it matches the original. This covers how small differences are recorded, how the proof files are laid out, and the two-part hand test you've already seen, written so it works for any chain of models. One wording fix is still needed: the text covers a wrong setting that won't load, but not one that loads and is then refused when it runs. Do you accept these, with that fix?"; the question lists this entry and ADR-2GS8; PR: pending). [open-work.md](../open-work.md) holds the request of an exporter.
 
 ## Decision
 

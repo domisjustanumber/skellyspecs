@@ -1,6 +1,6 @@
 # 2JKJ — Spec change: union-boxes-and-prev-with-more-than-one-row
 
-**Status:** proposed, 2026-12-25 (skellyspecs session). On 2026-12-26 the user answered "71 agree." to "Q71: remove the spec features that only the 2020 hand models needed.": the value `keep: last` went, and a session wrote `keep: first` in its place. On 2026-12-26 the user answered a request to accept the new nodes: "R3&4 need to be generic so they can be used by future models that do similar things, not hand specific". This is a requirement and no acceptance. A session then replaced the rule of the running mode `image` by the param `image_overlap_test`, and it took the value `keep: last` back. The premise of the removal was false: the face landmarker and the pose landmarker of MediaPipe 1.2.2 use the rule of `keep: last` (Evidence), so the feature is not one "that only the 2020 hand models needed", and the later requirement of the user asks for generic features. To confirm: `keep: first`, that `keep: last` is back, and the param `image_overlap_test` with no default.
+**Status:** absorbed into [`union_boxes.md#fields`](../../nodes/union_boxes.md#fields), [`union_boxes.md#behaviour`](../../nodes/union_boxes.md#behaviour), [`union_boxes.md#validation-rules`](../../nodes/union_boxes.md#validation-rules), [`graph.md#behaviour`](../../graph.md#behaviour), [`graph.md#validation-rules`](../../graph.md#validation-rules), [`outputs.md#behaviour`](../../outputs.md#behaviour), [`gate.md#validation-rules`](../../nodes/gate.md#validation-rules), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26 (user: "Otherwise yes to R1-6", to the question "R4 - New pipeline building blocks. These are generic now too: […] Do you accept these?", whose table has the row "Combine boxes from two sources, such as the last frame and a new detection" with the note "Changed: the pipeline chooses whether the old or the new box wins, and whether overlap is checked on single images"; the question lists this entry; PR: pending). The question also said: "Letting the new box win partly reverses your answer to Q71". That answer was "71 agree." to "Q71: remove the spec features that only the 2020 hand models needed.", and the value `keep: last` went with it. The value is back, because the face landmarker and the pose landmarker of MediaPipe 1.2.2 use its rule (Evidence). A session wrote the entry on 2026-12-25, and it changed the entry on 2026-12-26, after the requirement of the user: "R3&4 need to be generic so they can be used by future models that do similar things, not hand specific".
 
 ## Decision
 
@@ -86,11 +86,3 @@
 
 - `@prev` at `I` = 1 behind each source but a union: the rows of a detector also change.
 - An IoU of rotated boxes: the source uses upright boxes.
-
-## Before acceptance
-
-- The user must accept or refuse the change.
-- To confirm, as text of a session: the two values of `keep`; the param
-  `image_overlap_test` and its name; `detector_ran` of a source `<id>@prev` and of a union;
-  the three params with no default; `set_params` can change `iou_threshold`; the name
-  `union_boxes`; that each `@prev` adds a suffix.

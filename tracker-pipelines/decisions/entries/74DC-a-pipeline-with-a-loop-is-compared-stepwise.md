@@ -1,6 +1,6 @@
 # 74DC — Workflow change: a pipeline with an `@prev` input is compared stepwise with an upstream program
 
-**Status:** absorbed into [`contributions.md#compare-a-pipeline-with-an-upstream-program`](../../contributions.md#compare-a-pipeline-with-an-upstream-program), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26 (user: item 1; a session wrote items 2 to 5, which are to confirm). [open-work.md](../open-work.md) lists the points that are to confirm.
+**Status:** absorbed into [`contributions.md#compare-a-pipeline-with-an-upstream-program`](../../contributions.md#compare-a-pipeline-with-an-upstream-program), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26 (user: item 1; a session wrote items 2 to 5). On 2026-12-26 the user accepted items 2 to 5 (user: "Otherwise yes to R1-6", to the question "R4 - New pipeline building blocks. These are generic now too: […] Do you accept these?"; the question lists this entry; PR: pending).
 
 ## Decision
 

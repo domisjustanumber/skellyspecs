@@ -1,6 +1,6 @@
 # A1C0 — Workflow change: the comparison of fp16 with fp32 decides on the deciding EPs, and a file that loses an input fails
 
-**Status:** proposed, 2026-12-26 (skellyspecs session; no issue). To confirm: the user has not answered.
+**Status:** absorbed into [`validation-and-publishing.md#opset-and-gpu-placement`](../../model-addition-workflow/validation-and-publishing.md#opset-and-gpu-placement), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26 (user: "Otherwise yes to R1-6", to the question "R1 - How we check that an fp16 file is good enough. You set the limits. The sessions chose how the comparison is counted, and two further rules: an fp16 file fails if it gives unusable numbers for any input that works in fp32, and only results on CUDA, TensorRT and Core ML can fail a file. DirectML results are only recorded, because they depend too much on the graphics card. Do you accept that?"; the question lists this entry; PR: pending). A session wrote the entry on 2026-12-26. [open-work.md](../open-work.md) holds the open fact.
 
 ## Decision
 
@@ -78,7 +78,5 @@ default branch. It did not run their scripts (secondary).
 
 ## Open work
 
-- The user accepts or refuses this entry
-  ([Points that wait for the user](../open-work.md#points-that-wait-for-the-user)).
 - The count of the exporter of the Evidence has the form of item 2, but its reference is the
   fp32 file on the same GPU EP. No exporter ran the check with the reference of item 3.

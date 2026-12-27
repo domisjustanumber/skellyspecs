@@ -1,6 +1,6 @@
 # S6PW — Spec change: the fp16 check of a score map must pass on each deciding GPU EP of the host
 
-**Status:** accepted, 2026-12-26 (user: item 1; a session chose items 2 to 5, which are to confirm; item 5 narrows item 1).
+**Status:** absorbed into [`score-map.md#fit-procedure`](../../post/keypoint/score-map.md#fit-procedure), [`validation-and-publishing.md#opset-and-gpu-placement`](../../model-addition-workflow/validation-and-publishing.md#opset-and-gpu-placement), [`model-intake.md#batch-conversion-check`](../../templates/model-intake.md#batch-conversion-check), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26 (user: item 1; a session chose items 2 to 5; item 5 narrows item 1). On 2026-12-26 the user accepted items 2 to 5 (user: "Otherwise yes to R1-6", to the question "R1 - How we check that an fp16 file is good enough. You set the limits. The sessions chose how the comparison is counted, and two further rules: an fp16 file fails if it gives unusable numbers for any input that works in fp32, and only results on CUDA, TensorRT and Core ML can fail a file. DirectML results are only recorded, because they depend too much on the graphics card. Do you accept that?"; the question lists items 2 to 5 of this entry; PR: pending). [open-work.md](../open-work.md) holds the open fact.
 
 ## Decision
 

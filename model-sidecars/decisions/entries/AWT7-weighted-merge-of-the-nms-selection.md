@@ -1,6 +1,6 @@
 # AWT7 — Spec change: the weighted merge of the NMS selection
 
-**Status:** absorbed into [`selection-nms.md#weighted-merge`](../../post/object/selection-nms.md#weighted-merge), [`selection-nms.md#fields`](../../post/object/selection-nms.md#fields), 2026-12-25 (user; PR: pending). It was accepted on 2026-12-25 (user: item 1; a session chose the field of item 2 and items 3 to 6; the mean of the keypoints of item 3 and items 4 and 5 are to confirm). [open-work.md](../open-work.md) lists the points that are to confirm.
+**Status:** absorbed into [`selection-nms.md#weighted-merge`](../../post/object/selection-nms.md#weighted-merge), [`selection-nms.md#fields`](../../post/object/selection-nms.md#fields), 2026-12-25 (user; PR: pending). It was accepted on 2026-12-25 (user: item 1; a session chose the field of item 2 and items 3 to 6). On 2026-12-26 the user accepted the field of item 2 and items 3 to 6 (user: "Otherwise yes to R1-6", to the question "R3 - New things a model file can say. You asked for these to be generic, so they're now described by what they do, not by the hand model that first needed them: […] Do you accept these?", whose table has the row "Merge overlapping boxes by their scores, instead of keeping only the best"; the question lists this entry; PR: pending). [ADR-4F2N](4F2N-weighted-merge-of-a-model-with-a-class-source.md) changes one rule of item 5.
 
 ## Decision
 

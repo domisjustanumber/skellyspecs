@@ -1,6 +1,6 @@
 # 708M — Spec change: home-of-a-sidecar-with-both-roles
 
-**Status:** proposed, 2026-12-25 (skellyspecs session; no issue).
+**Status:** absorbed into [`file-layout.md#file-extension-and-naming`](../../format/file-layout.md#file-extension-and-naming), [`file-layout.md#storage-layout`](../../format/file-layout.md#storage-layout), [`file-layout.md#sidecar-roots`](../../format/file-layout.md#sidecar-roots), [`identity.md#fields`](../../common/identity.md#fields), [`identity.md#keypoint-detector-id`](../../common/identity.md#keypoint-detector-id), [`identity.md#validation-rules`](../../common/identity.md#validation-rules), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26 (user: "Otherwise yes to R1-6", to the question "R3 - New things a model file can say. You asked for these to be generic, so they're now described by what they do, not by the hand model that first needed them: […] Do you accept these?", whose table has the row "Store a model that finds both people and points"; the question lists this entry; PR: pending). A session wrote the entry on 2026-12-25.
 
 ## Decision
 
@@ -91,11 +91,8 @@ Parity: none. A folder and a name change no tensor and no decoded output.
 - A rule that forbids a body region as the group: it changes the grammar of
   [ADR-52NQ](52NQ-model-id-suffix.md), and no model needs it.
 
-## Before acceptance
+## Notes at acceptance
 
-- The user must accept or refuse the change.
-- The user said yes to one sidecar file at the top of a user folder. The rule is wider: each
-  path that is not under `detectors/`.
 - Plan decision: the group of YOLO26 pose is advice (`yolo26-coco17`), not a rule.
 - Plan decision: item 3 has no `V-` rule. A validator cannot see columns that a sidecar does not
   declare as keypoints.

@@ -1,6 +1,6 @@
 # NG47 — Spec change: boxes-from-points-takes-the-box-of-the-instance-source
 
-**Status:** proposed, 2026-12-25 (skellyspecs session; facts of a Qualcomm-Exporter session).
+**Status:** absorbed into [`boxes_from_points.md#fields`](../../nodes/boxes_from_points.md#fields), [`boxes_from_points.md#behaviour`](../../nodes/boxes_from_points.md#behaviour), [`boxes_from_points.md#validation-rules`](../../nodes/boxes_from_points.md#validation-rules), [`graph.md#behaviour`](../../graph.md#behaviour), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26 (user: "Otherwise yes to R1-6", to the question "R4 - New pipeline building blocks. These are generic now too: […] Do you accept these?", whose table has the row "Take a box straight from the detector"; the question lists this entry; PR: pending). A session wrote the entry on 2026-12-25, with facts of a Qualcomm-Exporter session.
 
 ## Decision
 
@@ -74,7 +74,6 @@
 - A new node type: the transform and the floors would be two times in the spec.
 - The rotation of the input box as the rotation of the output: a detector gives rotation 0.
 
-## Before acceptance
+## Notes at acceptance
 
-- The user must accept or refuse the change.
 - Plan decision: the `class_index` of the box row. `instance_score` is the same on the two inputs.

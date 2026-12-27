@@ -1,6 +1,6 @@
 # 3H63 — Spec change: score-of-a-keypoint-with-no-score-source
 
-**Status:** proposed, 2026-12-25 (skellyspecs session; no issue).
+**Status:** absorbed into [`schema.md#decoded-keypoints`](../../post/keypoint/schema.md#decoded-keypoints), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26. The user first answered "Explain why 1 here: Give a point a score of 1 when the model gives none" to the question "R3 - New things a model file can say. You asked for these to be generic, so they're now described by what they do, not by the hand model that first needed them: […] Do you accept these?", whose table has that row. A session explained the score. Its explanation had the sentence "Points without a valid position are also marked as missing". The user then answered "Yes" to the question "Are you happy to keep 1 as the score when a model doesn't give one?" The answer covers items 2 and 3, and item 4 as that sentence names it. Item 1 defines the term of items 2 and 3, and items 5 to 7 change no rule. To confirm: `z` is one of the coordinates of the finite test of item 4, which no question named. A session wrote the entry on 2026-12-25. [open-work.md](../open-work.md) lists the point that is to confirm.
 
 ## Decision
 
@@ -29,8 +29,9 @@
      No reference module changes: none has the coordinates of a keypoint and its score.
 - Target spec version: `2.0.0`.
 - Models: a palm detector that gives 7 points with no point score for each box needs items 2 and
-  3, when its sidecar declares the points. It is not in the
-  [scope list](../../changelog.md#scope-of-this-revision).
+  3, when its sidecar declares the points. The palm detector of the
+  [scope list](../../changelog.md#scope-of-this-revision) is such a model
+  ([ADR-RJ1Y](RJ1Y-the-hand-models-of-mediapipe-exporter-join-the-scope-list.md)).
 - Supersedes: none. Item 4 amends one sentence of skellytracker ADR-88WQ, item 6: "A decoded
   keypoint with score `<= 0` or NaN is missing: x and y are NaN and the score is 0." The new
   text adds the condition on the coordinates. Each other rule of that entry stays.
@@ -69,6 +70,10 @@ finite coordinates or with a NaN coordinate keeps the result of the old text.
 - The three numeric cases have no `verified_against`. The suite of skellytracker runs two of
   them. It skips `packed-row-3d-with-no-score-component`, because the package reads no packed
   `z`. skellytracker, to do: remove that skip when the package reads a packed `z`.
+- Nothing marks a score `1.0` as a value that the model did not give, so a point that the
+  model guessed has the same score as a clear point: a program that uses the score as a
+  weight, for example for the cameras of a 3D reconstruction, must first mark each such
+  score as not measured.
 
 ## Alternatives rejected
 
@@ -79,11 +84,7 @@ finite coordinates or with a NaN coordinate keeps the result of the old text.
 - The detection score of the row as the keypoint score: that is the score of the instance, not of
   a point.
 
-## Before acceptance
+## Notes at acceptance
 
-- The user must accept or refuse the change.
-- Scope: the scope list has no model that needs items 2 and 3, and the spec adds only the
-  features that a model of that list needs. The user decides whether the palm detector joins the
-  list with this change. Item 4 needs no model: it repairs the missing rule for each landed
-  decode.
-- Plan decision: `z` is one of the coordinates of the finite test of a 3D keypoint.
+- To confirm: `z` is one of the coordinates of the finite test of a 3D keypoint. This is a
+  plan decision, and no question named it.

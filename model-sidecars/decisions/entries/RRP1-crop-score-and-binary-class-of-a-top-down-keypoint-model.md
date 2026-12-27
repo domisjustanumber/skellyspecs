@@ -1,6 +1,6 @@
 # RRP1 — Spec change: crop-score-and-binary-class-of-a-top-down-keypoint-model
 
-**Status:** proposed, 2026-12-25 (skellyspecs session). The session of 2026-12-26 replaced the model of the entry: the user removed what only the hand models of 2020 needed, and the hand landmark model of MediaPipe 1.2.2 uses the two outputs. On 2026-12-26 the user answered a request to accept the new features: "R3&4 need to be generic so they can be used by future models that do similar things, not hand specific". This is a requirement and no acceptance. A session then allowed the two outputs for each top-down model, also with the `simcc` decode.
+**Status:** absorbed into [`schema.md#crop-score-and-binary-class`](../../post/keypoint/schema.md#crop-score-and-binary-class), [`schema.md#fields`](../../post/keypoint/schema.md#fields), [`schema.md#outputs-keypoint`](../../post/keypoint/schema.md#outputs-keypoint), [`schema.md#keypointdecode`](../../post/keypoint/schema.md#keypointdecode), [`schema.md#validation-rules`](../../post/keypoint/schema.md#validation-rules), [`outputs.md#validation-rules`](../../common/outputs.md#validation-rules), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26 (user: "Otherwise yes to R1-6", to the question "R3 - New things a model file can say. You asked for these to be generic, so they're now described by what they do, not by the hand model that first needed them: […] Do you accept these?", whose table has the row "Say how sure the model is that the crop really contains its target, and which of two classes it is" with the note "Changed: now works for RTMPose-style models too"; the question lists this entry; PR: pending). A session wrote the entry on 2026-12-25. On 2026-12-26 a session replaced the model of the entry, and it then allowed the two outputs for each top-down model, also with the `simcc` decode, after the requirement of the user: "R3&4 need to be generic so they can be used by future models that do similar things, not hand specific".
 
 ## Decision
 
@@ -86,10 +86,6 @@ All upstream lines are of google-ai-edge/mediapipe at the commit of version 1.2.
 - [Considered and deliberately not added](../../changelog.md#considered-and-deliberately-not-added)
   lists the forms that this change does not add.
 
-## Before acceptance
+## Notes at acceptance
 
-- The user must accept or refuse the change.
-- Plan decision: the names `crop_score`, `min_crop_score` and `binary_class`.
-- To confirm: the two outputs with the `simcc` decode, which no measured model has.
-- Plan decision: the range `[0, 1)` of the threshold.
-- Plan decision: the float32 comparison, as each other score comparison of the spec.
+- No measured model has the two outputs with the `simcc` decode.

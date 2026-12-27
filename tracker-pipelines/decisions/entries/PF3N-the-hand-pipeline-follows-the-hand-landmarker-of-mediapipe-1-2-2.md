@@ -1,6 +1,6 @@
 # PF3N — The hand pipelines of the 2020 graph are not made; to confirm: the hand pipeline follows the hand landmarker of MediaPipe 1.2.2
 
-**Status:** accepted, 2026-12-26 (user: item 1; a session chose item 2, which is to confirm; PR: pending). It stays accepted: no absorb document states item 1, which is a decision on two pipelines that are not made. [open-work.md](../open-work.md) lists the point that is to confirm.
+**Status:** accepted, 2026-12-26 (user: item 1; PR: pending). On 2026-12-26 the user accepted item 2, which a session chose (user: "Otherwise yes to R1-6", to the question "R4 - New pipeline building blocks. These are generic now too: […] Do you accept these?"; the question lists item 2 of this entry; PR: pending). The value `keep: last` of item 1 is back: the same answer accepted [ADR-2JKJ](2JKJ-union-boxes-and-prev-with-more-than-one-row.md), and the question said that this partly reverses the answer to Q71. It stays accepted: no absorb document states item 1, which is a decision on two pipelines that are not made.
 
 ## Decision
 

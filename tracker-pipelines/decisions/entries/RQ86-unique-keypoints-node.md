@@ -1,6 +1,6 @@
 # RQ86 — Spec change: unique-keypoints-node
 
-**Status:** proposed, 2026-12-26 (skellyspecs session). The user answered "69 agree. 70 agree. 71 agree." to the questions on a hand pipeline that copies the hand landmarker of MediaPipe 1.2.2. No question named this node: each rule here is to confirm. On 2026-12-26 the user answered a request to accept the new nodes: "R3&4 need to be generic so they can be used by future models that do similar things, not hand specific". This is a requirement and no acceptance. A session then changed `base_points` from three points to two or more.
+**Status:** absorbed into [`unique_keypoints.md#fields`](../../nodes/unique_keypoints.md#fields), [`unique_keypoints.md#behaviour`](../../nodes/unique_keypoints.md#behaviour), [`unique_keypoints.md#validation-rules`](../../nodes/unique_keypoints.md#validation-rules), [`graph.md#behaviour`](../../graph.md#behaviour), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26 (user: "Otherwise yes to R1-6", to the question "R4 - New pipeline building blocks. These are generic now too: […] Do you accept these?", whose table has the row "Remove a second result on the same thing" with the note "Changed: works with any two or more reference points, even if some are hidden. It needed exactly three before"; the question lists this entry; PR: pending). A session wrote the entry on 2026-12-26, and it changed `base_points` from three points to two or more, after the requirement of the user: "R3&4 need to be generic so they can be used by future models that do similar things, not hand specific".
 
 ## Decision
 
@@ -80,9 +80,7 @@
 - No test for a row with one missing base point: one missing point then switches the test
   off, and a duplicate stays. No source has a rule for a missing point.
 
-## Before acceptance
+## Notes at acceptance
 
-- The user must accept or refuse the change.
-- To confirm, as text of a session: the name; two or more base points, which no source
-  has; each rule of item 5, which no source has;
-  params with no default; which params `set_params` can change.
+- No source has a rule for two or more base points, and none has the rules of item 5. A
+  session wrote them.

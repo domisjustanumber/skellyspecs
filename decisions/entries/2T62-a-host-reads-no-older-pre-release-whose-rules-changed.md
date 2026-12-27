@@ -1,6 +1,6 @@
 # 2T62 — A host reads no older pre-release whose rules changed
 
-**Status:** accepted, 2026-12-25 (user: items 1 and 2; a session chose the texts of items 3 to 6 and items 7 and 8; item 7 is to confirm).
+**Status:** accepted, 2026-12-25 (user: items 1 and 2; a session chose the texts of items 3 to 6 and items 7 and 8). On 2026-12-26 the user accepted item 7 (user: "Otherwise yes to R1-6", to the question "R6 - Version and scope details. This covers refusing files from older test versions with a clear error, and which Google file and size the hand models come from (`hand_landmarker.task`, full size, with its own image scaling). Do you accept these?"; the question lists item 7 of this entry; PR: pending).
 
 ## Decision
 

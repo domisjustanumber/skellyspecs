@@ -43,6 +43,35 @@ repository state is in the root [open-work.md](../../decisions/open-work.md).
   - Try `area` as ONNX nodes after the measurement step of the GPU preprocess path:
     `AveragePool` for integer factors, and two `MatMul` nodes with weight tables for fractional
     factors. This is an inferred idea. No test or measurement supports it.
+- Open facts of the entries that the user accepted on 2026-12-26:
+  - fp16 against fp32 on a GPU EP
+    ([ADR-V59Y](entries/V59Y-limits-of-the-comparison-of-fp16-with-fp32-on-a-gpu-ep.md)). No
+    exporter ran each definition of the comparison: one run used a keypoint threshold of 0.4,
+    and one used a detector threshold that is not of the sidecar. The comparison has no limit
+    for a depth value `z`: the known user is the hand model of Qualcomm-Exporter, and no
+    measurement gives a limit.
+  - The lost inputs
+    ([ADR-A1C0](entries/A1C0-deciding-eps-and-lost-inputs-of-the-comparison-of-fp16-with-fp32.md)).
+    No exporter ran the check with the fp32 file on the CPU EP as its reference. The one
+    count has the form of the rule, but its reference is the fp32 file on the same GPU EP.
+  - The fp16 check of a score map
+    ([ADR-S6PW](entries/S6PW-fp16-check-of-a-score-map-on-each-gpu-ep.md)). No size has a
+    result on `coreml`.
+  - The keypoint gate in whole bins
+    ([ADR-DF79](entries/DF79-the-keypoint-gate-compares-whole-bins.md)). An exporter asks for a second source of the upstream index:
+    the raw output of the upstream library, which needs no geometry. For 7,049 points in each of
+    five sizes, the index from the stored final value is within 0.0036 bins of an integer and
+    equals that index. The array file has no array for it: `<person key>__peak_bin_<output name>`
+    is the bin of the ONNX file. A new array is a change of the parity file format.
+  - The hand models of MediaPipe-Exporter in the scope list
+    ([ADR-RJ1Y](entries/RJ1Y-the-hand-models-of-mediapipe-exporter-join-the-scope-list.md)).
+    The sidecars of the two models use the features of ADR-AWT7 and ADR-F6AT
+    (MediaPipe-Exporter, its local branch `v2`, secondary). The measurements in the two
+    entries are of the hand models of 2020: no host of this spec measured the two features on
+    the two models of the list.
+  - The weighted merge of a model with a class source
+    ([ADR-4F2N](entries/4F2N-weighted-merge-of-a-model-with-a-class-source.md)). No model
+    with a class source and this merge is measured.
 
 ## Re-export requests
 
@@ -59,121 +88,42 @@ part of the rtmw-wholebody133 example" landed version 5 of its bundle.
 
 ## Points that wait for the user
 
-The user accepted one question for each of these entries on 2026-12-25. Each point below is text
-of a session that the question did not hold. The user confirms it or changes it.
-[ADR-2GS8](entries/2GS8-texts-of-three-workflow-entries-until-the-user-decides.md) holds the texts that changed after the reviews.
+Each point below is text of a session that no answer of the user covers, or a question of the
+user that is open. The user confirms a text or changes it. On 2026-12-26 the user accepted
+the points of six review questions. The status of each entry gives the question and the
+answer, and [Repository state](#repository-state) holds the open facts of these entries.
 
-- **fp16 against fp32 on a GPU EP: the definitions of the comparison**
-  ([ADR-V59Y](entries/V59Y-limits-of-the-comparison-of-fp16-with-fp32-on-a-gpu-ep.md)). The user accepted the two limits. Not confirmed: the words "each
-  GPU EP that you can run" (now "each deciding EP", ADR-A1C0); the two shares (detections, keypoints); the pairs (one to one, the
-  same class, the largest IoU first, an IoU above 0; the instances of one crop); no keypoint
-  threshold; the four kinds of score; which box diagonal applies; the inputs; a file with no
-  pair fails; a share with no position passes; the record in the intake. The move limits are
-  of the user: the question of the same round gave them ("A keypoint moves too far beyond 1
-  percent of the box diagonal or 1 px, whichever is larger. A box counts when it overlaps by
-  less than 0.9 and also moves more than 1 px."). No exporter ran each of these definitions: one run
-  used a keypoint threshold of 0.4, and one used a detector threshold that is not of the
-  sidecar. The comparison has no limit for a depth value `z`: the known user is the hand model
-  of Qualcomm-Exporter, and no measurement gives a limit.
-- **A different hash of input B**
-  ([ADR-492R](../../decisions/entries/492R-the-bundle-holds-the-script-and-the-hashes-of-input-b.md)).
-  Not confirmed: the keys of `inputs.yaml`, the sentence "The script must give the same bytes on
-  each run", the sentence on an open bundle, and the result of a different hash (now: not a
-  failure).
-- **The rounding allowance and the IoU case**
-  ([ADR-2XB7](entries/2XB7-rounding-allowance-of-the-final-check.md)). Not confirmed: the
-  allowance does not apply to the IoU case of a row that only one side keeps. The user did not
-  judge the condition of the acceptance after the fact that ADR-2GS8 gives.
-- **The keypoint gate in whole bins**
-  ([ADR-DF79](entries/DF79-the-keypoint-gate-compares-whole-bins.md)). Not confirmed: the
-  inverse in float64, the rounding to the nearest index, and the failure of a result that is
-  more than 0.01 from an integer. An exporter asks for a second source of the upstream index:
-  the raw output of the upstream library, which needs no geometry. For 7,049 points in each of
-  five sizes, the index from the stored final value is within 0.0036 bins of an integer and
-  equals that index. The array file has no array for it: `<person key>__peak_bin_<output name>`
-  is the bin of the ONNX file. A new array is a change of the parity file format.
-- **The replicate border of an affine crop**
-  ([ADR-F6AT](entries/F6AT-replicate-border-of-an-affine-crop.md)). Not confirmed: the names
-  `crop_policy.border_mode`, `constant` and `replicate`; the border applies before the
-  interpolation, as OpenCV does it; and `crop_policy.pad_value` must be absent with `replicate`.
-- **The hand models of MediaPipe-Exporter in the scope list**
-  ([ADR-RJ1Y](entries/RJ1Y-the-hand-models-of-mediapipe-exporter-join-the-scope-list.md)). The user
-  gave the scope on 2026-12-26. Not confirmed: the file name `hand_landmarker.task` and the
-  variant `full`. The sidecars of the two models use the features of ADR-AWT7 and ADR-F6AT
-  (MediaPipe-Exporter, its local branch `v2`, secondary). The measurements in the two entries
-  are of the hand models of 2020: no host of this spec measured the two features on the two
-  models of the list.
 - **The keypoint clamp**
-  ([ADR-T862](entries/T862-keypoint-clamp-to-the-source-image.md)). The user accepted the clamp
-  field. Not confirmed: the order of the clamp with a coordinate that is not finite (item 4),
-  and the scope of the field with `V-post.keypoint.schema-13`: each decode method, and only
-  the resize methods `letterbox`, `stretch` and `none` (item 6). Open question of the user:
-  whether the YOLO26 pose pipeline of skellytracker sets the field to `false`.
-- **The fit record of a score map**
-  ([ADR-741C](entries/741C-score-map-fit-generic-set.md)). The user accepted the required
-  fit record. Not confirmed: the fit set of each landmark schema and its parts (items 1 to
-  3), `V-post.keypoint.score_map-7` and `-8` with the two conditions of `-8` (item 5), and
-  items 6 and 7.
-- **The home of a sidecar with both roles**
-  ([ADR-708M](entries/708M-home-of-a-sidecar-with-both-roles.md)). The entry is `proposed`. No
-  answer of the user exists for it: the user accepts it or refuses it.
-- **The fp16 check of a score map on the deciding EPs**
-  ([ADR-S6PW](entries/S6PW-fp16-check-of-a-score-map-on-each-gpu-ep.md)). The user accepted item 1 on 2026-12-26. Not
-  confirmed: the two files run on the same EP (item 2); a deciding EP that the writer cannot run
-  has no result, with `to run` in the intake (item 3); the recipe name stays (item 4); only the
-  deciding EPs that the host names can stop a map, and a result on another GPU EP is a record
-  for one GPU (item 5: it narrows item 1, and the user did not answer its question).
-- **fp16 against fp32: the deciding EPs and the lost inputs**
-  ([ADR-A1C0](entries/A1C0-deciding-eps-and-lost-inputs-of-the-comparison-of-fp16-with-fp32.md)). The
-  entry is `proposed`. No answer of the user exists for it: the user accepts it or refuses it.
-- **An accepted near-miss**
-  ([ADR-1DGM](entries/1DGM-an-accepted-near-miss-does-not-block-a-sidecar.md)). The entry is
-  `proposed`. No answer of the user exists for it: the user accepts it or refuses it.
-- **Two proposed entries that one host implements**:
-  [ADR-RRP1](entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md) (the
-  crop score and the binary class) and
-  [ADR-VW9V](entries/VW9V-depth-of-a-keypoint-in-pixels.md) (the depth, and no `z` for a
-  derived point; the host has the depth form of before 2026-12-26). Each entry is `proposed`, and each is implemented by one host. No answer of
-  the user exists for them: the user accepts each one or refuses it.
-- **The weighted merge**
-  ([ADR-AWT7](entries/AWT7-weighted-merge-of-the-nms-selection.md)). Not confirmed: the names
-  `nms.method`, `hard` and `weighted`; the mean of the keypoints, which the question does not
-  name; the five points where the text does not follow the source (equal scores, a first row
-  with no area, float64, the strict `nms.score_threshold` with `post_nms_top_k` and a NaN
-  score, the corners in order); and the rule that a sidecar with `weighted` has only packed
-  keypoints with `x` and `y`.
-- **The weighted merge of a model with a class source**
-  ([ADR-4F2N](entries/4F2N-weighted-merge-of-a-model-with-a-class-source.md)). Proposed by a
-  session, after the requirement of the user that the new features are generic. Not confirmed:
-  each rule. No model with a class source and this merge is measured.
+  ([ADR-T862](entries/T862-keypoint-clamp-to-the-source-image.md);
+  [ADR-S1BF](../../tracker-pipelines/decisions/entries/S1BF-keypoint-decode-changes-of-an-onnx-model-node.md)).
+  Open question of the user: whether the YOLO26 pose pipeline of skellytracker sets
+  `clamp_keypoints` to `false`.
+- **The finite test of a keypoint**
+  ([ADR-3H63](entries/3H63-score-of-a-keypoint-with-no-score-source.md)). The user accepted
+  the score `1.0` and the missing rule. Not confirmed: `z` is one of the coordinates of the
+  finite test of a 3D keypoint (item 4). No question named it.
 - **A chain reference, and parity of a top-down coordinate model**
   ([ADR-5WFS](entries/5WFS-a-value-of-the-chain-run-is-confirmed-by-its-control-or-by-the-upstream-source.md)).
-  The user set the limits of the two parts of the chain run of the hand models, and confirmed
-  four values of the hand models from the upstream source. Not confirmed: that the answer of
-  the user on the features of the hand models of 2020 also ends the reference on the input
-  tensor and the gate result `no result`. Not confirmed, as generic text of a session: the two
-  conditions of a chain reference; the part `image` for each chain run, and the two parts for
-  each pipeline with an `@prev` input; the pairing rule; the distance of a pair as its largest
-  keypoint distance; the rates as shares of the instances of the upstream side; `to run` with
-  no limit; a negative control for each value and for each constant of a graph; the source
-  check as a rule for each model chain, with its conditions, and the two kinds of value with
-  no control; the key `chain_check`, with `final_output` as a statement of the author that the
-  reviewer checks, and its key `source_checks`; that the array file of a model of a model
-  chain has no final array, and that the reviewer runs the upstream program, one control and
-  the control of each source check; a recording outside the standard parity image set. No
-  rule: an upstream program with no mode for single images. Still not confirmed from
-  ADR-V2EK: float64 for `__roi` and `__final_keypoints`; the ROIs from the author; that the
+  The user set the limits of the two parts of the chain run of the hand models, confirmed
+  four values of the hand models from the upstream source, and accepted the two checks of a
+  value with the values that have no control (items 6 to 9). Not confirmed: that the answer
+  of the user on the features of the hand models of 2020 also ends the reference on the input
+  tensor and the gate result `no result` (the reading of item 1). Not confirmed, as generic
+  text of a session that the entry keeps from ADR-BJ1D: the two conditions of a chain
+  reference; the part `image` for each chain run, and the two parts for each pipeline with an
+  `@prev` input; the pairing rule; the distance of a pair as its largest keypoint distance;
+  the rates as shares of the instances of the upstream side; `to run` with no limit; a
+  negative control for each value and for each constant of a graph; the key `chain_check`,
+  with `final_output` as a statement of the author that the reviewer checks; that the array
+  file of a model of a model chain has no final array, and that the reviewer runs the
+  upstream program and one control; a recording outside the standard parity image set. The
+  question of 2026-12-26 named "the two-part hand test you've already seen, written so it
+  works for any chain of models", but its list of entries has only items 6 to 9 of this
+  entry. No rule: an upstream program with no mode for single images. Still not confirmed
+  from ADR-V2EK: float64 for `__roi` and `__final_keypoints`; the ROIs from the author; that the
   final arrays hold the crop score, the class value and the depth of the upstream model; the
   raw limit of a coordinate output; no rounding allowance for a depth; the first row of a
   cluster by the nearest score.
-- **The normalization of the hand models**
-  ([ADR-30ZA](entries/30ZA-no-sidecar-for-the-hand-models-of-2020.md)). Not confirmed: each hand
-  model of the scope list takes its normalization from the hand landmarker of MediaPipe 1.2.2.
-- **The parity arrays of a one-stage model**
-  ([ADR-5DVQ](entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md)). Not
-  confirmed: with no score array, a keypoint that is missing on one side fails (item 6); a
-  column of no kind uses the smallest limit, and one number stays valid (item 8); the rows that
-  cross `min_score` (item 9).
 
 ## Choices to revisit
 

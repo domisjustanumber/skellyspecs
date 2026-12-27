@@ -1,6 +1,6 @@
 # 7HRC — Spec change: side-and-absent-instance-of-a-top-down-keypoint-model
 
-**Status:** proposed, 2026-12-25 (skellyspecs session). The session of 2026-12-26 replaced the user of the entry: the user removed what only the hand graph of 2020 needed, and the hand model of MediaPipe 1.2.2 has the two outputs. On 2026-12-26 the user answered a request to accept the new features: "R3&4 need to be generic so they can be used by future models that do similar things, not hand specific". This is a requirement and no acceptance. The sidecar spec then allowed the two outputs for each top-down model, also with the `simcc` decode ([ADR-RRP1](../../../model-sidecars/decisions/entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md)).
+**Status:** absorbed into [`onnx_model.md#fields`](../../nodes/onnx_model.md#fields), [`onnx_model.md#behaviour`](../../nodes/onnx_model.md#behaviour), [`onnx_model.md#validation-rules`](../../nodes/onnx_model.md#validation-rules), [`graph.md#behaviour`](../../graph.md#behaviour), [`file.md#behaviour`](../../file.md#behaviour), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26 (user: "Otherwise yes to R1-6", to the question "R4 - New pipeline building blocks. These are generic now too: […] Do you accept these?", whose table has the row "Mark a result as missing, and label it left or right" with the note "Changed: covers any left and right pair, such as feet, ears or eyes"; the question lists this entry; PR: pending). A session wrote the entry on 2026-12-25, and it replaced the user of the entry on 2026-12-26. The same answer accepted the two outputs of the sidecar spec ([ADR-RRP1](../../../model-sidecars/decisions/entries/RRP1-crop-score-and-binary-class-of-a-top-down-keypoint-model.md)).
 
 ## Decision
 
@@ -88,8 +88,7 @@
 - A param `side_from_class: true` with fixed class names `left` and `right`: it cannot swap the
   sides for a mirrored image.
 
-## Before acceptance
+## Notes at acceptance
 
-- The user must accept or refuse the change.
 - Plan decision: the form `side_from_class: {left: <name>, right: <name>}`.
 - Plan decision: the sided port by rows.

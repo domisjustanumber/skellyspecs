@@ -1,6 +1,6 @@
 # VW9V — Spec change: depth-of-a-keypoint-in-pixels
 
-**Status:** proposed, 2026-12-25 (skellyspecs session). A session wrote the entry again on 2026-12-26, after the user answered "69 agree." and "71 agree." to the two questions of the Reason. To confirm: the form of items 2 to 4, which no question names.
+**Status:** absorbed into [`schema.md#depth`](../../post/keypoint/schema.md#depth), [`schema.md#keypointdecode`](../../post/keypoint/schema.md#keypointdecode), [`schema.md#keypointderived_points`](../../post/keypoint/schema.md#keypointderived_points), [`schema.md#validation-rules`](../../post/keypoint/schema.md#validation-rules), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26 (user: "Otherwise yes to R1-6", to the question "R3 - New things a model file can say. You asked for these to be generic, so they're now described by what they do, not by the hand model that first needed them: […] Do you accept these?", whose table has the row "Give depth in image pixels"; the question lists this entry; PR: pending). A session wrote the entry on 2026-12-25, and again on 2026-12-26 after the user answered "69 agree." and "71 agree." to the two questions of the Reason.
 
 ## Decision
 
@@ -83,8 +83,7 @@ the value `input_pixel`, a divisor of `z`, and a field for the root.
   give that `pixel`, and the released label then has no user.
 - A field for the root: no host reads it now.
 
-## Before acceptance
+## Notes at acceptance
 
-- The user must accept or refuse the change.
-- To confirm: `normalized_11` and the methods `letterbox`, `stretch`, `fit` and `none` follow
-  item 3 with no measured model.
+- No measured model has `normalized_11`, or the methods `letterbox`, `stretch`, `fit` and `none`, with
+  item 3.

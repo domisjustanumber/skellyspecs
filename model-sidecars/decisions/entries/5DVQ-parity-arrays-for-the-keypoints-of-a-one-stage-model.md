@@ -1,9 +1,6 @@
 # 5DVQ — Workflow change: parity arrays for the keypoints of a one-stage model
 
-**Status:** accepted, 2026-12-25 (user: the answer to the question on the two arrays, the limit
-for each kind of column and the keypoint that is missing on one side; findings of two exporter
-sessions; a session chose the case with no score array of item 6, the last two sentences of item 8
-and item 9).
+**Status:** absorbed into [`parity.md#manifest`](../../model-addition-workflow/parity.md#manifest), [`parity.md#array-files`](../../model-addition-workflow/parity.md#array-files), [`parity.md#the-gate-on-the-reference-files`](../../model-addition-workflow/parity.md#the-gate-on-the-reference-files), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-25 (user: the answer to the question on the two arrays, the limit for each kind of column and the keypoint that is missing on one side; findings of two exporter sessions; a session chose the case with no score array of item 6, the last two sentences of item 8 and item 9). On 2026-12-26 the user accepted these three parts (user: "Otherwise yes to R1-6", to the question "R2 - How a model proves it matches the original. This covers how small differences are recorded, how the proof files are laid out, and the two-part hand test you've already seen, written so it works for any chain of models. One wording fix is still needed: the text covers a wrong setting that won't load, but not one that loads and is then refused when it runs. Do you accept these, with that fix?"; the question lists this entry; PR: pending).
 
 ## Decision
 

@@ -1,6 +1,6 @@
 # 1DGM — Workflow change: an accepted near-miss does not block a sidecar
 
-**Status:** proposed, 2026-12-25 (skellyspecs session; no issue). To confirm: the user has not answered.
+**Status:** absorbed into [`phase-1-intake.md#verdicts`](../../model-addition-workflow/phase-1-intake.md#verdicts), [`phase-1-intake.md#accepted-near-misses`](../../model-addition-workflow/phase-1-intake.md#accepted-near-misses), [`phase-1-intake.md#blocking-rows`](../../model-addition-workflow/phase-1-intake.md#blocking-rows), [`phase-1-intake.md#final-verdict`](../../model-addition-workflow/phase-1-intake.md#final-verdict), [`hand-over.md#session-steps`](../../model-addition-workflow/hand-over.md#session-steps), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26 (user: "Otherwise yes to R1-6", to the question "R2 - How a model proves it matches the original. This covers how small differences are recorded, how the proof files are laid out, and the two-part hand test you've already seen, written so it works for any chain of models. One wording fix is still needed: the text covers a wrong setting that won't load, but not one that loads and is then refused when it runs. Do you accept these, with that fix?"; the question lists this entry; PR: pending). The answer covers each item, also item 10, which the text marks "To confirm". A session wrote the entry on 2026-12-25.
 
 ## Decision
 
@@ -69,8 +69,3 @@ is measured, needs no spec change: a proposal for it asks the user the same ques
   ([Near-misses seen so far](../../model-addition-workflow/mapping-hints.md#near-misses-seen-so-far)).
 - An acceptance by the exporter. The exporter makes the sidecar, so it cannot also decide that a
   difference of the sidecar is good.
-
-## Open work
-
-- The user accepts or refuses this entry
-  ([Points that wait for the user](../open-work.md#points-that-wait-for-the-user)).

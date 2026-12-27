@@ -1,6 +1,6 @@
 # RJ1Y — Scope: the hand models of MediaPipe-Exporter join the scope list
 
-**Status:** accepted, 2026-12-26 (user: "completely drop the Qualcomm exporter for now" and "first of all we'll do the hands model"; a session chose the file name and the variant of item 1, which are to confirm).
+**Status:** accepted, 2026-12-26 (user: "completely drop the Qualcomm exporter for now" and "first of all we'll do the hands model"; a session chose the file name and the variant of item 1). On 2026-12-26 the user accepted the file name and the variant (user: "Otherwise yes to R1-6", to the question "R6 - Version and scope details. This covers refusing files from older test versions with a clear error, and which Google file and size the hand models come from (`hand_landmarker.task`, full size, with its own image scaling). Do you accept these?"; the question lists item 1 of this entry; PR: pending).
 
 ## Decision
 

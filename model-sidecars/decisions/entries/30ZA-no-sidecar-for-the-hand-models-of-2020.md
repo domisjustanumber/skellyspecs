@@ -1,6 +1,6 @@
 # 30ZA — No sidecar is made for the hand models of 2020
 
-**Status:** accepted, 2026-12-26 (user: item 1; a session chose item 2, which is to confirm; PR: pending). It stays accepted: no absorb document states item 1, which is a decision on two sidecars that are not made. [open-work.md](../open-work.md) lists the point that is to confirm.
+**Status:** accepted, 2026-12-26 (user: item 1; PR: pending). On 2026-12-26 the user accepted item 2, which a session chose (user: "Otherwise yes to R1-6", to the question "R6 - Version and scope details. This covers refusing files from older test versions with a clear error, and which Google file and size the hand models come from (`hand_landmarker.task`, full size, with its own image scaling). Do you accept these?"; the question lists item 2 of this entry; PR: pending). It stays accepted: no absorb document states item 1, which is a decision on two sidecars that are not made.
 
 ## Decision
 

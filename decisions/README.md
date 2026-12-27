@@ -45,7 +45,6 @@ These entries are `accepted`.
 | [J4HZ](entries/J4HZ-smaller-spec-tools-after-the-code-review.md) | Smaller spec tools: a short token tool, a dry run that checks in place, old bundle commands in one file, a stricter hash tool; changes 71ZK item 8 | accepted |
 | [6J86](entries/6J86-the-trace-tool-and-the-example-checks-run-here.md) | The trace tool resolves the examples itself, and the tests here check `TRACEABILITY.md`; only examples in it; replaces 71ZK item 7 and 4W0X item 9 | accepted |
 | [18SZ](entries/18SZ-the-sidecars-and-pipelines-branches-count-as-a-program-release.md) | The state of the sidecars and pipelines branches counts as a program release: sidecars `2.0.0-alpha.2`, pipelines `2.0.0-alpha.3` | accepted |
-| [492R](entries/492R-the-bundle-holds-the-script-and-the-hashes-of-input-b.md) | The bundle folder `batch/` holds the script and the SHA-256 of each file of input B, and not the files | accepted |
 | [2T62](entries/2T62-a-host-reads-no-older-pre-release-whose-rules-changed.md) | A host implements no pre-release value whose rules changed later, for sidecars and pipeline files; the example pipelines get the current value | accepted |
 | [5F2Q](entries/5F2Q-the-format-number-of-a-parity-file-is-2.md) | `parity_format` of a parity file is 2, for the changes of ADR-5DVQ and ADR-90PV; it increases by one for each later change of the format | accepted |
 

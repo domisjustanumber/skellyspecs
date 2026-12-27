@@ -1,7 +1,6 @@
 # 492R — Workflow change: the bundle holds the script and the hashes of input B
 
-**Status:** accepted, 2026-12-25 (user: the bundle holds the script and a hash of each file, and not the
-files; a session chose the keys of `inputs.yaml` and items 3 and 4).
+**Status:** superseded by [2GS8](../../model-sidecars/decisions/entries/2GS8-texts-of-three-workflow-entries-until-the-user-decides.md), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-25 (user: the bundle holds the script and a hash of each file, and not the files; a session chose the keys of `inputs.yaml` and items 3 and 4). On 2026-12-26 the user accepted these parts, with the last sentence of item 4 as ADR-2GS8 changes it (user: "Otherwise yes to R1-6", to the question "R2 - How a model proves it matches the original. This covers how small differences are recorded, how the proof files are laid out, and the two-part hand test you've already seen, written so it works for any chain of models. One wording fix is still needed: the text covers a wrong setting that won't load, but not one that loads and is then refused when it runs. Do you accept these, with that fix?"; the question lists this entry and ADR-2GS8; PR: pending).
 
 ## Decision
 

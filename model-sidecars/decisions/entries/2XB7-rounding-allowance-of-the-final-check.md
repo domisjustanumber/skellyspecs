@@ -1,7 +1,6 @@
 # 2XB7 — Workflow change: the final check of a coordinate has a rounding allowance
 
-**Status:** accepted, 2026-12-25 (user: yes, on one condition; a session found the fact for that
-condition and chose the IoU case).
+**Status:** absorbed into [`parity.md#the-gate-on-the-reference-files`](../../model-addition-workflow/parity.md#the-gate-on-the-reference-files), [`parity.md#manifest`](../../model-addition-workflow/parity.md#manifest), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-25 (user: yes, on one condition; a session found the fact for that condition and chose the IoU case). On 2026-12-26 the user accepted the IoU case (user: "Otherwise yes to R1-6", to the question "R2 - How a model proves it matches the original. This covers how small differences are recorded, how the proof files are laid out, and the two-part hand test you've already seen, written so it works for any chain of models. One wording fix is still needed: the text covers a wrong setting that won't load, but not one that loads and is then refused when it runs. Do you accept these, with that fix?"; the question lists this entry and ADR-2GS8; PR: pending). [ADR-2GS8](2GS8-texts-of-three-workflow-entries-until-the-user-decides.md) gives the fact for the condition.
 
 ## Decision
 

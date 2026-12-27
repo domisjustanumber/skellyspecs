@@ -1,6 +1,6 @@
 # D62T — Spec change: object-decode-cannot-change-the-nms-method
 
-**Status:** proposed, 2026-12-25 (skellyspecs session, after two reviews; no issue).
+**Status:** absorbed into [`onnx_model.md#fields`](../../nodes/onnx_model.md#fields), [`onnx_model.md#validation-rules`](../../nodes/onnx_model.md#validation-rules), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26 (user: "Otherwise yes to R1-6", to the question "R4 - New pipeline building blocks. These are generic now too: […] Do you accept these?", which has the sentence "There are also two small rules: a pipeline can turn the "keep points inside the image" setting on or off, and it can't change how a model merges its boxes."; the question lists this entry; PR: pending). A session wrote the entry on 2026-12-25, after two reviews.
 
 ## Decision
 
@@ -29,7 +29,3 @@
 - `V-node.onnx_model-3` applies `V-post.object.selection.nms-2` to the changed block, as
   `V-node.onnx_model-7` does for the keypoint decode: a valid change of the method then stays
   possible. Known user: none.
-
-## Before acceptance
-
-- The user must accept or refuse the change.

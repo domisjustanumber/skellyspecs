@@ -1,6 +1,6 @@
 # F6AT — Spec change: the border mode `replicate` of an affine crop
 
-**Status:** absorbed into [`resize-affine-crop.md#border`](../../pre/resize-affine-crop.md#border), [`resize-affine-crop.md#fields`](../../pre/resize-affine-crop.md#fields), 2026-12-25 (user; PR: pending). It was accepted on 2026-12-25 (user: item 1; a session chose the field and its values of item 2, the exact rule of item 3 and items 4 and 5; items 3 and 4 are to confirm). [open-work.md](../open-work.md) lists the points that are to confirm.
+**Status:** absorbed into [`resize-affine-crop.md#border`](../../pre/resize-affine-crop.md#border), [`resize-affine-crop.md#fields`](../../pre/resize-affine-crop.md#fields), 2026-12-25 (user; PR: pending). It was accepted on 2026-12-25 (user: item 1; a session chose the field and its values of item 2, the exact rule of item 3 and items 4 and 5). On 2026-12-26 the user accepted these parts (user: "Otherwise yes to R1-6", to the question "R3 - New things a model file can say. You asked for these to be generic, so they're now described by what they do, not by the hand model that first needed them: […] Do you accept these?", whose table has the row "Fill the area outside the image by repeating the edge"; the question lists this entry; PR: pending).
 
 ## Decision
 

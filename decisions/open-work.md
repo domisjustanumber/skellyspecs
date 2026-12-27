@@ -65,9 +65,6 @@ task. Delete an item when its work is done. The PR that closes an item records t
     and their `sidecar_sha256` values
     ([ADR-18SZ](entries/18SZ-the-sidecars-and-pipelines-branches-count-as-a-program-release.md)).
   - Points of ADR-18SZ that wait for the user. The user ruled its items 1 and 5.
-    - The `schema_version` edit of the seven example pipeline files
-      ([ADR-2T62](entries/2T62-a-host-reads-no-older-pre-release-whose-rules-changed.md) item 7):
-      the same kind of edit as the one of the two example sidecars, to confirm.
     - Items 2 to 4: which values a program release wrote (confirmed only for skellytracker), one
       increase for all changes of a branch, and no later increase on the same branch.
   - The Blender addon and skellyforge: the formats with no spec yet write `1.0.0-alpha.1` as

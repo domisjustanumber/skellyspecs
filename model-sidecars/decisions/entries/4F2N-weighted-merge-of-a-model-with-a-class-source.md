@@ -1,6 +1,6 @@
 # 4F2N — Spec change: the weighted merge of a model with a class source
 
-**Status:** proposed, 2026-12-26 (skellyspecs session). On 2026-12-26 the user answered a request to accept the new sidecar features: "R3&4 need to be generic so they can be used by future models that do similar things, not hand specific". This is a requirement and no acceptance. A session then wrote this change, and each rule of it is to confirm.
+**Status:** absorbed into [`selection-nms.md#weighted-merge`](../../post/object/selection-nms.md#weighted-merge), [`selection-nms.md#fields`](../../post/object/selection-nms.md#fields), [`selection-nms.md#validation-rules`](../../post/object/selection-nms.md#validation-rules), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26 (user: "Otherwise yes to R1-6", to the question "R3 - New things a model file can say. You asked for these to be generic, so they're now described by what they do, not by the hand model that first needed them: […] Do you accept these?", whose table has the row "Merge overlapping boxes by their scores, instead of keeping only the best" with the note "Changed: now also works for models that detect several kinds of thing"; the question lists this entry; PR: pending). A session wrote the entry on 2026-12-26, after the requirement of the user: "R3&4 need to be generic so they can be used by future models that do similar things, not hand specific". [open-work.md](../open-work.md) holds the open fact.
 
 ## Decision
 

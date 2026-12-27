@@ -1,6 +1,6 @@
 # S1BF — Spec change: keypoint-decode-changes-of-an-onnx-model-node
 
-**Status:** proposed, 2026-12-25 (skellyspecs session; no issue).
+**Status:** absorbed into [`onnx_model.md#fields`](../../nodes/onnx_model.md#fields), [`onnx_model.md#behaviour`](../../nodes/onnx_model.md#behaviour), [`onnx_model.md#validation-rules`](../../nodes/onnx_model.md#validation-rules), [`file.md#behaviour`](../../file.md#behaviour), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26 (user: "Otherwise yes to R1-6", to the question "R4 - New pipeline building blocks. These are generic now too: […] Do you accept these?", which has the sentence "There are also two small rules: a pipeline can turn the "keep points inside the image" setting on or off, and it can't change how a model merges its boxes."; the question lists this entry; PR: pending). A session wrote the entry on 2026-12-25. The sidecar field of the entry is accepted ([ADR-T862](../../../model-sidecars/decisions/entries/T862-keypoint-clamp-to-the-source-image.md)). [The open work of the sidecar spec](../../../model-sidecars/decisions/open-work.md#points-that-wait-for-the-user) holds the open question of the user on one pipeline.
 
 ## Decision
 
@@ -75,8 +75,7 @@ model before the param gave for its small config.
   needs a second param. One mapping follows the form of `object_decode`.
 - A run parameter: the value belongs to one model of the graph, not to the run.
 
-## Before acceptance
+## Notes at acceptance
 
-- The user must accept or refuse the text. The user decided the override on 2026-12-25.
 - Open question of the user: whether the YOLO26 pose pipeline of skellytracker sets
   `clamp_keypoints` to `false`. This entry adds no pipeline file.

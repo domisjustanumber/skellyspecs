@@ -1,6 +1,6 @@
 # 1T1X — Spec change: flag-when-count-below
 
-**Status:** proposed, 2026-12-25 (skellyspecs session). The session of 2026-12-26 replaced the user of the entry: the user removed what only the hand graph of 2020 needed, and the hand landmarker of MediaPipe 1.2.2 has the same test.
+**Status:** absorbed into [`flag_when.md#fields`](../../nodes/flag_when.md#fields), [`flag_when.md#behaviour`](../../nodes/flag_when.md#behaviour), [`flag_when.md#validation-rules`](../../nodes/flag_when.md#validation-rules), [`file.md#behaviour`](../../file.md#behaviour), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26 (user: "Otherwise yes to R1-6", to the question "R4 - New pipeline building blocks. These are generic now too: […] Do you accept these?", whose table has the row "Run a step only when fewer than a set number of things are tracked"; the question lists this entry; PR: pending). A session wrote the entry on 2026-12-25, and it replaced the user of the entry on 2026-12-26: the hand landmarker of MediaPipe 1.2.2 has the same test.
 
 ## Decision
 
@@ -49,8 +49,3 @@
 - A mode with `>=` (the test of the upstream calculator), connected through an inverted flag:
   the input `run_if` has no inverted form.
 - `count` with the default 1: the mode would then repeat `is_empty` with no visible value.
-
-## Before acceptance
-
-- The user must accept or refuse the change.
-- To confirm: `set_params` cannot change `count`.

@@ -1,6 +1,6 @@
 # 6CTF — Spec change: a-graph-output-that-outputs-does-not-list
 
-**Status:** proposed, 2026-12-26 (skellyspecs session).
+**Status:** absorbed into [`outputs.md#behaviour`](../../common/outputs.md#behaviour), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26 (user: "Otherwise yes to R1-6", to the question "R3 - New things a model file can say. You asked for these to be generic, so they're now described by what they do, not by the hand model that first needed them: […] Do you accept these?", whose table has the row "Ignore extra model outputs"; the question lists this entry; PR: pending). A session wrote the entry on 2026-12-26.
 
 ## Decision
 
@@ -45,7 +45,3 @@
 ## Alternatives rejected
 
 - A rule that each graph output is in `outputs`: it needs a `semantic` value with no decode.
-
-## Before acceptance
-
-- The user must accept or refuse the change.

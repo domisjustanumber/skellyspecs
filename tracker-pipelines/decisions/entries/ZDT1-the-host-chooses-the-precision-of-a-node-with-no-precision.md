@@ -1,6 +1,6 @@
 # ZDT1 — Spec change: the host chooses the precision of an `onnx_model` node with no `precision`
 
-**Status:** accepted, 2026-12-26 (user: item 1; a session chose items 2 to 5, which are to confirm).
+**Status:** absorbed into [`onnx_model.md#fields`](../../nodes/onnx_model.md#fields), [`timing.md#fields`](../../timing.md#fields), 2026-12-26 (user; PR: pending). It was accepted on 2026-12-26 (user: item 1; a session chose items 2 to 5). On 2026-12-26 the user accepted items 2 to 5 (user: "Otherwise yes to R1-6", to the question "R1 - How we check that an fp16 file is good enough. You set the limits. The sessions chose how the comparison is counted, and two further rules: an fp16 file fails if it gives unusable numbers for any input that works in fp32, and only results on CUDA, TensorRT and Core ML can fail a file. DirectML results are only recorded, because they depend too much on the graphics card. Do you accept that?"; the question lists items 2 to 5 of this entry; PR: pending).
 
 ## Decision
 

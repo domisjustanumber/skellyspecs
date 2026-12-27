@@ -40,35 +40,19 @@ root [open-work.md](../../decisions/open-work.md).
   ([Running](../running.md#fields)). The concrete type of the buffer from the camera ring buffer
   is not decided. The camera layer proposes `bytes`. The name of the rotation field
   `rotation_deg` is also not decided ([ADR-P245](entries/P245-jpeg-frame-input.md)).
+- **The rule ID of a refusal case of params.** In the vector files, a case that refuses the
+  params of `union_boxes` names `V-pipeline.graph-7` in `expect.error`. A case that refuses the
+  params of `redetect_trigger`, `smooth_boxes` or `smooth_keypoints` has `no-rule` there. No
+  change now.
 
 ## Points that wait for the user
 
-- **The hand pipeline** ([ADR-PF3N](entries/PF3N-the-hand-pipeline-follows-the-hand-landmarker-of-mediapipe-1-2-2.md)). The user
-  removed the features of the hand graph of 2020 on 2026-12-26. Not confirmed, as text of a
-  session: the hand pipeline is a copy of the hand landmarker of MediaPipe 1.2.2 (item 2).
-- **The stepwise run** ([ADR-74DC](entries/74DC-a-pipeline-with-a-loop-is-compared-stepwise.md)).
-  The user accepted that each frame starts from the result of the upstream program. Not
-  confirmed: the state of a temporal node; that the parity script only fills the port of the
-  final output, and the nodes of the package do each other step; `to run` for a pipeline with
-  no stepwise run; and the free run only in the pipeline intake.
-- **The node `union_boxes`** ([ADR-2JKJ](entries/2JKJ-union-boxes-and-prev-with-more-than-one-row.md)).
-  Not confirmed: the value `keep: first`; the value `keep: last`, which a session took back
-  after the user removed it; and the required param `image_overlap_test`, which replaces the
-  rule that read the graph.
-- **The node `unique_keypoints`** ([ADR-RQ86](entries/RQ86-unique-keypoints-node.md)). Proposed
-  by a session. Not confirmed: the name, two or more base points, the rules for a missing
-  point (a missing base point does not stop the test), and params with no default.
-
-## Proposed entries that one host implements
-
-Each of these entries is `proposed`, and each is implemented by one host. No answer of the user
-exists for them: the user accepts each one or refuses it.
-
-- [ADR-1T1X](entries/1T1X-flag-when-count-below.md): the mode `count_below` of `flag_when`
-- [ADR-2JKJ](entries/2JKJ-union-boxes-and-prev-with-more-than-one-row.md): the node `union_boxes`, and `@prev` at `I` > 1
-- [ADR-7HRC](entries/7HRC-side-and-absent-instance-of-a-top-down-keypoint-model.md): the side and the padding row of a top-down keypoint model
-- [ADR-D62T](entries/D62T-object-decode-cannot-change-the-nms-method.md): `object_decode` cannot hold `nms.method`
-- [ADR-NG47](entries/NG47-boxes-from-points-takes-the-box-of-the-instance-source.md): the size rule `box` of `boxes_from_points`
+No text of this log waits for the user. On 2026-12-26 the user accepted the points of two
+review questions: the status of each entry gives the question and the answer. One question
+of the user on a pipeline is open: whether the YOLO26 pose pipeline of skellytracker sets
+`clamp_keypoints` to `false`
+([ADR-S1BF](entries/S1BF-keypoint-decode-changes-of-an-onnx-model-node.md);
+[the open work of the sidecar spec](../../model-sidecars/decisions/open-work.md#points-that-wait-for-the-user)).
 
 ## Ideas
 
