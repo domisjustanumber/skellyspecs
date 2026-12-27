@@ -22,11 +22,9 @@ PARAMS = ("base_points", "distance_ratio", "min_points", "iou_threshold")
 
 
 def base_length(xy: list[list[float]], base: list[int]) -> float | None:
-    """The largest distance between two of the base points, or None when one is missing (node.unique_keypoints, step 3)."""
-    points = [xy[index] for index in base]
-    if not all(math.isfinite(value) for point in points for value in point):
-        return None
-    return max(math.dist(p, q) for p, q in combinations(points, 2))
+    """The largest distance between two base points that are not missing, or None with fewer than two (node.unique_keypoints, step 3)."""
+    points = [xy[index] for index in base if all(math.isfinite(value) for value in xy[index])]
+    return max((math.dist(p, q) for p, q in combinations(points, 2)), default=None)
 
 
 def point_box(xy: list[list[float]]) -> tuple[float, float, float, float]:

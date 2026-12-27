@@ -1239,7 +1239,8 @@ def test_nms_result_obeys_the_rules(case: dict[str, Any]) -> None:
     boxes = [
         mv.post_object_decode.to_xyxy(row, params.get("box_format", "xyxy"))
         for row in (
-            case["input"].get("boxes") or [r[:4] for r in case["input"]["rows"]]
+            # An output with no row has an empty `boxes` list, which is not a missing key.
+            case["input"]["boxes"] if "boxes" in case["input"] else [r[:4] for r in case["input"]["rows"]]
         )
     ]
     rows, scores, classes = expect["kept_rows"], expect["scores"], expect["class_indices"]

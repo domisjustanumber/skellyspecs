@@ -124,10 +124,13 @@ cases:
         - null
         - {xy: [[0, 0], [100, 0], [0, 100], [100, 100]]}
     expect: {present: [true, false, false]}
-  - id: row-with-a-missing-base-point-is-not-compared
-    note: "the base point b of row 0 is missing, so row 0 has no base length. Row 1 has the
-      other points of row 0 and all its base points. Row 1 is not a duplicate of row 0.
-      The case comes from the section text, steps 3 and 6"
+  - id: one-of-three-base-points-missing-uses-the-other-two
+    note: "the base point b of row 0 is missing. The base length of row 0 is the distance
+      between a and c, 100. Row 1 has the other points of row 0 and all its base points:
+      its base length is 141.421356, so the limit is 28.284271. The points a, c and d are
+      near, and the point boxes are equal. Row 1 is a duplicate of row 0. A host that
+      gives row 0 no base length keeps row 1. The case comes from the section text, steps
+      3 and 6"
     params:
       base_points: [hand/a, hand/b, hand/c]
       distance_ratio: 0.2
@@ -138,7 +141,43 @@ cases:
       keypoints:
         - {xy: [[0, 0], [.nan, .nan], [0, 100], [100, 100]]}
         - {xy: [[0, 0], [100, 0], [0, 100], [100, 100]]}
+    expect: {present: [true, false]}
+  - id: all-but-one-base-point-missing-gives-no-base-length
+    note: "the base points b and c of row 0 are missing: row 0 has one base point, so it has no
+      base length. Row 1 has all its points at the positions of row 0. The points a and d
+      are within the limit of the base length of row 1, min_points is 2, and the point
+      boxes are equal, but row 1 is not a duplicate of row 0. The case comes from the
+      section text, steps 3 and 6"
+    params:
+      base_points: [hand/a, hand/b, hand/c]
+      distance_ratio: 0.2
+      min_points: 2
+      iou_threshold: 0.2
+    input:
+      point_names: [hand/a, hand/b, hand/c, hand/d]
+      keypoints:
+        - {xy: [[0, 0], [.nan, .nan], [.nan, .nan], [100, 100]]}
+        - {xy: [[0, 0], [100, 0], [0, 100], [100, 100]]}
     expect: {present: [true, true]}
+  - id: two-rows-with-different-missing-base-points
+    note: "the base point b of row 0 is missing, and the base point c of row 1 is missing. The
+      base length of row 0 is the distance between a and c, 100. The base length of row 1
+      is the distance between a and b, 100. The limit is 20. Row 1 is row 0 moved by 19
+      pixels on x: the points a and d are near, and the IoU of the point boxes is 8100 /
+      11900 = 0.68. Row 1 is a duplicate. A host that takes only the base points that the
+      two rows have, the point a, finds no base length. The case comes from the section
+      text, steps 3 and 5"
+    params:
+      base_points: [hand/a, hand/b, hand/c]
+      distance_ratio: 0.2
+      min_points: 2
+      iou_threshold: 0.2
+    input:
+      point_names: [hand/a, hand/b, hand/c, hand/d]
+      keypoints:
+        - {xy: [[0, 0], [.nan, .nan], [0, 100], [100, 100]]}
+        - {xy: [[19, 0], [119, 0], [.nan, .nan], [119, 100]]}
+    expect: {present: [true, false]}
   - id: missing-point-is-not-near
     note: "row 1 is equal to row 0, but its point d is missing. Three points are near, and
       min_points is 4. The point box of row 1 has the points a, b and c. The case comes
@@ -242,10 +281,12 @@ cases:
         - {xy: [[0, 0], [100, 0], [0, 100], [100, 100], [300, 0]]}
         - {xy: [[60, 0], [160, 0], [60, 100], [160, 100], [360, 0]]}
     expect: {present: [true, false]}
-  - id: row-with-a-missing-base-point-of-four-is-not-compared
-    note: "the rows of the case before. The base point e of row 1 is missing, so row 1 has no
-      base length, and it is not a duplicate. The case comes from the section text, steps
-      3 and 6"
+  - id: missing-base-point-of-four-uses-the-other-three
+    note: "the rows of the case before. The base point e of row 1 is missing: the base length
+      of row 1 is the largest distance between a, b and c, 141.421356. The limit comes
+      from the larger base length, that of row 0: 63.245553. The points a, b, c and d are
+      near, and the IoU of the point boxes is 10000 / 30000 = 0.33. Row 1 is a duplicate.
+      The case comes from the section text, steps 3, 5 and 6"
     params:
       base_points: [hand/a, hand/b, hand/c, hand/e]
       distance_ratio: 0.2
@@ -256,7 +297,7 @@ cases:
       keypoints:
         - {xy: [[0, 0], [100, 0], [0, 100], [100, 100], [300, 0]]}
         - {xy: [[60, 0], [160, 0], [60, 100], [160, 100], [.nan, .nan]]}
-    expect: {present: [true, true]}
+    expect: {present: [true, false]}
   - id: one-base-point-is-refused
     note: "the list has one name. It tests V-node.unique_keypoints-1"
     checks: [refused]

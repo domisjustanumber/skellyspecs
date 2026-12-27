@@ -426,11 +426,11 @@ class NoParams(Strict):
 
 
 class UnionBoxesParams(Strict):
-    keep: Literal["first"] = param(
+    keep: Literal["first", "last"] = param(
         description="The candidates that stay. `first`: each candidate of the first input, and each later candidate that overlaps "
-        "no candidate that stays.",
+        "no candidate that stays. `last`: each candidate that no later candidate overlaps.",
         set_during_run=False,
-        source="ADR-2JKJ; MediaPipe HandAssociationCalculator",
+        source="ADR-2JKJ; MediaPipe HandAssociationCalculator (`first`) and AssociationCalculator (`last`)",
     )
     iou_threshold: float = param(
         0.5, description="Two candidates overlap when the IoU of their upright boxes is greater than this value.",
@@ -440,14 +440,14 @@ class UnionBoxesParams(Strict):
         description="The number of instance rows `I` of the output.", set_during_run=False, source="ADR-2JKJ", ge=1,
     )
     image_overlap_test: bool = param(
-        True, description="`true`: the overlap test in each running mode. `false`: no overlap test in the running mode `image`, where each candidate stays.",
-        set_during_run=False, source="ADR-2JKJ",
+        description="`true`: the overlap test in each running mode. `false`: no overlap test in the running mode `image`, where each candidate stays.",
+        set_during_run=False, source="ADR-2JKJ; MediaPipe hand, face and pose landmarkers, stream mode",
     )
 
 
 class UniqueKeypointsParams(Strict):
     base_points: list[str] = param(
-        description="Two or more point names of the input. The base length of a row is the largest distance between two of them.",
+        description="Two or more point names of the input. The base length of a row is the largest distance between two of them that are not missing.",
         set_during_run=False, source="ADR-RQ86", min_length=2,
     )
     distance_ratio: float = param(

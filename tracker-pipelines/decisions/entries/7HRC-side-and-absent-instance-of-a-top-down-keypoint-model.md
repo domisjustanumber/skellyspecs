@@ -74,6 +74,12 @@
 - [Node: MediaPipe Tasks](../../nodes/mediapipe_tasks.md#behaviour) keeps its sentences on the
   label of MediaPipe: they give a measurement of that label.
 
+## Considered and deliberately not added
+
+| Feature | Known user and reason |
+|---|---|
+| An output port for a binary class that is not a side | None. A sidecar can have such a class, and the pipeline gives a class only as the `side` of a row. |
+
 ## Alternatives rejected
 
 - The crop score as the `instance_score` of the row: a later node would get two meanings of

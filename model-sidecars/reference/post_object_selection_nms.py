@@ -343,7 +343,8 @@ def decode_image(
         class_indices = np.full(score.size, post_object_decode.no_source_class(classes), np.int64)
     else:
         class_indices = post_object_decode.filter_classes(np.asarray(class_indexes).reshape(-1), classes, decode)
-    points = None if keypoints is None else float_array(keypoints).reshape(score.size, -1, 2)
+    # With no row, `-1` has no value: the result then has no keypoint row.
+    points = None if keypoints is None else float_array(keypoints).reshape(score.size, -1, 2) if score.size else np.zeros((0, 0, 2))
     if nms["method"] == "weighted":
         clusters = select_weighted(model, score, class_indices, nms)
         rows = np.asarray([cluster[0] for cluster in clusters], np.int64)

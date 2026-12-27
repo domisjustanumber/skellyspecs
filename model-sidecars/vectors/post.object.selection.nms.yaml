@@ -1165,3 +1165,32 @@ cases:
       class_indices: [0]
       boxes_xyxy: [[0, 0, 40, 40]]
       boxes_space: model_input
+  - id: no-row-with-keypoints
+    note: "the model output has no row, with keypoint rows of a model with both roles. Each
+      output is empty, also the keypoint rows: this is a valid result. The case comes from
+      the text of the bottom-up decode"
+    params: {classes: [person], iou_threshold: 0.3, score_threshold: 0.5, min_score: 0}
+    input: {boxes: [], scores: [], keypoints: []}
+    expect:
+      kept_rows: []
+      scores: []
+      class_indices: []
+      boxes_xyxy: []
+      boxes_space: model_input
+      keypoints_xy: []
+  - id: weighted-no-row-with-keypoints
+    note: "the case before with method weighted: each output is empty"
+    params:
+      classes: [person]
+      method: weighted
+      iou_threshold: 0.3
+      score_threshold: 0.5
+      min_score: 0
+    input: {boxes: [], scores: [], keypoints: []}
+    expect:
+      kept_rows: []
+      scores: []
+      class_indices: []
+      boxes_xyxy: []
+      boxes_space: model_input
+      keypoints_xy: []

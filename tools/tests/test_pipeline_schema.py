@@ -485,7 +485,7 @@ LOOP = [
     {"id": "palm", "type": "onnx_model", "inputs": {"image": "frame.image", "run_if": "need_palm.flag"},
      "params": {"key": "palm@x", "size": "default", "max_instances": 2}},
     {"id": "roi", "type": "union_boxes", "inputs": ["next_roi.boxes", "palm.boxes"],
-     "params": {"keep": "first", "iou_threshold": 0.5, "max_instances": 3}},
+     "params": {"keep": "first", "iou_threshold": 0.5, "max_instances": 3, "image_overlap_test": True}},
     {"id": "hands", "type": "onnx_model", "inputs": {"image": "frame.image", "boxes": "roi.boxes"},
      "params": {"key": "hand@x", "size": "default"}},
 ]
@@ -502,7 +502,7 @@ def test_a_value_of_an_earlier_frame_with_more_than_one_row_has_its_own_instance
     model = mps.load_model().PipelineConfig
 
     def loop(node: dict, rows: int = 3) -> dict:
-        return _config([*_loop(params={"keep": "first", "max_instances": rows})["nodes"][2:], node], outputs={"hands": "hands.keypoints"})
+        return _config([*_loop(params={"keep": "first", "max_instances": rows, "image_overlap_test": True})["nodes"][2:], node], outputs={"hands": "hands.keypoints"})
 
     def hold(previous: str, current: str) -> dict:
         return {"id": "held", "type": "hold_boxes", "inputs": {"previous": previous, "current": current}}
@@ -520,18 +520,22 @@ def test_a_value_of_an_earlier_frame_with_more_than_one_row_has_its_own_instance
 
 
 @needs_model
-def test_union_boxes_takes_a_list_and_only_keep_first() -> None:
+def test_union_boxes_takes_a_list_and_needs_keep_max_instances_and_image_overlap_test() -> None:
     model = mps.load_model().PipelineConfig
     roi = model.model_validate(_loop()).model_dump(mode="json")["nodes"][5]
     assert roi["inputs"] == ["next_roi.boxes", "palm.boxes"]
     assert roi["params"] == {"keep": "first", "iou_threshold": 0.5, "max_instances": 3, "image_overlap_test": True}
     off = model.model_validate(_loop(params={"keep": "first", "max_instances": 3, "image_overlap_test": False}))
     assert off.model_dump(mode="json")["nodes"][5]["params"]["image_overlap_test"] is False
-    whole, real = (model.model_validate(_loop(params={"keep": "first", "iou_threshold": value, "max_instances": 3})).model_dump_json()
+    last = model.model_validate(_loop(params={"keep": "last", "max_instances": 3, "image_overlap_test": True}))
+    assert last.model_dump(mode="json")["nodes"][5]["params"]["keep"] == "last"
+    whole, real = (model.model_validate(_loop(params={"keep": "first", "iou_threshold": value, "max_instances": 3, "image_overlap_test": True})).model_dump_json()
                    for value in (0, 0.0))
     assert whole == real  # one resolved form, so one `pipeline_sha256`
-    for union in ({"params": {"keep": "last", "max_instances": 3}}, {"params": {}}, {"params": {"keep": "first"}},  # `keep` and `max_instances` have no default
-                  {"params": {"keep": "first", "iou_threshold": 1.5, "max_instances": 3}},
+    for union in ({"params": {"keep": "score", "max_instances": 3, "image_overlap_test": True}}, {"params": {}},
+                  {"params": {"keep": "first", "image_overlap_test": True}}, {"params": {"max_instances": 3, "image_overlap_test": True}},
+                  {"params": {"keep": "first", "max_instances": 3}},  # `keep`, `max_instances` and `image_overlap_test` have no default
+                  {"params": {"keep": "first", "iou_threshold": 1.5, "max_instances": 3, "image_overlap_test": True}},
                   {"params": {"keep": "first", "max_instances": 3, "image_overlap_test": "image"}},
                   {"inputs": {"boxes": "palm.boxes"}}, {"inputs": []}, {"inputs": ["hands.keypoints@prev"]}):
         with pytest.raises(ValueError):

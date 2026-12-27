@@ -17,7 +17,7 @@ A `unique_keypoints` node makes the rows of a `keypoints` value unique. A row wh
 <!-- node-table:params -->
 | Param | Type | Range | Default | Set during run | Description | Source |
 |---|---|---|---|---|---|---|
-| `base_points` | `list[str]` | length >= 2 | required | no | Two or more point names of the input. The base length of a row is the largest distance between two of them. | ADR-RQ86 |
+| `base_points` | `list[str]` | length >= 2 | required | no | Two or more point names of the input. The base length of a row is the largest distance between two of them that are not missing. | ADR-RQ86 |
 | `distance_ratio` | `float` | > 0.0 | required | yes | A point is near when its two positions are nearer than this ratio times the larger base length of the two rows. | ADR-RQ86 |
 | `min_points` | `int` | >= 1 | required | no | A row is a duplicate only when this number of points or more are near. | ADR-RQ86 |
 | `iou_threshold` | `float` | >= 0.0, <= 1.0 | required | yes | A row is a duplicate only when the IoU of the two point boxes is greater than this value. | ADR-RQ86 |
@@ -39,7 +39,7 @@ A `unique_keypoints` node makes the rows of a `keypoints` value unique. A row wh
 
 1. The node runs when `keypoints` is not empty ([Graph](../graph.md#behaviour) item 6). In each running mode it does the same steps: it compares only the rows of one frame.
 2. **Candidates.** A candidate is a present row of the input, in row order. A padding row is not a candidate, and it stays a padding row.
-3. **Base length.** The base length of a row is the largest distance between two of its `base_points`, in source-image pixels: the node takes each pair of the list. With two base points, it is the distance between them. A row has no base length when one or more of its base points are missing ([Graph](../graph.md#behaviour) item 8).
+3. **Base length.** The base length of a row is the largest distance between two of its `base_points` that are not missing, in source-image pixels: the node takes each pair of them. With two such points, it is the distance between them. A missing base point does not stop the test. A row has no base length only when fewer than two of its base points are not missing ([Graph](../graph.md#behaviour) item 8).
 4. **Point box.** The point box of a row is the box along the image axes around its points that are not missing: from the smallest `x` and `y` to the largest `x` and `y`.
 5. **Near points.** For two rows `a` and `b`, the limit is `distance_ratio` times the larger of their two base lengths. A point index is near when the point is not missing in `a` and in `b`, and the distance between the two positions is less than the limit. The test is strict: a distance equal to the limit is not near. The node does not read a point score.
 6. **Duplicate.** Row `b` is a duplicate of row `a` when the two rows have a base length, the number of near point indices is `min_points` or more, and the IoU of the two point boxes is greater than `iou_threshold`. The IoU is the [IoU](../../model-sidecars/post/object/selection-nms.md#iou) of the sidecar spec, in float64. The IoU test is strict. A row with no base length is not a duplicate, and no row is a duplicate of it.

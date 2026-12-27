@@ -10,7 +10,7 @@
      input `keypoints` and one output `keypoints`, with the `I`, the instance source, the
      point names and the groups of the input.
   2. `base_points` names two or more points. The base length of a row is the largest
-     distance between two of them. Row `b` is a duplicate of an earlier row `a` that stays when
+     distance between two of them that are not missing. Row `b` is a duplicate of an earlier row `a` that stays when
      `min_points` or more points are nearer than `distance_ratio` times the larger base
      length, and the IoU of the two point boxes is greater than `iou_threshold`.
   3. The tests are strict: `<` for a distance and `>` for the IoU. The row with the lower
@@ -18,8 +18,8 @@
   4. A duplicate row becomes a padding row at its index. The node moves no row. A padding
      row of the input stays.
   5. A missing point is never near, and the point box has only the points that are not
-     missing. A row with a missing base point is not compared: it stays, and no row is a
-     duplicate of it.
+     missing. A row with fewer than two base points that are not missing has no base
+     length and is not compared: it stays, and no row is a duplicate of it.
   6. The four params are required and have no default. `set_params` can change
      `distance_ratio` and `iou_threshold`.
   7. New rules `V-node.unique_keypoints-1` (two or more point names of the input, each one
@@ -28,7 +28,7 @@
   8. The node runs in each running mode. It keeps no state.
   9. [Graph](../../graph.md#behaviour) item 8 names the node as a source of a padding row.
      The type list and the glue node list have the node.
-  10. Vectors: twenty cases, and a load test of the reference model. With three base
+  10. Vectors: 22 cases, and a load test of the reference model. With three base
       points, each result is the result of the rule for exactly three points.
 - Version: the pipeline spec stays `2.0.0-alpha.3`, because no program release wrote it.
 
@@ -69,15 +69,16 @@
 
 ## Consequences
 
-- skellytracker implements the node, with two or more base points (its commit
-  `6b82e565f19f74ab80ce47d5c9bafe53e41e481b`, local).
+- skellytracker implements the node. The host work for a missing base point follows this
+  entry.
 - A hand pipeline puts the node after the hand landmark model and before `associate`.
 
 ## Alternatives rejected
 
 - A row that goes makes the array shorter: it breaks the pairing by index of graph item 8.
 - A mode of `gate`: a gate reads each row alone, and this rule compares two rows.
-- A rule that compares a row with a missing base point by its other points: no source has it.
+- No test for a row with one missing base point: one missing point then switches the test
+  off, and a duplicate stays. No source has a rule for a missing point.
 
 ## Before acceptance
 
