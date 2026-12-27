@@ -2024,7 +2024,7 @@
     },
     "outputs": {
       "additionalProperties": false,
-      "description": "The delivered outputs: `wholebody`, `holistic`, `hands` or `boxes` to `<node>.<port>`, with no `@prev`. One key or more.",
+      "description": "The delivered outputs: `wholebody`, `holistic`, `hands`, `keypoints` or `boxes` to `<node>.<port>`, with no `@prev`. One key or more.",
       "minProperties": 1,
       "properties": {
         "boxes": {
@@ -2036,6 +2036,10 @@
           "type": "string"
         },
         "holistic": {
+          "description": "A `keypoints` port.",
+          "type": "string"
+        },
+        "keypoints": {
           "description": "A `keypoints` port.",
           "type": "string"
         },

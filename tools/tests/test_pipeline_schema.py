@@ -291,6 +291,7 @@ TURNED = {**BOX, "params": {"size_rule": "alignment", "alignment_start": "body/a
         (_config([{"id": "tracked", "type": "associate", "inputs": {"keypoints": "body.keypoints"},
                    "params": {"iou_weight": 0.0, "keypoint_weight": 0.0}}]), "V-node.associate-1"),
         (_config([], outputs={"hands": "person.boxes"}), "V-pipeline.outputs-4: the output hands must name a keypoints port"),
+        (_config([], outputs={"keypoints": "person.boxes"}), "V-pipeline.outputs-4: the output keypoints must name a keypoints port"),
         (_config([{**BOX, "id": "pipeline"}]), "V-pipeline.graph-1"),
         (_config([{**BOX, "id": "frame"}]), "V-pipeline.graph-1"),
         (_config([{**BOX, "id": "body"}]), "V-pipeline.graph-1"),
@@ -313,7 +314,7 @@ TURNED = {**BOX, "params": {"size_rule": "alignment", "alignment_start": "body/a
          "mediapipe-size-not-body", "floor-no-previous-boxes", "floor-no-reference-boxes",
          "box-missing-field", "check-field-null", "nan-param", "infinite-weight", "box-missing-no-previous-boxes", "unknown-box-method", "flat-filter-param", "param-of-the-other-method", "filter-no-method",
          "trigger-no-params", "trigger-no-maximum", "gate-point-no-prefix", "gate-points-mode", "flag-when-points-mode",
-         "associate-no-weight", "hands-wrong-type",
+         "associate-no-weight", "hands-wrong-type", "keypoints-wrong-type",
          "reserved-id-pipeline", "reserved-id-frame", "duplicate-id", "ref-no-port", "ref-unknown-node", "ref-unknown-port", "frame-prev",
          "cycle", "unknown-timing-span"],
 )
@@ -323,9 +324,14 @@ def test_the_reference_model_refuses_the_new_structural_cases(config: dict, rule
 
 
 @needs_model
-def test_the_schema_of_outputs_has_the_four_keys_and_no_other_key() -> None:
+def test_the_output_keypoints_accepts_a_keypoints_port() -> None:
+    config = mps.load_model().PipelineConfig.model_validate(_config([], outputs={"keypoints": "body.keypoints"}))
+    assert config.outputs == {"keypoints": "body.keypoints"}
+
+
+def test_the_schema_of_outputs_has_the_five_keys_and_no_other_key() -> None:
     outputs = mps.load_model().PipelineConfig.model_json_schema()["properties"]["outputs"]
-    assert set(outputs["properties"]) == {"wholebody", "holistic", "hands", "boxes"}
+    assert set(outputs["properties"]) == {"wholebody", "holistic", "hands", "keypoints", "boxes"}
     assert outputs["additionalProperties"] is False and outputs["minProperties"] == 1
 
 

@@ -60,6 +60,7 @@ An `onnx_model` node runs one ONNX model of the sidecar spec: an object detector
   - `selection: top_k`: `top_k`.
   - `selection: none`: `max_detections`, or the row count `Q` of the primary output when `max_detections` is absent.
   - `selection: nms` with no `post_nms_top_k`: the row count `Q` of the primary output.
+- The limit of `max_instances` of a one-subject model ([Graph](../graph.md#behaviour) item 8) is 1.
 
 ## Behaviour
 
@@ -73,6 +74,7 @@ An `onnx_model` node runs one ONNX model of the sidecar spec: an object detector
   | One-stage model with both roles | `[object_detector, keypoint_detector]` | `image` | `boxes`, `keypoints` |
 
 - An object detector or a one-stage model gives `max_instances` rows ([Graph](../graph.md#behaviour) item 8). The present rows come first, in descending score order. Padding rows come last. A missing point is NaN with the score 0 ([Decoded keypoints](../../model-sidecars/post/keypoint/schema.md#decoded-keypoints)).
+- A one-subject model gives one row for each camera. When the node runs, the row is present, also when each of its points is missing: the model has no value that tells if the subject is in the image. When the node does not run, the row is a padding row. The `instance_score` of a present row is 1.0 ([Graph](../graph.md#behaviour) item 8; [ADR-Z80X](../decisions/entries/Z80X-keypoints-output-and-one-subject-models.md)).
 - Each `boxes` row of an object detector or a one-stage model has a `class_index`: the class index that the sidecar decode keeps ([Selection behaviour](../../model-sidecars/post/object/decode.md#selection-behaviour) shared step 1). The output schema gives the `class_names` from [`object.classes`](../../model-sidecars/post/object/decode.md#objectclasses) of the sidecar ([Outputs](../outputs.md#fields)).
 - The `boxes` output holds each decoded box with rotation 0 (skellytracker ADR-7NY2 item 8). A top-down keypoint model takes a `boxes` input. One port type thus carries a box from a detector to a keypoint model (skellytracker ADR-2RWC).
 - An object detector or a one-stage model sets the `instance_score` of each `boxes` and `keypoints` row: the detection score of the row. A top-down keypoint model copies the `instance_score` of its `boxes` row ([Graph](../graph.md#behaviour) item 8).

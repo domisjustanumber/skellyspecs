@@ -10,13 +10,13 @@ status: {spec: draft}
 
 > This section is a draft. Its fields and rules can change before the section becomes `stable`.
 
-The `outputs` block names the delivered outputs of a pipeline. It is a block of the pipeline file, not a node type. Each file must have it. Its only keys are `wholebody`, `holistic`, `hands` and `boxes`. The run converts the value of each named port to its delivered form at this block. For each call, the run gives one result for each camera of the call. The result holds the delivered value of each key, with an instance dimension. The output schema describes each delivered value before frame 0 (skellytracker ADR-ZYS9 item 1; skellytracker ADR-9HTX item 14).
+The `outputs` block names the delivered outputs of a pipeline. It is a block of the pipeline file, not a node type. Each file must have it. Its only keys are `wholebody`, `holistic`, `hands`, `keypoints` and `boxes`. The run converts the value of each named port to its delivered form at this block. For each call, the run gives one result for each camera of the call. The result holds the delivered value of each key, with an instance dimension. The output schema describes each delivered value before frame 0 (skellytracker ADR-ZYS9 item 1; skellytracker ADR-9HTX item 14).
 
 ## Fields
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `outputs` | mapping | yes | One key or more of `wholebody`, `holistic`, `hands` and `boxes`. Each key names a port reference `<node>.<port>`, with no `@prev`. The block has no other key. |
+| `outputs` | mapping | yes | One key or more of `wholebody`, `holistic`, `hands`, `keypoints` and `boxes`. Each key names a port reference `<node>.<port>`, with no `@prev`. The block has no other key. |
 
 The keys of the block:
 
@@ -25,6 +25,7 @@ The keys of the block:
 | `wholebody` | `keypoints` | The port has a group `body`. A group with a null `landmark_schema` gives the load warning `output_group_without_landmark_schema`. | `CanonicalKeypoints`: the canonical form of the value, with the canonical point names ([Behaviour](#behaviour) item 7). A group with a null `landmark_schema` passes through with its names. |
 | `holistic` | `keypoints` | The groups of the port are exactly `body`, `right_hand`, `left_hand` and `face`, in this order. | `CanonicalKeypoints`: the canonical form of the value. The groups of a `mediapipe_tasks` node have a null `landmark_schema`, so each name passes through. |
 | `hands` | `keypoints` | The port is a sided port ([Graph](graph.md#behaviour) item 8), and it has exactly one group. | `HandKeypoints`: the canonical form of the value, with the `side` and the `track_ids` of each row ([Behaviour](#behaviour) item 6; [ADR-A562](decisions/entries/A562-hand-side-associate-hands-output.md)). |
+| `keypoints` | `keypoints` | No more than the port type. | `NamedKeypoints`: the value with the point names of the port, and with no canonical form ([Behaviour](#behaviour) item 6; [ADR-Z80X](decisions/entries/Z80X-keypoints-output-and-one-subject-models.md)). Use it for a subject that has no canonical names, for example an animal. |
 | `boxes` | `boxes` | The port cannot hold a rotated box (`V-pipeline.outputs-5`). | `OutputBoxes`: the upright corners of each box, with `detector_ran` ([Behaviour](#behaviour) item 6). |
 
 A file can thus give at most one `boxes` output. A `record` tap gives the value of each other port ([Taps](taps.md)).
@@ -76,7 +77,9 @@ The delivered value of `hands` (`HandKeypoints`) has the fields of `CanonicalKey
 | `side` | `(I,)` | The side of each row: 0 left, 1 right, -1 for a padding row or no label. |
 | `track_ids` | `(I,)` | The track id of each row. -1 for a padding row, and for each row without an `associate` node. |
 
-The delivered keypoints of `wholebody` and `holistic` have no `raw_score`, no `side` and no `track_ids`. The delivered keypoints of `hands` have `side` and `track_ids`, and no `raw_score`. The ports and the taps keep `raw_score`.
+The delivered value of `keypoints` (`NamedKeypoints`) has the fields of `CanonicalKeypoints`. Its `point_names` are the point names of the port, in the order of the port, and `P` takes the place of `C`. It holds each group of the port in `groups`.
+
+The delivered keypoints of `wholebody`, `holistic` and `keypoints` have no `raw_score`, no `side` and no `track_ids`. The delivered keypoints of `hands` have `side` and `track_ids`, and no `raw_score`. The ports and the taps keep `raw_score`.
 
 The delivered value of `boxes` (`OutputBoxes`; skellytracker ADR-9HTX items 16 and 17):
 
@@ -103,7 +106,7 @@ The result of one camera for one call:
 
 | Field | Description |
 |-------|-------------|
-| `wholebody`, `holistic`, `hands`, `boxes` | The delivered value of each key of the `outputs` block. The result has only the keys of the block. |
+| `wholebody`, `holistic`, `hands`, `keypoints`, `boxes` | The delivered value of each key of the `outputs` block. The result has only the keys of the block. |
 | `frame_index` | The frame index of the call. |
 | `image_width` | The width of the source image, in pixels. |
 | `image_height` | The height of the source image, in pixels. |
@@ -115,8 +118,8 @@ The output schema gives these fields for each key of the block. They describe th
 | Field | Description |
 |-------|-------------|
 | `port_type` | The port type of the port of the key: `keypoints` or `boxes`. |
-| `point_names` | The canonical point names, `<group>/<point>` ([Behaviour](#behaviour) item 7). Only for `keypoints`. |
-| `groups` | The groups that pass through the canonical form, in column order: a list of `{name, start, count, landmark_schema}`. Group `k` holds the canonical columns `start` to `start + count - 1`. `landmark_schema` is the name of a registered landmark schema, or null for a group of a `mediapipe_tasks` node and for an `assign_keypoints` slot or a `merge` part that adds such a group ([Graph](graph.md#behaviour) item 7; skellytracker ADR-4MP6). A group that the canonical mapping maps is not in the list. Only for `keypoints`. |
+| `point_names` | The canonical point names, `<group>/<point>` ([Behaviour](#behaviour) item 7). For the key `keypoints`, the point names of the port. Only for the port type `keypoints`. |
+| `groups` | The groups that pass through the canonical form, in column order: a list of `{name, start, count, landmark_schema}`. Group `k` holds the canonical columns `start` to `start + count - 1`. `landmark_schema` is the name of a registered landmark schema, or null for a group of a `mediapipe_tasks` node and for an `assign_keypoints` slot or a `merge` part that adds such a group ([Graph](graph.md#behaviour) item 7; skellytracker ADR-4MP6). A group that the canonical mapping maps is not in the list. For the key `keypoints`, the list holds each group of the port. Only for the port type `keypoints`. |
 | `geometry` | `2d` or `3d`, as the sidecar [`keypoint.geometry`](../model-sidecars/post/keypoint/schema.md#fields). Only for `keypoints`. |
 | `depth_unit` | The unit of `z`: a value of the sidecar [`keypoint.decode.depth_unit`](../model-sidecars/post/keypoint/schema.md#keypointdecode), with the meaning that [Depth](../model-sidecars/post/keypoint/schema.md#depth) gives. `pixel` is a pixel of the source image. Only for a `3d` output ([ADR-A3HW](decisions/entries/A3HW-the-depth-unit-of-an-output-names-its-scale.md)). |
 | `class_names` | The class names of the model, in class index order: [`object.classes`](../model-sidecars/post/object/decode.md#objectclasses) of the sidecar of the object detector that made the boxes, or null ([Behaviour](#behaviour) item 5). A gap is null. Only for `boxes`. |
@@ -124,18 +127,19 @@ The output schema gives these fields for each key of the block. They describe th
 | `tracked` | True when the track ids come from an `associate` node. False for the output of a `union_boxes` node ([Union boxes](nodes/union_boxes.md#behaviour) step 6). |
 | `sided` | True when the port is a sided port ([Graph](graph.md#behaviour) item 8). Only for `keypoints`. |
 | `instance_source` | The node id of the instance source of the port. For a value of an earlier frame at `I` > 1, it is the string of that node id `<id>` with one `@prev` for each frame back, for example `<id>@prev` ([Graph](graph.md#behaviour) item 8). For `boxes`, `detector_ran` comes from this source ([Behaviour](#behaviour) item 10). |
-| `edges` | The pairs of canonical point names to draw, `<group>/<point>` ([Behaviour](#behaviour) items 2 and 7). Only for `keypoints`. |
+| `edges` | The pairs of canonical point names to draw, `<group>/<point>` ([Behaviour](#behaviour) items 2 and 7). For the key `keypoints`, the edges of the port with its point names. Only for the port type `keypoints`. |
 
 ## Behaviour
 
 1. The run gives the output schema before frame 0 (skellytracker ADR-ZYS9 item 1).
-2. The `edges` of a `keypoints` port come from the [overlay](../model-sidecars/post/keypoint/overlay.md#fields) of the sidecar of the node that makes the points: the skeleton that `keypoint.overlay.skeleton` names, else the first of `keypoint.skeletons`. For a `mediapipe_tasks` node, they come from the MediaPipe YAML files in `core/detectors/keypoint_detectors/mediapipe/` (skellytracker ADR-0XW9 item 5). Each name of an edge gets the group of its point: `<group>/<point>`. An edge with a name of `keypoint.derived_points` is not in `edges`, because a derived point has no column (skellytracker ADR-4MP6). An `assign_keypoints` node keeps the edges of `target` and adds the edges of each adding slot ([Node: assign keypoints](nodes/assign_keypoints.md#behaviour) item 8; skellytracker ADR-KW76 item 3). A `merge` node keeps the edges of `body` and adds the edges of each part that adds a group ([Node: merge](nodes/merge.md#behaviour) item 8). The output schema gives these edges in canonical names (item 7).
+2. The `edges` of a `keypoints` port come from the [overlay](../model-sidecars/post/keypoint/overlay.md#fields) of the sidecar of the node that makes the points: the skeleton that `keypoint.overlay.skeleton` names, else the first of `keypoint.skeletons`. For a `mediapipe_tasks` node, they come from the MediaPipe YAML files in `core/detectors/keypoint_detectors/mediapipe/` (skellytracker ADR-0XW9 item 5). Each name of an edge gets the group of its point: `<group>/<point>`. An edge with a name of `keypoint.derived_points` is not in `edges`, because a derived point has no column (skellytracker ADR-4MP6). An `assign_keypoints` node keeps the edges of `target` and adds the edges of each adding slot ([Node: assign keypoints](nodes/assign_keypoints.md#behaviour) item 8; skellytracker ADR-KW76 item 3). A `merge` node keeps the edges of `body` and adds the edges of each part that adds a group ([Node: merge](nodes/merge.md#behaviour) item 8). The output schema gives these edges in canonical names (item 7). For the key `keypoints`, it gives them with the point names of the port.
 3. Each output has the same shapes on each frame (skellytracker ADR-ZYS9 item 1).
 4. The cameras stay separate. No output joins the values of two cameras (skellytracker ADR-ZYS9 item 1). In `live`, a call can hold a subset of the cameras of the run. The run then gives a result only for each camera of the call (skellytracker ADR-ZYS9 item 3).
 5. An `onnx_model` node gives the `class_names` of its sidecar to its `boxes` output. `boxes_from_points` gives null with each size rule but `box`. With the size rule `box`, it gives the `class_names` of its input `boxes`, because each row has the `class_index` of that input ([ADR-NG47](decisions/entries/NG47-boxes-from-points-takes-the-box-of-the-instance-source.md)). Each other node that passes a `boxes` value keeps the `class_names` of its input. `first_of` keeps those of its first input (skellytracker ADR-2RWC). `union_boxes` gives the `class_names` of its inputs that have them, which are equal (`V-node.union_boxes-1`). It gives null when each input has null.
 6. **Delivered values.** The run converts the value of each key after each node ran (skellytracker ADR-9HTX items 14 to 17):
    - `wholebody` and `holistic` give the canonical form of the `keypoints` value (item 7), with the `present` and the `instance_score` of each row. For `wholebody`, the load gives the warning `output_group_without_landmark_schema` for each group of the port with a null `landmark_schema` ([Running](running.md#behaviour) item 8). `holistic` gives no such warning.
    - `hands` gives the canonical form of the `keypoints` value, with the `side` and the `track_ids` of each row. The group of a `mediapipe_tasks` node has a null `landmark_schema`, so its points pass through with their names, for example `hands/wrist`. `hands` gives no warning `output_group_without_landmark_schema`.
+   - `keypoints` gives the `keypoints` value with the `present` and the `instance_score` of each row. It does not make the canonical form: each group keeps its points, its point names and its order. It gives no warning `output_group_without_landmark_schema`.
    - `boxes` gives the corners `xyxy = (cx - w/2, cy - h/2, cx + w/2, cy + h/2)` of each row. The conversion changes nothing else: the load proved that the box has no rotation (`V-pipeline.outputs-5`). A padding row stays NaN. The pipeline does not clip a box (skellytracker ADR-RA0E item 6).
    - The block has no key for a `flag` port and no key for an image. A flag and an image are not outputs.
    - The conversion has no timing span. Its time is in the time of the call, not in a node span.
@@ -151,10 +155,10 @@ The output schema gives these fields for each key of the block. They describe th
 
 ## Validation rules
 
-- [ ] `V-pipeline.outputs-1` The `outputs` block must have one key or more. Each key must be `wholebody`, `holistic`, `hands` or `boxes`. Each port reference must name an existing node and an output port of the type of that node. It must not have `@prev`, and it must not be the frame port `frame.image` (skellytracker ADR-9HTX item 14).
+- [ ] `V-pipeline.outputs-1` The `outputs` block must have one key or more. Each key must be `wholebody`, `holistic`, `hands`, `keypoints` or `boxes`. Each port reference must name an existing node and an output port of the type of that node. It must not have `@prev`, and it must not be the frame port `frame.image` (skellytracker ADR-9HTX item 14).
 - [ ] `V-pipeline.outputs-2` Each point name of an output must be unique in that output. The host checks this rule at load, with the sidecars.
 - [ ] `V-pipeline.outputs-3` Removed. The closed set of keys of `V-pipeline.outputs-1` covers it. Its ID is not used again (skellytracker ADR-9HTX item 14).
-- [ ] `V-pipeline.outputs-4` `wholebody` and `holistic` must name a `keypoints` port, and `boxes` must name a `boxes` port. The `wholebody` value must have a group `body`. The groups of the `holistic` value must be exactly `body`, `right_hand`, `left_hand` and `face`, in this order. The host checks the groups at load, with the sidecars (skellytracker ADR-9HTX item 14). `hands` must name a `keypoints` port. The port must be a sided port, and it must have exactly one group. The host checks this at load.
+- [ ] `V-pipeline.outputs-4` `wholebody` and `holistic` must name a `keypoints` port, and `boxes` must name a `boxes` port. The `wholebody` value must have a group `body`. The groups of the `holistic` value must be exactly `body`, `right_hand`, `left_hand` and `face`, in this order. The host checks the groups at load, with the sidecars (skellytracker ADR-9HTX item 14). `keypoints` must name a `keypoints` port. `hands` must name a `keypoints` port. The port of `hands` must be a sided port, and it must have exactly one group. The host checks this at load.
 - [ ] `V-pipeline.outputs-5` The port of `boxes` must not be able to hold a rotated box ([Behaviour](#behaviour) item 11; skellytracker ADR-9HTX item 17).
 
 ## Implementer guidance
@@ -197,6 +201,12 @@ The output schema gives these fields for each key of the block. They describe th
 outputs:
   wholebody: wholebody.keypoints
   boxes: crop.boxes
+```
+
+```yaml
+# The output of a pipeline that finds one mouse with one DeepLabCut model.
+outputs:
+  keypoints: mouse.keypoints
 ```
 
 ```yaml

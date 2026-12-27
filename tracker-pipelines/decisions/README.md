@@ -24,6 +24,7 @@ section of the change, or `none` when the change has no one section.
 
 | # | Decision | Section | Status |
 |---|----------|---------|--------|
+| [Z80X](entries/Z80X-keypoints-output-and-one-subject-models.md) | Spec change: the output `keypoints` with the names of the model, and keypoint models of one subject with no boxes | `pipeline.outputs` | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).

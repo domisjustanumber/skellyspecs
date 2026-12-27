@@ -16,7 +16,7 @@ The pipeline spec is a draft. Each section is `draft`. skellyspecs gives the `sc
 
 1. [Pipeline file](file.md): the top-level keys, the input forms, the key and the discovery.
 2. [Graph](graph.md): the nodes, the ports, the box type, the empty values, the point names and the instance rows.
-3. [Outputs](outputs.md): the `outputs` block with its keys `wholebody`, `holistic`, `hands` and `boxes`, the delivered values, the result of each camera and the output schema.
+3. [Outputs](outputs.md): the `outputs` block with its keys `wholebody`, `holistic`, `hands`, `keypoints` and `boxes`, the delivered values, the result of each camera and the output schema.
 4. The node sections in [`nodes/`](#section-map): the params and the ports of each node type.
 5. [Running](running.md): the running modes, the batch, the warnings and the start checks.
 6. [Timing](timing.md) and [Taps](taps.md): the instrumentation.

@@ -61,7 +61,7 @@ RESERVED_NODE_ID = "pipeline"
 FRAME = "frame"
 FRAME_PORTS = {"image": "image"}
 # The keys of the `outputs` block and the port type of each (pipeline.outputs, V-pipeline.outputs-1 and -4).
-OUTPUT_TYPES = {"wholebody": "keypoints", "holistic": "keypoints", "hands": "keypoints", "boxes": "boxes"}
+OUTPUT_TYPES = {"wholebody": "keypoints", "holistic": "keypoints", "hands": "keypoints", "keypoints": "keypoints", "boxes": "boxes"}
 # The input name of a variadic node in the reference model. Its `inputs` is a list.
 VARIADIC = "*"
 # The optional inputs of `merge`: each part joins `body` and gives the group of its name (ADR-9HTX item 11).
@@ -983,7 +983,7 @@ class PipelineConfig(Strict):
     description: str = Field("", description="Text for people about the pipeline. It can have more than one line.")
     nodes: list[NodeConfig] = Field(description="The nodes, in any order.", min_length=1)
     outputs: dict[str, str] = Field(
-        description="The delivered outputs: `wholebody`, `holistic`, `hands` or `boxes` to `<node>.<port>`, with no `@prev`. One key or more.",
+        description="The delivered outputs: `wholebody`, `holistic`, `hands`, `keypoints` or `boxes` to `<node>.<port>`, with no `@prev`. One key or more.",
         min_length=1,
         json_schema_extra={
             "properties": {key: {"type": "string", "description": f"A `{kind}` port."} for key, kind in OUTPUT_TYPES.items()},
