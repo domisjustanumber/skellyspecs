@@ -329,6 +329,7 @@ def test_the_output_keypoints_accepts_a_keypoints_port() -> None:
     assert config.outputs == {"keypoints": "body.keypoints"}
 
 
+@needs_model
 def test_the_schema_of_outputs_has_the_five_keys_and_no_other_key() -> None:
     outputs = mps.load_model().PipelineConfig.model_json_schema()["properties"]["outputs"]
     assert set(outputs["properties"]) == {"wholebody", "holistic", "hands", "keypoints", "boxes"}
