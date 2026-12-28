@@ -79,7 +79,7 @@ cases:
     expect: {failed: [V-common.license-4]}
   - id: unknown-model-license
     note: "the license of the weights must be known. unknown_reason is present, so only
-      V-common.license-5 fails."
+      V-common.license-5 fails. The case names no user root, so the rule applies."
     function: none
     params: {}
     input:

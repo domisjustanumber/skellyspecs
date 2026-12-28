@@ -1,6 +1,6 @@
 # RT9B — Spec change: heatmap decode
 
-**Status:** proposed, 2026-12-27 (a session for DeepLabCut-Exporter; the user agreed to the design).
+**Status:** accepted, 2026-12-28 (user).
 
 ## Decision
 

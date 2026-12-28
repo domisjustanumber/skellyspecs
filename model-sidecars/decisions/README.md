@@ -23,6 +23,8 @@ These entries are `accepted`.
 | [90PV](entries/90PV-parity-rows-of-a-model-with-packed-keypoints.md) | The parity file of a model with both roles and packed keypoints holds only the 100 rows with the highest score; a tie goes to the lower index | accepted |
 | [5WFS](entries/5WFS-a-value-of-the-chain-run-is-confirmed-by-its-control-or-by-the-upstream-source.md) | Parity: a chain reference with `chain_check`; the control or the upstream source confirms each value of the chain run; the gate has `pass` and `fail` | accepted |
 | [30ZA](entries/30ZA-no-sidecar-for-the-hand-models-of-2020.md) | No sidecar is made for the hand models of 2020; a hand model of the scope list takes its normalization from MediaPipe 1.2.2 | accepted |
+| [RT9B](entries/RT9B-heatmap-decode.md) | Spec change: a decode method `heatmap` for models that give one score map for each keypoint | accepted |
+| [H9SM](entries/H9SM-a-local-model-can-have-an-unknown-license.md) | `license.model.id` can be `unknown` for a local model of a user; `V-common.license-5` does not apply in the user root | accepted |
 
 ### Proposed
 
@@ -32,7 +34,6 @@ proposals of a section here.
 
 | # | Decision | Section | Status |
 |---|----------|---------|--------|
-| [RT9B](entries/RT9B-heatmap-decode.md) | Spec change: a decode method `heatmap` for models that give one score map for each keypoint | `post.keypoint.decode.heatmap` | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).

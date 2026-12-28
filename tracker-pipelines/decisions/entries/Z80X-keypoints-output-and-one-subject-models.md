@@ -1,6 +1,6 @@
 # Z80X — Spec change: the output `keypoints`, and models of one subject with no boxes
 
-**Status:** proposed, 2026-12-27 (a session for DeepLabCut-Exporter; the user agreed to the design).
+**Status:** accepted, 2026-12-28 (user).
 
 ## Decision
 
