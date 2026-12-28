@@ -88,7 +88,7 @@ Each item is reported, not verified. Find it again in your own raw graph
 skellytracker ADR-0GHT (Python 3.13; items 1 and 2 replaced for the export environment by
 [ADR-07DC](../decisions/entries/07DC-export-environment-and-chain-from-the-first-test-run.md)),
 skellytracker ADR-6J8E (the ONNX host), skellytracker ADR-8F6E (NMS on the host), skellytracker
-ADR-NPX6 (opset and fp16 placement), skellytracker ADR-JAA4 (batch forms), skellytracker ADR-T41E
+ADR-NPX6 (opset and fp16 placement, replaced by [ADR-CTZ9](../../decisions/entries/CTZ9-the-newest-opset-with-no-node-on-the-cpu-ep.md)), skellytracker ADR-JAA4 (batch forms), skellytracker ADR-T41E
 (reference files), skellytracker ADR-23F5 (landmark schemas).
 
 ## Open items

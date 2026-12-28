@@ -40,7 +40,7 @@ Outputs: a repository on its branch with the kit files, a decision log with its 
      already ships, also list the sizes of the package sidecar and each size that a built-in
      pipeline pins, and say which of them stay ([A rebuild](#a-rebuild));
    - the upstream library and the version that you plan, with the date that you read it;
-   - the EP keys of the fp16 GPU placement check, `cuda` and `trt-rtx`
+   - the EP keys of the GPU placement check, `cuda` and `trt-rtx`
      ([Opset and GPU placement](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#opset-and-gpu-placement));
    - the items of [known open items](../sidecars/known-open-items.md) that apply to your exporter;
    - the questions of the bootstrap kit, each with the proposed answer of

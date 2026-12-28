@@ -25,8 +25,11 @@ family needs and the record of where each file comes from.
   upstream on real inputs. Each constant of the step is a value with a negative control of the
   chain run
   ([A chain reference](../../model-sidecars/model-addition-workflow/parity.md#a-chain-reference)).
-- **Opset.** Export at the newest opset that your export tool and the ONNX Runtime of skellytracker
-  both support. If you use an older opset, write the reason in the intake
+- **Opset.** Export at the newest opset that leaves no node on the CPU EP on `cuda` and on
+  `trt-rtx`, for each fp32 file and each fp16 file. Start at the newest opset that your export tool
+  and the ONNX Runtime of skellytracker both support. When a node is on the CPU EP, try the older
+  opsets before you change the graph. When each opset leaves a node, record it as a finding of the
+  graph review. Write each opset that you tried and its count in the intake
   ([Opset and GPU placement](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#opset-and-gpu-placement)).
 - **Batches.** Export each size and each precision at the verification batches 1, 2, 3 and 6, with
   the same commit and the same settings. Only the batch changes. b6 is for the check only: you never
