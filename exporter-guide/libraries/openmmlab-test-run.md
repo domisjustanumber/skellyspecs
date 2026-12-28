@@ -70,8 +70,8 @@ Each step that fails goes to [When a step fails](#when-a-step-fails).
 10. **Record.** Write a decision entry: the route, each version, the IR version and each maximum
     difference against its gate.
 
-Opset 17 is the opset of the trial only. The real export uses the newest opset that the export
-tool and the ONNX Runtime of skellytracker support
+Opset 17 is the opset of the trial only. The real export uses the newest opset that leaves no
+node on the CPU EP on `cuda` and `trt-rtx`
 ([Export chain](../features/export-chain.md#rules)).
 
 ### Expected result

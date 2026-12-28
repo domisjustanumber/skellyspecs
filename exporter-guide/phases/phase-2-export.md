@@ -23,13 +23,14 @@ step 1.
    - **Stop** when no upstream call gives the reference output of the model.
    - On a system with an NVIDIA GPU, run `skellytracker-eps status`. Install each EP pack that is
      not ready: `skellytracker-eps install cuda` and `skellytracker-eps install trt-rtx`. The graph
-     review uses them for the fp16 placement finding
+     review uses them for the GPU placement finding
      ([Graph review](../features/graph-review.md#rules)).
    - Record the source of each family and the environments as decision entries.
 2. **Raw export.** Write the export code in the adapter of each family
    ([Repository layout](../guide/repository-layout.md#folders)). Export each size and each precision
-   at the verification batches 1, 2, 3 and 6, at the newest opset
-   ([Export chain](../features/export-chain.md#rules)). Write the files in a scratch folder. Do not
+   at the verification batches 1, 2, 3 and 6, at the newest opset that leaves no node on the CPU EP
+   ([Export chain](../features/export-chain.md#rules)). Find that opset with one size at batch 3
+   first, then confirm it on each file. Write the files in a scratch folder. Do not
    change the graph yet.
 3. **Graph review.** Do steps 1 and 2 of the
    [graph review procedure](../features/graph-review.md#procedure) for each family.

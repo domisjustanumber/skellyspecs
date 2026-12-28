@@ -38,18 +38,29 @@ These rules apply to each contributor that writes a sidecar.
 
 ## Opset and GPU placement
 
-These rules are in skellytracker ADR-NPX6.
+The rules on the opset and on the nodes on the CPU EP are in
+[ADR-CTZ9](../../decisions/entries/CTZ9-the-newest-opset-with-no-node-on-the-cpu-ep.md). It replaces skellytracker ADR-NPX6.
 
-- Export each ONNX file at the newest opset that your export tool and the pinned ONNX Runtime both
-  support. If you use an older opset, write the reason in the intake.
-- Run each fp16 file on each GPU EP that you can run, at each batch form that you publish. Record
-  the count of the nodes on the CPU EP and their op types. From the 2.0.0 pre-release, run the EP
-  packs `cuda` and `trt-rtx` of the EP catalog, and read `cpu_nodes` and `cpu_op_types` in the
-  `execution` block of the run timing
-  ([Timing](../../tracker-pipelines/timing.md#fields)).
-- A node on the CPU EP is an exporter defect. Export again at a newer opset, or change the graph,
-  until no node is on the CPU EP. If no change removes the node, write the node and the reason in
-  the intake.
+- Export each ONNX file at the newest opset that leaves no node on the CPU EP on `cuda` and on
+  `trt-rtx`. Your export tool and the pinned ONNX Runtime must both support it. A newer opset is
+  not always better: an EP can have no kernel for the new version of an operator, and ONNX Runtime
+  then runs that node, or its shape steps, on the CPU EP.
+- Run each fp32 file and each fp16 file on each GPU EP that you can run, at each batch form that
+  you publish. Record the count of the nodes on the CPU EP and their op types. Use the EP
+  packs `cuda` and `trt-rtx` of the EP catalog. Before the model has a sidecar, build the session
+  with `build_session(<file>, execution_provider=<key>)` of `skellytracker.core.eps`, and read
+  `cpu_nodes` and `cpu_op_types` of its report. With a sidecar, the `execution` block of the run
+  timing gives the same two values ([Timing](../../tracker-pipelines/timing.md#fields)).
+- A node on the CPU EP is an exporter defect when the session runs on `cuda` or `trt-rtx`. Export
+  the model again at each older opset that the export tool can write, one after the other. Stop at
+  the first one that leaves no node on the CPU EP. Export it from the upstream model: the export tool can write other operators at another opset,
+  and a conversion of the ONNX file does not do that. If no opset removes the node, change the
+  graph. If no change removes it, measure the time of each form that you tried, keep the fastest
+  one, and write the node, the times and the reason in the intake: the count does not give the
+  cost. On each other GPU EP, also
+  `coreml`, the count is a record.
+- Record in the intake each opset that you tried, with its count for each EP. If you keep an
+  older opset for another reason, write that reason.
 - Compare each fp16 file with the fp32 file of the same size on each deciding EP, before the
   hand-over ([Fit procedure](../post/keypoint/score-map.md#fit-procedure), step 9, defines a
   deciding EP). The batch-conversion check and the reference files run on the CPU EP. They do
@@ -127,7 +138,11 @@ These rules are in skellytracker ADR-NPX6.
   - Write the largest value and its tensor in the intake.
   - Do not hand over a file that fails as it is. Change the conversion, for example keep the
     node in float32, and export again.
-- If you cannot run a GPU EP, write `to run` with the reason. Then the opset rule is the minimum.
+- If you cannot run `cuda` or `trt-rtx`, export at opset 20 or older, and write `to run` with the
+  reason for that EP. In the measurements of
+  [ADR-CTZ9](../../decisions/entries/CTZ9-the-newest-opset-with-no-node-on-the-cpu-ep.md),
+  the opsets 21 to 23 moved nodes to the CPU EP, and 20 did not. The opset is not confirmed until
+  a person with that EP runs the check.
 - The fp16 check of a score map runs on each deciding EP
   ([Fit procedure](../post/keypoint/score-map.md#fit-procedure), step 9, defines a deciding EP).
   The [model intake](../templates/model-intake.md#batch-conversion-check) names the deciding EPs of the

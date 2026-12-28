@@ -23,11 +23,12 @@ and the user decides each change.
 - skellytracker runs the NMS of a detector in NumPy on the host. The pipeline builds no NMS
   session (skellytracker ADR-8F6E). A graph
   that holds an NMS tail is a finding. Propose the option to end the graph before the NMS.
-- The opset is a finding when it is not the newest opset that your export tool and the ONNX Runtime
-  of skellytracker support
+- The opset is a finding when you did not try each newer opset that your export tool and the ONNX
+  Runtime of skellytracker both support, or when a newer one also leaves no node on the CPU EP
   ([Opset and GPU placement](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#opset-and-gpu-placement)).
-- A node of an fp16 file on the CPU EP, when the session runs on a GPU EP, is an exporter defect
-  (skellytracker ADR-NPX6).
+- A node of an fp32 file or an fp16 file on the CPU EP, when the session runs on `cuda` or `trt-rtx`,
+  is an exporter defect
+  ([ADR-CTZ9](../../decisions/entries/CTZ9-the-newest-opset-with-no-node-on-the-cpu-ep.md)).
   When you can run a GPU EP in phase 2, record it as a finding. Else write `to run`.
 - Convert each b3 file to the batches 1, 2 and 6 with `model_batch_convert` of
   `skellytracker/core/detectors/generic/`, and run each result one time on the CPU EP. A failure is
@@ -60,6 +61,7 @@ For each finding, write these items in the review:
 5. Change the export chain for each approved change. Export again. Do the determinism check of
    [Export chain](export-chain.md#rules).
 6. Read the new graph. Check that each approved change is in it and that no other change is in it.
+   Count the nodes on the CPU EP again.
 
 ## Done when
 

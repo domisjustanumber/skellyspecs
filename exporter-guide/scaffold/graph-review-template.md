@@ -29,8 +29,8 @@ Export tool: <tool> <version>, opset <n>, IR version <n>
 | I/O dtype of fp16 | <...> | <...> |
 | Preprocessing inside the graph | <none, or the nodes> | <...> |
 | NMS or TopK tail, with thresholds and caps | <none, or the values> | <...> |
-| Opset, and the newest opset that the tool and ONNX Runtime support | <...> | <...> |
-| fp16 nodes on the CPU EP, for each GPU EP and batch form | <count and op types, or `to run`> | <...> |
+| Opset, the newest opset that the tool and ONNX Runtime support, and each opset tried with its nodes on the CPU EP | <...> | <...> |
+| Nodes on the CPU EP, for each precision, GPU EP and batch form | <count and op types, or `to run`> | <...> |
 
 ## Findings
 

@@ -236,7 +236,7 @@ Do this step when no row is blocking (step 5 of
 13. Do [Opset and GPU placement](../../../model-sidecars/model-addition-workflow/validation-and-publishing.md#opset-and-gpu-placement).
     Fill in "Opset and GPU placement" of the intake. Report each node on the CPU EP to the user in
     step 8 as an exporter defect
-    (skellytracker ADR-NPX6).
+    ([ADR-CTZ9](../../../decisions/entries/CTZ9-the-newest-opset-with-no-node-on-the-cpu-ep.md)).
 
 ### Step 6: Open an issue for each `near-miss` and `gap`
 
