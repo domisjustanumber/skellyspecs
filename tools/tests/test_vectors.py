@@ -190,6 +190,7 @@ def test_file_equals_the_generator_output(path: Path) -> None:
 
 # The tolerance of the files of each group of sections.
 FILE_TOLERANCE = {
+    "heatmap": 1e-4,  # positions near 2000 px, where the step of float32 is 0.00012
     "simcc": 1e-6,
     "score_map": 1e-6,
     "resize": 1e-4,

@@ -9,7 +9,7 @@ notes:
   - "`cells` is (col, row) of each keypoint. `keypoints` are in model-input pixels (x,
     y), before the unprojection. `scores` has the shape (B, P)."
   - "`.nan` is a NaN. In `expect`, `.nan` agrees only with a NaN."
-tolerance: 0.00001
+tolerance: 0.0001
 unverified: "No independent host has run these cases yet. HeatmapPredictor of DeepLabCut 3.0.2
   gives the same keypoints and scores for the 11 cases that it can express, and for
   200 random maps within 0.00003 px (a run of 2026-12-27; the script is not committed:
@@ -105,3 +105,14 @@ cases:
       offset_scale: 7.2801
     input: {heatmap: [[[[0.9, 0]]]], keypoint_offsets: [[[[-1, 0]], [[0, 0]]]]}
     expect: {cells: [[[0, 0]]], keypoints: [[[-3.2801, 4]]], scores: [[0.9]]}
+  - id: a-position-far-from-the-origin
+    note: "a host that computes the position in float32 agrees too: the step of float32 near
+      2000 is 0.00012"
+    params:
+      score_activation: none
+      stride: 800
+      cell_offset: 0.5
+      refinement: offsets
+      offset_scale: 7.2801
+    input: {heatmap: [[[[0, 0, 0.9]]]], keypoint_offsets: [[[[0, 0, 0.5]], [[0, 0, -0.25]]]]}
+    expect: {cells: [[[2, 0]]], keypoints: [[[2003.64005, 398.179975]]], scores: [[0.9]]}

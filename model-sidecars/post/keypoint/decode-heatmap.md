@@ -44,7 +44,7 @@ The outputs of a heatmap model have these semantics:
 
 ## Behaviour
 
-For each batch row `n` and each keypoint `k`, the host does these steps on the raw values, as float32:
+For each batch row `n` and each keypoint `k`, the host does these steps on the raw values, as float32. It can compute `x` and `y` in float32 or in float64:
 
 ```text
 value[row, col] = heatmap[n, k, row, col]                       (score_activation: none)
@@ -68,7 +68,7 @@ when refinement is offsets:
 ### Instances
 
 - `top_down` — each batch row is one crop, as for each other top-down model.
-- `bottom_up` — each batch row is one full image, and the model finds one subject in it. The result has exactly one instance for each image. The model gives no box. The instance is always in the result. Each of its keypoints can be missing.
+- `bottom_up` — each batch row is one full image, and the model finds one subject in it: `heatmap` gives one cell for each keypoint. A model that finds more subjects in one image has another decode method. The result has exactly one instance for each image. The model gives no box. The instance is always in the result. Each of its keypoints can be missing.
 
 ## Validation rules
 

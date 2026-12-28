@@ -46,8 +46,8 @@ rules = [
     "model-sidecars/post/**/*.md",
 ]
 rules_version = "2.0.0-alpha.2"
-rules_sha256 = "97b333a5e79384ca6f6abdbba362a2e605be7a27a28b6834985684f79867616f"
-rules_note = "Rows 99 and 100 add the decode method heatmap and the unknown license of a local model. The version goes up one time for the whole series of open spec changes, in the first of them."
+rules_sha256 = "351c75cbeb3eece30b29830273900a0875f90af0cb8b2c09f8121e62fb67a666"
+rules_note = "The heatmap section states what a host can do already: x and y in float32 or in float64, and one subject for each image."
 scan = [
     "model-sidecars/*.md",
     "model-sidecars/common/*.md",
