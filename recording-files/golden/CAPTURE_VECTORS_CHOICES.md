@@ -52,7 +52,10 @@ the desk tests DT-R1 and DT5.
    item 2 confirms this: n is the smaller of "rows before the first bad row" and "complete blocks",
    and both files are cut to n. A reader refuses a repaired camera
    pair whose rows and blocks differ, as it refuses a finished pair (ADR-W5AK item 10). SFT-719 makes that vector at test time from a copy of G06 `repaired`.
-3. **The repaired camera file gets no normal end.** Decision (ADR-B6WH item 3): the repair writes
+3. **The repaired camera file of G06 has no normal end yet.** The rule changed
+   ([ADR-GAZ1](../decisions/entries/GAZ1-a-repaired-camera-file-gets-its-index.md)): the repair now writes the normal
+   end of SFF-917. The generator makes G06 again after the user reviews the text
+   ([open-work.md](../decisions/open-work.md)). Until then, G06 shows the old rule. The old decision (ADR-B6WH item 3): the repair writes
    no Cues and does not write the SeekHead again, because these writes change bytes before the cut.
    The repaired camera file is the crashed file, cut after the block of its last kept row. Nothing
    is appended. When the cut is in a Cluster, the size of that Cluster still goes past the end of

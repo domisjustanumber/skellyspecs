@@ -12,6 +12,11 @@ the result.
   stages 2, 3 and 4. The user approved the first push on 2026-11-17 (question Q193). From that push
   on, an entry cannot be corrected in place. [AGENTS.md](../AGENTS.md#3-project-rules) gives the
   marks and the scope of the approval.
+- **The index of a repaired camera file** ([ADR-GAZ1](entries/GAZ1-a-repaired-camera-file-gets-its-index.md)).
+  - The user reviews SFF-794, SFF-797, SFF-917, SFT-733 and SFT-787 (gate 1).
+  - Then change the tests of SFT-733 and SFT-787, and make G06 again with `tools/goldgen/g06.py`. They still have the old rule.
+  - SFF-894 completes a camera file whose process ended during the take. It still writes no index. The user decides
+    whether it gets the normal end of SFF-917 too. G18 then changes.
 - **Review of the changes F-1 to F-10.** The spec text, the tests and G18 of
   [ADR-6AT7](entries/6AT7-format-changes-f1-to-f10-missing-frames-and-short-files.md) came in one
   step with no gate-1 stop, so the user reviews the wording and the tests after the fact. The user
@@ -63,7 +68,7 @@ the result.
   - SFF-773: the `clock` values `linux_monotonic` and `macos_uptime_raw` wait for the Linux and macOS
     timing tests (T-S7);
   - SFF-788: the fsync interval waits for a measurement of its cost;
-  - SFF-797: the repair of a camera file waits for desk test DT-R1 (what a killed PyAV MKV holds, and
+  - SFF-797 and SFF-917: the repair of a camera file waits for desk test DT-R1 (what a killed PyAV MKV holds, and
     what Blender, FFmpeg and the player read from it);
   - SFF-846: the journal waits for the on/off load test and the kill test with real data (DT11);
   - SFF-848: the `.blend` scene contents are future freemocap work;
@@ -143,7 +148,7 @@ the result.
   check before the question about cameras that the OS cannot tell apart, and list the most likely
   candidates first. From [ADR-B6WH](entries/B6WH-repair-equal-pair-cut-and-no-normal-end.md): the
   repair of skellycam and freemocap cuts a camera pair to equal rows and blocks, cuts a sidecar at
-  its first bad row, appends nothing to a media file and writes its own name as the `source` of
+  its first bad row, appends nothing to an audio file, gives a camera file its normal end (SFF-917) and writes its own name as the `source` of
   `camera_gap`. From [ADR-7JJJ](entries/7JJJ-audio-repair-refused-header-values-and-the-rules-of-w5ak.md)
   item 2: the repair also cuts the audio sidecar to the blocks whose every sample is in the cut
   audio file. From [ADR-2MQE](entries/2MQE-tests-prerelease-serial-and-exports.md): skellycam

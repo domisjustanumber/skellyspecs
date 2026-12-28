@@ -1554,13 +1554,15 @@ repair: `skellycam` or `freemocap` ([ADR-B6WH](decisions/entries/B6WH-repair-equ
 repair writes no manifest
 ([ADR-YYE3](decisions/entries/YYE3-spec-v2-details-part-11.md) item 26a).
 
-**SFF-794** (writer, reader) A repair never changes a byte before its cut. It cuts each file of a
+**SFF-794** (writer, reader) A repair changes no byte before its cut in a sidecar or an audio file. In
+a camera file, it changes before its cut only the bytes that SFF-917 names. So each kept block keeps its
+bytes and its place, and each kept row stays correct ([ADR-GAZ1](decisions/entries/GAZ1-a-repaired-camera-file-gets-its-index.md) item 2). A repair cuts each file of a
 device pair after the last record that it keeps (SFF-795 to SFF-797). Then it appends the footer
 lines of SFF-795 to the sidecar, and, in the tail repair of SFF-795, the cut rows again before
-them. It appends nothing to the media file, except the placeholder blocks of the tail repair
-([ADR-5B03](decisions/entries/5B03-choices-for-the-format-changes-f1-to-f10.md) item 4; the appended rows, [ADR-76NN](decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 6). A repaired camera file has no
-normal end: the repair writes no Cues and does not write the SeekHead again. A repaired audio file
-has no `mfra` box. These writes would change bytes before the cut. A reader accepts a repaired
+them. To a camera file, it appends the placeholder blocks of the tail repair
+([ADR-5B03](decisions/entries/5B03-choices-for-the-format-changes-f1-to-f10.md) item 4; the appended rows, [ADR-76NN](decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 6)
+and the normal end of SFF-917. To an audio file, it appends nothing: a repaired audio file
+has no `mfra` box. A reader accepts a repaired camera file with a normal end. It also accepts a repaired
 camera file with no normal end, and reads it as SFF-740 gives for an unfinished camera file: with no index and no normal end
 ([ADR-W5AK](decisions/entries/W5AK-details-for-the-decisions-q83-to-q111.md) item 1). A
 reader accepts a repaired audio file with no `mfra` box ([ADR-B6WH](decisions/entries/B6WH-repair-equal-pair-cut-and-no-normal-end.md) item 3).
@@ -1609,8 +1611,8 @@ repair line and the `# end` line to the audio sidecar (SFF-795).
 
 **SFF-797** (writer) (provisional: the repair of a camera file, desk test DT-R1) The repair of a
 camera file keeps its first n blocks (SFF-795). Each of them is a complete block. It cuts the file
-after block n − 1, changes no byte before its cut and appends nothing, except the placeholders of
-the tail repair of SFF-795 (the exception, [ADR-76NN](decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 6; SFF-794,
+after block n − 1. In the tail repair of SFF-795, it then appends the placeholders
+([ADR-76NN](decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 6). Then it writes the normal end of SFF-917 (SFF-794,
 [ADR-B6WH](decisions/entries/B6WH-repair-equal-pair-cut-and-no-normal-end.md) item 1).
 
 **SFF-798** (writer) A repair that stops before its end leaves the manifest in the state
@@ -3216,7 +3218,7 @@ that hold no key frame follow each other. A reader MUST NOT change its behaviour
 
 **SFF-915** (writer) This requirement belongs to section 12. SFF-795 and SFF-797 apply to an
 H.264 pair, and the placeholder of the tail repair is that of SFF-913. Its parameter sets are in the
-`CodecPrivate` of the file, because a repair does not change a byte before its cut. Each placeholder
+`CodecPrivate` of the file, because a repair does not change the Tracks element (SFF-917). Each placeholder
 of the tail repair is a key frame, and the row that the repair appends for it gets the flag `key`. A
 program that cannot make such a placeholder does not make the tail repair. The completion of SFF-894
 does not change.
@@ -3227,6 +3229,27 @@ The writer decodes each frame and encodes it to JPEG, also for a position that t
 process. A picture of limited range becomes a full-range JPEG. The block of a `missing` row is the
 placeholder of SFF-756, with the layout of the other JPEGs of the file. The annotated sidecar
 (SFF-896) has no `video_codec` and no `encoder`, and its rows have no flag `key`.
+
+**SFF-917** (writer) (provisional: the repair of a camera file, desk test DT-R1) This requirement belongs to section 12. The repair gives a
+camera file with one or more blocks the normal end that its writer did not write. This is part of step 1 of
+SFF-793. The repair does these writes in this order:
+
+1. When the cut is inside a Cluster of known size, it writes the new size of that Cluster in the same bytes.
+2. It appends a Cues element with one CuePoint for each key frame. Each CuePoint has the timestamp of the
+   block and the position of its Cluster.
+3. It flushes the file to the disk.
+4. It writes the size of the Segment in the same bytes.
+5. It writes a SeekHead with the positions of Info, Tracks and Cues into the room that the writer left for
+   it at the start of the Segment. That room is a Void element, or an old SeekHead with the Void after it.
+   A new Void fills the rest of the room.
+6. It writes the Duration into the room for it in Info, or over the old Duration. The Duration is the end
+   of the last block, to 1 ms.
+
+Each CRC-32 element that covers a changed byte gets its new value. When the file has no room for the
+SeekHead or for the Duration, the repair leaves that element out. It never moves a block. `media_cut_bytes`
+does not count a complete Cues element that the repair replaces.
+When the repair keeps each block of a camera file that already has a normal end, it does not change that file
+([ADR-GAZ1](decisions/entries/GAZ1-a-repaired-camera-file-gets-its-index.md) item 1).
 
 ## Appendix A. Golden folders
 

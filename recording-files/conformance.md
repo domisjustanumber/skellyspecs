@@ -969,7 +969,7 @@ also when a decoder can decode them: in `audio_torn_fragment`, a decoder gives 7
 [ADR-783H](decisions/entries/783H-text-corrections-of-the-second-golden-review.md) item 9).
 
 **SFT-733** Writer: repair
-Checks: SFF-793, SFF-794, SFF-795, SFF-796, SFF-797, SFF-798
+Checks: SFF-793, SFF-794, SFF-795, SFF-796, SFF-797, SFF-798, SFF-917
 Input: G5; G6; a copy of `repaired` of G6, changed at test time, with the manifest of
 `interrupted_repair` and with no `# end` line in one sidecar (a repair that stopped in the `# end`
 pass); a start-up of skellycam and of freemocap with G5, one time with a user who agrees
@@ -980,16 +980,22 @@ Pass: the program asks the user the question of SFF-793 before it repairs, also 
 skellycam asks about a take that it recorded on its own (external: user). When freemocap runs, freemocap asks, and
 the user gets one question for the take (external: freemocap, user). Before
 the user agrees, and when the user does not agree, the SHA-256 of each file and the list of files do
-not change (external: user). Before a call of `repair_take`, the reader reads the files of G5 in place. After the repair, each byte before the cut is
-unchanged, each sidecar has a fit, a repair line and an `# end` line, and the reader reports
+not change (external: user). Before a call of `repair_take`, the reader reads the files of G5 in place. After the repair, each byte before the cut of a sidecar and
+of an audio file is unchanged, each sidecar has a fit, a repair line and an `# end` line, and the reader reports
 `repaired`. Each sidecar keeps no row after its first bad row. Each repaired video sidecar has as
 many rows as its camera file has blocks. Each repaired audio sidecar keeps only the rows whose
 every sample is in a complete fragment of the cut audio file (9 rows for G5
 `audio_torn_fragment`), and the manifest `duration_s` of the audio is from its `# end` line
 ([ADR-7JJJ](decisions/entries/7JJJ-audio-repair-refused-header-values-and-the-rules-of-w5ak.md)
-item 2). The repair appends nothing to a media file: the repaired
-camera file has no Cues and no new SeekHead, and the repaired audio file has no `mfra` box. The
-reader accepts the two files ([ADR-B6WH](decisions/entries/B6WH-repair-equal-pair-cut-and-no-normal-end.md) items 1, 3 and 4). `state` of the manifest is `finished`, and no manifest has another value of `state`.
+item 2). The repair appends nothing to the audio file: it has no `mfra` box. Each kept block of a camera
+file has its old bytes at its old place. The repaired camera file has a normal end: the Segment has a known
+size, which is the end of the file; the SeekHead gives the position of Info, Tracks and Cues; Cues has
+one CuePoint for each key frame, with its timestamp and the position of its Cluster; Info has the Duration;
+the size of the last Cluster is the end of its last block; and each CRC-32 is correct. No other byte before the
+cut changes. FFmpeg (pinned) reads the file with no warning, and a seek to each key frame gives that
+frame ([ADR-GAZ1](decisions/entries/GAZ1-a-repaired-camera-file-gets-its-index.md) items 1 and 2). The reader accepts the two
+files, and it also accepts a repaired camera file with no normal end
+([ADR-B6WH](decisions/entries/B6WH-repair-equal-pair-cut-and-no-normal-end.md) items 1 and 4). `state` of the manifest is `finished`, and no manifest has another value of `state`.
 The repair does each step of SFF-793 for the whole take before the next step: it cuts each media
 file, then cuts each sidecar, then appends the fit lines, the `# repair` lines and the `# end`
 lines in that order, each to each sidecar, then writes the manifest, while it holds `.processing.lock`
@@ -1010,10 +1016,11 @@ repair of that copy gives the same files as the repair of G5, except for `cut_by
 `media_cut_bytes`
 ([ADR-158N](decisions/entries/158N-details-for-the-decisions-of-round-3.md) item 12). In the
 copy of G18, the repair keeps each row of camera 2, also the `missing` rows with empty byte fields
-after its last block: they do not count as blocks. It changes no byte of the camera file, and the
+after its last block: they do not count as blocks. It cuts no block of the camera file and gives it a normal
+end. The
 reader reports the pair as `repaired`, with the rows of G18. The check
 of the repaired camera
-file (its first n blocks are kept, SFF-795) is provisional: it waits for desk test DT-R1 (SFF-797). The checks
+file (its first n blocks are kept, SFF-795, and its normal end) is provisional: it waits for desk test DT-R1 (SFF-797, SFF-917). The checks
 of the sidecars and the audio file do not wait.
 
 **SFT-734** Reader: the reader changes nothing
@@ -1792,14 +1799,15 @@ with empty byte fields, the flag `missing` and the flag `key` in the last row.
 Pass: each changed pair is `invalid` with `bad_metadata`. The other pairs of the take do not change.
 
 **SFT-787** Reader and writer: a cut H.264 pair
-Checks: SFF-914, SFF-915
+Checks: SFF-914, SFF-915, SFF-917
 Input: copies of G19 with no footer lines, cut at test time: camera 0 in the block of row 8; camera
 0 in the placeholder of row 6; camera 1 in the middle of a group of 15 frames; then the repair of
 each. Also a copy of camera 0 that ends 2 blocks early and that a program completed (SFF-894): the
 last 2 rows have the flag `missing`, no flag `key`, empty byte fields and empty times. Then its tail
 repair. Also such a copy with no block.
 Pass: before the repair, `records` holds each row before the cut block, and each frame of it
-decodes. The repair changes no byte before its cut and appends nothing to the camera file. The pairs
+decodes. The repair keeps each block before its cut at its place, and gives the camera file the normal end that
+SFT-733 checks. In the 15-frame form, Cues has one CuePoint for each flag `key`. The pairs
 are `repaired`. The copy with no block is `repaired`. The tail repair appends 2 placeholders that decode
 as black, with the timestamps of their positions, and their rows have the flag `key`. Or the program refuses the tail repair and changes nothing.
 
