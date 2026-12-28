@@ -1,8 +1,8 @@
-"""Conformance tests SFT-782 to SFT-788: H.264 camera files (SPEC.md section 6, continued).
+"""Conformance tests SFT-782 to SFT-790: H.264 camera files, and the measured rate in the head of each camera file (SPEC.md section 6, continued).
 
 The Pass text of each test is in recording-files/conformance.md. A test gets the reader or the writer from a
 fixture, so it fails with one line until the implementation exists (decision G21H). The rules are in
-decision J3Y3.
+the decisions J3Y3 and 3YWS.
 """
 
 from __future__ import annotations
@@ -243,14 +243,19 @@ def test_sft_783_other_bad_frames(writer, tmp_path):
     assert h.parse_sps(own[0])["id"] != 1 and h.pps_ids(own[1])[0] != 1, "IDs that the camera does not use"
 
 
+def opencv_mark(picture):
+    """The mark of a picture that OpenCV gives. It converts to RGB, so black is a grey level near 0."""
+    grey = picture.mean(axis=2)
+    bars = grey.reshape(c.HEIGHT, 8, -1).mean(axis=(0, 2))
+    return h.BLACK if grey.max() <= 6 else sum(int(level > 130) << bar for bar, level in enumerate(bars))
+
+
 def opencv_marks(path) -> list:
-    """The mark of each picture that OpenCV gives. It converts to RGB, so black is a grey level near 0."""
+    """The mark of each picture that OpenCV gives."""
     cv2 = pytest.importorskip("cv2")
     capture, found = cv2.VideoCapture(str(path), cv2.CAP_FFMPEG), []
     while (read := capture.read())[0]:
-        grey = read[1].mean(axis=2)
-        bars = grey.reshape(c.HEIGHT, 8, -1).mean(axis=(0, 2))
-        found.append(h.BLACK if grey.max() <= 6 else sum(int(level > 130) << bar for bar, level in enumerate(bars)))
+        found.append(opencv_mark(read[1]))
     return found
 
 
@@ -483,3 +488,136 @@ def test_sft_787_short_pair_and_tail_repair(reader, writer, variant):
 @pytest.mark.external("freemocap")
 def test_sft_788_external():
     """SFT-788 Writer: the annotated video of an H.264 camera file. Checks: SFF-916."""
+
+
+# ---------------------------------------------------------------- the measured rate in the head (SFT-789, SFT-790)
+
+RATES = {"30_as_29.38": ("30/1", 29.38), "30_as_30.02": ("30/1", 30.02), "60_as_59.4": ("60/1", 59.4), "ntsc_as_29.9": ("30000/1001", 29.9)}
+
+
+def record_rate(writer, folder, form: str, nominal: str, real: float, frames: int = 300) -> bytes:
+    """A take of one camera with a nominal and a real rate. Return the bytes of its camera file before its normal end."""
+    stream = h.encode(range(frames)) if form == "all_intra" else [h.marked_jpeg(p) for p in range(frames)]
+    if form == "all_intra":
+        camera, stream = h264_camera(0, [h.annex_b(stream[0])]), [h.annex_b(units) for units in stream]
+    else:
+        camera = c.camera(0) if form == "jpeg" else c.camera(0, camera_key="0", key_origin=None, encode="h264")
+    camera["nominal_rate"] = nominal
+    mode = {"mode": "conversion"} if form == "15_frames" else {}
+    take = writer.TakeWriter(folder, "synthetic_take", [camera], None, writer=c.WRITER, **mode)
+    for position, data in enumerate(stream):
+        # The arrival times are up to 1 ms late, so they give another period than a fit.
+        arrival = take.take_start_host_ns + 5_000_000 + round(position * 10**9 / real) + position * 104_729 % 1_000_003
+        take.write_frame(0, data, arrival, source_frame_number=position)
+    live = video_of(folder, 0).read_bytes()
+    take.close()
+    return live
+
+
+@pytest.mark.parametrize("form", ["jpeg", "all_intra", "15_frames"])
+@pytest.mark.parametrize("rate", RATES)
+def test_sft_789_rate(writer, tmp_path, rate, form):
+    """SFT-789 Writer: the measured rate in the head of a camera file. Checks: SFF-736, SFF-918."""
+    nominal, real = RATES[rate]
+    live = record_rate(writer, tmp_path / "take", form, nominal, real)
+    path = video_of(tmp_path / "take", 0)
+    sidecar = c.check_measured_file(path)
+    assert len(sidecar.rows) == 300
+    scale, period = c.head_of(c.parse_mkv(path.read_bytes()))
+    assert abs(period * real / 10**9 - 1) < 0.0005, "the period of the real rate"
+    assert period.bit_length() > 24 and (rate != "60_as_59.4" or c.nominal_head(sidecar)[1].bit_length() <= 24), "one more byte"
+    assert c.head_of(c.parse_mkv(live)) == c.nominal_head(sidecar), "the nominal values before the normal end"
+
+
+def test_sft_789_fit(writer, tmp_path):
+    """SFT-789: the times come from the fit when the sidecar has one (SFF-781). Checks: SFF-918."""
+    record_rate(writer, tmp_path / "take", "jpeg", "30/1", 29.38)
+    assert c.check_measured_file(video_of(tmp_path / "take", 0)).lines("fit_segment"), "a finished capture has a fit (SFT-726)"
+
+
+@pytest.mark.parametrize("form", ["jpeg", "all_intra", "15_frames"])
+def test_sft_789_opencv(writer, tmp_path, form):
+    """SFT-789, the sentence about OpenCV. It needs the pinned OpenCV of the dependency group `specs`. Checks: SFF-918."""
+    cv2 = pytest.importorskip("cv2")
+    record_rate(writer, tmp_path / "take", form, "30/1", 29.38)
+    capture = cv2.VideoCapture(str(video_of(tmp_path / "take", 0)), cv2.CAP_FFMPEG)
+    assert capture.get(cv2.CAP_PROP_FRAME_COUNT) == 300
+    for position in (150, 299, 1, 0):
+        capture.set(cv2.CAP_PROP_POS_FRAMES, position)
+        assert opencv_mark(capture.read()[1]) == position % 256, f"a jump to frame {position}"
+
+
+def test_sft_789_missing_rows_and_gap(writer, tmp_path):
+    """SFT-789: a gap, and `missing` rows at the start and at the end of camera 0. Checks: SFF-918."""
+    folder, period = tmp_path / "take", 34_036_759
+    take = writer.TakeWriter(folder, "synthetic_take", [c.camera(0), c.camera(1)], None, writer=c.WRITER)
+    for position in range(20):
+        arrival = take.take_start_host_ns + period * (position + 1)
+        number = position + 3 * (position >= 8)  # the camera lost 3 source frames before position 8
+        if position < 16:
+            take.write_frame(0, h.marked_jpeg(position) if position else None, arrival + period * (number - position), source_frame_number=number)
+        if position == 15:
+            take.camera_stopped(0, REASON)
+        take.write_frame(1, h.marked_jpeg(position), arrival, source_frame_number=position)
+    take.close()
+    sidecar = c.check_measured_file(video_of(folder, 0))
+    assert [p for p, flag in enumerate(sidecar.integers("flags")) if flag & c.MISSING] == [0, 16, 17, 18, 19]
+    assert [p for p, flag in enumerate(sidecar.integers("flags")) if flag & c.GAP] == [8]
+    c.check_measured_file(video_of(folder, 1))
+
+
+@pytest.mark.parametrize("frames", [0, 1])
+def test_sft_789_nominal(writer, tmp_path, frames):
+    """SFT-789: a run with no frame and a run with one frame have the nominal values. Checks: SFF-918."""
+    record_rate(writer, tmp_path / "take", "jpeg", "30/1", 29.38, frames)
+    path = video_of(tmp_path / "take", 0)
+    assert len(c.check_measured_file(path).rows) == frames
+    assert c.head_of(c.parse_mkv(path.read_bytes())) == (1_000_000, 33_333_333)
+
+
+NOMINAL_FILES = {"G05/audio_clean_kill": {0, 1, 2}, "G05/audio_torn_fragment": {0, 1, 2}, "G18/take": {2}, "G18/no_block": {1}}
+
+
+@pytest.mark.parametrize("target", ["G01/take", "G04/take", "G12/take", "G19/take", *NOMINAL_FILES])
+def test_sft_789_check_on_golden(golden_or_skip, target):
+    """SFT-789 on golden folders. An unfinished file and a file that a program completed have the nominal values. Checks: SFF-736, SFF-918."""
+    folder = golden_or_skip(*target.split("/"))
+    for index in range(len(c.load_json(folder / c.MANIFEST)["cameras"])):
+        path = video_of(folder, index)
+        if index in NOMINAL_FILES.get(target, ()):
+            sidecar = c.read_sidecar(path.with_suffix(".csv"))
+            assert c.head_of(c.parse_mkv(path.read_bytes())) == c.nominal_head(sidecar)
+        else:
+            c.check_measured_file(path)
+
+
+@pytest.mark.external("Blender")
+def test_sft_789_external():
+    """SFT-789, the external sentence: Blender (pinned) counts the same number of frames. Checks: SFF-918."""
+
+
+HEADS = {"29.38": (1_021_103, 34_036_759), "nominal": (1_000_000, 33_333_333), "other_scale": (2_000_000, 33_333_333)}
+
+
+@pytest.mark.parametrize("impl", c.IMPLS)
+@pytest.mark.parametrize("head", HEADS)
+@pytest.mark.parametrize("name", ["G01", "G19"])
+def test_sft_790_result(reader, js_reader, expected, variant, name, head, impl):
+    """SFT-790 Reader: a camera file with the nominal values or with the measured values, the result. Checks: SFF-919."""
+    folder = variant(name)
+    for path in c.media_files(folder, ".mkv"):
+        c.set_head(path, *HEADS[head])
+    assert c.result_bytes(impl, reader, js_reader, folder) == expected(name, "take", c.scope_of(impl))
+
+
+@pytest.mark.parametrize("head", HEADS)
+@pytest.mark.parametrize("name", ["G01", "G19"])
+def test_sft_790_frames(reader, golden_or_skip, variant, name, head):
+    """SFT-790 Reader: the frames and the strict player times do not change. Checks: SFF-919."""
+    original, folder = golden_or_skip(name), variant(name)
+    for path in c.media_files(folder, ".mkv"):
+        c.set_head(path, *HEADS[head])
+        assert c.head_of(c.parse_mkv(path.read_bytes())) == HEADS[head]
+        file, frames = path.relative_to(folder).as_posix(), h.blocks_of(original / path.relative_to(folder))[1]
+        assert [reader.read_frame(folder, file, k) for k in range(len(frames))] == frames
+        assert reader.camera_details(folder, file) == reader.camera_details(original, file)

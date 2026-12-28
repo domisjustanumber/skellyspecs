@@ -1,4 +1,4 @@
-# Interface notes: the capture tests (SFT-700 to SFT-734, SFT-771 to SFT-773, SFT-780 to SFT-788)
+# Interface notes: the capture tests (SFT-700 to SFT-734, SFT-771 to SFT-773, SFT-780 to SFT-790)
 
 These notes belong to the test files `test_s02_03_conventions.py`, `test_s04_05_folder_manifest.py`,
 `test_s06_camera.py`, `test_s07_10_sidecars_audio.py`, `test_s11_timing.py`,
@@ -149,13 +149,13 @@ A write of a whole file with any other event (for example `write` of the manifes
 
 ## 5. Parts that the tests do not run
 
-- `test_sft_783_opencv` and `test_sft_783_opencv_on_golden` need OpenCV, which is in the dependency group `specs`. Without it, they
+- `test_sft_783_opencv`, `test_sft_783_opencv_on_golden` and `test_sft_789_opencv` need OpenCV, which is in the dependency group `specs`. Without it, they
   are skipped. To run them: `uv run --group conformance --group specs pytest recording-files/tests/conformance/test_s06_h264.py`.
 - No test checks that a reader uses `Range` and `MatrixCoefficients` of the track to show a frame
   (SFF-914): the adapter gives the stored bytes and decodes nothing.
 - A test with the mark `external` is skipped here: SFT-705 (the freemocap part), SFT-703 (the export
   inventory and the BVH metadata), SFT-708 (freemocap and the detection of two warnings), SFT-711
-  (Blender), SFT-712 (capture hardware), SFT-730 (a kill of freemocap), SFT-733 (the user question) and SFT-788 (freemocap).
+  (Blender), SFT-789 (Blender), SFT-712 (capture hardware), SFT-730 (a kill of freemocap), SFT-733 (the user question) and SFT-788 (freemocap).
 - A test with the mark `provisional` is skipped: SFT-714 (CSV offsets, DT5), SFT-717 (the bit `filled`),
   SFT-724 (audio latency), SFT-725 (Linux and macOS), SFT-730 (fsync) and SFT-733 (the repaired camera
   file, DT-R1).

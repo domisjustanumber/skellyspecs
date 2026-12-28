@@ -240,6 +240,8 @@ This list is normative. The license of the text is Apache-2.0 ([LICENSE](../LICE
 | SFT-786 | 1a | |
 | SFT-787 | 1a | |
 | SFT-788 | 3 | |
+| SFT-789 | 1a | |
+| SFT-790 | 1a | |
 
 The second table gives the stage of the committed `full` result and of the committed `player`
 result of each golden case. "each" is each case of the folder. "each other
@@ -1823,10 +1825,10 @@ camera 0 is a black JPEG. The annotated sidecar has no `video_codec`, no `encode
 
 ### The measured rate of a camera file (section 6, continued)
 
-The requirements SFF-918 and SFF-919 and the tests SFT-789 and SFT-790 are drafts. The tests have no runnable test and no stage before gate 2
+These tests are for SFF-918 and SFF-919
 ([ADR-3YWS](decisions/entries/3YWS-the-measured-rate-is-in-the-head-of-a-camera-file.md)).
 
-**Draft SFT-789** Writer: the measured rate in the head of a camera file
+**SFT-789** Writer: the measured rate in the head of a camera file
 Checks: SFF-736, SFF-918
 Input: writer runs of 300 frames with a synthetic camera, each in the JPEG form and in the two H.264 forms:
 nominal 30/1 with a real rate of 29.38; nominal 30/1 with 30.02; nominal 60/1 with 59.4, whose
@@ -1841,7 +1843,7 @@ no warning and gives a length that differs from the number of rows × P by less 
 counts the same number (external: Blender). The run with one frame, the run with no frame, the copy and the completed file have the
 nominal values.
 
-**Draft SFT-790** Reader: a camera file with the nominal values or with the measured values
+**SFT-790** Reader: a camera file with the nominal values or with the measured values
 Checks: SFF-919
 Input: copies of G1 and G19, changed at test time: each camera file has the TimestampScale and the
 `DefaultDuration` of the rate 29.38, then of the nominal rate, then a TimestampScale of 2,000,000 with the

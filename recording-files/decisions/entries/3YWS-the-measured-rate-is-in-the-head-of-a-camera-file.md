@@ -1,6 +1,6 @@
 # 3YWS — The measured rate is in the head of a camera file
 
-**Status:** accepted, 2026-12-28 (user: write the real rate of each camera into its file, keep the sidecar, and gate 1 for the text; the details are the choice of the agent).
+**Status:** absorbed into [`SPEC.md#6-camera-files`](../../SPEC.md#6-camera-files), [`SPEC.md#section-6-continued-h264-camera-files`](../../SPEC.md#section-6-continued-h264-camera-files), [`SPEC.md#12-writing-crashed-files-and-repair`](../../SPEC.md#12-writing-crashed-files-and-repair), [`conformance.md#the-measured-rate-of-a-camera-file-section-6-continued`](../../conformance.md#the-measured-rate-of-a-camera-file-section-6-continued), 2026-12-28 (local commit; was accepted, 2026-12-28 (user: write the real rate of each camera into its file, keep the sidecar, and gate 1 for the text; the details are the choice of the agent)).
 
 ## Decision
 

@@ -21,7 +21,8 @@ item 29 as a convention of the golden folders
 values of the jitter of item 47 (ADR-SM53 item 4), on 2026-11-17. The user accepted items 48 to
 52 of section 11 (G18) on 2026-11-21 ([ADR-5B03](../decisions/entries/5B03-choices-for-the-format-changes-f1-to-f10.md) item 8), and item 53 (the case `no_block`) on 2026-11-21
 ([ADR-76NN](../decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 13). The user accepted
-items 54 to 58 (G19) at gate 2 on 2026-12-25. No other item is open.
+items 54 to 58 (G19) at gate 2 on 2026-12-25. Item 59 waits for gate 2 of
+[ADR-3YWS](../decisions/entries/3YWS-the-measured-rate-is-in-the-head-of-a-camera-file.md). No other item is open.
 
 This file is for the eight golden folders that `tools/goldgen/capture_cases.py` makes: G02, G04, G05,
 G06, G11, G12, G18 and G19. Most choices apply to more than one folder, so the folders have one file.
@@ -389,3 +390,12 @@ G19 shows H.264 camera files
 
 - **G19 `take`**: each camera `finished`, `fit` true, 40 rows, no warning but `prerelease`. `frames` is
   `ok` for `full` and `not_checked` for `player`.
+
+## 13. The measured rate, in each folder
+
+59. **The head of a camera file.** Each camera file with a normal end has the two values of SFF-918, also in
+    the folders that this file does not cover. The generator computes them from the player times of its input,
+    and writes them into the bytes of the nominal values. A camera whose fit has the nominal period keeps the
+    nominal values. These files also have them: each file of G05 (no normal end), camera 2 of G18 `take` and
+    camera 1 of G18 `no_block` (SFF-894). Only the camera files and `SHA256SUMS` changed. The files of G06 have
+    the nominal values until the repair gives them the normal end of SFF-917.

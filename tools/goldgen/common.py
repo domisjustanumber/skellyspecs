@@ -14,6 +14,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 import json
+import math
 import zlib
 from fractions import Fraction
 from pathlib import Path
@@ -210,6 +211,42 @@ def mkv_payloads(data: bytes) -> list[tuple[int, int]]:
     return payloads
 
 
+INFO, TRACKS, TRACK_ENTRY, CRC_32 = 0x1549A966, 0x1654AE6B, 0xAE, 0xBF
+TIMESTAMP_SCALE, DEFAULT_DURATION = 0x2AD7B1, 0x23E383
+
+
+def with_measured_rate(data: bytes, times: list[int | None], rate: Fraction) -> bytes:
+    """A finished camera file with the two values of SFF-918. `times` holds the player time of each row, or None.
+
+    shortcut: a value must fit in the bytes of the nominal one. A folder that needs one more byte needs a Void in the head.
+    """
+    timed = [(position, time) for position, time in enumerate(times) if time is not None]
+    if len(timed) < 2 or timed[-1][1] <= timed[0][1]:
+        return data
+    (first, start), (last, end) = timed[0], timed[-1]
+    period = Fraction(end - start, last - first)
+    values = {TIMESTAMP_SCALE: math.floor(10**6 * period * rate / 10**9 + Fraction(1, 2)), DEFAULT_DURATION: math.floor(period)}
+    out, found = bytearray(data), []
+
+    def change(at: int, size: int) -> None:
+        for element_id, inner, length in ebml_children(data, at, at + size):
+            if element_id == TRACK_ENTRY:
+                change(inner, length)
+            elif element_id in values:
+                out[inner : inner + length] = values[element_id].to_bytes(length, "big")
+                found.append(element_id)
+
+    ((_, segment, segment_size),) = [e for e in ebml_children(data, 0, len(data)) if e[0] == SEGMENT]
+    for element_id, at, size in ebml_children(data, segment, segment + segment_size):
+        if element_id in (INFO, TRACKS):
+            change(at, size)
+            crc_id, crc_at, crc_size = next(ebml_children(data, at, at + size))
+            assert crc_id == CRC_32, "the pinned muxer starts each of these elements with a CRC-32"
+            out[crc_at : crc_at + crc_size] = zlib.crc32(out[crc_at + crc_size : at + size]).to_bytes(4, "little")
+    assert found == [TIMESTAMP_SCALE, DEFAULT_DURATION]
+    return bytes(out)
+
+
 def click_pcm(n_samples: int, click_samples: list[int]) -> bytes:
     """Mono s16 silence with a click of 48 samples (1 ms at 48 kHz) at each given sample index."""
     import array
@@ -283,6 +320,7 @@ def write_take(folder: Path, take: dict, cameras: list[dict], audio: dict) -> di
             rows.append([p, source, arrival_ns, sample_ns, gap, *payloads[p]])
             player_ns = video_fitted_ns(camera["t0_ns"], camera["period_ps"], source - first_source)
             records.append([p, source, arrival_ns, sample_ns, player_ns])
+        (folder / video).write_bytes(with_measured_rate((folder / video).read_bytes(), [r[4] for r in records], rate))
         header = take_header("video_timing", take, len(cameras), 1) | {
             "group_position": position,
             "camera_key": key,

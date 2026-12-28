@@ -3253,7 +3253,7 @@ does not count a complete Cues element that the repair replaces.
 When the repair keeps each block of a camera file that already has a normal end, it does not change that file
 ([ADR-GAZ1](decisions/entries/GAZ1-a-repaired-camera-file-gets-its-index.md) item 1).
 
-**Draft SFF-918** (writer) This requirement belongs to section 6. The head of a finished camera file gives the
+**SFF-918** (writer) This requirement belongs to section 6. The head of a finished camera file gives the
 measured rate of that camera, so that another media player shows the file at its real speed
 ([ADR-3YWS](decisions/entries/3YWS-the-measured-rate-is-in-the-head-of-a-camera-file.md) item 1). The measured
 period P is the player time (SFF-781) of the last row that has one, minus the player time of the first row
@@ -3271,7 +3271,7 @@ The two values stay nominal when fewer than two rows have a player time, and whe
 also stay nominal, both of them, in a repair of a file that has no room for one of them. The values of an
 unfinished file, and of a file that a program completed (SFF-894), are nominal.
 
-**Draft SFF-919** (reader) This requirement belongs to section 6. A reader accepts a camera file with the nominal
+**SFF-919** (reader) This requirement belongs to section 6. A reader accepts a camera file with the nominal
 values and with the measured values of SFF-918. It takes no time and no rate from the camera file: the
 sidecar has the time of each frame (SFF-781). It gives no error and no warning because of the two values
 ([ADR-3YWS](decisions/entries/3YWS-the-measured-rate-is-in-the-head-of-a-camera-file.md) item 3).

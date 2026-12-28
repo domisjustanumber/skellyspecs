@@ -71,7 +71,8 @@ def check_annotated(folder: Path, camera: dict, video: Path) -> None:
     assert output.header["writer"].startswith("freemocap ") and output.footer == source.footer
     data, camera_data = video.read_bytes(), (folder / camera["video"]).read_bytes()
     mkv, camera_mkv = capture.parse_mkv(data), capture.parse_mkv(camera_data)
-    assert len(mkv.tracks) == 1 and mkv.tracks[0]["codec"] == "V_MJPEG" and mkv.timestamp_scale == 1_000_000
+    assert len(mkv.tracks) == 1 and mkv.tracks[0]["codec"] == "V_MJPEG"
+    assert capture.head_of(mkv) == capture.measured_head(output), "the measured rate of the rows (SFF-918)"
     assert [block.timestamp for block in mkv.blocks] == [block.timestamp for block in camera_mkv.blocks]
     assert all(block.flags & 0x80 and not block.flags & 0x06 for block in mkv.blocks), "keyframes with no lacing (SFF-733)"
     places = ("byte_offset", "byte_size", "crc32")

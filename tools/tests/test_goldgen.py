@@ -108,6 +108,29 @@ def test_mkv_default_duration_rounds_down(tmp_path):
     assert times == [common.container_ms(k, rate) for k in range(31)] and times[15] == 501
 
 
+def test_measured_rate(tmp_path):
+    """SFF-918: the two values, from the first to the last time, and nominal values with fewer than two times."""
+    av = pytest.importorskip("av")
+    pytest.importorskip("PIL")
+    path, rate = tmp_path / "a.mkv", Fraction(30)
+    common.build_mkv(path, [common.jpeg_frame(64, 48, p, 0, flash=False) for p in range(31)], rate, 64, 48)
+    data = path.read_bytes()
+    times = [None, *(7 + p * 34_000_001 for p in range(29)), None]
+    changed = common.with_measured_rate(data, times, rate)
+    path.write_bytes(changed)
+    with av.open(str(path)) as container:
+        (stream,) = container.streams
+        assert stream.time_base == Fraction(1_020_000, 10**9)
+        assert abs(container.duration / 10**6 - 31 * 0.034) < 0.002
+    assert common.mkv_payloads(changed) == common.mkv_payloads(data)
+    at = changed.index(b"\x23\xe3\x83") + 4
+    assert int.from_bytes(changed[at : at + 4], "big") == 34_000_001
+    info = changed.index(bytes.fromhex("1549a966"))
+    assert sum(a != b for a, b in zip(data, changed)) <= 3 + 4 + 4 + 4 and changed[info:] != data[info:]
+    for few in ([None] * 31, [None] * 30 + [5], [5] * 31):
+        assert common.with_measured_rate(data, few, rate) == data
+
+
 # ---------------------------------------------------------------- G1: the media files
 
 INFO, TRACKS, TRACK_ENTRY, VIDEO = 0x1549A966, 0x1654AE6B, 0xAE, 0xE0
@@ -140,7 +163,9 @@ def test_g01_camera_files(case):
         with av.open(str(case / camera["name"])) as container:
             (stream,) = container.streams
             packets = [p for p in container.demux(stream) if p.size]
-            assert (stream.codec_context.name, stream.time_base) == ("mjpeg", Fraction(1, 1000))
+            measured_ns = Fraction(item["records"][-1][4] - item["records"][0][4], len(rows) - 1)
+            scale = round(10**6 * measured_ns * rate / 10**9)  # SFF-918
+            assert (stream.codec_context.name, stream.time_base) == ("mjpeg", Fraction(scale, 10**9)) and scale != 10**6
             assert len(packets) == len(rows)  # SFF-759
             bright = []
             for position, (packet, row) in enumerate(zip(packets, rows)):
@@ -164,14 +189,13 @@ def test_g01_camera_files(case):
         segment = children(data, top[1][1], top[1][2])
         (info,) = [payload for i, payload in segment if i == INFO]
         info = dict(children(info, 0, len(info)))
-        assert int.from_bytes(info[TIMESTAMP_SCALE], "big") == 1_000_000  # SFF-736
+        assert int.from_bytes(info[TIMESTAMP_SCALE], "big") == scale
         (tracks,) = [payload for i, payload in segment if i == TRACKS]
         entries = [payload for i, payload in children(tracks, 0, len(tracks)) if i == TRACK_ENTRY]
         assert len(entries) == 1  # SFF-732
         entry = dict(children(entries[0], 0, len(entries[0])))
         assert entry[CODEC_ID] == b"V_MJPEG" and entry[TRACK_NUMBER] == b"\x01" and entry[FLAG_LACING] == b"\x00"
-        period_ns = 10**9 * rate.denominator // rate.numerator  # SFF-736: rounded down
-        assert int.from_bytes(entry[DEFAULT_DURATION], "big") == period_ns
+        assert int.from_bytes(entry[DEFAULT_DURATION], "big") == int(measured_ns)  # SFF-918: rounded down
         assert PROJECTION not in dict(children(entry[VIDEO], 0, len(entry[VIDEO])))  # SFF-735
         for at, size in common.mkv_payloads(data):
             assert data[at - 4] == 0x81 and data[at - 1] == 0x80, "track 1, a keyframe, no lacing (SFF-733)"

@@ -22,6 +22,7 @@ import tomllib
 import zlib
 from dataclasses import dataclass, field
 from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -274,8 +275,9 @@ TRACK_NUMBER, TRACK_TYPE, CODEC_ID, DEFAULT_DURATION = 0xD7, 0x83, 0x86, 0x23E38
 CODEC_PRIVATE = 0x63A2
 VIDEO_NUMBERS = {0xB0: "width", 0xBA: "height", 0x55B1: "matrix", 0x55B9: "range"}  # of Video and of Colour
 MASTERS = {EBML, SEGMENT, CLUSTER, INFO, TRACKS, TRACK_ENTRY, VIDEO, PROJECTION, COLOUR}
+CUES, CUE_TIME, CRC_32 = 0x1C53BB6B, 0xB3, 0xBF
 # The elements that end a Cluster of unknown size: the children of the Segment.
-SEGMENT_CHILDREN = {0x114D9B74, INFO, TRACKS, CLUSTER, 0x1C53BB6B, 0x1254C367, 0x1941A469, 0x1043A770}
+SEGMENT_CHILDREN = {0x114D9B74, INFO, TRACKS, CLUSTER, CUES, 0x1254C367, 0x1941A469, 0x1043A770}
 
 
 def ebml_elements(data: bytes, at: int = 0, end: int | None = None, parent: int = 0, open_size: bool = False):
@@ -1054,6 +1056,88 @@ def check_manifest(folder: Path) -> dict:
     return manifest
 
 
+# ---------------------------------------------------------------- SFT-789: the measured rate in the head
+
+
+def head_of(mkv: Mkv) -> tuple[int, int]:
+    """The TimestampScale and the `DefaultDuration` of a camera file."""
+    return mkv.timestamp_scale, mkv.tracks[0]["default_duration"]
+
+
+def nominal_head(sidecar: Sidecar) -> tuple[int, int]:
+    """The two values of SFF-736: those of a file with no normal end."""
+    num, den = (int(part) for part in sidecar.header["nominal_rate"].split("/"))
+    return 1_000_000, 10**9 * den // num
+
+
+def measured_head(sidecar: Sidecar) -> tuple[int, int]:
+    """The two values of SFF-918, from the player times of the rows (SFF-781)."""
+    arrivals = sidecar.integers("arrival_ns")
+    times = video_fitted_ns(sidecar) if sidecar.lines("fit_segment") else arrivals
+    timed = [(p, time) for p, time in enumerate(times) if arrivals[p] is not None]
+    if len(timed) < 2 or timed[-1][1] <= timed[0][1]:
+        return nominal_head(sidecar)
+    num, den = (int(part) for part in sidecar.header["nominal_rate"].split("/"))
+    period = Fraction(timed[-1][1] - timed[0][1], timed[-1][0] - timed[0][0])
+    return int(10**6 * period / Fraction(10**9 * den, num) + Fraction(1, 2)), int(period)
+
+
+def crc_elements(data: bytes) -> list[tuple[int, int]]:
+    """The (offset of the CRC-32 value, end of the bytes that it covers) of each master element that starts with a CRC-32."""
+    return [
+        (at + 2, at + size)
+        for element_id, at, size, parent in ebml_elements(data)
+        if (parent == SEGMENT or element_id in MASTERS) and size and data[at : at + 2] == bytes([CRC_32, 0x84])
+    ]
+
+
+def set_head(path: Path, scale: int, period: int) -> None:
+    """Write the two values into a camera file, in the bytes of the old values, and give each CRC-32 its new value."""
+    data = bytearray(path.read_bytes())
+    new, crcs = {(TIMESTAMP_SCALE, INFO): scale, (DEFAULT_DURATION, TRACK_ENTRY): period}, crc_elements(data)
+    for element_id, at, size, parent in list(ebml_elements(data)):
+        if (element_id, parent) in new:
+            data[at : at + size] = new.pop((element_id, parent)).to_bytes(size, "big")
+    assert not new
+    for at, end in reversed(crcs):  # an inner element before the element that holds it
+        data[at : at + 4] = zlib.crc32(data[at + 4 : end]).to_bytes(4, "little")
+    path.write_bytes(data)
+
+
+def check_measured_file(path: Path) -> Sidecar:
+    """SFT-789: the two values of a file with a normal end, and all that they must not change."""
+    av = pytest.importorskip("av")
+    data, sidecar = path.read_bytes(), read_sidecar(path.with_suffix(".csv"))
+    mkv = parse_mkv(data)
+    num, den = (int(part) for part in sidecar.header["nominal_rate"].split("/"))
+    assert head_of(mkv) == measured_head(sidecar), "the TimestampScale and the `DefaultDuration` of SFF-918"
+    assert [b.timestamp for b in mkv.blocks] == [container_ms(p, num, den) for p in range(len(sidecar.rows))], "the times of SFF-736"
+    assert [(b.offset, b.size) for b in mkv.blocks] == [(int(row["byte_offset"]), int(row["byte_size"])) for row in sidecar.rows]
+    keys = {b.timestamp for b in mkv.blocks if b.flags & 0x80}
+    for element_id, at, size, parent in ebml_elements(data):
+        if (element_id, parent) == (CUES, SEGMENT):
+            points = [e for e in ebml_elements(data, at, at + size, CUES) if e[0] == 0xBB]
+            cues = [e for _, start, length, _ in points for e in ebml_elements(data, start, start + length) if e[0] == CUE_TIME]
+            assert cues and {int.from_bytes(data[a : a + s], "big") for _, a, s, _ in cues} <= keys, "the times of Cues are those of blocks"
+    for at, end in crc_elements(data):
+        assert data[at : at + 4] == zlib.crc32(data[at + 4 : end]).to_bytes(4, "little"), "each CRC-32 is correct"
+    if not sidecar.rows:  # FFmpeg does not open a file with no block
+        return sidecar
+    level = av.logging.get_level()
+    av.logging.set_level(av.logging.WARNING)
+    try:
+        with av.logging.Capture(local=False) as warnings, av.open(str(path)) as container:
+            assert sum(1 for packet in container.demux(video=0) if packet.size) == len(sidecar.rows)
+            length = Fraction(container.duration or 0, 10**6)
+    finally:
+        av.logging.set_level(level)
+    assert not warnings, "FFmpeg reads the file with no warning"
+    if len(sidecar.rows) > 1:
+        real = Fraction(mkv.timestamp_scale * 1000 * den * len(sidecar.rows), 10**9 * num)  # rows x P
+        assert abs(length - real) < Fraction(2, 1000), "the length is the real length"
+    return sidecar
+
+
 # ---------------------------------------------------------------- SFT-711: the camera file
 
 
@@ -1067,8 +1151,6 @@ def check_camera_file(mkv_path: Path) -> Mkv:
     assert mkv.tracks[0]["number"] < 128
     assert BLOCK_GROUP not in mkv.ids and len(mkv.blocks) == len(sidecar.rows), "one SimpleBlock for each frame"
     num, den = (int(part) for part in sidecar.header["nominal_rate"].split("/"))
-    assert mkv.timestamp_scale == 1_000_000
-    assert mkv.tracks[0]["default_duration"] == 10**9 * den // num, "DefaultDuration is the frame period, rounded down"
     for position, block in enumerate(mkv.blocks):
         assert block.track == mkv.tracks[0]["number"]
         assert block.flags & 0x80 and not block.flags & 0x06, "each block is a keyframe and has no lacing (SFF-733)"

@@ -252,7 +252,6 @@ def check_camera_file(path: Path) -> tuple[dict, list[bytes]]:
     assert track["codec"] == "V_MPEG4/ISO/AVC" and track["type"] == 1 and track["number"] < 128, "one H.264 video track"
     assert c.BLOCK_GROUP not in mkv.ids and len(payloads) == len(sidecar.rows), "one SimpleBlock for each row"
     num, den = (int(part) for part in sidecar.header["nominal_rate"].split("/"))
-    assert mkv.timestamp_scale == 1_000_000 and track["default_duration"] == 10**9 * den // num
 
     sps, pps = config_sets(track["codec_private"])
     facts = [parse_sps(unit) for unit in sps]

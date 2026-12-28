@@ -30,7 +30,7 @@ MANIFEST = "recording_manifest.json"
 
 
 def mux_mkv(jpegs: list[bytes], rate: Fraction, width: int, height: int) -> tuple[bytes, bytes]:
-    """The bytes of a camera file before and after the muxer closes it. `common.build_mkv` gives the second."""
+    """The bytes of a camera file before and after the muxer closes it, each with the nominal rate. `common.build_mkv` gives the second."""
     import av
 
     sink = io.BytesIO()
@@ -265,6 +265,8 @@ def _video_pair(take: dict, group_size: int, audio_count: int, position: int, ca
         flags = camera.get("flags", {}).get(p, 0)
         flags |= GAP * int(known and source not in (earlier, earlier + 1)) | REPEAT * int(known and source == earlier)
         rows.append([p, source, arrival_ns, sample_ns, flags, *payloads[p]])
+    segments = camera.get("segments", [(0, count - 1, camera.get("t0_ns"), camera.get("period_ps"))])
+    after = common.with_measured_rate(after, player_times(rows, segments), rate)
     header = common.take_header("video_timing", take, group_size, audio_count) | {
         "group_position": position,
         "camera_key": camera["camera_key"],
@@ -276,7 +278,7 @@ def _video_pair(take: dict, group_size: int, audio_count: int, position: int, ca
         "kind": "camera", "name": stem + ".mkv", "timing": stem + ".csv", "camera_key": camera["camera_key"],
         "camera_label": label, "head": common.sidecar(header, VIDEO_COLUMNS, [], []), "rows": rows,
         "lines": [common.csv_row(row).encode() for row in rows],
-        "segments": camera.get("segments", [(0, count - 1, camera.get("t0_ns"), camera.get("period_ps"))]),
+        "segments": segments,
         "before": before, "after": after,
     }  # fmt: skip
 
@@ -323,6 +325,12 @@ def finished_sidecar(pair: dict) -> bytes:
 # ---------------------------------------------------------------- the reader result (section 23)
 
 
+def player_times(rows: list[list], segments: list[tuple] | None) -> list[int | None]:
+    """SFF-781: the fitted time, or the arrival time for each frame of the file. A row with no `arrival_ns` has no player time."""
+    times = video_fitted(rows, segments) if segments else [row[2] for row in rows]
+    return [None if row[2] is None else time for row, time in zip(rows, times)]
+
+
 def item(
     pair: dict, state: str, n_rows: int, segments: list[tuple] | None, *, complete: int | None = None,
     torn_bytes: int = 0, reason: str | None = None,
@@ -336,10 +344,7 @@ def item(
     """
     rows = pair["rows"][:n_rows]
     if pair["kind"] == "camera":
-        # SFF-781: the fitted time, or the arrival time for each frame of the file. A row with no
-        # `arrival_ns` has no player time.
-        times = video_fitted(rows, segments) if segments else [row[2] for row in rows]
-        records = [[*row[:4], times[p] if row[2] is not None else None] for p, row in enumerate(rows)]
+        records = [[*row[:4], time] for row, time in zip(rows, player_times(rows, segments))]
     else:
         fit = segments or [s for s in [reader_audio_fit(rows)] if s]  # SFF-784
         records = [

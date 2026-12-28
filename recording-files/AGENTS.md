@@ -31,7 +31,7 @@ adapter ([ADR-YBT1](../decisions/entries/YBT1-spec-only-test-adapter-and-labels.
 Run `uv run --group conformance pytest recording-files/tests/conformance` to run the conformance
 tests. They need the test adapter of an implementation. With no adapter, each test that calls a
 reader or a writer fails with one line
-([conformance.md, "The test adapter"](conformance.md#the-test-adapter)). The three OpenCV tests of SFT-783
+([conformance.md, "The test adapter"](conformance.md#the-test-adapter)). The OpenCV tests of SFT-783 and SFT-789
 are skipped unless you also give `--group specs`.
 Add `-m stage1a` to run only the tests with the mark `stage1a`. The other marks are `stage1b`,
 `stage2`, `stage3` and `stage4`. A mark is a label, not a build stage ([section 3](#3-project-rules)).

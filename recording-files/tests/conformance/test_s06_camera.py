@@ -28,7 +28,12 @@ def test_sft_711_camera_file(writer, tmp_path, vector):
         "four_rotations": [c.camera(index, display_rotation=90 * index) for index in range(4)],
         "rate_30000_1001": [c.camera(0, nominal_rate="30000/1001")],
     }[vector]
-    sent = c.record_take(writer, folder, cameras, c.microphone() if vector == "two_cameras" else None, gap_camera=None)
+    live = {}  # the bytes of each camera file before its normal end
+
+    def after() -> None:
+        live.update({path: path.read_bytes() for path in c.media_files(folder, ".mkv")})
+
+    sent = c.record_take(writer, folder, cameras, c.microphone() if vector == "two_cameras" else None, gap_camera=None, after=after)
     sidecars = c.sidecars_by_position(folder)
     assert len(sidecars) == len(cameras)
     for index, sidecar in enumerate(sidecars):
@@ -37,8 +42,8 @@ def test_sft_711_camera_file(writer, tmp_path, vector):
         data = path.read_bytes()
         # The writer adds nothing to a JPEG, so the bytes have no APPn timing data (SFF-737).
         assert [data[b.offset : b.offset + b.size] for b in mkv.blocks] == sent["jpegs"][index]
-        if vector == "rate_30000_1001":
-            assert mkv.tracks[0]["default_duration"] == 33_366_666
+        period = 33_366_666 if vector == "rate_30000_1001" else 33_333_333
+        assert c.head_of(c.parse_mkv(live[path])) == (1_000_000, period), "the nominal values while the writer records"
     c.check_no_overlay_file(folder)
 
 
