@@ -1338,7 +1338,7 @@
         },
         "max_instances": {
           "default": 1,
-          "description": "The number of instance rows `I` that this node makes (object detector or one-stage model).",
+          "description": "The number of instance rows `I` that this node makes (object detector, one-stage model or one-subject model).",
           "minimum": 1,
           "set_during_run": false,
           "source": "ADR-ZYS9 item 1",

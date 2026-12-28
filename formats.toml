@@ -46,8 +46,8 @@ rules = [
     "model-sidecars/post/**/*.md",
 ]
 rules_version = "2.0.0-alpha.2"
-rules_sha256 = "351c75cbeb3eece30b29830273900a0875f90af0cb8b2c09f8121e62fb67a666"
-rules_note = "The heatmap section states what a host can do already: x and y in float32 or in float64, and one subject for each image."
+rules_sha256 = "06ef83d00781b701530a8823d7576d17df745e431ce29ba84acbfc306bf09302"
+rules_note = "Rows 99 and 100 add the decode method heatmap and the unknown license of a local model. The version goes up one time for the whole series of open spec changes, in the first of them."
 scan = [
     "model-sidecars/*.md",
     "model-sidecars/common/*.md",
@@ -84,8 +84,8 @@ rules = [
     "tracker-pipelines/nodes/*.md",
 ]
 rules_version = "2.0.0-alpha.3"
-rules_sha256 = "22631fb4bd54c512f17bcd4b9eb705d87057d39b0b10bb9d06e8c10168715093"
-rules_note = "Row 94 adds the output key keypoints and the one-subject model. The version goes up one time for the whole series of open spec changes, in the first of them."
+rules_sha256 = "f04215a81ac868aa53af40a3cd63fd4c21852e9f998ec8c25b97224ea1456644"
+rules_note = "Row 94 adds the output keypoints and the one-subject model. The version goes up one time for the whole series of open spec changes, in the first of them."
 scan = [
     "tracker-pipelines/*.md",
     "tracker-pipelines/nodes/*.md",

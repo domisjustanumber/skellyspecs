@@ -7,7 +7,7 @@ notes:
     sidecar, and `expect.failed` lists the rules of this section that it fails. A
     sidecar shows only the blocks that these rules read."
 tolerance: 0
-unverified: "No implementation has the rule yet. The case comes from the section text only."
+unverified: "No implementation has the rule yet. The cases come from the section text only."
 cases:
   - id: bottom-up-has-no-top-k
     note: "top_k can select one detection row for more than one class. A bottom-up model has
@@ -36,3 +36,45 @@ cases:
           skeletons: [{name: face, edges: [[nose, left_eye]]}]
           decode: {method: coordinate}
     expect: {failed: [V-post.keypoint.bottom_up-3]}
+  - id: a-bottom-up-model-has-no-simcc
+    note: "the simcc decode reads one crop for each instance"
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: [keypoint_detector]
+        input: {resize: {method: letterbox}}
+        outputs:
+          - {name: simcc_x, dtype: {fp32: float32}, shape: [-1, 2, 384], semantic: simcc_x}
+          - {name: simcc_y, dtype: {fp32: float32}, shape: [-1, 2, 512], semantic: simcc_y}
+        keypoint:
+          estimator_type: bottom_up
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: simcc, simcc_split_ratio: 2}
+    expect: {failed: [V-post.keypoint.bottom_up-4]}
+  - id: a-bottom-up-model-takes-no-crop
+    note: "no node gives a crop to a bottom-up model"
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: [keypoint_detector]
+        input: {resize: {method: affine_crop}}
+        outputs:
+          - {name: heatmap, dtype: {fp32: float32}, shape: [-1, 2, -1, -1], semantic: heatmap}
+        keypoint:
+          estimator_type: bottom_up
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode:
+            method: heatmap
+            score_activation: none
+            stride: 8
+            cell_offset: 0.5
+            refinement: none
+    expect: {failed: [V-post.keypoint.bottom_up-4]}

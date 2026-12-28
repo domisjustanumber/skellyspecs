@@ -68,11 +68,12 @@
   (skellytracker ADR-17KN). The host compares scores in float32. Record what the upstream does.
 - **Pose.** Write `point_names` in native model output order. Record the skeletons, the decode
   method and the `landmark_schema`. For a bottom-up model, record how the keypoint rows align with the
-  detection rows. The spec says that a packed keypoint `score` is already activated. The spec has no
-  field for a keypoint-score activation. If the host must activate the keypoint scores, that is a gap.
-- **Heatmap and 3D SimCC.** The spec has no heatmap decode and no 3D SimCC decode. A heatmap model
-  is a gap. Its proposal adds a new section with its fields, behaviour, rules and vectors, and its
-  decode must be `2d` only (skellytracker ADR-9MJ6).
+  detection rows. The spec says that a packed keypoint `score` is already activated. Only the decode
+  method `heatmap` has a field for a keypoint-score activation (`score_activation`). If the host must
+  activate the keypoint scores of another method, that is a gap.
+- **Heatmap.** The section `post.keypoint.decode.heatmap` is `2d` only (skellytracker ADR-9MJ6). Record
+  the stride, the offset of a cell and the refinement from the upstream decode code, not from the shapes.
+- **3D SimCC.** The spec has no 3D SimCC decode.
   A 3D SimCC model is a gap. Its proposal adds a new section that `outputs[].semantic=simcc_z`
   selects, and it must bring the upstream codec as evidence
   (skellytracker ADR-9HBB).

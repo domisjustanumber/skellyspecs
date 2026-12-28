@@ -29,7 +29,7 @@ These fields are fields of [`keypoint.decode`](schema.md#keypointdecode). They a
 |-------|------|----------|-------------|
 | `keypoint.decode.score_activation` | enum | yes | The activation that the host applies to each value of the heatmap: `none` or `sigmoid`. |
 | `keypoint.decode.stride` | float | yes | The distance between two adjacent cells, in pixels of the model input. It is the same for `x` and `y`. |
-| `keypoint.decode.cell_offset` | float | yes | The position in a cell that the cell index refers to, in cells. With `0.5`, it is the centre of the cell. With `0`, it is the start of the cell. |
+| `keypoint.decode.cell_offset` | float | yes | The number that the host adds to the cell index before it multiplies by `stride`. The upstream decode gives it, for example `0.5` for DeepLabCut. The result is in the coordinate convention of the resize method ([Pixel centres](../../pre/interpolation.md#pixel-centres)). |
 | `keypoint.decode.refinement` | enum | yes | How the host refines the position: `none` or `offsets`. With `offsets`, the model gives a distance in `x` and in `y` for each cell. |
 | `keypoint.decode.offset_scale` | float | only with `refinement: offsets` | The number of model-input pixels of one unit of the offsets output. |
 
@@ -64,11 +64,7 @@ when refinement is offsets:
 - A decoded position can be outside the model input. The host does not limit it. [`clamp_keypoints`](schema.md#keypointdecode) applies after the unprojection.
 - The decoded keypoints are in the model-input pixels. The host unprojects them to the source image ([Unprojection](../unprojection.md)). Then the rule of [Decoded keypoints](schema.md#decoded-keypoints) gives the missing keypoints.
 - The heatmap decode is 2D only.
-
-### Instances
-
-- `top_down` — each batch row is one crop, as for each other top-down model.
-- `bottom_up` — each batch row is one full image, and the model finds one subject in it: `heatmap` gives one cell for each keypoint. A model that finds more subjects in one image has another decode method. The result has exactly one instance for each image. The model gives no box. The instance is always in the result. Each of its keypoints can be missing.
+- `heatmap` gives one cell for each keypoint, thus one instance for each image or crop ([`keypoint.estimator_type`](schema.md#fields)). A model that finds more subjects in one image has another decode method.
 
 ## Validation rules
 
@@ -78,8 +74,8 @@ when refinement is offsets:
 - [ ] `V-post.keypoint.decode.heatmap-2` `score_activation` must be `none` or `sigmoid`. `refinement` must be `none` or `offsets`. `stride` must be a finite number that is `> 0`. `cell_offset` must be a finite number that is `>= 0` and `< 1`. A boolean is not a number.
 - [ ] `V-post.keypoint.decode.heatmap-3` `offset_scale` must be present with `refinement: offsets`, and it must be a finite number that is `> 0`. A boolean is not a number. It must not be present with `refinement: none`.
 - [ ] `V-post.keypoint.decode.heatmap-4` A `heatmap` decoder must declare exactly one `heatmap` output. With `refinement: offsets`, it must declare exactly one `keypoint_offsets` output. With `refinement: none`, it must declare no `keypoint_offsets` output. A sidecar with another decode method must have neither output. A `heatmap` decoder must have `keypoint.geometry: 2d`.
-- [ ] `V-post.keypoint.decode.heatmap-5` If the `heatmap` output has a `shape`, the shape must have four axes. If the `keypoint_offsets` output has a `shape`, the shape must have four axes, and axis 1 must be `2 * len(keypoint.point_names)` or `-1`. The `keypoint_offsets` output must not have `keypoint_axis` or `keypoint_count`.
-- [ ] `V-post.keypoint.decode.heatmap-6` A `heatmap` decoder with `keypoint.estimator_type: bottom_up` must have no detection output, and `role` must not include `object_detector`.
+- [ ] `V-post.keypoint.decode.heatmap-5` If the `heatmap` output or the `keypoint_offsets` output has a `shape`, the shape must have four axes. Axis 1 must be `-1`, or `len(keypoint.point_names)` for `heatmap` and `2 * len(keypoint.point_names)` for `keypoint_offsets`. The `keypoint_axis` of the `heatmap` output must be `1` or absent. The `keypoint_offsets` output must not have `keypoint_axis` or `keypoint_count`.
+- [ ] `V-post.keypoint.decode.heatmap-6` With `keypoint.decode.method: heatmap`, `role` must not include `object_detector`.
 
 See also [Keypoint schema](schema.md#validation-rules).
 

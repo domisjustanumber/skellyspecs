@@ -120,7 +120,7 @@ class OnnxModelParams(Strict):
     )
     max_instances: int = param(
         1,
-        description="The number of instance rows `I` that this node makes (object detector or one-stage model).",
+        description="The number of instance rows `I` that this node makes (object detector, one-stage model or one-subject model).",
         set_during_run=False,
         source="ADR-ZYS9 item 1",
         ge=1,

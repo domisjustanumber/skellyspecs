@@ -43,7 +43,7 @@ The `license` block gives the license of the weights and the training data of th
 - Write `unknown` only after research that finds no answer.
 - Write `training_data: unknown` only when the datasets are not public and the publisher of the sidecar has no access to them.
 - Each reason (`unknown_reason`, `training_data_unknown_reason`) names each source that the writer checked, and the date.
-- A host does not change its inference for this block. It shows the block to a user, and it can compare the SPDX ids.
+- A host does not change its inference for this block. It shows the block to a user, also that a license is `unknown`, and it can compare the SPDX ids.
 
 ## Validation rules
 
@@ -51,7 +51,7 @@ The `license` block gives the license of the weights and the training data of th
 - [ ] `V-common.license-2` Each license object must have a non-empty string `id`, and only the keys `id`, `url` and `unknown_reason`.
 - [ ] `V-common.license-3` `id` must be a valid SPDX license expression or `unknown`. If `id` holds a `LicenseRef-` id, `url` must be a non-empty string.
 - [ ] `V-common.license-4` If `id` is `unknown`, `unknown_reason` must be a non-empty string. Else the key must be absent.
-- [ ] `V-common.license-5` `license.model.id` must not be `unknown` in a sidecar that is part of skellytracker, a model source or a pull request. A reader does not apply this rule to a sidecar of the user root.
+- [ ] `V-common.license-5` `license.model.id` must not be `unknown` in a sidecar that is part of skellytracker, a model source or a pull request. A reader does not apply this rule to a sidecar of the user root. A reader that does not know the root of a sidecar applies it.
 - [ ] `V-common.license-6` `training_data` must be `unknown` or a non-empty array. If it is `unknown`, `training_data_unknown_reason` must be a non-empty string.
 - [ ] `V-common.license-7` Each dataset entry must have a non-empty string `name`, `use` with the value `pretraining` or `training`, and `license`. Its only other key can be `url`.
 

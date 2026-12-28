@@ -12,7 +12,7 @@ check two things:
   type. Each `tracker-pipelines/examples/*.pipeline.yaml` passes `PipelineConfig.model_validate`.
   The structural checks refuse a small config for each newer rule (point-name prefixes, list
   inputs, `any` types, outputs and taps with no `@prev` or frame port, an output key that is not
-  `wholebody`, `holistic`, `hands` or `boxes`, an output port of the wrong type, and an output `boxes` that
+  `wholebody`, `holistic`, `hands`, `keypoints` or `boxes`, an output port of the wrong type, and an output `boxes` that
   can hold a rotated box).
 
 The repository tests skip when the reference model does not exist. The example test also skips

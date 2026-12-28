@@ -9,6 +9,9 @@ notes:
   - "`cells` is (col, row) of each keypoint. `keypoints` are in model-input pixels (x,
     y), before the unprojection. `scores` has the shape (B, P)."
   - "`.nan` is a NaN. In `expect`, `.nan` agrees only with a NaN."
+  - "A case with `function: none` is a data-only validator case: `input.sidecar` shows
+    only the blocks that these rules read, and `expect.failed` lists the rules of this
+    section that it fails."
 tolerance: 0.0001
 unverified: "No independent host has run these cases yet. HeatmapPredictor of DeepLabCut 3.0.2
   gives the same keypoints and scores for the 11 cases that it can express, and for
@@ -116,3 +119,207 @@ cases:
       offset_scale: 7.2801
     input: {heatmap: [[[[0, 0, 0.9]]]], keypoint_offsets: [[[[0, 0, 0.5]], [[0, 0, -0.25]]]]}
     expect: {cells: [[[2, 0]]], keypoints: [[[2003.64005, 398.179975]]], scores: [[0.9]]}
+  - id: a-complete-heatmap-sidecar
+    note: "the sidecar of a model of one subject: it breaks no rule of this section"
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: [keypoint_detector]
+        input: {resize: {method: fit}}
+        outputs:
+          - {name: heatmap, dtype: {fp32: float32}, semantic: heatmap, shape: [-1, 2, -1, -1]}
+          - name: locref
+            dtype: {fp32: float32}
+            semantic: keypoint_offsets
+            shape: [-1, 4, -1, -1]
+        keypoint:
+          estimator_type: bottom_up
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode:
+            method: heatmap
+            score_activation: none
+            stride: 8
+            cell_offset: 0.5
+            refinement: offsets
+            offset_scale: 7.2801
+    expect: {failed: []}
+  - id: a-field-of-the-decode-is-absent
+    note: "the stride is absent. The host must not compute it from the shapes."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: [keypoint_detector]
+        input: {resize: {method: fit}}
+        outputs:
+          - {name: heatmap, dtype: {fp32: float32}, semantic: heatmap, shape: [-1, 2, -1, -1]}
+        keypoint:
+          estimator_type: bottom_up
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode: {method: heatmap, score_activation: none, cell_offset: 0.5, refinement: none}
+    expect: {failed: [V-post.keypoint.decode.heatmap-1]}
+  - id: an-unknown-refinement
+    note: "quarter is not a value of refinement"
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: [keypoint_detector]
+        input: {resize: {method: fit}}
+        outputs:
+          - {name: heatmap, dtype: {fp32: float32}, semantic: heatmap, shape: [-1, 2, -1, -1]}
+        keypoint:
+          estimator_type: bottom_up
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode:
+            method: heatmap
+            score_activation: none
+            stride: 8
+            cell_offset: 0.5
+            refinement: quarter
+    expect: {failed: [V-post.keypoint.decode.heatmap-2]}
+  - id: offsets-without-their-scale
+    note: "refinement: offsets needs offset_scale"
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: [keypoint_detector]
+        input: {resize: {method: fit}}
+        outputs:
+          - {name: heatmap, dtype: {fp32: float32}, semantic: heatmap, shape: [-1, 2, -1, -1]}
+          - name: locref
+            dtype: {fp32: float32}
+            semantic: keypoint_offsets
+            shape: [-1, 4, -1, -1]
+        keypoint:
+          estimator_type: bottom_up
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode:
+            method: heatmap
+            score_activation: none
+            stride: 8
+            cell_offset: 0.5
+            refinement: offsets
+    expect: {failed: [V-post.keypoint.decode.heatmap-3]}
+  - id: offsets-without-their-output
+    note: "refinement: offsets needs a keypoint_offsets output"
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: [keypoint_detector]
+        input: {resize: {method: fit}}
+        outputs:
+          - {name: heatmap, dtype: {fp32: float32}, semantic: heatmap, shape: [-1, 2, -1, -1]}
+        keypoint:
+          estimator_type: bottom_up
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode:
+            method: heatmap
+            score_activation: none
+            stride: 8
+            cell_offset: 0.5
+            refinement: offsets
+            offset_scale: 7.2801
+    expect: {failed: [V-post.keypoint.decode.heatmap-4]}
+  - id: a-heatmap-for-each-keypoint
+    note: "the heatmap output has five maps, and the model has two keypoints"
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: [keypoint_detector]
+        input: {resize: {method: fit}}
+        outputs:
+          - {name: heatmap, dtype: {fp32: float32}, semantic: heatmap, shape: [-1, 5, -1, -1]}
+          - name: locref
+            dtype: {fp32: float32}
+            semantic: keypoint_offsets
+            shape: [-1, 4, -1, -1]
+        keypoint:
+          estimator_type: bottom_up
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode:
+            method: heatmap
+            score_activation: none
+            stride: 8
+            cell_offset: 0.5
+            refinement: offsets
+            offset_scale: 7.2801
+    expect: {failed: [V-post.keypoint.decode.heatmap-5]}
+  - id: two-offset-maps-for-each-keypoint
+    note: "the keypoint_offsets output has one map for each keypoint"
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: [keypoint_detector]
+        input: {resize: {method: fit}}
+        outputs:
+          - {name: heatmap, dtype: {fp32: float32}, semantic: heatmap, shape: [-1, 2, -1, -1]}
+          - name: locref
+            dtype: {fp32: float32}
+            semantic: keypoint_offsets
+            shape: [-1, 2, -1, -1]
+        keypoint:
+          estimator_type: bottom_up
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode:
+            method: heatmap
+            score_activation: none
+            stride: 8
+            cell_offset: 0.5
+            refinement: offsets
+            offset_scale: 7.2801
+    expect: {failed: [V-post.keypoint.decode.heatmap-5]}
+  - id: a-heatmap-model-has-no-boxes
+    note: "the role has object_detector"
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: [object_detector, keypoint_detector]
+        input: {resize: {method: fit}}
+        outputs:
+          - {name: heatmap, dtype: {fp32: float32}, semantic: heatmap, shape: [-1, 2, -1, -1]}
+          - name: locref
+            dtype: {fp32: float32}
+            semantic: keypoint_offsets
+            shape: [-1, 4, -1, -1]
+        keypoint:
+          estimator_type: bottom_up
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: [{name: face, edges: [[nose, left_eye]]}]
+          decode:
+            method: heatmap
+            score_activation: none
+            stride: 8
+            cell_offset: 0.5
+            refinement: offsets
+            offset_scale: 7.2801
+    expect: {failed: [V-post.keypoint.decode.heatmap-6]}
