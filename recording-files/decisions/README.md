@@ -15,6 +15,7 @@ These entries are `accepted`.
 
 | # | Decision | Status |
 |---|----------|--------|
+| [3YWS](entries/3YWS-the-measured-rate-is-in-the-head-of-a-camera-file.md) | At its normal end, a camera file gets the measured rate of its camera in its head; the sidecar stays | accepted |
 | [5B03](entries/5B03-choices-for-the-format-changes-f1-to-f10.md) | Choices for F-1 to F-10: player marks, completion after a write error, tail repair, summary nulls, DHT order, F-5 as a player rule, test inputs | accepted |
 | [76NN](entries/76NN-details-for-the-format-changes-f1-to-f10.md) | Details for F-1 to F-10 from a review: byte-field rows, tail repair steps, SFF-828, no-block file, terms, `stored_px`, tests | accepted |
 | [6PNN](entries/6PNN-format-field-skellyspecs.md) | The format field is `skellyspecs`; no old name; adapter variables; golden folders made again | accepted |

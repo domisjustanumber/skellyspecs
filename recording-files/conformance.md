@@ -726,10 +726,12 @@ renamed camera pair, the take has the warning `take_fact_mismatch`, and `recordi
 **SFT-711** Writer: the camera file
 Checks: SFF-732, SFF-733, SFF-735, SFF-736, SFF-737
 Input: the output of skellycam for G1 and G4; a writer run with a nominal rate of 30000/1001; a
-writer run with a nominal rate of 1001/1.
+writer run with a nominal rate of 1001/1. For the head of an unfinished file, a copy of the file of each run
+before its normal end.
 Pass: each camera file has one `V_MJPEG` track, one keyframe `SimpleBlock` for each frame and no
-lacing. The timestamps are the index timestamps of SFF-736, and `DefaultDuration` is the frame
-period in nanoseconds, rounded down: 33,366,666 for 30000/1001. No rotation element and no EXIF orientation exists. The JPEG bytes have no APPn timing data.
+lacing. The timestamps are the index timestamps of SFF-736. Before the normal end, the TimestampScale is
+1,000,000 and `DefaultDuration` is the nominal frame period in nanoseconds, rounded down: 33,366,666 for
+30000/1001. SFT-789 checks the two values after the normal end. No rotation element and no EXIF orientation exists. The JPEG bytes have no APPn timing data.
 The take folder holds no overlay file. FFmpeg (pinned) counts the frames of the
 sidecar. Blender (pinned) counts the same number (external: Blender). The writer refuses the nominal rate of 1001/1.
 
@@ -991,7 +993,8 @@ item 2). The repair appends nothing to the audio file: it has no `mfra` box. Eac
 file has its old bytes at its old place. The repaired camera file has a normal end: the Segment has a known
 size, which is the end of the file; the SeekHead gives the position of Info, Tracks and Cues; Cues has
 one CuePoint for each key frame, with its timestamp and the position of its Cluster; Info has the Duration;
-the size of the last Cluster is the end of its last block; and each CRC-32 is correct. No other byte before the
+the size of the last Cluster is the end of its last block; the TimestampScale and the `DefaultDuration` are those
+of SFF-918 for the kept rows; and each CRC-32 is correct. No other byte before the
 cut changes. FFmpeg (pinned) reads the file with no warning, and a seek to each key frame gives that
 frame ([ADR-GAZ1](decisions/entries/GAZ1-a-repaired-camera-file-gets-its-index.md) items 1 and 2). The reader accepts the two
 files, and it also accepts a repaired camera file with no normal end
@@ -1119,7 +1122,8 @@ Golden part: `write_annotated_videos` of the test adapter on G1 and G18. It has 
 Input: freemocap processing of G3 and G4, for run 0 and run 1.
 Pass: for each run, each camera has its annotated video and its sidecar at the paths of section
 18.2. The video has the track and block form of SFF-850, one block for each block of the camera file,
-at the stored size and orientation. Each JPEG that the writer encoded has the quantization tables of
+at the stored size and orientation. Its TimestampScale and its `DefaultDuration` are those of SFF-918 for the
+rows of its sidecar. Each JPEG that the writer encoded has the quantization tables of
 SFF-850, with 3 or 8 as the first value of each. Block k shows the 2D points of position k of the run. The sidecar has the header, the rows
 and the footer of the camera sidecar, with the writer fields, the byte fields and the CRCs of SFF-896,
 and its byte fields point to the blocks of the annotated video. Each annotated file is a `files` item
@@ -1816,3 +1820,31 @@ Checks: SFF-916
 Input: a run on G19 that does not process the last frame of each camera.
 Pass: each annotated video has one `V_MJPEG` track and one block for each row. The block of row 5 of
 camera 0 is a black JPEG. The annotated sidecar has no `video_codec`, no `encoder` and no bit 8.
+
+### The measured rate of a camera file (section 6, continued)
+
+The requirements SFF-918 and SFF-919 and the tests SFT-789 and SFT-790 are drafts. The tests have no runnable test and no stage before gate 2
+([ADR-3YWS](decisions/entries/3YWS-the-measured-rate-is-in-the-head-of-a-camera-file.md)).
+
+**Draft SFT-789** Writer: the measured rate in the head of a camera file
+Checks: SFF-736, SFF-918
+Input: writer runs of 300 frames with a synthetic camera, each in the JPEG form and in the two H.264 forms:
+nominal 30/1 with a real rate of 29.38; nominal 30/1 with 30.02; nominal 60/1 with 59.4, whose
+`DefaultDuration` needs one more byte than the nominal one; nominal 30000/1001 with 29.9. Also: a run whose sidecar has a fit;
+a run with a gap, with `missing` rows at its start and at its end; a run with one frame; a run with no
+frame; a copy of a file before its normal end; a file that a program completed (SFF-894).
+Pass: the TimestampScale and the `DefaultDuration` are those of SFF-918, computed from the rows of the
+sidecar, and from the fit when there is one. The timestamps of the blocks and of Cues are those of the nominal
+rate, each `byte_offset` is the place of its block, and each CRC-32 is correct. FFmpeg (pinned) reads the file with
+no warning and gives a length that differs from the number of rows × P by less than 2 ms. OpenCV
+(pinned) counts the rows of the sidecar, and a jump to the frames 0, 1, 150 and 299 gives those frames. Blender (pinned)
+counts the same number (external: Blender). The run with one frame, the run with no frame, the copy and the completed file have the
+nominal values.
+
+**Draft SFT-790** Reader: a camera file with the nominal values or with the measured values
+Checks: SFF-919
+Input: copies of G1 and G19, changed at test time: each camera file has the TimestampScale and the
+`DefaultDuration` of the rate 29.38, then of the nominal rate, then a TimestampScale of 2,000,000 with the
+nominal `DefaultDuration`.
+Pass: the reader result of each copy is equal to that of the folder, with the same player times, the same
+frames and the same warnings.

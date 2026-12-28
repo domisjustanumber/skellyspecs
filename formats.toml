@@ -120,8 +120,8 @@ rules = [
     "recording-files/parts/*.md",
 ]
 rules_version = "2.0.0-alpha.1"
-rules_sha256 = "dd16837837ab4d47a029f18bed315005856f55d7eb75a60903cc0b5e45cbf57f"
-rules_note = "SFF-710: an internal draft change does not change N. SFF-909 to SFF-916 are the H.264 camera files, and other sections link to them (ADR-J3Y3). SFF-850 takes 8 as the first table value (ADR-MZ9S). SFF-917 gives a repaired camera file its normal end (ADR-GAZ1). The user decides later which version holds them."
+rules_sha256 = "12a541ac3cbd2be7b9d05962d67c740656c97ef546ad181845e80b696257f03d"
+rules_note = "SFF-710: an internal draft change does not change N. SFF-909 to SFF-916 are the H.264 camera files, and other sections link to them (ADR-J3Y3). SFF-850 takes 8 as the first table value (ADR-MZ9S). SFF-917 gives a repaired camera file its normal end (ADR-GAZ1). SFF-918 and SFF-919 put the measured rate in the head of a camera file (ADR-3YWS). The user decides later which version holds them."
 scan = [
     "recording-files/README.md",
     "recording-files/SPEC.md",

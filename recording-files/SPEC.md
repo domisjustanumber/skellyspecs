@@ -916,13 +916,14 @@ The order of the four tables in that segment is the choice of the writer
 rotate the pixels. It writes no rotation element (for example `Projection` or `ProjectionPoseRoll`)
 and no EXIF orientation tag ([ADR-DE9S](decisions/entries/DE9S-rotation-in-the-video-csv-header.md)).
 
-**SFF-736** (writer) The TimestampScale is 1,000,000 (1 ms). The container timestamp of the
-frame at position k is ⌊(2 × k × `den` × 1000 + `num`) / (2 × `num`)⌋ ms, where `num/den` is the
-nominal rate (k / nominal rate, rounded half up). The track `DefaultDuration` is
-⌊10^9 × `den` / `num`⌋ ns: the nominal frame period in nanoseconds, rounded down, as the pinned
+**SFF-736** (writer) The timestamp of the block of position k is
+⌊(2 × k × `den` × 1000 + `num`) / (2 × `num`)⌋, where `num/den` is the nominal rate (k / nominal rate
+in ms, rounded half up). While it records, a writer writes the TimestampScale 1,000,000 (1 ms) and the track
+`DefaultDuration` ⌊10^9 × `den` / `num`⌋ ns: the nominal frame period, rounded down, as the pinned
 FFmpeg writes it ([ADR-94YQ](decisions/entries/94YQ-golden-g1-review-decisions.md) item 2). For
-30000/1001, it is 33,366,666. A writer MUST NOT store measured times in the container. A
-writer refuses a nominal rate above 1000 frames per second.
+30000/1001, it is 33,366,666. At the normal end of the file, the writer replaces these two values with those of
+SFF-918. A writer MUST NOT store the measured time of a frame in the container: the blocks stay at equal
+distances. A writer refuses a nominal rate above 1000 frames per second.
 
 **SFF-737** (writer) A writer stores no timing data, no overlay and no burned-in text in a
 frame, for example in an APPn segment of the JPEG. A take folder holds no overlay file
@@ -2249,7 +2250,7 @@ A run that writes annotated videos writes one annotated video and its sidecar fo
 take.
 
 **SFF-850** (writer) An annotated video is a Matroska file with the rules of section 6 for a
-camera file (SFF-732, SFF-733, SFF-735, SFF-736), with two changes: each JPEG is encoded by the
+camera file (SFF-732, SFF-733, SFF-735, SFF-736, SFF-918), with two changes: each JPEG is encoded by the
 writer of the annotated video (not SFF-734), and the frame shows the drawing of SFF-851 (not
 SFF-737). It has one block for each block of the camera file, in position order. Block k holds the
 frame of position k with the drawing, at the stored size and in the orientation of the stored frame.
@@ -3218,7 +3219,7 @@ that hold no key frame follow each other. A reader MUST NOT change its behaviour
 
 **SFF-915** (writer) This requirement belongs to section 12. SFF-795 and SFF-797 apply to an
 H.264 pair, and the placeholder of the tail repair is that of SFF-913. Its parameter sets are in the
-`CodecPrivate` of the file, because a repair does not change the Tracks element (SFF-917). Each placeholder
+`CodecPrivate` of the file, because a repair changes only the `DefaultDuration` in the Tracks element (SFF-917). Each placeholder
 of the tail repair is a key frame, and the row that the repair appends for it gets the flag `key`. A
 program that cannot make such a placeholder does not make the tail repair. The completion of SFF-894
 does not change.
@@ -3243,13 +3244,37 @@ SFF-793. The repair does these writes in this order:
    it at the start of the Segment. That room is a Void element, or an old SeekHead with the Void after it.
    A new Void fills the rest of the room.
 6. It writes the Duration into the room for it in Info, or over the old Duration. The Duration is the end
-   of the last block, to 1 ms.
+   of the last block, to one unit of the block timestamps.
+7. It writes the two values of SFF-918, from the rows that it keeps.
 
 Each CRC-32 element that covers a changed byte gets its new value. When the file has no room for the
 SeekHead or for the Duration, the repair leaves that element out. It never moves a block. `media_cut_bytes`
 does not count a complete Cues element that the repair replaces.
 When the repair keeps each block of a camera file that already has a normal end, it does not change that file
 ([ADR-GAZ1](decisions/entries/GAZ1-a-repaired-camera-file-gets-its-index.md) item 1).
+
+**Draft SFF-918** (writer) This requirement belongs to section 6. The head of a finished camera file gives the
+measured rate of that camera, so that another media player shows the file at its real speed
+([ADR-3YWS](decisions/entries/3YWS-the-measured-rate-is-in-the-head-of-a-camera-file.md) item 1). The measured
+period P is the player time (SFF-781) of the last row that has one, minus the player time of the first row
+that has one, divided by the difference of their positions. At the normal end of the file, the writer
+computes P in nanoseconds as an exact fraction. Then it writes these two values into the head:
+
+- the TimestampScale: 10^6 × P / (the nominal period in nanoseconds), rounded half up;
+- the `DefaultDuration`: P, rounded down.
+
+It changes no block and no timestamp of a block or of Cues. The Duration keeps its value in units of the TimestampScale. No element after
+the head moves: the writer leaves room for a value that needs one more byte. Each CRC-32 element that covers
+a changed byte gets its new value.
+
+The two values stay nominal when fewer than two rows have a player time, and when P is not greater than 0. They
+also stay nominal, both of them, in a repair of a file that has no room for one of them. The values of an
+unfinished file, and of a file that a program completed (SFF-894), are nominal.
+
+**Draft SFF-919** (reader) This requirement belongs to section 6. A reader accepts a camera file with the nominal
+values and with the measured values of SFF-918. It takes no time and no rate from the camera file: the
+sidecar has the time of each frame (SFF-781). It gives no error and no warning because of the two values
+([ADR-3YWS](decisions/entries/3YWS-the-measured-rate-is-in-the-head-of-a-camera-file.md) item 3).
 
 ## Appendix A. Golden folders
 
