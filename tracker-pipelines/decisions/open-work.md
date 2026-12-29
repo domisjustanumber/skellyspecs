@@ -83,8 +83,10 @@ points of two review questions: the status of each entry gives the question and 
 - **The node `smooth_keypoint_scores`**
   ([ADR-PZ7S](entries/PZ7S-smooth-keypoint-scores-node.md)). On 2026-12-29 the user accepted the
   node: the ports `keypoints` in and out, the one setting `period_frames` as a whole number of 1
-  or more, a blend per frame and not per second, and that the node changes only the score. No
-  host implements it. Not confirmed: that `period_frames` is required, that a run can set it,
+  or more, a blend per frame and not per second, and that the node changes only the score.
+  skellytracker implements it on its branch `dom/more-models` (commit `db6483ca`,
+  `skellytracker/core/pipelines/nodes/keypoints/smooth_keypoint_scores.py`). Not confirmed:
+  that `period_frames` is required, that a run can set it,
   and that a new value keeps the state (items 2 and 10); that a measurement is a present row
   with x and y not NaN, that the first score passes, and that the node blends the score 0 of a
   point with a measurement (item 3); that a frame counts for a point only when the point has a
@@ -97,9 +99,14 @@ points of two review questions: the status of each entry gives the question and 
   Outputs Fields (item 12);
   that the example `mediapipe-holistic-decomposed` does not get the node (item 13); that
   `period_frames: 1` is the lightest blend; the words of each step; the guidance to put the node
-  before `smooth_keypoints`. Not compared with a source: the state stays on an empty input
-  (item 7). The calculator of the evidence has a branch that clears its filters on an empty
-  landmark packet, and the session did not find out if that branch runs in the Holistic graph.
+  before `smooth_keypoints`. Compared with a source after the entry: the state stays on an
+  empty input (item 7). The Holistic graph of MediaPipe 1.2.2 keeps its score filter over two
+  frames with no body: the guidance of
+  [the node](../nodes/smooth_keypoint_scores.md#implementer-guidance) gives the numbers
+  (MediaPipe-Exporter ADR-80ST, branch `v2`, commit `303528f`,
+  [`decisions/entries/80ST-holistic-models-against-mediapipe.md`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/303528fab444db9518ea566750f34f7f15806081/decisions/entries/80ST-holistic-models-against-mediapipe.md),
+  paragraph "The score filter over a gap"; a measurement of the exporter session
+  (secondary)). Not compared: a longer gap.
   Not measured: the difference between the node in float64 and the source in 32-bit floats.
 
 ## Ideas
