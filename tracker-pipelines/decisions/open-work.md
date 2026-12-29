@@ -47,8 +47,26 @@ root [open-work.md](../../decisions/open-work.md).
 
 ## Points that wait for the user
 
-No text of this log waits for the user. On 2026-12-26 the user accepted the points of two
-review questions: the status of each entry gives the question and the answer.
+Each point below is text of a session that no answer of the user covers, or a question of the
+user that is open. The user confirms a text or changes it. On 2026-12-26 the user accepted the
+points of two review questions: the status of each entry gives the question and the answer.
+
+- **The options of `smooth_keypoints`**
+  ([ADR-Z1QA](entries/Z1QA-smooth-keypoints-speed-options-and-depth.md)). The user accepted a
+  setting for the speed from the raw positions, an optional box input with a setting for the
+  unit of the speed, and a yes/no setting to smooth depth. Each default keeps the result of
+  before. Not confirmed: the names and the values of the three params, and that a run cannot set
+  them; that the raw position is the input of the last detection of the point, as it was before
+  step 6.3 (item 1); that `max_velocity` stays in pixels per second (item 2); item 3, the row
+  with no box size; that `V-node.smooth_keypoints-4` ties the port and the param in each
+  direction, and refuses the input with the method `kalman`; `V-node.smooth_keypoints-5`; the
+  words of each rule; that z has the params and the box size of x and y, that a point stays
+  valid from x and y only, and that `filter_z` applies to the method `kalman` (item 5); items 6,
+  7 and 9; the depth unit of item 8. Not confirmed, and the user did not see this question: the
+  load refuses `filter_z: true` on a `2d` input (item 8). In the proposal, the param has no
+  effect there. Not compared with a source: on the frame after a frame with no box size,
+  `derivative_from: input` reads the input of that frame. Open question of the user: Q107, the
+  smoothing of the score of a point. The node has no filter of a score (item 11).
 
 ## Ideas
 

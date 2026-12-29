@@ -119,14 +119,28 @@ answer, and [Repository state](#repository-state) holds the open facts of these 
   final arrays hold the crop score, the class value and the depth of the upstream model; the
   raw limit of a coordinate output; no rounding allowance for a depth; the first row of a
   cluster by the nearest score.
+- **The crop-only group of a landmark schema**
+  ([ADR-3DQA](entries/3DQA-crop-only-group-of-a-landmark-schema.md)). The user accepted that
+  crop points can be a keypoint model, and the four points of the crop-points design: a yes/no
+  setting on the group, the omission from what a pipeline delivers, no mapping of a crop point
+  into a group of real points, and no skeleton for a model with only crop points. Not
+  confirmed: the name `crop_only` of the key (item 2); that no rule limits the name of a
+  crop-only group (item 4), where the first question said "in a group named as a crop"; that
+  the overlay draws no point of a crop-only group (items 3 and 6), where the question names only
+  what a pipeline delivers; the parity text of item 8: a crop point has per-point differences
+  and no OKS, and the exporter compares the first later output when the upstream gives no value.
 - **The score component of a `keypoint_coordinates` output**
   ([ADR-4DET](entries/4DET-score-component-of-a-keypoint-coordinates-output.md)).
   The user accepted a score column on the point output, declared with a setting that the spec
   has. Not confirmed: the values, the order and the default of `components`; the words of
-  `V-post.keypoint.decode.coordinate-2`, with its `output_shapes` part; that the graph applies
+  `V-post.keypoint.decode.coordinate-2`, with its `output_shapes` part; that the score applies
+  to each point of the output, also to a point of a crop-only group; that the host does not
+  check the range `[0, 1]`; that the graph applies
   the activation; that a `score` of exactly `0` makes the keypoint missing, where the source
   keeps the position; that no rule checks the last dimension of an output with no
-  `components`; the three rows of "Considered and deliberately not added"; the parity text.
+  `components`; the three rows of "Considered and deliberately not added"; the parity text;
+  that the score is the visibility of the pose model and not its presence, which is a choice
+  of the exporter.
   Open in the parity text: one `raw_limit` for the coordinates and the score, and no rule for a
   keypoint that only the package makes missing because of its `score`
   ([Spec defects](#spec-defects)).
