@@ -17,6 +17,7 @@ These entries are `accepted`.
 | # | Decision | Status |
 |---|----------|--------|
 | [PF3N](entries/PF3N-the-hand-pipeline-follows-the-hand-landmarker-of-mediapipe-1-2-2.md) | The hand pipelines of the 2020 graph are not made; the hand pipeline follows the hand landmarker of MediaPipe 1.2.2 | accepted |
+| [0PJT](entries/0PJT-crop-only-groups-in-a-pipeline.md) | Spec change: a crop-only group stays crop-only at each port; a delivered output leaves it out, and the group checks of the outputs do not count it | accepted |
 ### Proposed
 
 These entries are spec change proposals that wait for a decision of the user. Section is the spec

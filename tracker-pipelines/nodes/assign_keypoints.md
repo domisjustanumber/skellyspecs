@@ -66,6 +66,7 @@ An `assign_keypoints` node joins the keypoints of a `source` to the keypoints of
 - [ ] `V-node.assign_keypoints-3` `target` and `source` must have the same `geometry` ([Outputs](../outputs.md#fields)). The host checks this at load.
 - [ ] `V-node.assign_keypoints-4` `source` must have exactly one group. The host checks this at load (skellytracker ADR-KW76 item 1).
 - [ ] `V-node.assign_keypoints-5` A slot `face` that replaces the group `face` of `target` must have one or more keys of `map` in the group `face`, because a face point has no canonical name. The host checks this at load (skellytracker ADR-KW76 item 2; skellytracker ADR-23F5 item 4).
+- [ ] `V-node.assign_keypoints-6` When the group of `source` is crop-only, each key of `map` must be a point of a crop-only group of `target` ([Graph](../graph.md#behaviour) item 7). The host checks this at load ([ADR-0PJT](../decisions/entries/0PJT-crop-only-groups-in-a-pipeline.md)).
 
 ## Implementer guidance
 

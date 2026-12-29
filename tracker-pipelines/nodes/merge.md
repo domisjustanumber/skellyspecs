@@ -62,7 +62,7 @@ A `merge` node joins the parts `left_hand`, `right_hand` and `face` to `body`, r
 
 ## Validation rules
 
-- [ ] `V-node.merge-6` Each part must have exactly one group. The host checks this at load.
+- [ ] `V-node.merge-6` Each part must have exactly one group, and that group must not be crop-only ([Graph](../graph.md#behaviour) item 7). The host checks this at load ([ADR-0PJT](../decisions/entries/0PJT-crop-only-groups-in-a-pipeline.md)).
 - [ ] `V-node.merge-7` All inputs must have one instance source and one `geometry`. The host checks this at load.
 - [ ] `V-node.merge-8` The landmark schema of `left_hand` and `right_hand` must be a schema with one group `hand`, and the landmark schema of `face` a schema with one group `face`. A part with a null `landmark_schema` is not refused: the load gives the warning `merge_part_without_landmark_schema` ([Running](../running.md#behaviour) item 8). The host checks this at load.
 - [ ] `V-node.merge-9` Each value of `map` must be a part point `<part>/<point>` of a connected part, and each key must be a point name of the output. The reference model checks that the group of each value is `left_hand`, `right_hand` or `face`. The host checks the other names at load.
