@@ -21,8 +21,8 @@ with one item for each frame, null for an empty input:
 - `boxes`, the optional input: one box [cx, cy, w, h, rotation] for each row, or null for a row that
   is not present.
 
-A case with no `z` is a `2d` input. `depth_units` holds the depth unit of each group of a `3d`
-input. Without it, each group has the unit `pixel`.
+A case with no `z` is a `2d` input. `depth_units` holds the depth units of the z of a `3d` input.
+Without it, the only unit is `pixel`.
 
 The result holds the row values and the point values that the case gives.
 """
@@ -41,7 +41,7 @@ METHODS = {
 }
 # The values of the params that are a choice.
 CHOICES = {"derivative_from": ("estimate", "input"), "speed_unit": ("px", "box")}
-# With the speed unit `box`, a row with a smaller box size skips the filter update (step 7).
+# With the speed unit `box`, a row with a smaller box size, or with a size that is NaN, skips the filter update (step 7).
 MIN_BOX_SIZE = 1e-6
 # The initial velocity variance of the Kalman filter, in (px/s)²: 10 (px/frame)² at 30 fps.
 INITIAL_VELOCITY_VARIANCE = 9000.0
@@ -164,8 +164,8 @@ def step_point(s: dict[str, Any], values: list[float], t: float, dt: float, size
         if measured:
             s["seen"][axis] = z
         if p["method"] == "one_euro":
-            if measured and has and box_unit and (size is None or size < MIN_BOX_SIZE):
-                out.append(z)  # the row has no box size: the output is the input, and est and d keep their values
+            if measured and has and box_unit and (size is None or not size >= MIN_BOX_SIZE):
+                out.append(z)  # the row has no box size, also for a NaN size: the output is the input, and est and d keep their values
                 continue
             if measured and has:
                 before = previous[axis] if p["derivative_from"] == "input" else est
@@ -242,7 +242,7 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("V-node.smooth_keypoints-4: the input boxes and the speed unit box need each other")
     filter_z = p["filter_z"]
     if filter_z and ("z" not in input or any(unit != "pixel" for unit in input.get("depth_units", ()))):
-        raise ValueError("V-node.smooth_keypoints-6: filter_z needs a 3d input with the depth unit pixel in each group")
+        raise ValueError("V-node.smooth_keypoints-6: filter_z needs a 3d input whose z has only the depth unit pixel")
     row_keys = [key for key in ROW_PADDING if key in input]
     point_keys = [key for key in POINT_MISSING if key in input]
     if input["running_mode"] == "image":

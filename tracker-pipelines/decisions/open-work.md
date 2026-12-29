@@ -62,7 +62,9 @@ points of two review questions: the status of each entry gives the question and 
   direction, and refuses the input with the method `kalman`; `V-node.smooth_keypoints-5`; the
   words of each rule; that z has the params and the box size of x and y, that a point stays
   valid from x and y only, and that `filter_z` applies to the method `kalman` (item 5); items 6,
-  7 and 9; the depth unit of item 8. Not confirmed, and the user did not see this question: the
+  7 and 9; the depth unit of item 8. [ADR-3TM0](entries/3TM0-smooth-keypoints-nan-box-size-and-depth-units-of-the-input.md)
+  corrects item 3 (a NaN box size is no box size) and the depth unit of item 8 (each depth unit of
+  the z of the input), and the user did not see the two corrections. Not confirmed, and the user did not see this question: the
   load refuses `filter_z: true` on a `2d` input (item 8). In the proposal, the param has no
   effect there. Not compared with a source: on the frame after a frame with no box size,
   `derivative_from: input` reads the input of that frame. Open question of the user: Q107, the

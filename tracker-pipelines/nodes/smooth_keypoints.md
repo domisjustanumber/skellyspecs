@@ -163,11 +163,12 @@ stateful (skellytracker ADR-ZYS9 item 5).
        this frame, and not the input of this frame. The line of `est` reads `est` with each value.
      - `size`: with `speed_unit: px`, `size = 1`. With `box`, `size = (w + h) / 2` of row `i` of
        the input `boxes`, in pixels. Each axis of the row reads this one size, also z.
-     - With `speed_unit: box`, a row has no box size on a frame in three cases: the input `boxes` is
-       empty, row `i` of `boxes` is not present, or `size < 1e-6`. On such a frame, an axis that is
+     - With `speed_unit: box`, a row has no box size on a frame in four cases: the input `boxes` is
+       empty, row `i` of `boxes` is not present, `size < 1e-6`, or `size` is NaN. The `size` of a
+       present row is NaN when its `w` or its `h` is NaN. On such a frame, an axis that is
        `detected` and `has_est` does not do the four lines above. Its output is `z`. Its `est` and its
        `d` keep their values. No other step changes: the frame is a detection for step 6.3 and
-       step 6.6, and it is not a miss for step 9. The three cases below read no size ([ADR-Z1QA](../decisions/entries/Z1QA-smooth-keypoints-speed-options-and-depth.md)).
+       step 6.6, and it is not a miss for step 9. The three cases below read no size ([ADR-Z1QA](../decisions/entries/Z1QA-smooth-keypoints-speed-options-and-depth.md); [ADR-3TM0](../decisions/entries/3TM0-smooth-keypoints-nan-box-size-and-depth-units-of-the-input.md)).
    - `detected` and not `has_est`: `est = z`. The output is `z`. `d` does not change.
    - `hold`: the output is `est`. The state does not change.
    - Else: the output is NaN, and `est = NaN`. `d` does not change.
@@ -237,7 +238,7 @@ stateful (skellytracker ADR-ZYS9 item 5).
 - [ ] `V-node.smooth_keypoints-3` In the running modes `video` and `live`, the `timestamp_ms` of each frame must be greater than the `timestamp_ms` of the frame before. The rule compares the frames of one camera. [Running](../running.md#behaviour) item 2 gives the refusal of a call that breaks it (skellytracker ADR-97X9 item 9).
 - [ ] `V-node.smooth_keypoints-4` `filter.speed_unit: box` needs a connected `boxes` input. The input `boxes` must not be connected with another value of `filter.speed_unit`, or with the method `kalman`. The load checks this rule ([ADR-Z1QA](../decisions/entries/Z1QA-smooth-keypoints-speed-options-and-depth.md)).
 - [ ] `V-node.smooth_keypoints-5` `boxes` must have the instance source and the number of rows `I` of `keypoints`. The host checks this at load, from the instance sources of the connected outputs ([ADR-Z1QA](../decisions/entries/Z1QA-smooth-keypoints-speed-options-and-depth.md)).
-- [ ] `V-node.smooth_keypoints-6` When `filter_z` is `true`, the input `keypoints` must have the `geometry` `3d`, and each group of the input must have the depth unit `pixel` ([Outputs](../outputs.md#fields)). The host checks this at load. The sidecar of an `onnx_model` node gives the two values. A `mediapipe_tasks` node gives `3d` and `pixel` ([ADR-Z1QA](../decisions/entries/Z1QA-smooth-keypoints-speed-options-and-depth.md)).
+- [ ] `V-node.smooth_keypoints-6` When `filter_z` is `true`, the input `keypoints` must have the `geometry` `3d`, and each depth unit of the z of the input must be `pixel` ([Outputs](../outputs.md#fields)). The host checks this at load. The sidecar of an `onnx_model` node gives the two values. A `mediapipe_tasks` node gives `3d` and `pixel`. The z of a point has the depth unit of the inference node that gave it. A glue node that copies a z does not change its unit. Thus the z of the output of a `merge`, an `assign_keypoints` or a `first_of` node can have two or more depth units ([ADR-Z1QA](../decisions/entries/Z1QA-smooth-keypoints-speed-options-and-depth.md); [ADR-3TM0](../decisions/entries/3TM0-smooth-keypoints-nan-box-size-and-depth-units-of-the-input.md)).
 
 ## Implementer guidance
 
@@ -268,7 +269,7 @@ stateful (skellytracker ADR-ZYS9 item 5).
 - The reference model checks `V-node.smooth_keypoints-4`, and `check_structure` checks the instance
   sources of `V-node.smooth_keypoints-5`. The reference model reads no sidecar, so it does not
   check `V-node.smooth_keypoints-6`. The reference module checks that rule: a vector case gives a
-  `2d` input as an input with no `z`, and the depth unit of each group in `depth_units`.
+  `2d` input as an input with no `z`, and the depth units of the z of the input in `depth_units`.
 - `V-node.smooth_keypoints-6` has this reason: `beta`, the noise params of the method `kalman` and
   the box size are in pixels, so the filter of a z in `m` or `mm` has params of another unit.
 - The resolved form of a config leaves out `filter.derivative_from: estimate`,

@@ -15,8 +15,8 @@ notes:
   - "A case with the speed unit `box` gives `boxes`, the optional input: one item for
     each frame, null for an empty input, else one box [cx, cy, w, h, rotation] or null
     (the row is not present) for each row."
-  - "A case with no `z` is a `2d` input. `depth_units` holds the depth unit of each group
-    of a `3d` input. Without it, each group has the unit `pixel`."
+  - "A case with no `z` is a `2d` input. `depth_units` holds the depth units of the z of
+    a `3d` input. Without it, the only unit is `pixel`."
   - "`params` holds the params that the file writes. The other params take their defaults."
   - "dt is (timestamp_ms - previous timestamp_ms) / 1000, in seconds. A `video` case
     gives `fps` and no `timestamps_ms`: timestamp_ms = frame_index x 1000 / fps, as the
@@ -595,8 +595,33 @@ cases:
     input: {running_mode: video, frames: [[[[0, 0]]]]}
     expect: {error: V-node.smooth_keypoints-6}
   - id: refused-filter-z-with-a-depth-unit-that-is-not-pixel
-    note: "the input has two groups. The depth unit of the second group is mm"
+    note: "the z of the input has two depth units. The second unit is mm"
     checks: [refused]
     params: {filter_z: true}
     input: {running_mode: video, frames: [[[[0, 0]]]], z: [[[1]]], depth_units: [pixel, mm]}
     expect: {error: V-node.smooth_keypoints-6}
+  - id: speed-unit-box-present-row-with-a-nan-box-size-gives-its-input
+    note: "the frames and the params of speed-unit-box-row-with-no-box-size-gives-its-input.
+      Each row of boxes is present. At 2000 ms the width of the box is NaN, at 3000 ms the
+      height is NaN, and at 4000 ms the two are NaN, so the box size is NaN. A NaN size is
+      no box size: each result is the result of that case, and no later output is NaN"
+    params: {filter: {method: one_euro, min_cutoff: 0.5, beta: 0.1, d_cutoff: 2, speed_unit: box}}
+    input:
+      running_mode: video
+      fps: 1
+      frames: [[[[0, 0]]], [[[10, 0]]], [[[20, 5]]], [[[30, 5]]], [[[40, 5]]], [[[50, 5]]]]
+      boxes:
+        - [[0, 0, 6, 2, 0]]
+        - [[0, 0, 6, 2, 0]]
+        - [[0, 0, .nan, 2, 0]]
+        - [[0, 0, 6, .nan, 0]]
+        - [[0, 0, .nan, .nan, 0]]
+        - [[0, 0, 6, 2, 0]]
+    expect:
+      keypoints:
+        - [[[0, 0]]]
+        - [[[8.213202, 0]]]
+        - [[[20, 5]]]
+        - [[[30, 5]]]
+        - [[[40, 5]]]
+        - [[[45.954367, 3.973116]]]
