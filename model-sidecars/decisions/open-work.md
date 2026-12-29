@@ -119,6 +119,17 @@ answer, and [Repository state](#repository-state) holds the open facts of these 
   final arrays hold the crop score, the class value and the depth of the upstream model; the
   raw limit of a coordinate output; no rounding allowance for a depth; the first row of a
   cluster by the nearest score.
+- **The score component of a `keypoint_coordinates` output**
+  ([ADR-4DET](entries/4DET-score-component-of-a-keypoint-coordinates-output.md)).
+  The user accepted a score column on the point output, declared with a setting that the spec
+  has. Not confirmed: the values, the order and the default of `components`; the words of
+  `V-post.keypoint.decode.coordinate-2`, with its `output_shapes` part; that the graph applies
+  the activation; that a `score` of exactly `0` makes the keypoint missing, where the source
+  keeps the position; that no rule checks the last dimension of an output with no
+  `components`; the three rows of "Considered and deliberately not added"; the parity text.
+  Open in the parity text: one `raw_limit` for the coordinates and the score, and no rule for a
+  keypoint that only the package makes missing because of its `score`
+  ([Spec defects](#spec-defects)).
 
 ## Choices to revisit
 
@@ -153,3 +164,23 @@ Spec defects found during the spec-build stage. Each one needs a content change 
   is not a drawing. skellytracker keeps the crop points in that result and removes only their overlay
   edges. (ADR-3DQA; skellytracker `core/detectors/keypoint_detectors/onnx_keypoint_detector.py`,
   `core/model_spec/skeleton_lines.py`, review of the host change of 2026-12-29)
+- The parity gate compares the `score` component of a `keypoint_coordinates` output with the
+  limit of a coordinate. `raw_limit` of such an output is one number. For
+  `coordinate_space: pixel` it is 0.05 with fp32 and 1.0 with fp16, and the limit of a score
+  output is 0.0001 and 0.002. With fp16, each score in `[0, 1]` passes. A `packed_detections`
+  output has the key `keypoint_score` of a `raw_limit` mapping for its score columns
+  (ADR-5DVQ). This output has no such key. The correction is a change of the parity file format.
+  ([ADR-4DET](entries/4DET-score-component-of-a-keypoint-coordinates-output.md);
+  [Parity](../model-addition-workflow/parity.md), the items `raw_limit` and the arrays of a
+  top-down `keypoint_detector` model with the `coordinate` decode; review of the spec change
+  of 2026-12-29)
+- Check 3 of the parity gate of a top-down coordinate model fails a package that follows the
+  spec. The check says that a point that is missing on one side only fails. The array file
+  holds no score of a keypoint for the stored side. The package makes a keypoint with a `score`
+  of exactly `0` missing ([Decoded keypoints](../post/keypoint/schema.md#decoded-keypoints)),
+  and the source keeps that position. The packed form has an exception for this case: a
+  keypoint that is missing on one side passes when the score of the other side is
+  `keypoint_score` or smaller. This form has none.
+  ([ADR-4DET](entries/4DET-score-component-of-a-keypoint-coordinates-output.md);
+  [Parity](../model-addition-workflow/parity.md), check 3 of the gate and the check of a model
+  with both roles and packed keypoints; review of the spec change of 2026-12-29)

@@ -22,17 +22,25 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
     `params.min_crop_score` are the fields of `keypoint.decode`. `params.geometry` and
     `params.binary_class` are the fields of `keypoint`. `params.input_size` is [height, width]
     of the model input, and `params.resize` holds the `input.resize` fields that the Inverse
-    uses. `input.output` holds `x, y` or `x, y, z` of each keypoint, as the model gives them.
-    `input` also holds the values that the Inverse reads, and the two values of the crop.
+    uses. `params.components` is `components` of the output. `input.output` holds the values
+    of each keypoint in that order, as the model gives them: `x, y` or `x, y, z` when the
+    output has no `components`. `input` also holds the values that the Inverse reads, and the
+    two values of the crop.
     """
     space, size = params["coordinate_space"], params["input_size"]
     names = ["x", "y", "z"] if params.get("geometry") == "3d" else ["x", "y"]
+    components = params.get("components", names)
     row: list[float] = []
+    scores: list[float] = []
     for values in input["output"]:
-        row += post_unprojection.resize_unproject(params["resize"], input, post_unprojection.to_model_pixels(space, values[:2], size))
+        value = dict(zip(components, values, strict="components" in params))  # with no `components`, the formula reads no other value of the axis
+        row += post_unprojection.resize_unproject(params["resize"], input, post_unprojection.to_model_pixels(space, [value["x"], value["y"]], size))
         if len(names) == 3:
             depth = {"depth_unit": params["depth_unit"], "scale": space, "input_size": size, "resize": params["resize"]}
-            row.append(post_keypoint_schema.depth(depth, {**input, "z": values[2]})["z"])
+            row.append(post_keypoint_schema.depth(depth, {**input, "z": value["z"]})["z"])
+        if "score" in value:
+            scores.append(value["score"])
     clamp = {"components": names, "clamp_keypoints": params.get("clamp_keypoints", False)}
     decoded = post_keypoint_schema.run(clamp, {**input, "row": row})
-    return post_keypoint_schema.crop_instance(params, {**input, "keypoints": decoded["coordinates"]})
+    scored = {"scores": scores} if "score" in components else {}
+    return post_keypoint_schema.crop_instance(params, {**input, "keypoints": decoded["coordinates"], **scored})

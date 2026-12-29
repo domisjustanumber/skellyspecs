@@ -480,7 +480,14 @@ For each item of a top-down `keypoint_detector` model with the `coordinate` deco
   ([Crop score and binary class](../post/keypoint/schema.md#crop-score-and-binary-class);
   [Depth](../post/keypoint/schema.md#depth)). Thus the final arrays also have values for an item
   whose instance is not present.
-- There is no array of keypoint scores: a `keypoint_coordinates` output has no score source.
+- There is no array of final keypoint scores. A `keypoint_coordinates` output with no `score` in
+  its `components` has no score source. The gate compares a `score` component only as a raw
+  value of the output, with the `raw_limit` of that output
+  ([ADR-4DET](../decisions/entries/4DET-score-component-of-a-keypoint-coordinates-output.md)).
+  That limit is the limit of a coordinate. For `coordinate_space: pixel` it is 0.05 with fp32 and
+  1.0 with fp16, and the limit of a score output is 0.0001 and 0.002: with fp16, each score
+  passes. Check 3 of the gate reads no score of the stored side: a keypoint that only the package
+  makes missing because of its `score` fails.
 
 A model of another role or with another output form needs a proposal for its arrays. A model
 with SimCC outputs and a `crop_score` or `binary_class` output also needs one: no array of this

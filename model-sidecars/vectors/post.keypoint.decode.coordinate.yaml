@@ -12,16 +12,24 @@ notes:
     that a case does not give is absent in the sidecar. `params.input_size` is [height,
     width] of the model input. `params.resize` holds the `input.resize` fields that the
     Inverse uses."
+  - "`params.components` is `components` of the output `keypoint_coordinates`. A case
+    that does not give it is of an output with no `components`."
   - "`input.output` holds `x, y`, or `x, y, z`, of each keypoint of the output
-    `keypoint_coordinates` for the crop. `input.src_w` and `input.src_h` are the size of
-    the source image. `input.bbox_xyxy` is the box of the crop. `input.crop_score` and
-    `input.class_value` are the two output values of the crop, as float32. A host reads
-    `input.output` as float32. Thus each `x` and each `y` of `input.output` is a value
-    that float32 holds exactly, and the float32 error of each `z` is less than the
-    tolerance."
+    `keypoint_coordinates` for the crop, or the values in the order of
+    `params.components`. Each `score` of `input.output` is a value that float32 holds
+    exactly. `input.src_w` and `input.src_h` are the size of the source image.
+    `input.bbox_xyxy` is the box of the crop. `input.crop_score` and `input.class_value`
+    are the two output values of the crop, as float32. A host reads `input.output` as
+    float32. Thus each `x` and each `y` of `input.output` is a value that float32 holds
+    exactly, and the float32 error of each `z` is less than the tolerance."
   - "`expect.coordinates` holds `x, y` in source-image pixels and, for 3D, `z`.
-    `expect.scores` is 1 for a keypoint, because it has no score source, and 0 for a
-    missing keypoint. `expect.class` is null when the instance has no class."
+    `expect.scores` is 1 for a keypoint of an output with no `score` component, because
+    it has no score source. It is the `score` value for a keypoint of an output with a
+    `score` component. It is 0 for a missing keypoint. `expect.class` is null when the
+    instance has no class."
+  - "A case with `function: none` is a data-only validator case: `input.sidecar` is the
+    sidecar, and `expect.failed` lists the rules of this section that it fails. A
+    sidecar shows only the blocks that these rules read."
 tolerance: 0.00001
 unverified: "No independent implementation has run these cases yet. One host implements the
   single-person form."
@@ -115,3 +123,247 @@ cases:
       class: null
       coordinates: [[.nan, .nan, .nan], [.nan, .nan, .nan]]
       scores: [0, 0]
+  - id: score-component-gives-the-score-of-each-keypoint
+    note: "components [x, y, score] on the image of the first case. The first two keypoints
+      keep the scores 0.75 and 0.25. The third keypoint has the score 0, so it is missing
+      and its coordinates are NaN. The fourth keypoint has a NaN coordinate and the fifth
+      has a NaN score: each is missing, with the score 0"
+    params:
+      components: [x, "y", score]
+      coordinate_space: normalized_01
+      input_size: [640, 640]
+      resize:
+        method: letterbox
+        target_size: [640, 640]
+        pad_position: center
+        rounding: half_even
+    input:
+      src_w: 1920
+      src_h: 1080
+      output: [[0.5, 0.5, 0.75], [0, 0.5, 0.25], [0.5, 0.5, 0], [.nan, 0.5, 0.5], [0.5, 0.5, .nan]]
+    expect:
+      present: true
+      class: null
+      coordinates: [[960, 540], [0, 540], [.nan, .nan], [.nan, .nan], [.nan, .nan]]
+      scores: [0.75, 0.25, 0, 0, 0]
+  - id: components-give-the-order-of-the-values
+    note: "components [score, x, y]: the first two keypoints of the case above, with the score
+      at index 0"
+    params:
+      components: [score, x, "y"]
+      coordinate_space: normalized_01
+      input_size: [640, 640]
+      resize:
+        method: letterbox
+        target_size: [640, 640]
+        pad_position: center
+        rounding: half_even
+    input: {src_w: 1920, src_h: 1080, output: [[0.75, 0.5, 0.5], [0.25, 0, 0.5]]}
+    expect: {present: true, class: null, coordinates: [[960, 540], [0, 540]], scores: [0.75, 0.25]}
+  - id: score-component-of-a-3d-output
+    note: "components [x, y, z, score] on the crop of depth-in-source-pixels-of-a-crop. The
+      coordinates are those of that case. Each keypoint keeps the score of its decode,
+      0.75 and 0.5: the crop score 0.9 is not the score of a keypoint"
+    params:
+      components: [x, "y", z, score]
+      coordinate_space: normalized_01
+      geometry: "3d"
+      depth_unit: pixel
+      min_crop_score: 0.5
+      binary_class: {low: left, high: right}
+      input_size: [256, 256]
+      resize:
+        method: affine_crop
+        target_size: [256, 256]
+        expand_ratio: 1
+        maintain_aspect_ratio: true
+    input:
+      bbox_xyxy: [100, 200, 228, 328]
+      crop_score: 0.9
+      class_value: 0.8
+      output: [[0.5, 0.5, 0.1, 0.75], [0.25, 0.75, -0.05, 0.5]]
+    expect:
+      present: true
+      class: right
+      coordinates: [[164, 264, 12.8], [132, 296, -6.4]]
+      scores: [0.75, 0.5]
+  - id: score-component-with-a-crop-that-is-not-present
+    note: "the case above with the crop score 0.3, which is not above 0.5: each keypoint is a
+      missing keypoint with the score 0, also with a score of the decode above 0"
+    params:
+      components: [x, "y", z, score]
+      coordinate_space: normalized_01
+      geometry: "3d"
+      depth_unit: pixel
+      min_crop_score: 0.5
+      binary_class: {low: left, high: right}
+      input_size: [256, 256]
+      resize:
+        method: affine_crop
+        target_size: [256, 256]
+        expand_ratio: 1
+        maintain_aspect_ratio: true
+    input:
+      bbox_xyxy: [100, 200, 228, 328]
+      crop_score: 0.3
+      class_value: 0.8
+      output: [[0.5, 0.5, 0.1, 0.75], [0.25, 0.75, -0.05, 0.5]]
+    expect:
+      present: false
+      class: null
+      coordinates: [[.nan, .nan, .nan], [.nan, .nan, .nan]]
+      scores: [0, 0]
+  - id: components-with-a-score-is-valid
+    note: "a 3d output with the four values. The shape and the entry of output_shapes have the
+      last dimension 4."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        outputs:
+          - name: points
+            semantic: keypoint_coordinates
+            shape: [-1, 2, 4]
+            components: [x, "y", z, score]
+        keypoint: {geometry: "3d", decode: {method: coordinate}}
+        sizes: {m: {onnx: {output_shapes: [[-1, 2, 4]]}}}
+    expect: {failed: []}
+  - id: no-components-with-a-wider-last-axis-is-valid
+    note: "a 2d output with no components and the last dimension 3. The rule checks the last
+      dimension only when components is present."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        outputs: [{name: points, semantic: keypoint_coordinates, shape: [-1, 2, 3]}]
+        keypoint: {geometry: "2d", decode: {method: coordinate}}
+        sizes: {m: {onnx: {output_shapes: [[-1, 2, 3]]}}}
+    expect: {failed: []}
+  - id: components-with-no-y
+    note: "the list has no y."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        outputs: [{name: points, semantic: keypoint_coordinates, components: [x, score]}]
+        keypoint: {geometry: "2d", decode: {method: coordinate}}
+    expect: {failed: [V-post.keypoint.decode.coordinate-2]}
+  - id: components-with-z-of-a-2d-model
+    note: "the list has z, and keypoint.geometry is 2d."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        outputs: [{name: points, semantic: keypoint_coordinates, components: [x, "y", z]}]
+        keypoint: {geometry: "2d", decode: {method: coordinate}}
+    expect: {failed: [V-post.keypoint.decode.coordinate-2]}
+  - id: components-with-no-z-of-a-3d-model
+    note: "keypoint.geometry is 3d, and the list has no z."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        outputs: [{name: points, semantic: keypoint_coordinates, components: [x, "y", score]}]
+        keypoint: {geometry: "3d", decode: {method: coordinate}}
+    expect: {failed: [V-post.keypoint.decode.coordinate-2]}
+  - id: components-repeat-a-value
+    note: "the list has y two times."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        outputs: [{name: points, semantic: keypoint_coordinates, components: [x, "y", "y"]}]
+        keypoint: {geometry: "2d", decode: {method: coordinate}}
+    expect: {failed: [V-post.keypoint.decode.coordinate-2]}
+  - id: components-with-an-unknown-value
+    note: "visibility is not a value of the list."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        outputs: [{name: points, semantic: keypoint_coordinates, components: [x, "y", visibility]}]
+        keypoint: {geometry: "2d", decode: {method: coordinate}}
+    expect: {failed: [V-post.keypoint.decode.coordinate-2]}
+  - id: shape-does-not-agree-with-components
+    note: "the list has 3 values, and the last dimension of shape is 2."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        outputs:
+          - name: points
+            semantic: keypoint_coordinates
+            shape: [-1, 2, 2]
+            components: [x, "y", score]
+        keypoint: {geometry: "2d", decode: {method: coordinate}}
+    expect: {failed: [V-post.keypoint.decode.coordinate-2]}
+  - id: output-shapes-do-not-agree-with-components
+    note: "the output has no shape. The list has 4 values, and the last dimension of the entry
+      of output_shapes is 3."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        outputs: [{name: points, semantic: keypoint_coordinates, components: [x, "y", z, score]}]
+        keypoint: {geometry: "3d", decode: {method: coordinate}}
+        sizes: {m: {onnx: {output_shapes: [[1, 2, 3]]}}}
+    expect: {failed: [V-post.keypoint.decode.coordinate-2]}
+  - id: components-on-another-semantic
+    note: "components is on an output with the semantic crop_score."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        outputs:
+          - {name: points, semantic: keypoint_coordinates}
+          - {name: flag, semantic: crop_score, components: [x, "y"]}
+        keypoint: {geometry: "2d", decode: {method: coordinate}}
+    expect: {failed: [V-post.keypoint.decode.coordinate-2]}
+  - id: no-components-reads-only-the-first-values
+    note: "a 2d output with no components and three values for each keypoint. The host reads
+      index 0 and 1. The third value 0 is not a score: the keypoint has the score 1"
+    params:
+      coordinate_space: normalized_01
+      input_size: [640, 640]
+      resize:
+        method: letterbox
+        target_size: [640, 640]
+        pad_position: center
+        rounding: half_even
+    input: {src_w: 1920, src_h: 1080, output: [[0.5, 0.5, 0]]}
+    expect: {present: true, class: null, coordinates: [[960, 540]], scores: [1]}
+  - id: score-outside-the-range
+    note: "the host applies no activation and no clamp: 1.5 stays 1.5. A score below 0 is missing"
+    params:
+      components: [x, "y", score]
+      coordinate_space: normalized_01
+      input_size: [640, 640]
+      resize:
+        method: letterbox
+        target_size: [640, 640]
+        pad_position: center
+        rounding: half_even
+    input: {src_w: 1920, src_h: 1080, output: [[0.5, 0.5, 1.5], [0.5, 0.5, -0.25]]}
+    expect: {present: true, class: null, coordinates: [[960, 540], [.nan, .nan]], scores: [1.5, 0]}
+  - id: components-on-an-output-of-a-simcc-model
+    note: "the selectors of the section do not match this sidecar. The rule applies."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        outputs:
+          - {name: sx, semantic: simcc_x, components: [x, "y"]}
+          - {name: sy, semantic: simcc_y}
+        keypoint: {geometry: "2d", decode: {method: simcc}}
+    expect: {failed: [V-post.keypoint.decode.coordinate-2]}
+  - id: explicit-default-list-with-a-wider-last-axis
+    note: "the other side of no-components-with-a-wider-last-axis-is-valid: the file has the
+      key, so the rule checks the last dimension."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        outputs:
+          - {name: points, semantic: keypoint_coordinates, shape: [-1, 2, 3], components: [x, "y"]}
+        keypoint: {geometry: "2d", decode: {method: coordinate}}
+    expect: {failed: [V-post.keypoint.decode.coordinate-2]}

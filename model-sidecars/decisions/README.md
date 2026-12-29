@@ -24,6 +24,7 @@ These entries are `accepted`.
 | [5WFS](entries/5WFS-a-value-of-the-chain-run-is-confirmed-by-its-control-or-by-the-upstream-source.md) | Parity: a chain reference with `chain_check`; the control or the upstream source confirms each value of the chain run; the gate has `pass` and `fail` | accepted |
 | [30ZA](entries/30ZA-no-sidecar-for-the-hand-models-of-2020.md) | No sidecar is made for the hand models of 2020; a hand model of the scope list takes its normalization from MediaPipe 1.2.2 | accepted |
 | [3DQA](entries/3DQA-crop-only-group-of-a-landmark-schema.md) | Spec change: a group of a landmark schema can be crop-only (`groups[].crop_only`): its points only place the crop of a later model and are not landmarks | accepted |
+| [4DET](entries/4DET-score-component-of-a-keypoint-coordinates-output.md) | Spec change: a `keypoint_coordinates` output can hold a score for each keypoint, with the new key `components` of the output | accepted |
 
 ### Proposed
 
