@@ -200,3 +200,15 @@ Spec defects found during the spec-build stage. Each one needs a content change 
   ([ADR-4DET](entries/4DET-score-component-of-a-keypoint-coordinates-output.md);
   [Parity](../model-addition-workflow/parity.md), check 3 of the gate and the check of a model
   with both roles and packed keypoints; review of the spec change of 2026-12-29)
+- The raw values of an fp16 file on the CPU EP can be equal to those of the fp32 file, bit for
+  bit. Then the fp16 array file tests the file, and it shows no effect of fp16 arithmetic. This
+  happens when the float weights of the source are float16 values: the two ONNX files then hold
+  the same weight values, and ONNX Runtime can compute the fp16 graph in float32 on the CPU EP.
+  The rule "the raw values come from the ONNX file … on the CPU EP"
+  ([Parity](../model-addition-workflow/parity.md#array-files)) has no step that finds this case.
+  The comparison on a GPU EP
+  ([Validation and publishing](../model-addition-workflow/validation-and-publishing.md)) does
+  show the effect. (domisjustanumber/MediaPipe-Exporter, branch `v2`, commit e81ace9:
+  `drafts/mediapipe-hand21/parity/full.fp32.npz` and `full.fp16.npz` are the same Git blob
+  f9f2308, from two ONNX files of 10.9 MB and 5.6 MB; the cause is a statement of the exporter
+  session of 2026-12-29, with no tracked measurement)
