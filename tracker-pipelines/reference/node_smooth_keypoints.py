@@ -17,7 +17,12 @@ with each point missing, after the first frame that is not null. A case can also
 with one item for each frame, null for an empty input:
 
 - `present` with row values of `ROW_PADDING`: one value for each row;
-- point values of `POINT_MISSING`: one list for each row, with one value for each point.
+- point values of `POINT_MISSING`: one list for each row, with one value for each point;
+- `boxes`, the optional input: one box [cx, cy, w, h, rotation] for each row, or null for a row that
+  is not present.
+
+A case with no `z` is a `2d` input. `depth_units` holds the depth unit of each group of a `3d`
+input. Without it, each group has the unit `pixel`.
 
 The result holds the row values and the point values that the case gives.
 """
@@ -28,12 +33,16 @@ import math
 from typing import Any
 
 # The params of each method.
-DEFAULTS = {"max_gap_ms": None, "max_velocity": None, "reset_after_ms": None}
+DEFAULTS = {"max_gap_ms": None, "max_velocity": None, "reset_after_ms": None, "filter_z": False}
 # The filter methods, with the defaults of their params.
 METHODS = {
-    "one_euro": {"min_cutoff": 1.0, "beta": 0.0, "d_cutoff": 1.0},
+    "one_euro": {"min_cutoff": 1.0, "beta": 0.0, "d_cutoff": 1.0, "derivative_from": "estimate", "speed_unit": "px"},
     "kalman": {"process_noise_pos": 30.0, "process_noise_vel": 2700.0, "measurement_noise": 10.0},
 }
+# The values of the params that are a choice.
+CHOICES = {"derivative_from": ("estimate", "input"), "speed_unit": ("px", "box")}
+# With the speed unit `box`, a row with a smaller box size skips the filter update (step 7).
+MIN_BOX_SIZE = 1e-6
 # The initial velocity variance of the Kalman filter, in (px/s)²: 10 (px/frame)² at 30 fps.
 INITIAL_VELOCITY_VARIANCE = 9000.0
 # The run parameter `fps` (pipeline.running): the timestamps of a `video` run with no timestamps.
@@ -57,6 +66,9 @@ def resolve(params: dict[str, Any]) -> dict[str, Any]:
     foreign = sorted(set(group) - {"method"} - set(METHODS[method]))
     if foreign:
         raise ValueError(f"the filter method {method} does not take {', '.join(foreign)}")
+    for name, values in CHOICES.items():
+        if name in group and group[name] not in values:
+            raise ValueError(f"{name} must be one of {', '.join(values)}")
     return {**DEFAULTS, **params, **METHODS[method], **group}
 
 
@@ -75,23 +87,31 @@ def valid(xy: list[float]) -> bool:
     return not (math.isnan(xy[0]) or math.isnan(xy[1]))
 
 
-def new_point(xy: list[float], t: float, p: dict[str, Any]) -> dict[str, Any]:
-    """The state of one point on the first frame of its row (node.smooth_keypoints, step 5)."""
-    ok = valid(xy)
+def new_point(values: list[float], t: float, p: dict[str, Any]) -> dict[str, Any]:
+    """The state of one point on the first frame of its row (node.smooth_keypoints, step 5).
+
+    `values` holds x and y, and z when the node filters it. `seen` holds, for each axis, the input
+    of the last frame on which the axis had a measurement.
+    """
+    ok = valid(values)
     return {
-        "pos": [xy[0], xy[1]] if ok else [math.nan, math.nan],
-        "d": [0.0, 0.0],
-        "v": [0.0, 0.0],
-        "cov": [initial_cov(p), initial_cov(p)] if p["method"] == "kalman" else None,
+        "pos": [value if ok else math.nan for value in values],
+        "d": [0.0 for _ in values],
+        "v": [0.0 for _ in values],
+        "cov": [initial_cov(p) for _ in values] if p["method"] == "kalman" else None,
         "t_detected": t if ok else None,
-        "xy_detected": [xy[0], xy[1]] if ok else None,
+        "seen": [value if ok else math.nan for value in values],
     }
 
 
-def one_euro_axis(z: float, est: float, d: float, dt: float, p: dict[str, Any]) -> tuple[float, float]:
-    """One one-euro update of one axis. Return the new estimate and derivative (node.smooth_keypoints)."""
+def one_euro_axis(z: float, est: float, previous: float, d: float, dt: float, size: float, p: dict[str, Any]) -> tuple[float, float]:
+    """One one-euro update of one axis. Return the new estimate and derivative (node.smooth_keypoints, step 7).
+
+    `previous` is the estimate or the input of the last detection (`derivative_from`). `size` is
+    the box size for the speed unit `box`, else 1.
+    """
     a_d = alpha(p["d_cutoff"], dt)
-    d = a_d * (z - est) / dt + (1.0 - a_d) * d
+    d = a_d * (z - previous) / (size * dt) + (1.0 - a_d) * d
     a = alpha(p["min_cutoff"] + p["beta"] * abs(d), dt)
     return a * z + (1.0 - a) * est, d
 
@@ -116,50 +136,58 @@ def kalman_update(pred: float, v: float, cov: list[list[float]], z: float, p: di
     return pred + g0 * innovation, v + g1 * innovation, updated
 
 
-def step_point(s: dict[str, Any], xy: list[float], t: float, dt: float, p: dict[str, Any]) -> list[float]:
-    """Filter one point of a row that has a state. Change s and return [x, y] (node.smooth_keypoints, step 6).
+def step_point(s: dict[str, Any], values: list[float], t: float, dt: float, size: float | None, p: dict[str, Any]) -> list[float]:
+    """Filter one point of a row that has a state. Change s and return the output of each axis (node.smooth_keypoints, step 6).
 
-    The point is `detected` when `s["t_detected"]` is `t` after the call.
+    `values` holds x and y, and z when the node filters it. `size` is the box size of the row for the
+    speed unit `box`, or None when the row has no box. The point is `detected` when
+    `s["t_detected"]` is `t` after the call.
     """
-    x, y = xy
+    x, y = values[:2]
     has_est = not math.isnan(s["pos"][0])
-    detected = valid(xy)
+    detected = valid(values)
     if detected and has_est and p["max_velocity"] is not None:
-        distance = math.sqrt((x - s["xy_detected"][0]) ** 2 + (y - s["xy_detected"][1]) ** 2)
+        distance = math.sqrt((x - s["seen"][0]) ** 2 + (y - s["seen"][1]) ** 2)
         detected = distance <= p["max_velocity"] * (t - s["t_detected"]) / 1000.0
+    previous = list(s["seen"])  # the inputs of the last detection, before step 6.3 changes them
     if detected:
-        s["t_detected"], s["xy_detected"] = t, [x, y]
+        s["t_detected"] = t
     gap = p["max_gap_ms"]
     hold = not detected and has_est and gap is not None and t - s["t_detected"] <= gap
-    if p["method"] == "one_euro":
-        if detected and has_est:
-            out = []
-            for axis, z in enumerate((x, y)):
-                estimate, s["d"][axis] = one_euro_axis(z, s["pos"][axis], s["d"][axis], dt, p)
-                out.append(estimate)
-        elif detected:
-            out = [x, y]
-        elif hold:
-            out = list(s["pos"])
+    box_unit = p.get("speed_unit") == "box"
+    out = []
+    for axis, z in enumerate(values):
+        # x and y have a measurement and an estimate together. z can be NaN on a detected point (step 11).
+        measured = detected and not math.isnan(z)
+        est = s["pos"][axis]
+        has = not math.isnan(est)
+        if measured:
+            s["seen"][axis] = z
+        if p["method"] == "one_euro":
+            if measured and has and box_unit and (size is None or size < MIN_BOX_SIZE):
+                out.append(z)  # the row has no box size: the output is the input, and est and d keep their values
+                continue
+            if measured and has:
+                before = previous[axis] if p["derivative_from"] == "input" else est
+                est, s["d"][axis] = one_euro_axis(z, est, before, s["d"][axis], dt, size if box_unit else 1.0, p)
+            elif measured:
+                est = z
+            elif not hold:
+                est = math.nan
+        elif not has:
+            s["v"][axis], s["cov"][axis] = 0.0, initial_cov(p)
+            est = z if measured else math.nan
         else:
-            out = [math.nan, math.nan]
-        s["pos"] = out
-        return out
-    if not has_est:
-        s["v"] = [0.0, 0.0]
-        s["cov"] = [initial_cov(p), initial_cov(p)]
-        s["pos"] = [x, y] if detected else [math.nan, math.nan]
-        return list(s["pos"])
-    predicted = [kalman_predict(s["pos"][axis], s["v"][axis], s["cov"][axis], dt, p) for axis in (0, 1)]
-    s["cov"] = [cov for _, cov in predicted]
-    if detected:
-        for axis, z in enumerate((x, y)):
-            s["pos"][axis], s["v"][axis], s["cov"][axis] = kalman_update(predicted[axis][0], s["v"][axis], s["cov"][axis], z, p)
-    elif hold:
-        s["pos"] = [position for position, _ in predicted]
-    else:
-        s["pos"], s["v"] = [math.nan, math.nan], [0.0, 0.0]
-    return list(s["pos"])
+            predicted, s["cov"][axis] = kalman_predict(est, s["v"][axis], s["cov"][axis], dt, p)
+            if measured:
+                est, s["v"][axis], s["cov"][axis] = kalman_update(predicted, s["v"][axis], s["cov"][axis], z, p)
+            elif hold:
+                est = predicted
+            else:
+                est, s["v"][axis] = math.nan, 0.0
+        s["pos"][axis] = est
+        out.append(est)
+    return out
 
 
 def timestamps(input: dict[str, Any]) -> list[float]:
@@ -185,23 +213,36 @@ def timestamps(input: dict[str, Any]) -> list[float]:
 
 
 def point_value(key: str, given: float, xy: list[float], detected: bool) -> float:
-    """A point value of the output point xy (node.smooth_keypoints, step 11)."""
+    """A point value of the output point xy that the node does not filter (node.smooth_keypoints, step 11)."""
     keeps = detected if key == "z" else valid(xy)
     return given if keeps else POINT_MISSING[key]
+
+
+def box_size(input: dict[str, Any], k: int, i: int) -> float | None:
+    """The size (w + h) / 2 of row i of the input `boxes` on frame k, or None for no box (node.smooth_keypoints, step 7)."""
+    boxes = input.get("boxes")
+    box = boxes[k][i] if boxes is not None and boxes[k] is not None else None
+    return None if box is None else (box[2] + box[3]) / 2.0
 
 
 def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
     """Smooth a sequence of keypoint frames (node.smooth_keypoints, Behaviour).
 
     input holds running_mode, frames, and timestamps_ms (live) or timestamps_ms or fps (video). It
-    can also hold present with the row values, and the point values. The result holds keypoints, one
-    output frame for each input frame, and each row value and point value of input. A row value
-    (step 10) is the value of a present input row, the value of the last present input row for a held
-    row, else the padding value. Step 11 gives the point values.
+    can also hold present with the row values, the point values and boxes. The result holds
+    keypoints, one output frame for each input frame, and each row value and point value of input. A
+    row value (step 10) is the value of a present input row, the value of the last present input row
+    for a held row, else the padding value. Step 11 gives the point values. With filter_z, z is a
+    third axis of the filter.
     """
     p = resolve(params)
     if input["running_mode"] not in RUNNING_MODES:
         raise ValueError(f"unknown running_mode {input['running_mode']!r}")
+    if ("boxes" in input) != (p.get("speed_unit") == "box"):
+        raise ValueError("V-node.smooth_keypoints-4: the input boxes and the speed unit box need each other")
+    filter_z = p["filter_z"]
+    if filter_z and ("z" not in input or any(unit != "pixel" for unit in input.get("depth_units", ()))):
+        raise ValueError("V-node.smooth_keypoints-6: filter_z needs a 3d input with the depth unit pixel in each group")
     row_keys = [key for key in ROW_PADDING if key in input]
     point_keys = [key for key in POINT_MISSING if key in input]
     if input["running_mode"] == "image":
@@ -227,11 +268,18 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
         for items in values.values():
             items.append([])
         for i, row in enumerate(frame):
+            axes = [
+                [*xy, math.nan if empty else input["z"][k][i][j]] if filter_z else list(xy)
+                for j, xy in enumerate(row)
+            ]
             if rows.get(i) is None:
-                rows[i] = {"points": [new_point(xy, t, p) for xy in row], "t_valid": t}
+                rows[i] = {"points": [new_point(values, t, p) for values in axes], "t_valid": t}
+                filtered = [list(s["pos"][:2]) + list(values[2:]) if valid(values) else [math.nan for _ in values] for s, values in zip(rows[i]["points"], axes)]  # noqa: B905
                 out_frame.append([list(xy) for xy in row])
             else:
-                out_frame.append([step_point(s, xy, t, dt, p) for s, xy in zip(rows[i]["points"], row)])  # noqa: B905
+                size = box_size(input, k, i)
+                filtered = [step_point(s, values, t, dt, size, p) for s, values in zip(rows[i]["points"], axes)]  # noqa: B905
+                out_frame.append([values[:2] for values in filtered])
             if row_keys and not empty and input["present"][k][i]:
                 last_present[i] = {key: input[key][k][i] for key in row_keys}
             # Step 10: the values of the last present input row, also for a held row. An output row with no point is padding.
@@ -240,8 +288,9 @@ def run(params: dict[str, Any], input: dict[str, Any]) -> dict[str, Any]:
                 values[key][-1].append(given[key])
             for key in point_keys:
                 values[key][-1].append([
-                    point_value(key, POINT_MISSING[key] if empty else input[key][k][i][j], xy, s["t_detected"] == t)
-                    for j, (s, xy) in enumerate(zip(rows[i]["points"], out_frame[-1]))  # noqa: B905
+                    point[2] if key == "z" and filter_z
+                    else point_value(key, POINT_MISSING[key] if empty else input[key][k][i][j], xy, s["t_detected"] == t)
+                    for j, (s, xy, point) in enumerate(zip(rows[i]["points"], out_frame[-1], filtered))  # noqa: B905
                 ])
             if any(valid(xy) for xy in row):
                 rows[i]["t_valid"] = t

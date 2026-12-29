@@ -26,38 +26,55 @@ stateful (skellytracker ADR-ZYS9 item 5).
 | `filter` | `OneEuroKeypointFilter \| KalmanKeypointFilter` |  | `{"method": "one_euro", "min_cutoff": 1.0, "beta": 0.0, "d_cutoff": 1.0}` | yes | The filter: its `method` and the params of that method. | ADR-HB6X |
 | `filter.method` | `Literal['one_euro'] \| Literal['kalman']` |  | required | no | The filter method. | KeypointSmoothingConfig.kind; ADR-HB6X |
 | `filter.min_cutoff` | `float` | > 0.0 | `1.0` | yes | one_euro: the minimum cutoff frequency, in Hz. | KeypointSmoothingConfig |
-| `filter.beta` | `float` | >= 0.0 | `0.0` | yes | one_euro: the speed coefficient, in Hz per px/s. | KeypointSmoothingConfig |
+| `filter.beta` | `float` | >= 0.0 | `0.0` | yes | one_euro: the speed coefficient, in Hz per px/s, or in Hz per box size per second with `speed_unit: box`. | KeypointSmoothingConfig |
 | `filter.d_cutoff` | `float` | > 0.0 | `1.0` | yes | one_euro: the cutoff frequency of the derivative, in Hz. | KeypointSmoothingConfig |
+| `filter.derivative_from` | `Literal['estimate', 'input']` |  | `"estimate"` | no | one_euro: the previous value of the speed. `estimate`: the filtered estimate. `input`: the input position of the last detection. | ADR-Z1QA |
+| `filter.speed_unit` | `Literal['px', 'box']` |  | `"px"` | no | one_euro: the unit of the speed. `px`: pixels per second. `box`: box sizes per second, with the size of the row of the input `boxes`. | ADR-Z1QA |
 | `filter.process_noise_pos` | `float` | > 0.0 | `30.0` | yes | kalman: the process noise of the position, in px² per second. | KalmanKeypointSmoothingConfig (1 px² per frame at 30 fps) |
 | `filter.process_noise_vel` | `float` | > 0.0 | `2700.0` | yes | kalman: the process noise of the velocity, in (px/s)² per second. | KalmanKeypointSmoothingConfig (0.1 (px/frame)² per frame at 30 fps) |
 | `filter.measurement_noise` | `float` | > 0.0 | `10.0` | yes | kalman: the measurement noise, in px². | KalmanKeypointSmoothingConfig |
 | `max_gap_ms` | `float \| None` | > 0.0 | `null` | no | Hold the last value of a missing point for this many milliseconds after its last detection. Empty: no hold. | KeypointSmoothingConfig.max_gap_frames |
 | `max_velocity` | `float \| None` | > 0.0 | `null` | yes | Refuse a point that moves faster than this many pixels per second since its last detection. Empty: accept each point. | KeypointSmoothingConfig |
 | `reset_after_ms` | `float \| None` | > 0.0 | `null` | no | Clear the filter state of a row after this many milliseconds with no valid point. Empty: no reset. | KeypointResetPolicyConfig |
+| `filter_z` | `bool` |  | `false` | no | Filter the z of each point as a third axis. `false`: the node does not filter z. | ADR-Z1QA |
 <!-- /node-table:params -->
 
 <!-- node-table:ports -->
 | Port | Direction | Type |
 |---|---|---|
 | `keypoints` | input | `keypoints` |
+| `boxes` | input | `boxes` |
 | `keypoints` | output | `keypoints` |
 <!-- /node-table:ports -->
 
 - `filter` is a param group: it holds the `method` and the params of that method only
   ([ADR-HB6X](../decisions/entries/HB6X-param-forms-of-the-glue-nodes.md)). The method `one_euro` has
-  `min_cutoff`, `beta` and `d_cutoff`. The method `kalman` has `process_noise_pos`,
+  `min_cutoff`, `beta`, `d_cutoff`, `derivative_from` and `speed_unit`. The method `kalman` has `process_noise_pos`,
   `process_noise_vel` and `measurement_noise`. A load refuses a param of the other method
   ([`V-pipeline.graph-7`](../graph.md#validation-rules)). A file that writes `filter` must write its
   `method`. Without `filter`, the method is `one_euro` with its defaults.
-- `max_gap_ms`, `max_velocity` and `reset_after_ms` are params of the node. They apply to each
-  method.
+- `max_gap_ms`, `max_velocity`, `reset_after_ms` and `filter_z` are params of the node. They apply
+  to each method.
+- `filter.derivative_from` gives the previous value that the speed of step 7 reads. With `estimate`,
+  the default, it is the filtered estimate. With `input`, it is the input position of the last
+  detection of the point ([ADR-Z1QA](../decisions/entries/Z1QA-smooth-keypoints-speed-options-and-depth.md)).
+- `filter.speed_unit` gives the unit of the speed of step 7. With `px`, the default, the speed is in
+  pixels per second, and `beta` is in Hz per px/s. With `box`, the speed is in box sizes per second,
+  and `beta` is in Hz per box size per second. The box size comes from the input `boxes`. The same
+  `beta` then gives the same filter for a large and for a small instance. `max_velocity` stays in
+  pixels per second with each value.
+- The input `boxes` is optional. The node always has this port. A file connects it only with
+  `filter.speed_unit: box`, and that value needs it (`V-node.smooth_keypoints-4`). Row `i` of `boxes` goes with row `i` of `keypoints`
+  (`V-node.smooth_keypoints-5`). The node reads only the width and the height of a box.
+- `filter_z: true` makes z a third axis of the filter. It needs a `3d` input with the depth unit
+  `pixel` (`V-node.smooth_keypoints-6`). With `false`, the default, the node does not filter z.
 - The units: `min_cutoff` and `d_cutoff` are in Hz. `max_velocity` is in pixels per second.
   `process_noise_pos` is in px² per second, `process_noise_vel` in (px/s)² per second and
   `measurement_noise` in px². `max_gap_ms` and `reset_after_ms` are in milliseconds.
 - The defaults of the method `kalman` are the frame-unit defaults of today at 30 fps: 1 px² and
   0.1 (px/frame)² per frame give 30 px²/s and 2700 (px/s)²/s.
-- The output `keypoints` has the names, the rows and the shapes of the input. The node filters only
-  x and y. An output row is present when it has a point whose x and y are not NaN. Step 10 gives the
+- The output `keypoints` has the names, the rows and the shapes of the input. The node filters x
+  and y, and z with `filter_z`. An output row is present when it has a point whose x and y are not NaN. Step 10 gives the
   `instance_score`, the `track_ids` and the `side` of each row. Step 11 gives the score, the
   `raw_score` and the z of each point.
 
@@ -92,6 +109,9 @@ stateful (skellytracker ADR-ZYS9 item 5).
    - `t_detected = t` and `(x_detected, y_detected) = (x, y)` when the point is valid, else empty.
      `t_detected` is the time of the last detection of the point. `(x_detected, y_detected)` is the
      input position of that detection, before the filter.
+   - With `filter_z: true`, the z axis has an `est`, a `d`, a `v` and a `cov` of its own.
+     Its `est` is the z of the input when the point is valid, else NaN. `z_detected` is the z of the
+     input when the point is valid and that z is not NaN, else empty (step 6.6).
 
    The row also keeps `t_valid = t`, the time of the last frame on which the input row had a valid
    point, or the time of the frame that made the state.
@@ -111,8 +131,17 @@ stateful (skellytracker ADR-ZYS9 item 5).
    4. `hold` is true when the point is not `detected`, `has_est` is true, `max_gap_ms` is set and
       `t - t_detected <= max_gap_ms`.
    5. The filter of step 7 or step 8 gives the output point and the new state.
-7. **Method `one_euro`.** Each axis has its own values. `z` is the measurement of the axis (x or y),
-   `est` its estimate and `d` its derivative, in pixels per second.
+   6. With `filter_z: true`, z is a third axis of step 7 or step 8. It has the params of
+      x and y. A point stays valid from its x and its y only, and step 6.2 reads only x and y. The
+      z axis has a measurement when the point is `detected` and its z is not NaN. The z axis has
+      an estimate when its `est` is not NaN. In step 7 and step 8, the z axis reads these two
+      values in place of `detected` and `has_est`. `hold` is that of the point. Thus a `detected`
+      point with z NaN has the output z NaN, and its z axis has no estimate. The next z of the
+      input then starts the axis again. When the z axis has a measurement, `z_detected` becomes
+      the z of the input, after the filter of this frame ([ADR-Z1QA](../decisions/entries/Z1QA-smooth-keypoints-speed-options-and-depth.md)).
+7. **Method `one_euro`.** Each axis has its own values. `z` is the measurement of the axis (x or y,
+   or the z of the point with step 6.6), `est` its estimate and `d` its derivative. `d` is in pixels
+   per second, or in box sizes per second with `speed_unit: box`.
 
    ```text
    alpha(f, dt) = 1 / (1 + 1 / (2π · f · dt))
@@ -122,12 +151,23 @@ stateful (skellytracker ADR-ZYS9 item 5).
 
      ```text
      a_d = alpha(d_cutoff, dt)
-     d   = a_d · (z - est) / dt + (1 - a_d) · d
+     d   = a_d · (z - previous) / (size · dt) + (1 - a_d) · d
      a   = alpha(min_cutoff + beta · |d|, dt)
      est = a · z + (1 - a) · est
      ```
 
      The output is `est`.
+     - `previous`: with `derivative_from: estimate`, `previous = est`. With `input`, `previous` is
+       the value of the axis in `(x_detected, y_detected)`, or `z_detected`, as it was before
+       step 6.3 and step 6.6 of this frame. It is thus the input of the last detection before
+       this frame, and not the input of this frame. The line of `est` reads `est` with each value.
+     - `size`: with `speed_unit: px`, `size = 1`. With `box`, `size = (w + h) / 2` of row `i` of
+       the input `boxes`, in pixels. Each axis of the row reads this one size, also z.
+     - With `speed_unit: box`, a row has no box size on a frame in three cases: the input `boxes` is
+       empty, row `i` of `boxes` is not present, or `size < 1e-6`. On such a frame, an axis that is
+       `detected` and `has_est` does not do the four lines above. Its output is `z`. Its `est` and its
+       `d` keep their values. No other step changes: the frame is a detection for step 6.3 and
+       step 6.6, and it is not a miss for step 9. The three cases below read no size ([ADR-Z1QA](../decisions/entries/Z1QA-smooth-keypoints-speed-options-and-depth.md)).
    - `detected` and not `has_est`: `est = z`. The output is `z`. `d` does not change.
    - `hold`: the output is `est`. The state does not change.
    - Else: the output is NaN, and `est = NaN`. `d` does not change.
@@ -178,17 +218,26 @@ stateful (skellytracker ADR-ZYS9 item 5).
     which input row `i` was present, or the padding values when input row `i` was never present. The
     values do not decay
     (skellytracker ADR-97X9 item 2; [ADR-C8W9](../decisions/entries/C8W9-smooth-keypoints-speed-limit-from-the-last-accepted-position.md)).
-11. **Points.** The node does not filter the score, the `raw_score` or the z of a point ([ADR-C8W9](../decisions/entries/C8W9-smooth-keypoints-speed-limit-from-the-last-accepted-position.md)):
+11. **Points.** The node does not filter the score or the `raw_score` of a point. It filters the z of a point only with `filter_z` ([ADR-Z1QA](../decisions/entries/Z1QA-smooth-keypoints-speed-options-and-depth.md); [ADR-C8W9](../decisions/entries/C8W9-smooth-keypoints-speed-limit-from-the-last-accepted-position.md)):
     - The score and the `raw_score` of an output point whose x and y are not NaN are those of the
       input point. A held point thus has the score 0 when the input point is missing, and the score
       of the refused point when step 6.2 refused it.
     - An output point with x and y NaN has the score 0 and the `raw_score` 0.
-    - For a `3d` input, the z of a `detected` point, and of a valid point on the first frame of a row
+    - For a `3d` input with `filter_z: false`, the z of a `detected` point, and of a valid point on the first frame of a row
       (step 5), is the z of the input. Each other point has z NaN, also a held point.
+    - With `filter_z: true`, the z of a valid point on the first frame of a row
+      (step 5) is the z of the input, and the z of each other point of that frame is NaN. On each
+      next frame, the z of a point is the output of the z axis (step 6.6). A held point thus has
+      the estimate of z with the method `one_euro` and the prediction of z with the method
+      `kalman`, or NaN when the z axis has no estimate. An output point with x and y NaN has z NaN
+      ([ADR-Z1QA](../decisions/entries/Z1QA-smooth-keypoints-speed-options-and-depth.md)).
 
 ## Validation rules
 
 - [ ] `V-node.smooth_keypoints-3` In the running modes `video` and `live`, the `timestamp_ms` of each frame must be greater than the `timestamp_ms` of the frame before. The rule compares the frames of one camera. [Running](../running.md#behaviour) item 2 gives the refusal of a call that breaks it (skellytracker ADR-97X9 item 9).
+- [ ] `V-node.smooth_keypoints-4` `filter.speed_unit: box` needs a connected `boxes` input. The input `boxes` must not be connected with another value of `filter.speed_unit`, or with the method `kalman`. The load checks this rule ([ADR-Z1QA](../decisions/entries/Z1QA-smooth-keypoints-speed-options-and-depth.md)).
+- [ ] `V-node.smooth_keypoints-5` `boxes` must have the instance source and the number of rows `I` of `keypoints`. The host checks this at load, from the instance sources of the connected outputs ([ADR-Z1QA](../decisions/entries/Z1QA-smooth-keypoints-speed-options-and-depth.md)).
+- [ ] `V-node.smooth_keypoints-6` When `filter_z` is `true`, the input `keypoints` must have the `geometry` `3d`, and each group of the input must have the depth unit `pixel` ([Outputs](../outputs.md#fields)). The host checks this at load. The sidecar of an `onnx_model` node gives the two values. A `mediapipe_tasks` node gives `3d` and `pixel` ([ADR-Z1QA](../decisions/entries/Z1QA-smooth-keypoints-speed-options-and-depth.md)).
 
 ## Implementer guidance
 
@@ -216,6 +265,15 @@ stateful (skellytracker ADR-ZYS9 item 5).
   ([Decoded keypoints](../../model-sidecars/post/keypoint/schema.md#decoded-keypoints)). A node that
   filters on the score thus drops a point that is held because its input is missing.
 - On the first frame of a row, the output is the input. The velocity test does not apply.
+- The reference model checks `V-node.smooth_keypoints-4`, and `check_structure` checks the instance
+  sources of `V-node.smooth_keypoints-5`. The reference model reads no sidecar, so it does not
+  check `V-node.smooth_keypoints-6`. The reference module checks that rule: a vector case gives a
+  `2d` input as an input with no `z`, and the depth unit of each group in `depth_units`.
+- `V-node.smooth_keypoints-6` has this reason: `beta`, the noise params of the method `kalman` and
+  the box size are in pixels, so the filter of a z in `m` or `mm` has params of another unit.
+- The resolved form of a config leaves out `filter.derivative_from: estimate`,
+  `filter.speed_unit: px` and `filter_z: false` ([File](../file.md#behaviour) item 8). A host that
+  writes them changes the `pipeline_sha256` of each file with this node.
 
 ## Authoring guidance
 
@@ -225,7 +283,15 @@ stateful (skellytracker ADR-ZYS9 item 5).
 - The params do not depend on the frame rate. The same file gives nearly the same filter at 30 fps
   and at 60 fps, and in `live` with dropped frames. The first detected point after a hold is an
   exception for the method `one_euro`: step 7 uses the `dt` of one frame, not the time of the gap. At
-  a higher frame rate, that output point is thus nearer to the held point.
+  a higher frame rate, that output point is thus nearer to the held point. With
+  `derivative_from: input`, the speed of that frame also reads an input that is older than one
+  frame. After a frame on which a row had no box size, step 7 reads an estimate that is older than
+  one frame.
+- Use `speed_unit: box` when the size of the instance in the image changes: one `beta` then fits a
+  near and a far instance, and each image resolution. A `boxes_from_points` node can make the box
+  from points of the same `keypoints` value. Give it a box whose size follows the instance and
+  not its pose.
+- Use `filter_z` only when a consumer reads z.
 - Use `max_velocity` together with `max_gap_ms`. Then a refused point holds its last estimate and
   does not become NaN.
 - With the method `kalman`, a held point moves on with its velocity. With `one_euro`, it stays at

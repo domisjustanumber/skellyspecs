@@ -280,6 +280,17 @@ TURNED = {**BOX, "params": {"size_rule": "alignment", "alignment_start": "body/a
                    "params": {"filter": {"method": "kalman", "beta": 0.1}}}]), "filter.kalman.beta"),
         (_config([{"id": "soft", "type": "smooth_keypoints", "inputs": {"keypoints": "body.keypoints"},
                    "params": {"filter": {"beta": 0.1}}}]), "discriminator 'method'"),
+        (_config([{"id": "soft", "type": "smooth_keypoints", "inputs": {"keypoints": "body.keypoints"},
+                   "params": {"filter": {"method": "kalman", "speed_unit": "box"}}}]), "filter.kalman.speed_unit"),
+        (_config([{"id": "soft", "type": "smooth_keypoints", "inputs": {"keypoints": "body.keypoints"},
+                   "params": {"filter": {"method": "one_euro", "speed_unit": "box"}}}]), "V-node.smooth_keypoints-4"),
+        (_config([{"id": "soft", "type": "smooth_keypoints", "inputs": {"keypoints": "body.keypoints", "boxes": "person.boxes"}}]),
+         "V-node.smooth_keypoints-4"),
+        (_config([{"id": "soft", "type": "smooth_keypoints", "inputs": {"keypoints": "body.keypoints", "boxes": "person.boxes"},
+                   "params": {"filter": {"method": "kalman"}}}]), "V-node.smooth_keypoints-4"),
+        (_config([{"id": "other", "type": "onnx_model", "inputs": {"image": "frame.image"}, "params": {"key": "o@x", "size": "m"}},
+                  {"id": "soft", "type": "smooth_keypoints", "inputs": {"keypoints": "body.keypoints", "boxes": "other.boxes"},
+                   "params": {"filter": {"method": "one_euro", "speed_unit": "box"}}}]), "V-node.smooth_keypoints-5"),
         (_config([{"id": "need", "type": "redetect_trigger"}]), "params"),
         (_config([{"id": "need", "type": "redetect_trigger", "params": {}}]), "max_frames_without_redetect"),
         (_config([{"id": "pass", "type": "gate", "inputs": {"value": "person.boxes", "condition": "body.keypoints"},
@@ -312,6 +323,7 @@ TURNED = {**BOX, "params": {"size_rule": "alignment", "alignment_start": "body/a
          "merge-map-part", "merge-no-body", "merge-no-format", "no-concat",
          "mediapipe-size-not-body", "floor-no-previous-boxes", "floor-no-reference-boxes",
          "box-missing-field", "check-field-null", "nan-param", "infinite-weight", "box-missing-no-previous-boxes", "unknown-box-method", "flat-filter-param", "param-of-the-other-method", "filter-no-method",
+         "speed-unit-of-the-other-method", "speed-unit-box-no-boxes", "boxes-with-speed-unit-px", "boxes-with-kalman", "boxes-of-another-instance-source",
          "trigger-no-params", "trigger-no-maximum", "gate-point-no-prefix", "gate-points-mode", "flag-when-points-mode",
          "associate-no-weight", "hands-wrong-type",
          "reserved-id-pipeline", "reserved-id-frame", "duplicate-id", "ref-no-port", "ref-unknown-node", "ref-unknown-port", "frame-prev",
@@ -427,6 +439,37 @@ def test_a_flag_when_node_of_an_older_mode_has_no_count_and_keeps_the_pipeline_h
 
 
 @needs_model
+def test_a_smooth_keypoints_node_with_the_default_options_keeps_the_pipeline_hash() -> None:
+    """The resolved form of a `smooth_keypoints` node holds `derivative_from`, `speed_unit` and `filter_z` only with a value that is not the default (ADR-Z1QA).
+
+    The reference model of the commit before the params gave the hash below for this config:
+    `tracker-pipelines/reference/pipeline_config.py` at e94ca95.
+    """
+    model = mps.load_model().PipelineConfig
+
+    def soft(params: dict, inputs: dict | None = None) -> dict:
+        return _config([{"id": "soft", "type": "smooth_keypoints", "inputs": {"keypoints": "body.keypoints", **(inputs or {})}, "params": params}])
+
+    written = {"filter": {"method": "one_euro", "derivative_from": "estimate", "speed_unit": "px"}, "filter_z": False}
+    for params in ({}, written):
+        dump = model.model_validate(soft(params)).model_dump(mode="json")
+        assert dump["nodes"][-1]["params"] == {
+            "filter": {"method": "one_euro", "min_cutoff": 1.0, "beta": 0.0, "d_cutoff": 1.0},
+            "max_gap_ms": None, "max_velocity": None, "reset_after_ms": None,
+        }
+        hashed = {key: dump[key] for key in ("schema_version", "nodes", "outputs")}
+        canonical = json.dumps(hashed, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        assert hashlib.sha256(canonical).hexdigest() == "85f4fd09c022b10d89238affa312c66d5740dbf99dffe44efbc735b09fa3d060"
+    chosen = soft({"filter": {"method": "one_euro", "derivative_from": "input", "speed_unit": "box"}, "filter_z": True}, {"boxes": "person.boxes"})
+    dump = model.model_validate(chosen).model_dump(mode="json")
+    assert dump["nodes"][-1]["params"]["filter"] == {
+        "method": "one_euro", "min_cutoff": 1.0, "beta": 0.0, "d_cutoff": 1.0, "derivative_from": "input", "speed_unit": "box",
+    }
+    assert dump["nodes"][-1]["params"]["filter_z"] is True
+    assert model.model_validate(dump) == model.model_validate(chosen)  # a dump loads again
+
+
+@needs_model
 def test_an_empty_keypoint_decode_is_absent_and_keeps_the_pipeline_hash() -> None:
     """The resolved form of a config with no `keypoint_decode` has the hash that it had before the param (ADR-S1BF).
 
@@ -471,8 +514,9 @@ def test_the_params_table_names_the_params_of_a_group() -> None:
     model = mps.load_model()
     lines = mps.params_table(model.SmoothKeypointsNode).splitlines()[2:]
     names = [line.split("`")[1] for line in lines]
-    assert names == ["filter", "filter.method", "filter.min_cutoff", "filter.beta", "filter.d_cutoff", "filter.process_noise_pos",
-                     "filter.process_noise_vel", "filter.measurement_noise", "max_gap_ms", "max_velocity", "reset_after_ms"]
+    assert names == ["filter", "filter.method", "filter.min_cutoff", "filter.beta", "filter.d_cutoff", "filter.derivative_from",
+                     "filter.speed_unit", "filter.process_noise_pos", "filter.process_noise_vel", "filter.measurement_noise",
+                     "max_gap_ms", "max_velocity", "reset_after_ms", "filter_z"]
     assert "one_euro" in lines[1] and "kalman" in lines[1]
 
 

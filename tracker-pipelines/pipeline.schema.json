@@ -1195,7 +1195,7 @@
       "properties": {
         "beta": {
           "default": 0.0,
-          "description": "one_euro: the speed coefficient, in Hz per px/s.",
+          "description": "one_euro: the speed coefficient, in Hz per px/s, or in Hz per box size per second with `speed_unit: box`.",
           "minimum": 0.0,
           "set_during_run": true,
           "source": "KeypointSmoothingConfig",
@@ -1210,6 +1210,18 @@
           "source": "KeypointSmoothingConfig",
           "title": "D Cutoff",
           "type": "number"
+        },
+        "derivative_from": {
+          "default": "estimate",
+          "description": "one_euro: the previous value of the speed. `estimate`: the filtered estimate. `input`: the input position of the last detection.",
+          "enum": [
+            "estimate",
+            "input"
+          ],
+          "set_during_run": false,
+          "source": "ADR-Z1QA",
+          "title": "Derivative From",
+          "type": "string"
         },
         "method": {
           "const": "one_euro",
@@ -1227,6 +1239,18 @@
           "source": "KeypointSmoothingConfig",
           "title": "Min Cutoff",
           "type": "number"
+        },
+        "speed_unit": {
+          "default": "px",
+          "description": "one_euro: the unit of the speed. `px`: pixels per second. `box`: box sizes per second, with the size of the row of the input `boxes`.",
+          "enum": [
+            "px",
+            "box"
+          ],
+          "set_during_run": false,
+          "source": "ADR-Z1QA",
+          "title": "Speed Unit",
+          "type": "string"
         }
       },
       "required": [
@@ -1640,6 +1664,14 @@
           "set_during_run": true,
           "source": "ADR-HB6X",
           "title": "Filter"
+        },
+        "filter_z": {
+          "default": false,
+          "description": "Filter the z of each point as a third axis. `false`: the node does not filter z.",
+          "set_during_run": false,
+          "source": "ADR-Z1QA",
+          "title": "Filter Z",
+          "type": "boolean"
         },
         "max_gap_ms": {
           "anyOf": [

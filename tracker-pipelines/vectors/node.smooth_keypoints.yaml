@@ -12,6 +12,11 @@ notes:
     for each frame, null for an empty input, else one list for each row with one value
     for each point. The result then holds each of these row values (step 10) and point
     values (step 11) that the case gives, one item for each output item."
+  - "A case with the speed unit `box` gives `boxes`, the optional input: one item for
+    each frame, null for an empty input, else one box [cx, cy, w, h, rotation] or null
+    (the row is not present) for each row."
+  - "A case with no `z` is a `2d` input. `depth_units` holds the depth unit of each group
+    of a `3d` input. Without it, each group has the unit `pixel`."
   - "`params` holds the params that the file writes. The other params take their defaults."
   - "dt is (timestamp_ms - previous timestamp_ms) / 1000, in seconds. A `video` case
     gives `fps` and no `timestamps_ms`: timestamp_ms = frame_index x 1000 / fps, as the
@@ -26,9 +31,13 @@ notes:
     KalmanFilter and KeypointResetPolicy, with the filter state cleared on a reset) on
     1400 random `video` sequences. The results agreed within 1e-9. The time-unit
     reference was not compared again."
+  - "The script decisions/scripts/z1qa_smooth_keypoints_options.py computed the cases of
+    `derivative_from`, `speed_unit` and `filter_z` from the Behaviour text. It does not
+    import the reference module. `tools/make_vectors.py land` compared its results with
+    the reference module: each value agreed within the tolerance."
 tolerance: 0.000000001
-verified_against:
-  - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
+unverified: "The independent implementations ran only some cases. Each of these cases lists them
+  in verified_against."
 cases:
   - id: one-euro-defaults
     note: "the first frame passes through; then alpha = 1 / (1 + 1 / (2 pi)) for each axis"
@@ -47,6 +56,8 @@ cases:
         - [[[8.626974, 0], [100, 50]]]
         - [[[18.438454, 4.313487], [101.725395, 50]]]
         - [[[28.41257, 4.90574], [101.962296, 50]]]
+    verified_against:
+      - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
   - id: one-euro-30-fps
     note: "the frames of one-euro-defaults at 30 fps: dt = 1/30 s gives a smaller alpha, so the
       smoothing is stronger"
@@ -57,6 +68,8 @@ cases:
       frames: [[[[0, 0]]], [[[10, 0]]], [[[20, 5]]], [[[30, 5]]]]
     expect:
       keypoints: [[[[0, 0]]], [[[1.731707, 0]]], [[[4.895241, 0.865854]]], [[[9.24265, 1.581767]]]]
+    verified_against:
+      - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
   - id: one-euro-speed-coefficient
     note: "beta adds 0.1 x |dx| to the cutoff, so a fast point gets less smoothing"
     params: {filter: {method: one_euro, min_cutoff: 0.5, beta: 0.1, d_cutoff: 2}}
@@ -70,6 +83,8 @@ cases:
         - [[[8.996149, 0]]]
         - [[[18.997361, 4.290942]]]
         - [[[29.004184, 4.851312]]]
+    verified_against:
+      - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
   - id: kalman-defaults
     note: "constant velocity at 30 fps with the defaults: predict, then update with gain =
       cov[:, 0] / (cov00 + measurement_noise) on each axis; the noise is diag(30, 2700) x
@@ -85,6 +100,8 @@ cases:
         - [[[9.173554, 0]]]
         - [[[16.784566, 3.392283]]]
         - [[[26.990311, 5.005293]]]
+    verified_against:
+      - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
   - id: one-euro-gap-hold
     note: "the point holds its last estimate for 2000 ms, is NaN at 3000 ms after its last
       detection, then starts again"
@@ -107,6 +124,8 @@ cases:
         - [[[8.626974, 0]]]
         - [[[.nan, .nan]]]
         - [[[40, 0]]]
+    verified_against:
+      - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
   - id: held-row-keeps-the-values-of-the-last-present-row
     note: "input row 0 is not present at 2000 ms and the input is empty at 3000 ms; the held
       point keeps the output row present, with the values of 1000 ms; at 4000 ms the hold
@@ -131,6 +150,8 @@ cases:
       instance_score: [[0.8], [0.9], [0.9], [0.9], [0]]
       track_ids: [[7], [7], [7], [7], [-1]]
       side: [[1], [1], [1], [1], [-1]]
+    verified_against:
+      - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
   - id: refused-point-gives-a-padding-row
     note: "input row 0 is present at 1000 ms, but max_velocity refuses its only point and there
       is no hold, so the output row is not present and has the padding values (step 10)"
@@ -146,6 +167,8 @@ cases:
       keypoints: [[[[0, 0]]], [[[.nan, .nan]]]]
       instance_score: [[0.8], [0]]
       track_ids: [[7], [-1]]
+    verified_against:
+      - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
   - id: kalman-gap-predicts
     note: "in a gap the output is the prediction est + v dt; a small measurement_noise follows
       the measurements more closely"
@@ -170,6 +193,8 @@ cases:
         - [[[29.99253, 0]]]
         - [[[39.986675, 0]]]
         - [[[.nan, .nan]]]
+    verified_against:
+      - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
   - id: velocity-rejection
     note: "the jump of 90 pixels in 1 s is more than max_velocity 15 px/s, so the point is
       held; the next point is 10 pixels from the last accepted input position (10, 0), 2 s
@@ -180,6 +205,8 @@ cases:
       fps: 1
       frames: [[[[0, 0]]], [[[10, 0]]], [[[100, 0]]], [[[20, 0]]]]
     expect: {keypoints: [[[[0, 0]]], [[[8.626974, 0]]], [[[8.626974, 0]]], [[[18.438454, 0]]]]}
+    verified_against:
+      - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
   - id: a-steady-point-below-the-speed-limit-passes
     note: "the point moves at 500 px/s, half of max_velocity, at 30 fps. Each step is 16.67
       pixels from the last accepted input position, and the limit for one frame is 33.33
@@ -208,6 +235,8 @@ cases:
         - [[[34.507579, 0]]]
         - [[[45.848949, 0]]]
         - [[[58.112504, 0]]]
+    verified_against:
+      - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
   - id: the-speed-limit-uses-the-time-since-the-last-detection
     note: "max_velocity 15 px/s. At 3000 ms, the point is 25 pixels from (10, 0), 2 s after the
       last detection, so it passes (15 x 2 = 30). The node refuses the point at 4000 ms.
@@ -226,6 +255,8 @@ cases:
         - [[[31.378916, 0]]]
         - [[[31.378916, 0]]]
         - [[[56.070252, 0]]]
+    verified_against:
+      - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
   - id: point-values-of-a-refused-point-and-a-held-point
     note: "a 3d case. max_velocity refuses each jump of 90 pixels. At 1000 ms, both points are
       held: point 0 is refused, so it has the score of the input, and point 1 is missing,
@@ -249,6 +280,8 @@ cases:
       score: [[[0.9, 0.8]], [[0.7, 0]], [[0, 0.5]], [[0, 0]]]
       raw_score: [[[9, 8]], [[7, 0]], [[0, 5]], [[0, 0]]]
       z: [[[1, 2]], [[.nan, .nan]], [[.nan, 5]], [[.nan, .nan]]]
+    verified_against:
+      - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
   - id: kalman-restart-after-a-gap
     note: "with no hold, the missing point is NaN and the filter forgets it: the point at 4000
       ms starts again with the velocity 0 and the initial covariance, so the output at
@@ -266,6 +299,8 @@ cases:
         - [[[.nan, .nan]]]
         - [[[50, 0]]]
         - [[[59.989059, 0]]]
+    verified_against:
+      - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
   - id: reset-after-ms
     note: "the row has no valid point for 2000 ms at 3000 ms and at 6000 ms, so the state of
       the row is cleared and the hold ends; at 7000 ms the row starts again from the input"
@@ -292,6 +327,8 @@ cases:
         - [[[.nan, .nan]]]
         - [[[.nan, .nan]]]
         - [[[50, 0]]]
+    verified_against:
+      - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
   - id: live-dt-and-empty-input
     note: "dt = 1, 1, 1 and 2 s; the empty input at 2000 ms is a frame with no point, 1000 ms
       after the last detection, and the point holds"
@@ -307,11 +344,15 @@ cases:
         - [[[8.626974, 0]]]
         - [[[27.065429, 0]]]
         - [[[48.309454, 0]]]
+    verified_against:
+      - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
   - id: image-mode-passes-through
     note: "image mode keeps no state, so the output is the input"
     params: {}
     input: {running_mode: image, frames: [[[[0, 0]]], [[[10, 0]]]]}
     expect: {keypoints: [[[[0, 0]]], [[[10, 0]]]]}
+    verified_against:
+      - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
   - id: refused-param-of-the-other-method
     note: "no rule: V-pipeline.graph-7 refuses beta, a param of the method one_euro, in the
       method kalman"
@@ -319,6 +360,8 @@ cases:
     params: {filter: {method: kalman, beta: 0.1}}
     input: {running_mode: video, frames: [[[[0, 0]]]]}
     expect: {error: no-rule}
+    verified_against:
+      - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
   - id: refused-timestamp-not-increasing-live
     checks: [refused]
     params: {}
@@ -327,6 +370,8 @@ cases:
       timestamps_ms: [0, 40, 40]
       frames: [[[[0, 0]]], [[[10, 0]]], [[[20, 0]]]]
     expect: {error: V-node.smooth_keypoints-3}
+    verified_against:
+      - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
   - id: refused-timestamp-not-increasing-video
     checks: [refused]
     params: {}
@@ -335,3 +380,223 @@ cases:
       timestamps_ms: [0, 40, 30]
       frames: [[[[0, 0]]], [[[10, 0]]], [[[20, 0]]]]
     expect: {error: V-node.smooth_keypoints-3}
+    verified_against:
+      - skellytracker/core/pipelines/_runtime/node_smooth_keypoints.py::run
+  - id: derivative-from-input
+    note: "the frames and the other params of one-euro-speed-coefficient. The line of d reads
+      the input of the frame before in place of the estimate: 10 and then 20 for x. At
+      1000 ms the two are equal, so the output is that of one-euro-speed-coefficient"
+    params:
+      filter: {method: one_euro, min_cutoff: 0.5, beta: 0.1, d_cutoff: 2, derivative_from: input}
+    input:
+      running_mode: video
+      fps: 1
+      frames: [[[[0, 0]]], [[[10, 0]]], [[[20, 5]]], [[[30, 5]]]]
+    expect:
+      keypoints:
+        - [[[0, 0]]]
+        - [[[8.996149, 0]]]
+        - [[[18.940984, 4.290942]]]
+        - [[[28.938904, 4.837226]]]
+  - id: derivative-from-input-after-a-hold
+    note: "the point is held at 2000 ms. At 3000 ms the line of d reads the input of the last
+      detection, 10 at 1000 ms, with the dt of one frame"
+    params:
+      filter: {method: one_euro, min_cutoff: 0.5, beta: 0.1, d_cutoff: 2, derivative_from: input}
+      max_gap_ms: 1000
+    input:
+      running_mode: video
+      fps: 1
+      frames: [[[[0, 0]]], [[[10, 0]]], [[[.nan, .nan]]], [[[40, 0]]]]
+    expect: {keypoints: [[[[0, 0]]], [[[8.996149, 0]]], [[[8.996149, 0]]], [[[38.592699, 0]]]]}
+  - id: speed-unit-box-divides-the-speed-by-the-box-size
+    note: "the frames and the other params of one-euro-speed-coefficient. The box size is (w +
+      h) / 2: 4 at 1000 ms, 20 at 2000 ms and 2 at 3000 ms. The speed is in box sizes per
+      second, so a large box gives a small speed and more smoothing. The rotation of a box
+      has no effect"
+    params: {filter: {method: one_euro, min_cutoff: 0.5, beta: 0.1, d_cutoff: 2, speed_unit: box}}
+    input:
+      running_mode: video
+      fps: 1
+      frames: [[[[0, 0]]], [[[10, 0]]], [[[20, 5]]], [[[30, 5]]]]
+      boxes: [[[0, 0, 6, 2, 0]], [[0, 0, 6, 2, 0]], [[0, 0, 10, 30, 0.5]], [[0, 0, 2, 2, 0]]]
+    expect:
+      keypoints: [[[[0, 0]]], [[[8.213202, 0]]], [[[17.4331, 3.833709]]], [[[28.395396, 4.740346]]]]
+  - id: speed-unit-box-row-with-no-box-size-gives-its-input
+    note: "at 2000 ms the row of boxes is not present, at 3000 ms the input boxes is empty, and
+      at 4000 ms the box size is 0, which is less than 1e-6. On these frames the output is
+      the input, and est and d keep their values. At 5000 ms the filter runs again with
+      the estimate and the derivative of 1000 ms"
+    params: {filter: {method: one_euro, min_cutoff: 0.5, beta: 0.1, d_cutoff: 2, speed_unit: box}}
+    input:
+      running_mode: video
+      fps: 1
+      frames: [[[[0, 0]]], [[[10, 0]]], [[[20, 5]]], [[[30, 5]]], [[[40, 5]]], [[[50, 5]]]]
+      boxes:
+        - [[0, 0, 6, 2, 0]]
+        - [[0, 0, 6, 2, 0]]
+        - [null]
+        - null
+        - [[0, 0, 0, 0, 0]]
+        - [[0, 0, 6, 2, 0]]
+    expect:
+      keypoints:
+        - [[[0, 0]]]
+        - [[[8.213202, 0]]]
+        - [[[20, 5]]]
+        - [[[30, 5]]]
+        - [[[40, 5]]]
+        - [[[45.954367, 3.973116]]]
+  - id: speed-unit-box-with-derivative-from-input
+    note: "the row of boxes is not present at 2000 ms, so the output is the input. That frame
+      is a detection: at 3000 ms the line of d reads its input (20, 5), and the line of
+      est reads the estimate of 1000 ms"
+    params:
+      filter:
+        method: one_euro
+        min_cutoff: 0.5
+        beta: 0.1
+        d_cutoff: 2
+        derivative_from: input
+        speed_unit: box
+    input:
+      running_mode: video
+      fps: 1
+      frames: [[[[0, 0]]], [[[10, 0]]], [[[20, 5]]], [[[30, 5]]]]
+      boxes: [[[0, 0, 6, 2, 0]], [[0, 0, 6, 2, 0]], [null], [[0, 0, 6, 2, 0]]]
+    expect: {keypoints: [[[[0, 0]]], [[[8.213202, 0]]], [[[20, 5]]], [[[26.180337, 3.792735]]]]}
+  - id: filter-z-smooths-z-as-a-third-axis
+    note: "a 3d case with two points. z of point 0 has the filter of x and y. Point 1 is
+      detected at 1000 ms with z NaN: its z is NaN and the z axis loses its estimate, so
+      at 2000 ms its z is the input and at 3000 ms the filter runs again. x and y of point
+      1 do not change"
+    params: {filter: {method: one_euro, min_cutoff: 0.5, beta: 0.1, d_cutoff: 2}, filter_z: true}
+    input:
+      running_mode: video
+      fps: 1
+      frames:
+        - [[[0, 0], [100, 50]]]
+        - [[[10, 0], [100, 50]]]
+        - [[[20, 5], [100, 50]]]
+        - [[[30, 5], [100, 50]]]
+      z: [[[1, 7]], [[3, .nan]], [[6, 8]], [[2, 9]]]
+    expect:
+      keypoints:
+        - [[[0, 0], [100, 50]]]
+        - [[[8.996149, 0], [100, 50]]]
+        - [[[18.997361, 4.290942], [100, 50]]]
+        - [[[29.004184, 4.851312], [100, 50]]]
+      z: [[[1, 7]], [[2.62304, .nan]], [[5.454696, 8]], [[2.575683, 8.788297]]]
+  - id: filter-z-holds-the-estimate-of-z
+    note: "the point is held at 2000 ms: its z is the estimate of z, as x and y. At 3000 ms the
+      hold ends and z is NaN. At 4000 ms the point starts again with the z of the input.
+      Without filter_z, the held point has z NaN
+      (point-values-of-a-refused-point-and-a-held-point)"
+    params: {max_gap_ms: 1000, filter_z: true}
+    input:
+      running_mode: video
+      fps: 1
+      frames: [[[[0, 0]]], [[[10, 0]]], [[[.nan, .nan]]], [[[.nan, .nan]]], [[[40, 0]]]]
+      z: [[[1]], [[3]], [[.nan]], [[.nan]], [[5]]]
+    expect:
+      keypoints: [[[[0, 0]]], [[[8.626974, 0]]], [[[8.626974, 0]]], [[[.nan, .nan]]], [[[40, 0]]]]
+      z: [[[1]], [[2.725395]], [[2.725395]], [[.nan]], [[5]]]
+  - id: filter-z-kalman-predicts-z-in-a-gap
+    note: "the frames and the params of kalman-gap-predicts, with a z that grows by 1 for each
+      frame. In the gap, z is the prediction of its own axis"
+    params:
+      filter: {method: kalman, process_noise_pos: 4, process_noise_vel: 0.5, measurement_noise: 2}
+      max_gap_ms: 2000
+      filter_z: true
+    input:
+      running_mode: video
+      fps: 1
+      frames:
+        - [[[0, 0]]]
+        - [[[10, 0]]]
+        - [[[20, 0]]]
+        - [[[.nan, .nan]]]
+        - [[[.nan, .nan]]]
+        - [[[.nan, .nan]]]
+      z: [[[0]], [[1]], [[2]], [[.nan]], [[.nan]], [[.nan]]]
+    expect:
+      keypoints:
+        - [[[0, 0]]]
+        - [[[9.997784, 0]]]
+        - [[[19.998385, 0]]]
+        - [[[29.99253, 0]]]
+        - [[[39.986675, 0]]]
+        - [[[.nan, .nan]]]
+      z: [[[0]], [[0.999778]], [[1.999838]], [[2.999253]], [[3.998668]], [[.nan]]]
+  - id: filter-z-with-the-speed-unit-box-and-derivative-from-input
+    note: "z reads the box size of x and y, 4 and then 20, and the z of the input of the frame
+      before"
+    params:
+      filter:
+        method: one_euro
+        min_cutoff: 0.5
+        beta: 0.1
+        d_cutoff: 2
+        derivative_from: input
+        speed_unit: box
+      filter_z: true
+    input:
+      running_mode: video
+      fps: 1
+      frames: [[[[0, 0]]], [[[10, 0]]], [[[20, 5]]]]
+      boxes: [[[0, 0, 6, 2, 0]], [[0, 0, 6, 2, 0]], [[0, 0, 10, 30, 0]]]
+      z: [[[1]], [[3]], [[6]]]
+    expect:
+      keypoints: [[[[0, 0]]], [[[8.213202, 0]]], [[[17.403701, 3.833709]]]]
+      z: [[[1]], [[2.548797]], [[5.188018]]]
+  - id: image-mode-passes-through-with-each-option
+    note: "image mode keeps no state, so the output is the input, also for z"
+    params:
+      filter:
+        method: one_euro
+        min_cutoff: 0.5
+        beta: 0.1
+        d_cutoff: 2
+        derivative_from: input
+        speed_unit: box
+      filter_z: true
+    input:
+      running_mode: image
+      frames: [[[[0, 0]]], [[[10, 0]]]]
+      boxes: [[[0, 0, 6, 2, 0]], [[0, 0, 6, 2, 0]]]
+      z: [[[1]], [[3]]]
+    expect: {keypoints: [[[[0, 0]]], [[[10, 0]]]], z: [[[1]], [[3]]]}
+  - id: refused-speed-unit-box-with-no-boxes-input
+    checks: [refused]
+    params: {filter: {method: one_euro, speed_unit: box}}
+    input: {running_mode: video, frames: [[[[0, 0]]]]}
+    expect: {error: V-node.smooth_keypoints-4}
+  - id: refused-boxes-input-with-the-speed-unit-px
+    checks: [refused]
+    params: {}
+    input: {running_mode: video, frames: [[[[0, 0]]]], boxes: [[[0, 0, 6, 2, 0]]]}
+    expect: {error: V-node.smooth_keypoints-4}
+  - id: refused-boxes-input-with-the-method-kalman
+    checks: [refused]
+    params: {filter: {method: kalman}}
+    input: {running_mode: video, frames: [[[[0, 0]]]], boxes: [[[0, 0, 6, 2, 0]]]}
+    expect: {error: V-node.smooth_keypoints-4}
+  - id: refused-speed-unit-in-the-method-kalman
+    note: "no rule: V-pipeline.graph-7 refuses speed_unit, a param of the method one_euro, in
+      the method kalman"
+    checks: [refused]
+    params: {filter: {method: kalman, speed_unit: box}}
+    input: {running_mode: video, frames: [[[[0, 0]]]], boxes: [[[0, 0, 6, 2, 0]]]}
+    expect: {error: no-rule}
+  - id: refused-filter-z-with-a-2d-input
+    note: "the input has no z, so its geometry is 2d"
+    checks: [refused]
+    params: {filter_z: true}
+    input: {running_mode: video, frames: [[[[0, 0]]]]}
+    expect: {error: V-node.smooth_keypoints-6}
+  - id: refused-filter-z-with-a-depth-unit-that-is-not-pixel
+    note: "the input has two groups. The depth unit of the second group is mm"
+    checks: [refused]
+    params: {filter_z: true}
+    input: {running_mode: video, frames: [[[[0, 0]]]], z: [[[1]]], depth_units: [pixel, mm]}
+    expect: {error: V-node.smooth_keypoints-6}

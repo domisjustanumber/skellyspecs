@@ -73,8 +73,8 @@ item 5).
 6. **Method `one_euro`.** For a present row `i`:
    1. When the filter did not start again in step 5, with `dt = (t - t_prev) / 1000`, each of the
       four values does the case "`detected` and `has_est`" of the method `one_euro` of
-      [Smooth keypoints](smooth_keypoints.md#behaviour) step 7, with the input value as `z` and the
-      params `min_cutoff`, `beta` and `d_cutoff` of this node.
+      [Smooth keypoints](smooth_keypoints.md#behaviour) step 7, with the input value as `z`, with
+      `previous = est` and `size = 1`, and with the params `min_cutoff`, `beta` and `d_cutoff` of this node.
    2. If `est` of `x1` is greater than `est` of `x2`, exchange these two estimates. Do the same
       for `y1` and `y2`. The derivatives do not move.
    3. `t_prev = t`. The output is `cx = (x1 + x2) / 2`, `cy = (y1 + y2) / 2`, `w = x2 - x1` and

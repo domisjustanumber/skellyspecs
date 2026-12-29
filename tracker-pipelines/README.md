@@ -141,6 +141,6 @@ A pipeline file and its run are valid when all of the following rules hold.
 - [Merge node](nodes/merge.md#validation-rules): `V-node.merge-6` to `V-node.merge-10`. The IDs `V-node.merge-1` to `V-node.merge-5` are not used again.
 - [Flag-when node](nodes/flag_when.md#validation-rules): `V-node.flag_when-1`, `V-node.flag_when-2`
 - The node type `concat` and its rules `V-node.concat-1` to `V-node.concat-3` are removed. The IDs are not used again.
-- [Smooth keypoints node](nodes/smooth_keypoints.md#validation-rules): `V-node.smooth_keypoints-3`. The rules `V-node.smooth_keypoints-1` and `V-node.smooth_keypoints-2` are removed, and their IDs are not used again.
+- [Smooth keypoints node](nodes/smooth_keypoints.md#validation-rules): `V-node.smooth_keypoints-3` to `V-node.smooth_keypoints-6`. The rules `V-node.smooth_keypoints-1` and `V-node.smooth_keypoints-2` are removed, and their IDs are not used again.
 - [Smooth boxes node](nodes/smooth_boxes.md#validation-rules): no rule. The rule `V-node.smooth_boxes-1` is removed, and its ID is not used again.
 - [Redetect trigger node](nodes/redetect_trigger.md#validation-rules): `V-node.redetect_trigger-2`. The rule `V-node.redetect_trigger-1` is removed, and its ID is not used again.
