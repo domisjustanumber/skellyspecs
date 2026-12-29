@@ -81,7 +81,7 @@ def test_scan_of_the_test():
 
 # ---------------------------------------------------------------- G13 and G10 `higher_minor_journal`
 
-JOURNAL_CASES = [(G13, "take", "2.0.0-alpha.1"), (G10, "higher_minor_journal", "2.1.0-alpha.1")]
+JOURNAL_CASES = [(G13, "take", "2.0.0-alpha.2"), (G10, "higher_minor_journal", "2.1.0-alpha.1")]
 
 
 @pytest.mark.parametrize(("folder", "case", "version"), JOURNAL_CASES, ids=lambda v: getattr(v, "name", v))

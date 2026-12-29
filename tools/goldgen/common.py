@@ -19,7 +19,7 @@ import zlib
 from fractions import Fraction
 from pathlib import Path
 
-FORMAT_VERSION = "2.0.0-alpha.1"  # SFF-710
+FORMAT_VERSION = "2.0.0-alpha.2"  # SFF-710
 WRITER = "skellyspecs-goldgen 1.0.0"
 FITTER = "goldgen-truth"
 FITTER_VERSION = "1.0.0"

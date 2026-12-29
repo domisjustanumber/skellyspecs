@@ -132,7 +132,7 @@ the result.
   `.processing.lock` for each write of the capture info JSON, the repair sets the manifest `state`
   to `finished`, and freemocap asks one time for the whole take, also before it folds a left-over
   journal of a finished take. From the details of parts 9 to 15: each writer writes
-  `format_version` `2.0.0-alpha.1` and no `format_prerelease`, the Parquet descriptor, the
+  `format_version` `2.0.0-alpha.2` and no `format_prerelease`, the Parquet descriptor, the
   processing info JSON and the export inventory have no inner version, and the reader result has no
   `result_version`
   ([ADR-P3HY](entries/P3HY-one-semver-format-version-and-no-inner-versions.md)); the repair writes the manifest again

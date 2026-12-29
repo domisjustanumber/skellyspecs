@@ -181,7 +181,7 @@ alternative. Section 4 lists the spec gaps that the agent found.
     `camera_key` and `rotation` stay `ok` from their other parts.
 35. `higher_minor_journal` is the take of G13. The journal header has `2.1.0-alpha.1`. The record of the type
     200 is the third record, after the event record. Its payload is the 8 ASCII bytes `x_future`.
-    Each other file has `2.0.0-alpha.1`. The fold ignores the record, so the Parquet has the bytes of the
+    Each other file has `2.0.0-alpha.2`. The fold ignores the record, so the Parquet has the bytes of the
     Parquet of G13. The journal item has `records` 22. Each other member of the result is the member
     of G13.
 36. `prerelease_0` is the take of G1 with the `format_version` `2.0.0`, with no pre-release tag, in

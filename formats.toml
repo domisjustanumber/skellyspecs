@@ -114,14 +114,14 @@ files = [
 writers = ["skellycam", "skellysync", "freemocap"]
 readers = ["skellycam", "skellysync", "freemocap", "freemocap_blender_addon"]
 major_follows = ["skellycam", "freemocap"]
-current = "2.0.0-alpha.1"
+current = "2.0.0-alpha.2"
 rules = [
     "recording-files/SPEC.md",
     "recording-files/parts/*.md",
 ]
-rules_version = "2.0.0-alpha.1"
-rules_sha256 = "2123ca1533ae74c2efb634c015189608d841f80d4564313c8ea9e8983cc8c3bc"
-rules_note = "SFF-710: an internal draft change does not change N. SFF-909 to SFF-916 are the H.264 camera files, and other sections link to them (ADR-J3Y3). SFF-850 takes 8 as the first table value (ADR-MZ9S). SFF-917 gives a repaired camera file its normal end (ADR-GAZ1). SFF-918 and SFF-919 put the measured rate in the head of a camera file (ADR-3YWS). The user decides later which version holds them."
+rules_version = "2.0.0-alpha.2"
+rules_sha256 = "4eb65f8ae7a8cc838d832ed4a7ed388eb422808c874e42ef1446cecf3c9f1877"
+rules_note = ""
 scan = [
     "recording-files/README.md",
     "recording-files/SPEC.md",

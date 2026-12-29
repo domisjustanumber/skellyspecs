@@ -639,7 +639,7 @@ changes of each version ([ADR-YA05](../decisions/entries/YA05-skellyspecs-owns-e
 [ADR-P3HY](decisions/entries/P3HY-one-semver-format-version-and-no-inner-versions.md)).
 
 **SFF-707** (writer) These files record the format version as `format_version`, the text of a
-SemVer version, for example `2.0.0-alpha.1`: the manifest, each timing
+SemVer version, for example `2.0.0-alpha.2`: the manifest, each timing
 sidecar, the capture info JSON, the processing info JSON, the calibration TOML, the descriptor of the
 Parquet, the header record of the journal, the export inventory and the BVH metadata JSON
 (section 18). No other file of section 18 records the format version or a writer string
@@ -662,10 +662,11 @@ item 3).
 
 **SFF-710** (writer) A writer writes the newest format version that it implements. Before a
 final program release writes 2.0.0, a writer writes `2.0.0-alpha.N`, with the `N` of the current
-draft. This requirement is the only place that gives `N`. `N` is 1 until the draft goes to external
-review. An internal draft change does not change it. From that review on, each revised draft that
-goes to the reviewers adds 1 to `N`. The `N` of this draft is 1, so a writer writes
-`2.0.0-alpha.1`. A released writer of 2.0.0 writes `2.0.0`. A reader treats each pre-release in the
+draft. This requirement is the only place that gives `N`. Each published draft that changes a rule of
+the files adds 1 to `N`. A draft is published when it is on a branch of the public repository. A change
+that is not published yet does not change `N`
+([ADR-3T7M](decisions/entries/3T7M-a-published-change-of-the-draft-gets-a-new-number.md)).
+The `N` of this draft is 2, so a writer writes `2.0.0-alpha.2`. A released writer of 2.0.0 writes `2.0.0`. A reader treats each pre-release in the
 same way (SFF-891)
 ([ADR-0JVZ](decisions/entries/0JVZ-spec-v2-details-part-9.md) item 20, [ADR-2MQE](decisions/entries/2MQE-tests-prerelease-serial-and-exports.md) item 8, [ADR-P3HY](decisions/entries/P3HY-one-semver-format-version-and-no-inner-versions.md)).
 
@@ -960,7 +961,7 @@ has, in this order: header lines, one column line, data rows, and footer lines.
 
 ```
 # skellyspecs=video_timing
-# format_version=2.0.0-alpha.1
+# format_version=2.0.0-alpha.2
 # writer=skellycam 2.0.0
 # take_uuid=6f1c2c1e1d7e4c479a3e2f2b3c4d5e6f
 ...
@@ -1735,7 +1736,7 @@ The file has one table `[metadata]` and one table for each camera:
 
 ```toml
 [metadata]
-format_version = "2.0.0-alpha.1"
+format_version = "2.0.0-alpha.2"
 writer = "freemocap 2.0.0"
 calibration_uuid = "0c5e9a3b2d1f4e6a8b7c9d0e1f2a3b4c"
 source_take_uuid = "6f1c2c1e1d7e4c479a3e2f2b3c4d5e6f"

@@ -56,7 +56,7 @@ reads legacy folders stays in skellycam, skellysync and freemocap ([ADR-SY2H](de
 - A conforming reader must read every released format version of each major that it declares.
 - A released format version is one with no pre-release tag in its `format_version`, for example
   `2.0.0` ([Versioning](#versioning-normative)).
-- A file whose `format_version` has a pre-release tag, for example `2.0.0-alpha.1`, has no
+- A file whose `format_version` has a pre-release tag, for example `2.0.0-alpha.2`, has no
   compatibility promise. A later reader can refuse it.
 - A writer writes the newest format version that it implements ([ADR-P3HY](decisions/entries/P3HY-one-semver-format-version-and-no-inner-versions.md)).
 - A rule of the programs, not of the format (as in
@@ -85,9 +85,9 @@ reads legacy folders stays in skellycam, skellysync and freemocap ([ADR-SY2H](de
   added field: the timing sidecar holds the field for its media file
   ([ADR-E45D](decisions/entries/E45D-spec-draft-v2-corrections-after-review.md)).
   - A released format version has no pre-release tag. Before a final program release writes a
-    version, the files hold the pre-release `X.Y.Z-alpha.N`. The spec gives `N` (SFF-710). `N` is 1
-    until the draft goes to external review. From then on, each revised draft that goes to the
-    reviewers adds 1. A reader treats each pre-release in the same way. The readers of skellycam,
+    version, the files hold the pre-release `X.Y.Z-alpha.N`. The spec gives `N` (SFF-710). Each
+    published draft that changes a rule of the files adds 1
+    ([ADR-3T7M](decisions/entries/3T7M-a-published-change-of-the-draft-gets-a-new-number.md)). A reader treats each pre-release in the same way. The readers of skellycam,
     skellysync, freemocap and the Blender addon give the warning `prerelease`
     ([ADR-2MQE](decisions/entries/2MQE-tests-prerelease-serial-and-exports.md) item 8,
     [ADR-YBT1](../decisions/entries/YBT1-spec-only-test-adapter-and-labels.md), [ADR-P3HY](decisions/entries/P3HY-one-semver-format-version-and-no-inner-versions.md)).

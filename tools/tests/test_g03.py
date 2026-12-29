@@ -236,7 +236,7 @@ def test_calibration_toml():
         "reprojection_error_px", "initial_cost", "final_cost", "n_iterations", "solver_time_seconds",
         "n_observations_used", "n_observations_rejected", "aligned", "solver_method", "transformation_history", "board",
     ]  # SFF-807: `aligned` is false, so no alignment key  # fmt: skip
-    assert metadata["format_version"] == "2.0.0-alpha.1"
+    assert metadata["format_version"] == "2.0.0-alpha.2"
     assert metadata["aligned"] is False and metadata["solver_method"] == "anipose" and metadata["transformation_history"] == []
     assert re.fullmatch(r"[0-9a-f]{32}", metadata["calibration_uuid"]) and metadata["calibration_uuid"][12] == "4"
     assert list(metadata["board"]) == ["squares_x", "squares_y", "square_length_mm", "marker_length_ratio", "aruco_dictionary_enum"]
@@ -284,7 +284,7 @@ def stored_size(camera: dict) -> tuple[int, int]:
 def test_processing_info():
     info, m = processing_info(), manifest()
     assert list(info) == ["skellyspecs", "format_version", "writer", "take_uuid", "processed"]
-    assert (info["skellyspecs"], info["format_version"]) == ("processing_info", "2.0.0-alpha.1")
+    assert (info["skellyspecs"], info["format_version"]) == ("processing_info", "2.0.0-alpha.2")
     assert info["take_uuid"] == m["take_uuid"]
     processed = info["processed"]
     assert list(processed) == [
@@ -350,7 +350,7 @@ def test_descriptor_members():
     assert list(d) == [
         "format_version", "writer", "take_uuid", "recording_id", "recording_info", "runs",
     ]  # no `selected_run_id` and no `schema_version` (ADR-P3HY)  # fmt: skip
-    assert d["format_version"] == "2.0.0-alpha.1"  # SFF-817, SFF-825
+    assert d["format_version"] == "2.0.0-alpha.2"  # SFF-817, SFF-825
     assert (d["take_uuid"], d["recording_id"], d["recording_info"]) == (m["take_uuid"], rec(), {})  # SFF-824
     assert d["writer"] == m["writer"] and list(d["runs"]) == ["0"]
     run = d["runs"]["0"]

@@ -189,7 +189,7 @@ paths), `hashes` (the manifest with the TOML) and `calibration`. So each of them
     warning `stale_processing_info` is the only new warning (SFF-874). A wrong calibration hash and
     a wrong `calibration_uuid` give no warning: SFF-887 names none for them.
 22. Choice: the `invalid` Parquet of `recording_id` keeps the file warning `prerelease`, as the
-    `invalid` sidecars of G11 do. Its descriptor has the `format_version` `2.0.0-alpha.1` (SFF-891). See item 32.
+    `invalid` sidecars of G11 do. Its descriptor has the `format_version` `2.0.0-alpha.2` (SFF-891). See item 32.
 23. Choice: a vector in the TOML or the Parquet gives the `player` result of G3 (SFF-892;
     [ADR-DM9S](../decisions/entries/DM9S-spec-v2-details-part-7.md); SFT-767 "a test of the scope
     `full` only").

@@ -1,6 +1,6 @@
 {
   "skellyspecs": "recording_manifest",
-  "format_version": "2.0.0-alpha.1",
+  "format_version": "2.0.0-alpha.2",
   "writer": "skellyspecs-goldgen 1.0.0",
   "take_uuid": "00000000000040008000000000000001",
   "recording_name": "g01_synthetic_take",
@@ -31,7 +31,7 @@
   "calibration": {
     "calibration_uuid": "00000000000040008000000000000301",
     "file": "g01_synthetic_take_camera_calibration.toml",
-    "sha256": "935ab936527e5f5991419d45cf9b1ee7aa065305769c29532d9baabbbd564d94"
+    "sha256": "c5c2c9a8de763d1bac74248a9c76347f6ea6740118001256695d4ee336f626da"
   },
   "files": [
     {
@@ -44,13 +44,13 @@
       "path": "g01_synthetic_take_info.json",
       "role": "capture_info",
       "owner": "skellycam",
-      "sha256": "81f31f736ed613db33abafb6afbce085f66daea5cb56ede5ae2737b054991652"
+      "sha256": "38448d0d08ad6ec9f4c7722de216aff36d66219a91863bc8e7d5f6f74fbdb409"
     },
     {
       "path": "g01_synthetic_take_recording_info.json",
       "role": "processing_info",
       "owner": "freemocap",
-      "sha256": "c09bb048583aeded7fd1ca7db49f2bbadcfc6eed1b4359ec5d191b33adea46c5"
+      "sha256": "1901a1e393fe2b57715bf703c74bc6b656945fb010940daf84bf943b4ae7407c"
     }
   ],
   "warnings": [

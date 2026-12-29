@@ -399,3 +399,9 @@ G19 shows H.264 camera files
     nominal values. These files also have them: each file of G05 (no normal end), camera 2 of G18 `take` and
     camera 1 of G18 `no_block` (SFF-894). Only the camera files and `SHA256SUMS` changed. The files of G06 have
     the nominal values until the repair gives them the normal end of SFF-917.
+
+## 14. The version 2.0.0-alpha.2, in each folder
+
+60. **The version field.** Each file with a `format_version` has `2.0.0-alpha.2`, except the cases of G10 and
+    G11 that need another version ([ADR-3T7M](../decisions/entries/3T7M-a-published-change-of-the-draft-gets-a-new-number.md)).
+    The hashes and sizes that depend on these bytes changed with them. No media file changed.

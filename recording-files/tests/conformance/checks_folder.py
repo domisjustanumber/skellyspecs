@@ -27,7 +27,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 GOLDEN = ROOT / "golden"
 MEDIA = "synchronized_videos"
-FORMAT_VERSION = "2.0.0-alpha.1"  # SFF-710, the same value as checks_capture.FORMAT_VERSION
+FORMAT_VERSION = "2.0.0-alpha.2"  # SFF-710, the same value as checks_capture.FORMAT_VERSION
 
 # ---------------------------------------------------------------- general
 

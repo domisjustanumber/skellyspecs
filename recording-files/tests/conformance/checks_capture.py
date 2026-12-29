@@ -32,7 +32,7 @@ LOCK = ".processing.lock"
 MANIFEST = "recording_manifest.json"
 WRITER = "skellycam 2.0.0"
 # SFF-710: the format version of the current draft. A released writer of 2.0.0 writes `RELEASED`.
-FORMAT_VERSION, RELEASED = "2.0.0-alpha.1", "2.0.0"
+FORMAT_VERSION, RELEASED = "2.0.0-alpha.2", "2.0.0"
 # SFF-707: major.minor.patch, with the optional pre-release tag `alpha.N`; each number is 0 to 65,535.
 VERSION_FORM = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-alpha\.([1-9][0-9]*))?")
 

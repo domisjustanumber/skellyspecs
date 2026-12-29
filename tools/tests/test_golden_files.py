@@ -217,7 +217,7 @@ def test_g01_results_agree_with_the_sidecars(case):
         end = footer_values(footer, "end")
         assert footer[-1].startswith("# end ") and item["rows"] == len(rows) == int(end["rows"])
         assert [int(r[0]) for r in rows] == list(range(len(rows)))
-        assert header["format_version"] == "2.0.0-alpha.1"  # SFF-710
+        assert header["format_version"] == "2.0.0-alpha.2"  # SFF-710
         has_gap = item["kind"] == "camera" and any(int(r[4]) & 1 for r in rows)  # SFF-887: a usable row with `gap`
         assert item["warnings"] == ["gap"] * has_gap + ["prerelease"]
         segment = footer_values(footer, "fit_segment")

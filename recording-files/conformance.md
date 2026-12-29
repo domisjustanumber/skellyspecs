@@ -609,7 +609,7 @@ the journal header. The other cases of G10 hold a file with a higher `minor` or 
 ([ADR-783H](decisions/entries/783H-text-corrections-of-the-second-golden-review.md) item 1).
 The export inventory and the BVH metadata JSON also have them (external:
 freemocap, Blender addon). Before a final program release writes 2.0.0, `format_version` is
-`2.0.0-alpha.1` in each file of a writer, of G1 and of G3, and `2.0.0` in each file of
+`2.0.0-alpha.2` in each file of a writer, of G1 and of G3, and `2.0.0` in each file of
 `prerelease_0` (SFF-710). No `format_prerelease` field is in a file. No camera file and no audio
 file holds `format_version` or `writer`. The version and the writer string of a device pair are those of its
 timing sidecar. A file with an

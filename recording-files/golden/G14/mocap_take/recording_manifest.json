@@ -1,6 +1,6 @@
 {
   "skellyspecs": "recording_manifest",
-  "format_version": "2.0.0-alpha.1",
+  "format_version": "2.0.0-alpha.2",
   "writer": "skellyspecs-goldgen 1.0.0",
   "take_uuid": "00000000000040008000000000001402",
   "recording_name": "g14_mocap_take",
@@ -28,14 +28,14 @@
   "calibration": {
     "calibration_uuid": "00000000000040008000000000001403",
     "file": "g14_mocap_take_camera_calibration.toml",
-    "sha256": "167fb09f1c2b2d2a2ca6d7f7f4d79a03b792b74689406fad73fda42d2d020682"
+    "sha256": "e2cb936e9889f359bfb43cb148c541f2e2d762e71c4566a3dc7a1836d91257b7"
   },
   "files": [
     {
       "path": "g14_mocap_take_info.json",
       "role": "capture_info",
       "owner": "skellycam",
-      "sha256": "9d8751d239d208d0124857ff520fa8e949d3336b2b0532a6bd712dc27229205d"
+      "sha256": "5da404f43bc76d7a8550ff97b0032696e6a9193df9664be931d476e8bd36751b"
     }
   ],
   "warnings": [],

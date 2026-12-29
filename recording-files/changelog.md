@@ -25,6 +25,15 @@ release that first wrote each released version.
 ### 2.0.0
 
 - Released: no.
+- Pre-release 2.0.0-alpha.2: 2026-12-28. It adds these changes to 2.0.0-alpha.1:
+  - H.264 camera files, all-intra or with a key frame each 15 frames (SFF-909 to SFF-916,
+    [ADR-J3Y3](decisions/entries/J3Y3-h264-camera-files-one-rule-for-two-forms.md)).
+  - The measured rate of each camera in the head of its file (SFF-918, SFF-919,
+    [ADR-3YWS](decisions/entries/3YWS-the-measured-rate-is-in-the-head-of-a-camera-file.md)).
+  - The normal end of a repaired camera file (SFF-917,
+    [ADR-GAZ1](decisions/entries/GAZ1-a-repaired-camera-file-gets-its-index.md)). This rule is provisional.
+  - The first table value of an annotated JPEG can be 8 (SFF-850,
+    [ADR-MZ9S](decisions/entries/MZ9S-the-first-table-value-of-an-annotated-jpeg-can-be-8.md)).
 - Pre-release 2.0.0-alpha.1: 2026-12-11.
 - The first version of this format. It replaces the folders of freemocap v1.x, which a reader
   recognises as legacy (SFF-875, [legacy-annex.md](legacy-annex.md)). Each field and each rule of
