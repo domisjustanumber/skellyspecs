@@ -21,8 +21,8 @@ item 29 as a convention of the golden folders
 values of the jitter of item 47 (ADR-SM53 item 4), on 2026-11-17. The user accepted items 48 to
 52 of section 11 (G18) on 2026-11-21 ([ADR-5B03](../decisions/entries/5B03-choices-for-the-format-changes-f1-to-f10.md) item 8), and item 53 (the case `no_block`) on 2026-11-21
 ([ADR-76NN](../decisions/entries/76NN-details-for-the-format-changes-f1-to-f10.md) item 13). The user accepted
-items 54 to 58 (G19) at gate 2 on 2026-12-25. Item 59 waits for gate 2 of
-[ADR-3YWS](../decisions/entries/3YWS-the-measured-rate-is-in-the-head-of-a-camera-file.md). No other item is open.
+items 54 to 58 (G19) at gate 2 on 2026-12-25. The user accepted item 59 at gate 2 of
+[ADR-3YWS](../decisions/entries/3YWS-the-measured-rate-is-in-the-head-of-a-camera-file.md) on 2026-12-28. No other item is open.
 
 This file is for the eight golden folders that `tools/goldgen/capture_cases.py` makes: G02, G04, G05,
 G06, G11, G12, G18 and G19. Most choices apply to more than one folder, so the folders have one file.

@@ -17,8 +17,8 @@ the result.
   - Then change the tests of SFT-733 and SFT-787, and make G06 again with `tools/goldgen/g06.py`. They still have the old rule.
   - SFF-894 completes a camera file whose process ended during the take. It still writes no index. The user decides
     whether it gets the normal end of SFF-917 too. G18 then changes.
-- **The measured rate in the head of a camera file** ([ADR-3YWS](entries/3YWS-the-measured-rate-is-in-the-head-of-a-camera-file.md)). The user approved gate 1 on 2026-12-28.
-  - The user reviews the tests SFT-789 and SFT-790, the changes of SFT-711, SFT-742 and SFT-782, and the new camera files of the golden folders (gate 2).
+- **The measured rate in the head of a camera file** ([ADR-3YWS](entries/3YWS-the-measured-rate-is-in-the-head-of-a-camera-file.md)). The user approved gate 1 and gate 2 on 2026-12-28.
+  - The recorder of skellycam and the writer of skellymedia write the two values, each with its pin.
   - Step 7 of SFF-917 comes with the tests of the index of a repaired camera file, the item above. SFT-733 and G06 have the nominal values until then.
 - **Review of the changes F-1 to F-10.** The spec text, the tests and G18 of
   [ADR-6AT7](entries/6AT7-format-changes-f1-to-f10-missing-frames-and-short-files.md) came in one
