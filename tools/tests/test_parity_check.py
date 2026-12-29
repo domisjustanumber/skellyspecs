@@ -50,7 +50,7 @@ def test_the_keypoint_arrays_of_a_one_stage_model_pass(tmp_path: Path) -> None:
         "m.fp32.npz: raw_limit must have the key output0: the limit of the array <item key>__raw_output0",
         "m.fp32.npz: final_limit must have the key keypoint: the limit of the array <item key>__final_row_keypoints",
     ]
-    # A raw limit for each kind of column of a packed output is a mapping, and the check reads no key of it.
+    # A raw limit for each kind of column of a packed output is a mapping, and each key of it is a kind of `RAW_LIMIT_KINDS`.
     manifest = yaml.safe_load((folder / "parity.yaml").read_text(encoding="utf-8"))
     manifest["files"][0]["raw_limit"] = {"output0": {"box": 0.05, "score": 0.0001, "keypoint": 0.05}}
     manifest["files"][0]["final_limit"] |= {"keypoint": 0.00003}
@@ -105,6 +105,26 @@ def test_a_whole_file_of_a_top_down_coordinate_model(tmp_path: Path) -> None:
     assert problems(good | {"a_roi1__final_keypoints": np.zeros((21, 2), dtype=np.float32)}) == ["m.fp32.npz: a_roi1__final_keypoints must be float64 with the shape (P, 2)"]
     assert problems(good | {"a_roi1__final_keypoints": np.zeros((21, 3))}) == ["m.fp32.npz: a_roi1__final_keypoints must be float64 with the shape (P, 2)"]
 
+    # A `score` component (ADR-P1QC): the final score array and `keypoint_score` of `final_limit` come together.
+    scores = good | {f"{key}__final_keypoint_scores": np.zeros(21, dtype=np.float32) for key in ("a_roi0", "a_roi1")}
+    with_score = ["m.fp32.npz: final_limit must have exactly the keys ['crop_score', 'depth', 'keypoint', 'keypoint_score']: keypoint, and one for each other kind of final array"]
+    assert problems(scores, limits | {"keypoint_score": 0.00002}) == []
+    assert problems(scores) == with_score
+    # A guard: the tool of before ADR-P1QC also refused `keypoint_score` with no score array.
+    assert problems(final_limit=limits | {"keypoint_score": 0.00002}) == ["m.fp32.npz: final_limit must have exactly the keys ['crop_score', 'depth', 'keypoint']: keypoint, and one for each other kind of final array"]
+    # Its `raw_limit` is a mapping, and the check refuses a value or a key that gives a raw value no limit.
+    kinds = sorted(parity_check.RAW_LIMIT_KINDS)
+
+    def raw_problems(value: object) -> list[str]:
+        base["files"][0]["raw_limit"] = {"landmarks": value, "flag": 0.0001}
+        path.write_text(yaml.safe_dump(base), encoding="utf-8")
+        return parity_check.parity_problems(folder)
+
+    assert problems() == []
+    assert raw_problems({"keypoint": 0.05, "keypoint_score": 0.0001}) == []  # a guard: the tool of before also permitted it
+    for wrong in ({"keypoint": 0.05, "keypoint_scores": 0.0001}, {"keypoint": 0.05, "keypoint_score": "0.0001"}, {}, -0.05, "0.05", True, None):
+        assert raw_problems(wrong) == [f"m.fp32.npz: raw_limit landmarks must be a number of 0 or more, or a mapping from the kinds {kinds} to such numbers"]
+
     # A model of a chain reference: the record of the chain run, and no final array (ADR-BJ1D).
     raw = {name: array for name, array in good.items() if "__final_" not in name}
     limit = {"median": 0.1, "p95": 1.0, "missing": 0.005, "extra": 0.005, "other_class": 0.005, "depth_median": 0.1, "depth_p95": 1.0}
@@ -130,6 +150,8 @@ def test_a_whole_file_of_a_top_down_coordinate_model(tmp_path: Path) -> None:
     assert chain_problems(parts={"image": image}, controls=image_control) == []
     assert chain_problems(parts={"image": image})[0].startswith("parity.yaml chain_check controls[1] must have exactly the keys")
     assert chain_problems(good, limits) == ["m.fp32.npz: a file of a model of a chain reference has no final array, and its final_limit is {}"]
+    # A guard: the final score array is a final array, which the tool of before ADR-P1QC also refused here.
+    assert chain_problems(raw | {f"{key}__final_keypoint_scores": np.zeros(21, dtype=np.float32) for key in ("a_roi0", "a_roi1")}) == ["m.fp32.npz: a file of a model of a chain reference has no final array, and its final_limit is {}"]
     assert chain_problems(parts=part(measured={**measured, "p95": 2.0})) == ["parity.yaml chain_check parts.stepwise: the measured p95 is above its limit"]
     assert chain_problems(parts=part(measured={"median": 0.07})) == ["parity.yaml chain_check parts.stepwise: measured must have a number for each key of limit"]
     assert chain_problems(parts=part(limit={"median": 0.1}))[0].startswith("parity.yaml chain_check parts.stepwise must have limit and measured")

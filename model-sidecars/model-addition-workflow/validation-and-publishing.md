@@ -89,6 +89,14 @@ The rules on the opset and on the nodes on the CPU EP are in
     the crop score and the value of a binary class. For each kind that the model has, the mean
     of `|fp16 - fp32|` must be 0.05 or smaller. The mean is over the pairs. For the score of a
     keypoint, it is over each keypoint of each pair. A one-side detection is in no mean.
+    The `score` component of a `keypoint_coordinates` output is a score of a keypoint. The
+    limit is on the mean: one large difference does not fail a file. Example: an
+    exporter session measured the `score` component of one body model, fp16 against fp32, for
+    525 keypoints of 15 crops. On `trt-rtx`, the largest difference is 0.106 and the mean is
+    0.0022. On the CPU EP, the largest difference is 0.00077. The difference on `trt-rtx` is
+    recorded as behaviour of that EP, and this mean is in the limit of the score. No session
+    ran the comparison of this heading for that model
+    ([ADR-P1QC](../decisions/entries/P1QC-score-limits-of-a-keypoint-coordinates-output.md)).
   - Detections. Each pair and each one-side detection is one position. A one-side detection
     fails, also when its score is near a threshold. A pair that has boxes fails when the IoU of
     its two boxes is below 0.9 and one of the four box coordinates differs by more than 1 px.

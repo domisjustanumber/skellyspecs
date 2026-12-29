@@ -295,7 +295,7 @@ images:
 files:
   - path: <size>.<precision>.npz
     sha256: <64 hex>
-    raw_limit: {<output name>: <number>}
+    raw_limit: {<output name>: <number>}    # or `<output name>: {<kind>: <number>}`: see `raw_limit` below
     final_limit: {box: <number>, score: <number>}    # `object_detector`
     inputs: {<item key>: <64 hex>}
 ```
@@ -316,9 +316,13 @@ files:
   - the optional key `chain_check`, for the models of a chain reference
     ([ADR-BJ1D](../decisions/entries/BJ1D-a-chain-reference-replaces-the-reference-on-the-input-tensor.md));
   - the arrays, the limits and the gate of a top-down model with the `coordinate` decode
-    (ADR-BJ1D).
+    (ADR-BJ1D);
+  - for a `keypoint_coordinates` output with `score` in its `components`: the mapping of
+    `raw_limit`, the array `<item key>__final_keypoint_scores` and the key `keypoint_score` of
+    `final_limit`
+    ([ADR-P1QC](../decisions/entries/P1QC-score-limits-of-a-keypoint-coordinates-output.md)).
 
-  The two last changes do not increase the value: no program release read the value 2
+  The three last changes do not increase the value: no program release read the value 2
   (ADR-18SZ item 4). A file of the value 2 that has none of them does not change.
 - `chain_check` is optional. When it is present, the model is a model of a
   [chain reference](#a-chain-reference), and the manifest of each model of the model chain has
@@ -383,6 +387,17 @@ files:
   values above for `score` and `keypoint_score`. A column of no kind uses the smallest limit of
   the mapping. One number is also valid: it is then the limit of each column of the output
   ([ADR-5DVQ](../decisions/entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md)).
+- For a `keypoint_coordinates` output with `score` in its `components`, the value of
+  `raw_limit` is a mapping from the kind of a value to its limit:
+  `{keypoint: <number>, keypoint_score: <number>}`. `keypoint` is each value of a component
+  that is not `score`: `x`, `y` and `z`. `keypoint_score` is each `score` value. The mapping must
+  have exactly these two keys. Use the value of a `keypoint_coordinates` output above for `keypoint`, and the
+  value of a score output above for `keypoint_score`: 0.0001 with fp32 and 0.002 with fp16. One
+  number is not valid for this output: it gives the limit of a coordinate to each score, and
+  with `coordinate_space: pixel` and fp16 each score in `[0, 1]` then passes. An output with no
+  `score` component keeps one number. A mapping is valid only for a `packed_detections`
+  output and for this output
+  ([ADR-P1QC](../decisions/entries/P1QC-score-limits-of-a-keypoint-coordinates-output.md)).
 - `final_limit` of an `object_detector` gives the export error of step 3 for this size and
   precision, measured in the final quantity: `box` in model-input pixels and `score`. Run the
   upstream decode on the ONNX outputs of the upstream tensors, and compare the result with the
@@ -405,7 +420,13 @@ files:
   error of `x` and `y` in model-input pixels, over the items whose instance is present on the
   two sides. It has `depth` only with `keypoint.geometry: 3d`: the export error of `z`, in
   `keypoint.decode.depth_unit`. It has `crop_score` and `binary_class` only when the sidecar has
-  the output: the export error of that value over each item. Each one is the measured value,
+  the output: the export error of that value over each item. It has `keypoint_score` only when
+  the array file has `<item key>__final_keypoint_scores`: the export error of the score of a
+  keypoint, over the items whose instance is present on the two sides. The measured value
+  includes a keypoint that is missing on one side: compare the two scores before the missing
+  rule. Such a keypoint is not in `keypoint` and not in `depth`
+  ([ADR-P1QC](../decisions/entries/P1QC-score-limits-of-a-keypoint-coordinates-output.md)).
+  Each one is the measured value,
   with no margin (ADR-MJ9R). `bins` and `outlier_fraction` do not apply to this model (ADR-BJ1D).
 - Do not round a value of `final_limit` down. Write each digit of the measured value, or round
   the value up: a limit below the measured value fails the file that gave it.
@@ -464,6 +485,7 @@ For each item of a top-down `keypoint_detector` model with the `coordinate` deco
 | `<item key>__raw_<output name>` | float32. Each value of the output for the item, with no batch axis. An output with one value for each crop gives an array with no axis. |
 | `<item key>__final_keypoints` | float64, (P, 2). `x` and `y` of the upstream, in source pixels, in the order of `keypoint.point_names`. |
 | `<item key>__final_depth` | float32, (P). Only with `keypoint.geometry: 3d`. `z` of each point as the upstream model gives it, before each conversion. |
+| `<item key>__final_keypoint_scores` | float32, (P). Only when the `keypoint_coordinates` output has `score` in its `components`. The score of each keypoint as the upstream library gives it, in `[0, 1]`, with no threshold, in the order of `keypoint.point_names`. When the upstream model gives a raw value, the author applies the activation of the upstream library to it ([ADR-P1QC](../decisions/entries/P1QC-score-limits-of-a-keypoint-coordinates-output.md)). |
 | `<item key>__final_crop_score`, `<item key>__final_binary_class` | float32, no axis. Only when the sidecar has the output. The value of the upstream model, with no threshold. |
 
 - The final values come from the upstream library on the crop of the ROI of the item. A file
@@ -480,14 +502,14 @@ For each item of a top-down `keypoint_detector` model with the `coordinate` deco
   ([Crop score and binary class](../post/keypoint/schema.md#crop-score-and-binary-class);
   [Depth](../post/keypoint/schema.md#depth)). Thus the final arrays also have values for an item
   whose instance is not present.
-- There is no array of final keypoint scores. A `keypoint_coordinates` output with no `score` in
-  its `components` has no score source. The gate compares a `score` component only as a raw
-  value of the output, with the `raw_limit` of that output
-  ([ADR-4DET](../decisions/entries/4DET-score-component-of-a-keypoint-coordinates-output.md)).
-  That limit is the limit of a coordinate. For `coordinate_space: pixel` it is 0.05 with fp32 and
-  1.0 with fp16, and the limit of a score output is 0.0001 and 0.002: with fp16, each score
-  passes. Check 3 of the gate reads no score of the stored side: a keypoint that only the package
-  makes missing because of its `score` fails.
+- `<item key>__final_keypoint_scores` holds the scores of the stored side. A file has it when
+  the `keypoint_coordinates` output has `score` in its `components`
+  ([ADR-4DET](../decisions/entries/4DET-score-component-of-a-keypoint-coordinates-output.md)),
+  and not for another output: a `keypoint_coordinates` output with no `score` in its
+  `components` has no score source. The array holds no decision on a score: the gate applies
+  the missing rule to the two sides. A file of a model of a chain reference has no such
+  array: it has no final array, and the chain run compares no score of a keypoint
+  ([ADR-P1QC](../decisions/entries/P1QC-score-limits-of-a-keypoint-coordinates-output.md)).
 
 A model of another role or with another output form needs a proposal for its arrays. A model
 with SimCC outputs and a `crop_score` or `binary_class` output also needs one: no array of this
@@ -511,11 +533,18 @@ The acceptance gate of a model PR needs a `pass` for each array file
    The reviewer reports such an image as "image not reproduced" and does not use it. The result
    is `fail` when the reviewer can use fewer than half of the images.
 2. For each item, compare the SHA-256 of the input tensor of the package with `inputs`.
-   - Equal: each raw value of the package must be within `raw_limit` of the stored value. For a
+   - Equal: each raw value of the package must be within `raw_limit` of the stored value. With
+     a mapping of `raw_limit`, each value has the limit of its kind. For a
      peak, the value of the package at the stored bin must be within `raw_limit` of the stored
      value.
    - Not equal: the reviewer reports "raw check not run: input differs" for the item. No check
      fails by this. A crop of two OpenCV builds can differ.
+   - The form of `raw_limit` ([Manifest](#manifest)). For a `keypoint_coordinates` output
+     with `score` in its `components`, `raw_limit` must be a mapping with exactly the keys
+     `keypoint` and `keypoint_score`. For an output that is not this one and not a
+     `packed_detections` output, `raw_limit` must be one number. If not, this step fails
+     for the array file, also when no input tensor is equal
+     ([ADR-P1QC](../decisions/entries/P1QC-score-limits-of-a-keypoint-coordinates-output.md)).
 3. Compare the final output of the package with the final values, for each item. A file of a
    model of a chain reference has no final value: step 4 replaces this step for it.
    - Rounding allowance: the upstream library computes a final coordinate in float32, and the
@@ -587,19 +616,33 @@ The acceptance gate of a model PR needs a `pass` for each array file
 
         `decision_passes` of `tools/parity_check.py` is the rule of the decisions of checks 1
         and 2.
-     3. `x` and `y`, when the instance is present on the two sides. The exception of check 1
+     3. `x`, `y` and the score of each keypoint, when the instance is present on the two
+        sides. The exception of check 1
         is the only case where an instance is present on one side only: the gate then does
-        not do checks 3 and 4 for the item. A point that is missing on
-        one side only fails. Map the positions of the two sides to model-input pixels with the
+        not do checks 3 and 4 for the item. First apply the missing rule of
+        [Decoded keypoints](../post/keypoint/schema.md#decoded-keypoints) to the stored
+        keypoints, with the score of `__final_keypoint_scores`, or with the score `1.0` when
+        the file has no such array. With `keypoint.geometry: 3d`, a value of `__final_depth`
+        that is not finite also makes the stored keypoint missing. A keypoint that is
+        missing on the two sides passes. A keypoint that is missing on one side passes only
+        when the score of the other side is `keypoint_score` of `final_limit` or smaller:
+        the export error can move such a score to `0`. With no
+        score array, a keypoint that is missing on one side fails. For each other keypoint,
+        map the positions of the two sides to model-input pixels with the
         exact inverse of the unprojection of the item, in float64: for `affine_crop`, this is
         the warp matrix `M` of the item. Each difference of `x` and of `y` must be within
-        `keypoint` plus the rounding allowance. The comparison is in model-input pixels,
+        `keypoint` of `final_limit` plus the rounding allowance. The comparison is in model-input pixels,
         because an ROI can have a rotation: a limit for each axis of the source image is then
-        wrong.
+        wrong. With a score array, the score of each such keypoint must be within
+        `keypoint_score` of the stored score. A score has no rounding allowance. When the
+        `keypoint_coordinates` output has `score` in its `components` and the file has no
+        `__final_keypoint_scores`, this check fails for each item
+        ([ADR-P1QC](../decisions/entries/P1QC-score-limits-of-a-keypoint-coordinates-output.md)).
      4. Depth, when the instance is present on the two sides. Apply the conversion of
         [Depth](../post/keypoint/schema.md#depth) to `__final_depth`, in float64. Each
         difference from `z` of the package must be within `depth`. A depth has no rounding
-        allowance.
+        allowance. A keypoint that is missing on one side or on the two sides in check 3 has
+        no depth check: `z` of a missing keypoint is NaN.
 
      The gate takes `keypoint.decode.min_crop_score`, the names of `keypoint.binary_class` and
      `keypoint.decode.depth_unit` from the sidecar. Thus checks 1, 2 and 4 prove that the

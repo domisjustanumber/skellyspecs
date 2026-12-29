@@ -30,7 +30,9 @@ CHAIN_QUANTITIES = {"median", "p95", "missing", "extra"}  # each part has these
 CHAIN_OUTPUT_QUANTITIES = {"depth": {"depth_median", "depth_p95"}, "class": {"other_class"}}
 CHAIN_CONTROL_KEYS = {"value", "wrong", "measured"}
 CHAIN_SOURCE_CHECK_KEYS = CHAIN_CONTROL_KEYS | {"source"}  # ADR-5WFS
-COORDINATE_LIMITS = ("depth", "crop_score", "binary_class")  # each with its final array; `keypoint` always
+# A key of `final_limit` of a top-down `coordinate` file and its final array; `keypoint` always (ADR-BJ1D, ADR-P1QC).
+COORDINATE_LIMITS = {"depth": "final_depth", "crop_score": "final_crop_score", "binary_class": "final_binary_class", "keypoint_score": "final_keypoint_scores"}
+RAW_LIMIT_KINDS = {"box", "score", "keypoint", "keypoint_score"}  # the keys of a mapping of `raw_limit` (ADR-5DVQ, ADR-P1QC)
 PARITY_FILE_KEYS = {"path", "sha256", "raw_limit", "final_limit", "inputs"}
 PARITY_IMAGE_KEYS = ({"key", "source", "id", "sha256", "stop_gap"}, {"key", "made", "pixels_sha256", "stop_gap"})
 # The standard parity image set (ADR-Z6JT): the only dataset images of a `parity.yaml`.
@@ -150,8 +152,10 @@ def _array_problems(path: Path, item: dict, chain: bool) -> list[str]:
     An item array has the name `<item key>__<kind>`. Each item of `inputs`, and no other key, has
     each kind of item array of the file: the gate does not look at an image that `inputs` does not
     list. Each raw array but `raw_rows` has its limit in `raw_limit`, and the keypoints of a row
-    have theirs in `final_limit`. The function reads the type and the shape of an array from its
-    header.
+    have theirs in `final_limit`. A value of `raw_limit` is a number of 0 or more, or a mapping from
+    the kinds of `RAW_LIMIT_KINDS` to such numbers (ADR-P1QC): a wrong key gives a value no limit.
+    The function does not read the sidecar. Thus it does not know which output needs a mapping:
+    the gate checks that. The function reads the type and the shape of an array from its header.
     """
     try:
         with zipfile.ZipFile(path) as archive:
@@ -169,6 +173,11 @@ def _array_problems(path: Path, item: dict, chain: bool) -> list[str]:
     problems = [f"the item keys of the arrays are not the keys of inputs: {sorted(with_arrays ^ items)}"] if with_arrays != items else []
     problems += [f"each item must have the array <item key>__{kind}: {sorted(with_arrays - keys)}" for kind, keys in sorted(kinds.items()) if keys != with_arrays]
     problems += [f"raw_limit must have the key {kind[4:]}: the limit of the array <item key>__{kind}" for kind in sorted(kinds) if kind.startswith("raw_") and kind != "raw_rows" and kind[4:] not in raw_limit]
+    problems += [
+        f"raw_limit {name} must be a number of 0 or more, or a mapping from the kinds {sorted(RAW_LIMIT_KINDS)} to such numbers"
+        for name, value in raw_limit.items()
+        if not (_numbers({name: value}) or (_numbers(value) and value and set(value) <= RAW_LIMIT_KINDS))
+    ]
     for kind, key in (("final_row_keypoints", "keypoint"), ("final_row_keypoint_scores", "keypoint_score")):
         if kind in kinds and key not in limit:
             problems.append(f"final_limit must have the key {key}: the limit of the array <item key>__{kind}")
@@ -180,7 +189,7 @@ def _array_problems(path: Path, item: dict, chain: bool) -> list[str]:
     # A top-down model with the `coordinate` decode (ADR-BJ1D).
     if "roi" not in kinds and not ("keypoint" in limit and "box" not in limit):
         return problems
-    wanted = {"keypoint"} | {key for key in COORDINATE_LIMITS if f"final_{key}" in kinds}
+    wanted = {"keypoint"} | {key for key, kind in COORDINATE_LIMITS.items() if kind in kinds}
     if set(limit) != wanted:
         problems.append(f"final_limit must have exactly the keys {sorted(wanted)}: keypoint, and one for each other kind of final array")
     for kind, shape, right in (("roi", "(5)", lambda s: s == (5,)), ("final_keypoints", "(P, 2)", lambda s: len(s) == 2 and s[1] == 2)):

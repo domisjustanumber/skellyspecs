@@ -140,12 +140,38 @@ answer, and [Repository state](#repository-state) holds the open facts of these 
   check the range `[0, 1]`; that the graph applies
   the activation; that a `score` of exactly `0` makes the keypoint missing, where the source
   keeps the position; that no rule checks the last dimension of an output with no
-  `components`; the three rows of "Considered and deliberately not added"; the parity text;
+  `components`; the three rows of "Considered and deliberately not added";
   that the score is the visibility of the pose model and not its presence, which is a choice
   of the exporter.
-  Open in the parity text: one `raw_limit` for the coordinates and the score, and no rule for a
-  keypoint that only the package makes missing because of its `score`
-  ([Spec defects](#spec-defects)).
+  The parity text of item 9 is not open: ADR-P1QC replaces it.
+- **The parity limits of the score of a `keypoint_coordinates` output**
+  ([ADR-P1QC](entries/P1QC-score-limits-of-a-keypoint-coordinates-output.md)).
+  The user accepted the seven points of the design: two numbers of `raw_limit` for such an
+  output and the refusal of one number, the values 0.0001 and 0.002, no change of the
+  comparison on a GPU EP, the stored scores of the source, the rule for a keypoint that one
+  side drops, the format number 2, and no score in a chain run for now. Not confirmed: the
+  key names `keypoint` and `keypoint_score` of the mapping, and that `keypoint` also holds
+  `z`: with `depth_unit: m` or `mm`, a `z` then has the limit of a pixel, where `final_limit`
+  and the packed mapping keep the depth apart from `keypoint`; that the gate, and not
+  `tools/parity_check.py`, refuses a `raw_limit` of such an output that is not a mapping
+  with exactly the two keys, also when no input tensor is equal, and that it refuses a
+  mapping for an output of another form than the two; that the tool checks the form of
+  each value of `raw_limit`, for each output form; the name `__final_keypoint_scores`, its
+  type float32, its shape (P) and its order of `keypoint.point_names`; that its value is
+  the value of the upstream library after its activation, in `[0, 1]`, with no threshold;
+  that `keypoint_score` of `final_limit` is over the items whose instance is present on the
+  two sides, and that it includes a keypoint that is missing on one side; in check 3, that
+  the score of each other keypoint must be within `keypoint_score` (only the
+  recommendation on the stored scores implies it), the score `1.0` for a file with no
+  score array, no rounding allowance for a score, that a value of `__final_depth` that is
+  not finite makes the stored keypoint missing, and the failure of each item when a file
+  with a `score` component has no score array; in check 4, no depth check for a keypoint
+  that is missing on a side. Not done: the accepted recommendation on the GPU EP has a
+  caution. The largest difference 0.106 of the fp16 body model on `trt-rtx` is above the
+  threshold 0.1 of the wrist, so a score near that threshold can change its side. The
+  recommendation leaves this to the `certify` run of a machine, and it tells the exporter
+  to record the mean. No session checked that `certify` shows such a change, and the
+  exporter does not record the mean.
 
 ## Choices to revisit
 
@@ -180,26 +206,19 @@ Spec defects found during the spec-build stage. Each one needs a content change 
   is not a drawing. skellytracker keeps the crop points in that result and removes only their overlay
   edges. (ADR-3DQA; skellytracker `core/detectors/keypoint_detectors/onnx_keypoint_detector.py`,
   `core/model_spec/skeleton_lines.py`, review of the host change of 2026-12-29)
-- The parity gate compares the `score` component of a `keypoint_coordinates` output with the
-  limit of a coordinate. `raw_limit` of such an output is one number. For
-  `coordinate_space: pixel` it is 0.05 with fp32 and 1.0 with fp16, and the limit of a score
-  output is 0.0001 and 0.002. With fp16, each score in `[0, 1]` passes. A `packed_detections`
-  output has the key `keypoint_score` of a `raw_limit` mapping for its score columns
-  (ADR-5DVQ). This output has no such key. The correction is a change of the parity file format.
-  ([ADR-4DET](entries/4DET-score-component-of-a-keypoint-coordinates-output.md);
-  [Parity](../model-addition-workflow/parity.md), the items `raw_limit` and the arrays of a
-  top-down `keypoint_detector` model with the `coordinate` decode; review of the spec change
-  of 2026-12-29)
-- Check 3 of the parity gate of a top-down coordinate model fails a package that follows the
-  spec. The check says that a point that is missing on one side only fails. The array file
-  holds no score of a keypoint for the stored side. The package makes a keypoint with a `score`
-  of exactly `0` missing ([Decoded keypoints](../post/keypoint/schema.md#decoded-keypoints)),
-  and the source keeps that position. The packed form has an exception for this case: a
-  keypoint that is missing on one side passes when the score of the other side is
-  `keypoint_score` or smaller. This form has none.
-  ([ADR-4DET](entries/4DET-score-component-of-a-keypoint-coordinates-output.md);
-  [Parity](../model-addition-workflow/parity.md), check 3 of the gate and the check of a model
-  with both roles and packed keypoints; review of the spec change of 2026-12-29)
+- The chain run of a chain reference compares no score of a keypoint, and it has no rule for a
+  keypoint that is missing on one side: the distance of a pair is then not defined. The array
+  file of a model of a model chain has no final array, so the stored scores and check 3 of
+  the gate do not apply to it. The gate then compares the `score` component of such a model
+  only as a raw value on the CPU EP, and only the export error check of the exporter compares
+  it with the source. On 2026-12-29 the user left this as open work: a score quantity of a
+  chain run needs a limit that the user sets for each model chain. The known model is the
+  pose landmark model of MediaPipe-Exporter: the question to the user says that it can get
+  a chain reference, as the hand models of that exporter have. Its score has a floor above
+  `0`, so it gives no keypoint that is missing because of its score.
+  ([ADR-P1QC](entries/P1QC-score-limits-of-a-keypoint-coordinates-output.md);
+  [A chain reference](../model-addition-workflow/parity.md#a-chain-reference), the item
+  "Quantities")
 - The raw values of an fp16 file on the CPU EP can be equal to those of the fp32 file, bit for
   bit. Then the fp16 array file tests the file, and it shows no effect of fp16 arithmetic. This
   happens when the float weights of the source are float16 values: the two ONNX files then hold
