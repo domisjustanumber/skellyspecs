@@ -146,3 +146,10 @@ Spec defects found during the spec-build stage. Each one needs a content change 
   a pixel case states its tolerance in `compare`. The vector cases of `pre.resize.interpolation`
   test the check of the resize limit, not two images
   ([ADR-J1HK](entries/J1HK-resize-pixel-tolerance.md)).
+- The spec does not say what a host gives for a crop-only group when a keypoint model runs with no
+  pipeline. [Canonical mapping](../post/keypoint/canonical-mapping.md#behaviour) item 5 removes the
+  group from the canonical form, and [Overlay](../post/keypoint/overlay.md) says that the host draws
+  no such point. The result of a detector that a program calls directly is not a canonical form and
+  is not a drawing. skellytracker keeps the crop points in that result and removes only their overlay
+  edges. (ADR-3DQA; skellytracker `core/detectors/keypoint_detectors/onnx_keypoint_detector.py`,
+  `core/model_spec/skeleton_lines.py`, review of the host change of 2026-12-29)
