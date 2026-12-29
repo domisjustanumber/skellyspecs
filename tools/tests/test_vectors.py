@@ -208,6 +208,7 @@ FILE_TOLERANCE = {
     "node.hold_boxes": 1e-6,
     "node.gate": 1e-6,
     "node.smooth_keypoints": 1e-9,
+    "node.smooth_keypoint_scores": 1e-9,
     "node.smooth_boxes": 1e-9,
     "node.redetect_trigger": 1e-9,
     "node.first_of": 0,  # the node passes a value through: no arithmetic

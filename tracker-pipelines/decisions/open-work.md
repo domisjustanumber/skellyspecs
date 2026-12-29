@@ -40,6 +40,11 @@ root [open-work.md](../../decisions/open-work.md).
   ([Running](../running.md#fields)). The concrete type of the buffer from the camera ring buffer
   is not decided. The camera layer proposes `bytes`. The name of the rotation field
   `rotation_deg` is also not decided ([ADR-P245](entries/P245-jpeg-frame-input.md)).
+- **A whole number in an `int` param.** The reference model accepts `9.0`, `true` and `"9"` for
+  each `int` param, for example `period_frames` of `smooth_keypoint_scores` and `max_age` of
+  `associate`. `V-pipeline.graph-7` does not say if such a value has the type of the param. The
+  reference module of `smooth_keypoint_scores` refuses the three values, and no vector case has
+  one. No change now.
 - **The rule ID of a refusal case of params.** In the vector files, a case that refuses the
   params of `union_boxes` names `V-pipeline.graph-7` in `expect.error`. A case that refuses the
   params of `redetect_trigger`, `smooth_boxes` or `smooth_keypoints` has `no-rule` there. No
@@ -72,8 +77,30 @@ points of two review questions: the status of each entry gives the question and 
   7 and 9; of item 2 of ADR-3TM0, for an input whose z comes from two or more models: that the
   load checks each depth unit, that a z has the depth unit of the inference node that gave it,
   and that a glue node does not change it. Not compared with a source: on the frame after a frame with no box size,
-  `derivative_from: input` reads the input of that frame. Open question of the user: Q107, the
-  smoothing of the score of a point. The node has no filter of a score (item 11).
+  `derivative_from: input` reads the input of that frame. The user decided Q107, the smoothing
+  of the score of a point, with the node of the next point. The node `smooth_keypoints` has no
+  filter of a score (item 11).
+- **The node `smooth_keypoint_scores`**
+  ([ADR-PZ7S](entries/PZ7S-smooth-keypoint-scores-node.md)). On 2026-12-29 the user accepted the
+  node: the ports `keypoints` in and out, the one setting `period_frames` as a whole number of 1
+  or more, a blend per frame and not per second, and that the node changes only the score. No
+  host implements it. Not confirmed: that `period_frames` is required, that a run can set it,
+  and that a new value keeps the state (items 2 and 10); that a measurement is a present row
+  with x and y not NaN, that the first score passes, and that the node blends the score 0 of a
+  point with a measurement (item 3); that a frame counts for a point only when the point has a
+  measurement (item 5); that no param and no frame clears the state, so that the first scores
+  of another instance in a row blend with the scores of the instance before (item 6); that a
+  point with no measurement passes with the score 0 and keeps its state, and that a row that is
+  not present keeps its state (item 8); that the output is the input in the running mode
+  `image` (item 9); that the input has `I` = 1 (`V-pipeline.graph-11`, item 11); that the node
+  is a temporal node, and the words of the sentence in Outputs item 9 and of the two cells of
+  Outputs Fields (item 12);
+  that the example `mediapipe-holistic-decomposed` does not get the node (item 13); that
+  `period_frames: 1` is the lightest blend; the words of each step; the guidance to put the node
+  before `smooth_keypoints`. Not compared with a source: the state stays on an empty input
+  (item 7). The calculator of the evidence has a branch that clears its filters on an empty
+  landmark packet, and the session did not find out if that branch runs in the Holistic graph.
+  Not measured: the difference between the node in float64 and the source in 32-bit floats.
 
 ## Ideas
 

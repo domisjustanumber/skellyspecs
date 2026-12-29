@@ -614,3 +614,28 @@ def test_unique_keypoints_needs_each_param_and_two_or_more_different_base_points
                 "params": {key: value for key, value in params.items() if key != name}}
         with pytest.raises(ValueError, match=name):
             model.model_validate(_config([node]))
+
+
+@needs_model
+def test_smooth_keypoint_scores_needs_a_whole_period_frames_of_1_or_more() -> None:
+    """node.smooth_keypoint_scores: `period_frames` has no default, and `V-pipeline.graph-7` refuses 0, a fraction and a second param (ADR-PZ7S)."""
+    model = mps.load_model().PipelineConfig
+
+    def config(params: dict) -> dict:
+        node = {"id": "calm", "type": "smooth_keypoint_scores", "inputs": {"keypoints": "body.keypoints"}, "params": params}
+        return _config([node], outputs={"wholebody": "calm.keypoints"})
+
+    for period in (1, 9):
+        dump = model.model_validate(config({"period_frames": period})).model_dump(mode="json")
+        assert dump["nodes"][-1]["params"] == {"period_frames": period}
+        assert model.model_validate(dump) == model.model_validate(config({"period_frames": period}))  # a dump loads again
+    for params in ({}, {"period_frames": 0}, {"period_frames": -1}, {"period_frames": 2.5}, {"period_frames": None}):
+        with pytest.raises(ValueError, match="period_frames"):
+            model.model_validate(config(params))
+    with pytest.raises(ValueError, match="period_ms"):
+        model.model_validate(config({"period_frames": 9, "period_ms": 300}))
+    with pytest.raises(ValueError, match="V-pipeline.graph-6"):  # the input `keypoints` is required
+        model.model_validate(_config([{"id": "calm", "type": "smooth_keypoint_scores", "params": {"period_frames": 9}}]))
+    with pytest.raises(ValueError, match="V-pipeline.graph-3"):  # the port takes no boxes
+        model.model_validate(_config([{"id": "calm", "type": "smooth_keypoint_scores", "inputs": {"keypoints": "person.boxes"},
+                                       "params": {"period_frames": 9}}]))

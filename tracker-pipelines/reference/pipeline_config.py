@@ -573,6 +573,14 @@ class MergeParams(Strict):
         return self
 
 
+class SmoothKeypointScoresParams(Strict):
+    period_frames: int = param(
+        description="The blending period, in frames on which the point has a measurement. "
+        "The weight of the new score is `1 / (1 + period_frames)`.",
+        set_during_run=True, source="ADR-PZ7S", ge=1,
+    )
+
+
 class OneEuroKeypointFilter(Strict):
     method: Literal["one_euro"] = param(description="The filter method.", set_during_run=False, source="KeypointSmoothingConfig.kind; ADR-HB6X")
     min_cutoff: float = param(1.0, description="one_euro: the minimum cutoff frequency, in Hz.", set_during_run=True, source="KeypointSmoothingConfig", gt=0.0)
@@ -940,6 +948,15 @@ class FlagWhenNode(NodeBase):
         return self.params.points or []
 
 
+class SmoothKeypointScoresNode(NodeBase):
+    type: Literal["smooth_keypoint_scores"]
+    params: SmoothKeypointScoresParams
+    input_ports = {"keypoints": ("keypoints",)}
+    output_ports = {"keypoints": ("keypoints",)}
+    required_inputs = ("keypoints",)
+    rows_from = "keypoints"
+
+
 class SmoothKeypointsNode(NodeBase):
     type: Literal["smooth_keypoints"]
     params: SmoothKeypointsParams = Field(default_factory=SmoothKeypointsParams)
@@ -980,7 +997,8 @@ class RedetectTriggerNode(NodeBase):
 # Each node type, one time. `make_pipeline_schema.py` reads NODE_TYPES.
 _Nodes = (
     OnnxModelNode | MediapipeTasksNode | BoxesFromPointsNode | HoldBoxesNode | GateNode | FirstOfNode | UnionBoxesNode
-    | UniqueKeypointsNode | AssignKeypointsNode | AssociateNode | MergeNode | FlagWhenNode | SmoothKeypointsNode | SmoothBoxesNode | RedetectTriggerNode
+    | UniqueKeypointsNode | AssignKeypointsNode | AssociateNode | MergeNode | FlagWhenNode
+    | SmoothKeypointScoresNode | SmoothKeypointsNode | SmoothBoxesNode | RedetectTriggerNode
 )
 NODE_TYPES: tuple[type[NodeBase], ...] = get_args(_Nodes)
 NodeConfig = Annotated[_Nodes, Field(discriminator="type")]

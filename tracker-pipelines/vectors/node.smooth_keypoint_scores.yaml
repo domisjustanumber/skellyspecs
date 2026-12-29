@@ -1,0 +1,127 @@
+# tools/make_vectors.py writes `expect`. Edit the other keys, then run it.
+# Hosts ignore `checks`. The names are the self-checks of the generator.
+section: node.smooth_keypoint_scores
+notes:
+  - "Normative text: tracker-pipelines/nodes/smooth_keypoint_scores.md."
+  - "A case is one sequence. `frames` holds one item for each frame. An item is null (an
+    empty input) or a list of instance rows. A row is null (the row is not present) or a
+    list of points [x, y, score]. `.nan` is a missing value. `scores` holds one output
+    item for each input item: null for an empty output, else one item for each row. A
+    row item is null for a padding row, else it holds the output score of each point.
+    Each other value of a point and of a row is that of the input, so the cases leave it
+    out."
+  - "The node reads no time, so a case has no timestamps."
+  - "`set_period_frames` is optional. It holds one item for each frame: null, or the
+    value that `set_params` gives to `period_frames` before that frame."
+  - "A case with two rows shows that the state is for each row. A pipeline file gives the
+    node an input with one row (V-pipeline.graph-11)."
+  - "The expected values come from the Behaviour text, by hand. Each note gives the
+    arithmetic. `tools/make_vectors.py land` compared them with the reference module:
+    each value agreed within the tolerance."
+tolerance: 0.000000001
+unverified: "No independent implementation has run these cases yet."
+cases:
+  - id: first-measurement-passes
+    note: "the state of each point is empty, so each score passes (step 5)"
+    params: {period_frames: 9}
+    input: {running_mode: video, frames: [[[[10, 20, 0.7], [30, 40, 0.25]]]]}
+    expect: {scores: [[[0.7, 0.25]]]}
+  - id: period-9-blends-the-scores-1-0-0
+    note: "w = 1 / 10. Frame 0: s = 1. Frame 1: s = 0.1 x 0 + 0.9 x 1 = 0.9. Frame 2: s = 0.1 x
+      0 + 0.9 x 0.9 = 0.81. The score 0 of a point with a measurement is blended. The
+      position of the point changes and has no effect"
+    params: {period_frames: 9}
+    input: {running_mode: video, frames: [[[[10, 20, 1]]], [[[11, 20, 0]]], [[[300, 21, 0]]]]}
+    expect: {scores: [[[1]], [[0.9]], [[0.81]]]}
+  - id: period-1-gives-the-mean
+    note: "w = 1 / 2. Frame 1: (0 + 1) / 2 = 0.5. Frame 2: (1 + 0.5) / 2 = 0.75"
+    params: {period_frames: 1}
+    input: {running_mode: video, frames: [[[[10, 20, 1]]], [[[10, 20, 0]]], [[[10, 20, 1]]]]}
+    expect: {scores: [[[1]], [[0.5]], [[0.75]]]}
+  - id: live-mode-blends-as-video
+    note: "the running mode live has the steps of video: 0.1 x 0 + 0.9 x 1 = 0.9"
+    params: {period_frames: 9}
+    input: {running_mode: live, frames: [[[[10, 20, 1]]], [[[10, 20, 0]]]]}
+    expect: {scores: [[[1]], [[0.9]]]}
+  - id: image-mode-passes-through
+    note: "in the running mode image the output is the input, and the node keeps no state (step 1)"
+    params: {period_frames: 9}
+    input: {running_mode: image, frames: [[[[10, 20, 1]]], [[[10, 20, 0]]], [[[10, 20, 0]]]]}
+    expect: {scores: [[[1]], [[0]], [[0]]]}
+  - id: empty-input-keeps-the-state
+    note: "frame 1 is an empty input, and frame 2 has no present row, which is also an empty
+      input. The node does not run, and its output is empty (step 2). The state stays:
+      frame 3 gives 0.1 x 0 + 0.9 x 1 = 0.9, and not 0"
+    params: {period_frames: 9}
+    input: {running_mode: video, frames: [[[[10, 20, 1]]], null, [null], [[[10, 20, 0]]]]}
+    expect: {scores: [[[1]], null, null, [[0.9]]]}
+  - id: missing-point-gives-0-and-keeps-its-state
+    note: "point 0 is missing on frame 1: its output score is the 0 of the input, and its state
+      stays at 1 (step 6). On frame 2 it gives 0.1 x 0 + 0.9 x 1 = 0.9. Point 1 has a
+      measurement on each frame: 1, 0.9 and 0.81. Each point has its own state"
+    params: {period_frames: 9}
+    input:
+      running_mode: video
+      frames:
+        - [[[10, 20, 1], [30, 40, 1]]]
+        - [[[.nan, .nan, 0], [30, 40, 0]]]
+        - [[[10, 20, 0], [30, 40, 0]]]
+    expect: {scores: [[[1, 1]], [[0, 0.9]], [[0.9, 0.81]]]}
+  - id: point-with-one-nan-coordinate-has-no-measurement
+    note: "x is NaN on frame 1 and y is NaN on frame 2: the point has no measurement, and its
+      state stays at 1. Frame 3: (0 + 1) / 2 = 0.5"
+    params: {period_frames: 1}
+    input:
+      running_mode: video
+      frames: [[[[10, 20, 1]]], [[[.nan, 20, 0]]], [[[10, .nan, 0]]], [[[10, 20, 0]]]]
+    expect: {scores: [[[1]], [[0]], [[0]], [[0.5]]]}
+  - id: first-measurement-after-missing-frames-passes
+    note: "point 0 is missing on frame 0, so its state stays empty. Its first measurement, on
+      frame 1, passes. Frame 2: (0.2 + 0.6) / 2 = 0.4. Point 1 keeps the row present"
+    params: {period_frames: 1}
+    input:
+      running_mode: video
+      frames:
+        - [[[.nan, .nan, 0], [30, 40, 1]]]
+        - [[[10, 20, 0.6], [30, 40, 1]]]
+        - [[[10, 20, 0.2], [30, 40, 1]]]
+    expect: {scores: [[[0, 1]], [[0.6, 1]], [[0.4, 1]]]}
+  - id: row-not-present-keeps-its-state
+    note: "row 1 is not present on frame 1: it stays a padding row, and its state stays at 0.5
+      (step 7). On frame 2 it gives (0 + 0.5) / 2 = 0.25. Row 0 gives 1, 0.5 and 0.25:
+      each row has its own state"
+    params: {period_frames: 1}
+    input:
+      running_mode: video
+      frames:
+        - [[[10, 20, 1]], [[50, 60, 0.5]]]
+        - [[[10, 20, 0]], null]
+        - [[[10, 20, 0]], [[50, 60, 0]]]
+    expect: {scores: [[[1], [0.5]], [[0.5], null], [[0.25], [0.25]]]}
+  - id: new-period-frames-keeps-the-state
+    note: "set_params gives period_frames 1 before frame 1. The state stays at 1, and the new
+      weight applies: (0 + 1) / 2 = 0.5 (step 9). With the old weight the result is 0.9"
+    params: {period_frames: 9}
+    input:
+      running_mode: live
+      set_period_frames: [null, 1]
+      frames: [[[[10, 20, 1]]], [[[10, 20, 0]]]]
+    expect: {scores: [[[1]], [[0.5]]]}
+  - id: refused-period-frames-0
+    note: "period_frames must be 1 or more. It tests V-pipeline.graph-7"
+    checks: [refused]
+    params: {period_frames: 0}
+    input: {running_mode: video, frames: [[[[10, 20, 1]]]]}
+    expect: {error: V-pipeline.graph-7}
+  - id: refused-period-frames-with-a-fraction
+    note: "period_frames must be a whole number. It tests V-pipeline.graph-7"
+    checks: [refused]
+    params: {period_frames: 2.5}
+    input: {running_mode: video, frames: [[[[10, 20, 1]]]]}
+    expect: {error: V-pipeline.graph-7}
+  - id: refused-no-period-frames
+    note: "the param has no default: the node is refused. It tests V-pipeline.graph-7"
+    checks: [refused]
+    params: {}
+    input: {running_mode: video, frames: [[[[10, 20, 1]]]]}
+    expect: {error: V-pipeline.graph-7}

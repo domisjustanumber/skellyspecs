@@ -1602,6 +1602,64 @@
       "title": "SmoothBoxesParams",
       "type": "object"
     },
+    "SmoothKeypointScoresNode": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "default": "",
+          "description": "Text for people about the node. It can have more than one line.",
+          "title": "Description",
+          "type": "string"
+        },
+        "id": {
+          "description": "The node id. `pipeline` and `frame` are reserved.",
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Input name to `<node>.<port>`, with an optional `@prev`.",
+          "title": "Inputs",
+          "type": "object"
+        },
+        "params": {
+          "$ref": "#/$defs/SmoothKeypointScoresParams"
+        },
+        "type": {
+          "const": "smooth_keypoint_scores",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "params"
+      ],
+      "title": "SmoothKeypointScoresNode",
+      "type": "object"
+    },
+    "SmoothKeypointScoresParams": {
+      "additionalProperties": false,
+      "properties": {
+        "period_frames": {
+          "description": "The blending period, in frames on which the point has a measurement. The weight of the new score is `1 / (1 + period_frames)`.",
+          "minimum": 1,
+          "set_during_run": true,
+          "source": "ADR-PZ7S",
+          "title": "Period Frames",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "period_frames"
+      ],
+      "title": "SmoothKeypointScoresParams",
+      "type": "object"
+    },
     "SmoothKeypointsNode": {
       "additionalProperties": false,
       "properties": {
@@ -1996,6 +2054,7 @@
             "onnx_model": "#/$defs/OnnxModelNode",
             "redetect_trigger": "#/$defs/RedetectTriggerNode",
             "smooth_boxes": "#/$defs/SmoothBoxesNode",
+            "smooth_keypoint_scores": "#/$defs/SmoothKeypointScoresNode",
             "smooth_keypoints": "#/$defs/SmoothKeypointsNode",
             "union_boxes": "#/$defs/UnionBoxesNode",
             "unique_keypoints": "#/$defs/UniqueKeypointsNode"
@@ -2038,6 +2097,9 @@
           },
           {
             "$ref": "#/$defs/FlagWhenNode"
+          },
+          {
+            "$ref": "#/$defs/SmoothKeypointScoresNode"
           },
           {
             "$ref": "#/$defs/SmoothKeypointsNode"

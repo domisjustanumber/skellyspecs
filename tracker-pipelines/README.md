@@ -77,6 +77,7 @@ The node types are a closed set. A new node type is a spec change (skellytracker
 | `node.associate` | [nodes/associate.md](nodes/associate.md) | node |
 | `node.merge` | [nodes/merge.md](nodes/merge.md) | node |
 | `node.flag_when` | [nodes/flag_when.md](nodes/flag_when.md) | node |
+| `node.smooth_keypoint_scores` | [nodes/smooth_keypoint_scores.md](nodes/smooth_keypoint_scores.md) | node |
 | `node.smooth_keypoints` | [nodes/smooth_keypoints.md](nodes/smooth_keypoints.md) | node |
 | `node.smooth_boxes` | [nodes/smooth_boxes.md](nodes/smooth_boxes.md) | node |
 | `node.redetect_trigger` | [nodes/redetect_trigger.md](nodes/redetect_trigger.md) | node |
@@ -95,14 +96,14 @@ Do not edit these files by hand. `tools/make_pipeline_schema.py` makes them from
 | node | One step of the graph, with an `id`, a `type`, named `inputs` and `params`. |
 | port | A named input or output of a node, with a port type. A reference to an output port is `<node>.<port>`. |
 | inference node | A node of the type `onnx_model` or `mediapipe_tasks` (skellytracker ADR-9PDQ item 1). |
-| glue node | A node of a type that the pipeline spec defines and that runs no model: `boxes_from_points`, `hold_boxes`, `gate`, `first_of`, `union_boxes`, `unique_keypoints`, `assign_keypoints`, `associate`, `merge`, `flag_when`, `smooth_keypoints`, `smooth_boxes` and `redetect_trigger`. |
+| glue node | A node of a type that the pipeline spec defines and that runs no model: `boxes_from_points`, `hold_boxes`, `gate`, `first_of`, `union_boxes`, `unique_keypoints`, `assign_keypoints`, `associate`, `merge`, `flag_when`, `smooth_keypoint_scores`, `smooth_keypoints`, `smooth_boxes` and `redetect_trigger`. |
 | box | A region of the source image: `(cx, cy, w, h, rotation)` in source-image pixels, with `rotation` in radians, clockwise, in `[-π, π)`. A detector box has rotation 0. The sidecar crop takes a box as its ROI ([Graph](graph.md#behaviour) item 3). |
 | instance row | One row of a `boxes` or `keypoints` value: one instance, present or padding ([Graph](graph.md#behaviour) item 8). |
 | instance source | The node that makes the instance rows of a value: an object detector, a one-stage model, a `mediapipe_tasks` node or a `union_boxes` node. For a value of an earlier frame at `I` > 1, it is the id of that node with one `@prev` for each frame back, for example `roi@prev` ([Graph](graph.md#behaviour) item 8). |
 | point name | `<group>/<point>`, for example `body/left_wrist` ([Graph](graph.md#behaviour) item 7). |
 | group | A named run of points of a `keypoints` port, with the name of its landmark schema ([Graph](graph.md#behaviour) item 7; [Outputs](outputs.md#fields)). |
 | crop-only group | A group whose points only place the box of a later model. They are not landmarks of the subject, and no delivered output holds them ([Graph](graph.md#behaviour) item 7; [Outputs](outputs.md#behaviour) item 12). |
-| score | The confidence of a point or a box: for a point, the score of the sidecar after its [score map](../model-sidecars/post/keypoint/score-map.md#behaviour) when the sidecar has one, else the decoded score of the sidecar, or the landmark visibility of MediaPipe; for a box, the decoded score of the sidecar. The `raw_score` of a point is its score before the score map ([Outputs](outputs.md#fields); skellytracker ADR-PX6Z). A threshold on a score is `>= 0` and has no upper bound (skellytracker ADR-88WQ item 6). |
+| score | The confidence of a point or a box: for a point, the score of the sidecar after its [score map](../model-sidecars/post/keypoint/score-map.md#behaviour) when the sidecar has one, else the decoded score of the sidecar, or the landmark visibility of MediaPipe, or the blended score after a `smooth_keypoint_scores` node; for a box, the decoded score of the sidecar. The `raw_score` of a point is its score before the score map ([Outputs](outputs.md#fields); skellytracker ADR-PX6Z). A threshold on a score is `>= 0` and has no upper bound (skellytracker ADR-88WQ item 6). |
 | frame | The reserved source of the graph. Its port `frame.image` is the camera frame of the call, and the only image of the graph. |
 | stateful pipeline | A pipeline with an `@prev` input, or with a temporal node upstream of an `onnx_model` node ([Running](running.md#behaviour) item 5). |
 
@@ -141,6 +142,7 @@ A pipeline file and its run are valid when all of the following rules hold.
 - [Merge node](nodes/merge.md#validation-rules): `V-node.merge-6` to `V-node.merge-10`. The IDs `V-node.merge-1` to `V-node.merge-5` are not used again.
 - [Flag-when node](nodes/flag_when.md#validation-rules): `V-node.flag_when-1`, `V-node.flag_when-2`
 - The node type `concat` and its rules `V-node.concat-1` to `V-node.concat-3` are removed. The IDs are not used again.
+- [Smooth keypoint scores node](nodes/smooth_keypoint_scores.md#validation-rules): no rule.
 - [Smooth keypoints node](nodes/smooth_keypoints.md#validation-rules): `V-node.smooth_keypoints-3` to `V-node.smooth_keypoints-6`. The rules `V-node.smooth_keypoints-1` and `V-node.smooth_keypoints-2` are removed, and their IDs are not used again.
 - [Smooth boxes node](nodes/smooth_boxes.md#validation-rules): no rule. The rule `V-node.smooth_boxes-1` is removed, and its ID is not used again.
 - [Redetect trigger node](nodes/redetect_trigger.md#validation-rules): `V-node.redetect_trigger-2`. The rule `V-node.redetect_trigger-1` is removed, and its ID is not used again.
