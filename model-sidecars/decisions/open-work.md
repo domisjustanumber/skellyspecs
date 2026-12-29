@@ -123,11 +123,13 @@ answer, and [Repository state](#repository-state) holds the open facts of these 
   ([ADR-3DQA](entries/3DQA-crop-only-group-of-a-landmark-schema.md)). The user accepted that
   crop points can be a keypoint model, and the four points of the crop-points design: a yes/no
   setting on the group, the omission from what a pipeline delivers, no mapping of a crop point
-  into a group of real points, and no skeleton for a model with only crop points. Not
-  confirmed: the name `crop_only` of the key (item 2); that no rule limits the name of a
-  crop-only group (item 4), where the first question said "in a group named as a crop"; that
-  the overlay draws no point of a crop-only group (items 3 and 6), where the question names only
-  what a pipeline delivers; the parity text of item 8: a crop point has per-point differences
+  into a group of real points, and no skeleton for a model with only crop points. On
+  2026-12-29 the user also accepted the name `crop_only` of the key, that no rule limits the
+  name of a crop-only group, and that the overlay draws no point of a crop-only group
+  ([ADR-6X6T](entries/6X6T-the-user-confirms-three-points-of-the-crop-only-group.md)). Not
+  confirmed: that the overlay draws no edge with a point of a crop-only group, or with a
+  derived point that has such a point as a source (item 6), where the answer names only the
+  points; the parity text of item 8: a crop point has per-point differences
   and no OKS, and the exporter compares the first later output when the upstream gives no value.
 - **The score component of a `keypoint_coordinates` output**
   ([ADR-4DET](entries/4DET-score-component-of-a-keypoint-coordinates-output.md)).

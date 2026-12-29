@@ -55,18 +55,23 @@ points of two review questions: the status of each entry gives the question and 
   ([ADR-Z1QA](entries/Z1QA-smooth-keypoints-speed-options-and-depth.md)). The user accepted a
   setting for the speed from the raw positions, an optional box input with a setting for the
   unit of the speed, and a yes/no setting to smooth depth. Each default keeps the result of
-  before. Not confirmed: the names and the values of the three params, and that a run cannot set
-  them; that the raw position is the input of the last detection of the point, as it was before
-  step 6.3 (item 1); that `max_velocity` stays in pixels per second (item 2); item 3, the row
-  with no box size; that `V-node.smooth_keypoints-4` ties the port and the param in each
-  direction, and refuses the input with the method `kalman`; `V-node.smooth_keypoints-5`; the
+  before. On 2026-12-29 the user also accepted these: the names and the values of the three
+  params; that the load refuses `filter.speed_unit: box` with no connected `boxes` input, and a
+  connected `boxes` input with `px`; that the load refuses `filter_z: true` on a `2d` input, and
+  on a depth unit that is not `pixel`; that a NaN box size is no box size, and that the output
+  of the point is then its input. The status of
+  [ADR-3TM0](entries/3TM0-smooth-keypoints-nan-box-size-and-depth-units-of-the-input.md) gives
+  the question and the answer. Not confirmed: that a run cannot set the three params; that the
+  raw position is the input of the last detection of the point, as it was before
+  step 6.3 (item 1); that `max_velocity` stays in pixels per second (item 2); of item 3, the
+  three other cases of a row with no box size, that `est` and `d` keep their values, and that
+  no other step changes; that `V-node.smooth_keypoints-4` refuses the input with the method
+  `kalman`; `V-node.smooth_keypoints-5`; the
   words of each rule; that z has the params and the box size of x and y, that a point stays
   valid from x and y only, and that `filter_z` applies to the method `kalman` (item 5); items 6,
-  7 and 9; the depth unit of item 8. [ADR-3TM0](entries/3TM0-smooth-keypoints-nan-box-size-and-depth-units-of-the-input.md)
-  corrects item 3 (a NaN box size is no box size) and the depth unit of item 8 (each depth unit of
-  the z of the input), and the user did not see the two corrections. Not confirmed, and the user did not see this question: the
-  load refuses `filter_z: true` on a `2d` input (item 8). In the proposal, the param has no
-  effect there. Not compared with a source: on the frame after a frame with no box size,
+  7 and 9; of item 2 of ADR-3TM0, for an input whose z comes from two or more models: that the
+  load checks each depth unit, that a z has the depth unit of the inference node that gave it,
+  and that a glue node does not change it. Not compared with a source: on the frame after a frame with no box size,
   `derivative_from: input` reads the input of that frame. Open question of the user: Q107, the
   smoothing of the score of a point. The node has no filter of a score (item 11).
 
