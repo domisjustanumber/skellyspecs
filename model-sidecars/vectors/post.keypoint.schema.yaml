@@ -896,3 +896,24 @@ cases:
           skeletons: [{name: face, edges: [[nose, left_eye]]}]
           decode: {method: coordinate, depth_unit: input_pixel}
     expect: {failed: [V-post.keypoint.schema-10, V-post.keypoint.schema-9]}
+  - id: an-empty-skeleton-list-is-valid
+    note: "keypoint.skeletons is an empty list: the sidecar has no skeleton. The rules
+      V-post.keypoint.schema-1 and V-post.keypoint.schema-5 pass."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        role: keypoint_detector
+        outputs:
+          - name: points
+            dtype: {fp32: float32}
+            shape: [-1, 2, 3]
+            semantic: keypoint_coordinates
+        keypoint:
+          estimator_type: top_down
+          geometry: "2d"
+          landmark_schema: Face_Pair
+          point_names: [nose, left_eye]
+          skeletons: []
+          decode: {method: coordinate}
+    expect: {failed: [V-post.keypoint.schema-10]}

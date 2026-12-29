@@ -1,6 +1,6 @@
-"""Each landmark schema file of the implementation follows the landmark schema rules (ADR-23F5).
+"""Each landmark schema file of the implementation follows the landmark schema rules (ADR-23F5, ADR-3DQA).
 
-- `V-post.keypoint.landmark_schema-1` to `-3` and `V-post.keypoint.canonical_mapping-1` on each schema file;
+- `V-post.keypoint.landmark_schema-1` to `-4`, `V-post.keypoint.canonical_mapping-1` and `-2` on each schema file;
 - `V-post.keypoint.schema-10` and `-11` on each keypoint example.
 """
 
@@ -53,7 +53,8 @@ def test_schema_file_has_valid_groups(schemas: list[tuple[Path, dict]]) -> None:
         assert isinstance(groups, list) and groups
         names = []
         for group in groups:
-            assert isinstance(group, dict) and set(group) == {"name", "points"}, group
+            assert isinstance(group, dict), group
+            assert {"name", "points"} <= set(group) <= {"name", "points", "crop_only"}, group
             assert isinstance(group["name"], str) and GROUP_NAME.fullmatch(group["name"]), group["name"]
             points = group["points"]
             assert isinstance(points, list) and points, group["name"]
@@ -70,21 +71,35 @@ def test_schema_file_has_unique_point_names(schemas: list[tuple[Path, dict]]) ->
         assert not [name for name in names if BAD_CHARACTER.search(name)]
 
 
+def crop_only_groups(schema: dict) -> list[dict]:
+    return [group for group in schema["groups"] if group.get("crop_only") is True]
+
+
+def test_schema_file_has_valid_crop_only_groups(schemas: list[tuple[Path, dict]]) -> None:
+    """V-post.keypoint.landmark_schema-4."""
+    for path, schema in schemas:
+        for group in schema["groups"]:
+            assert isinstance(group.get("crop_only", False), bool), (path.name, group["name"])
+
+
 def is_number(value: object) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
 def test_schema_file_has_a_valid_canonical_mapping(schemas: list[tuple[Path, dict]]) -> None:
-    """V-post.keypoint.canonical_mapping-1."""
+    """V-post.keypoint.canonical_mapping-1 and V-post.keypoint.canonical_mapping-2."""
     for path, schema in schemas:
         mapping = schema.get("canonical_mapping")
         if mapping is None:
             continue
         groups = {group["name"] for group in schema["groups"]}
         points = set(point_names(schema))
+        crop_groups = {group["name"] for group in crop_only_groups(schema)}
+        crop_points = {point for group in crop_only_groups(schema) for point in group["points"]}
         assert isinstance(mapping, dict) and mapping
         for region, entries in mapping.items():
             assert region in groups and region != "face", region
+            assert region not in crop_groups, region
             assert isinstance(entries, dict) and entries, region
             for name, source in entries.items():
                 assert isinstance(name, str) and not BAD_CHARACTER.search(name), (region, name)
@@ -99,6 +114,7 @@ def test_schema_file_has_a_valid_canonical_mapping(schemas: list[tuple[Path, dic
                     assert abs(math.fsum(source.values()) - 1) <= 1e-6, (region, name)
                     sources = list(source)
                 assert set(sources) <= points, (region, name, set(sources) - points)
+                assert not set(sources) & crop_points, (region, name, set(sources) & crop_points)
 
 
 @pytest.mark.parametrize("path", example_paths(), ids=example_key)

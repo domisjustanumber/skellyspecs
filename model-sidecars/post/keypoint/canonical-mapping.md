@@ -27,14 +27,15 @@ The key `canonical_mapping` of a [landmark schema file](landmark-schema.md#field
 | mean | `hips_center: [left_hip, right_hip]` | The canonical point is the unweighted mean of the listed points. |
 | weighted | `head_center: {left_ear: 0.5, right_ear: 0.5}` | The canonical point is the weighted sum of the listed points. The weights sum to 1. |
 
-A source is a point name of the file, in any group. For example, the region `body` of `COCO_WholeBody` reads the toes of the group `feet`. A canonical point name contains no `/` and no whitespace. The file has no `prefixes` and no `[prefix]` form: each region names its own sources. A schema of a face has no `canonical_mapping` (skellytracker ADR-23F5).
+A source is a point name of the file, in any group that is not crop-only ([Crop-only groups](landmark-schema.md#crop-only-groups)). For example, the region `body` of `COCO_WholeBody` reads the toes of the group `feet`. A canonical point name contains no `/` and no whitespace. The file has no `prefixes` and no `[prefix]` form: each region names its own sources. A schema of a face has no `canonical_mapping` (skellytracker ADR-23F5). A schema with only crop-only groups has none (`V-post.keypoint.canonical_mapping-2`).
 
 ## Behaviour
 
 1. **Canonical points.** The canonical form of the points of one schema has, for each region, one canonical point for each entry, in the order of the entries. Its name is `<region>/<canonical point name>`. A passthrough keeps the point and its score. A mean or a weighted point uses the rule of [`keypoint.derived_points`](schema.md#keypointderived_points): it is missing when one or more of its sources are missing, and its score is the minimum of the scores of its sources (skellytracker ADR-23F5). This rule replaces the rule that dropped a missing source.
 2. **Region names.** A region takes the name that its group has in the result. The pipeline spec gives the group of a schema with one group the name of its node or of its merge slot ([Graph](../../../tracker-pipelines/graph.md#behaviour) item 7). Thus the region of a one-hand schema gives `left_hand/wrist` from a group `left_hand`, and `right_hand/wrist` from a group `right_hand`: the group name gives the side (skellytracker ADR-4MP6).
-3. **Passthrough groups.** A group that no region reads passes through. Its points keep their names `<group>/<point>`, their positions and their scores. The group keeps its schema name as its label. A face group passes through: there are no canonical face names, because `face_0000` is a different point in iBUG 300-W, `LaPa_106` and the 478 MediaPipe points (skellytracker ADR-23F5).
+3. **Passthrough groups.** A group that no region reads passes through, unless it is crop-only (item 5). Its points keep their names `<group>/<point>`, their positions and their scores. The group keeps its schema name as its label. A face group passes through: there are no canonical face names, because `face_0000` is a different point in iBUG 300-W, `LaPa_106` and the 478 MediaPipe points (skellytracker ADR-23F5).
 4. **Order.** The canonical points follow the order of the groups: the points of each region at the place of its group, and each passthrough group at its place. A group that a region reads and that is not a region gives no canonical point, for example `feet` of `COCO_WholeBody`.
+5. **Crop-only groups.** A crop-only group gives no canonical point ([Crop-only groups](landmark-schema.md#crop-only-groups)). No region reads its points (`V-post.keypoint.canonical_mapping-2`), and the group does not pass through. Thus the canonical form of a value has only landmarks of the subject ([ADR-3DQA](../../decisions/entries/3DQA-crop-only-group-of-a-landmark-schema.md)).
 
 ### Canonical skeleton
 
@@ -64,6 +65,7 @@ The schema files of the registry hold the canonical mappings. `COCO_WholeBody.ya
 ### Schema file
 
 - [ ] `V-post.keypoint.canonical_mapping-1` Each key of `canonical_mapping` must be a group name of the file, and must not be `face`. Each canonical point name must not contain `/` or a whitespace character. Each source must be a string (passthrough), a list of one or more names (mean) or a name→number map whose numbers sum to 1, within an absolute tolerance of `1e-6` (weighted). Each name of a source must be a point name of the file (skellytracker ADR-23F5).
+- [ ] `V-post.keypoint.canonical_mapping-2` A key of `canonical_mapping` must not be the name of a crop-only group. A name of a source must not be a point of a crop-only group ([ADR-3DQA](../../decisions/entries/3DQA-crop-only-group-of-a-landmark-schema.md)).
 
 ## Implementer guidance
 

@@ -24,7 +24,7 @@ status: {spec: stable, validate: implemented, load: implemented}
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `keypoint.overlay.skeleton` | string or array[[name, name]] | no | The skeleton to draw: a `keypoint.skeletons[].name`, or an inline edge list. The default is the first named skeleton. |
+| `keypoint.overlay.skeleton` | string or array[[name, name]] | no | The skeleton to draw: a `keypoint.skeletons[].name`, or an inline edge list. The default is the first named skeleton. When `keypoint.skeletons` is empty and the field is absent, the overlay has no edge. |
 | `keypoint.overlay.parts` | object | no | A map of part name → part schema (below). Each part selects a subset of the edges of the skeleton and colors them. |
 | `keypoint.overlay.keypoint_color` | array[3] | no | The default keypoint color `[r, g, b]`. |
 
@@ -39,6 +39,8 @@ status: {spec: stable, validate: implemented, load: implemented}
 | `keypoint_color` | array[3] | no | The RGB color of the keypoints of this part. To use `keypoint.overlay.keypoint_color`, omit this field. |
 
 Each part selects its edges with `edges` or `prefix` (not both). A `prefix` part matches every skeleton edge where **either** endpoint starts with the prefix. The host evaluates the prefixed parts in **declaration order**. An edge belongs to the first prefixed part that matches it. A part with neither `edges` nor `prefix` is the **default** part. It receives every skeleton edge that no other part selects (the RTMPose `body` group). The overlay must have at most one default part. A part name can be any name. The RTMPose convention is `body`, `right_hand`, `left_hand` and `face`.
+
+The host does not draw a point of a crop-only group of the landmark schema. It does not draw an edge with such a point, or with a derived point that has such a point as a source ([Crop-only groups](landmark-schema.md#crop-only-groups); [ADR-3DQA](../../decisions/entries/3DQA-crop-only-group-of-a-landmark-schema.md)).
 
 ## Validation rules
 

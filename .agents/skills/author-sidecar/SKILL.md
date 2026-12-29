@@ -80,7 +80,7 @@ Write these files in a `model` bundle, a draft folder in your repo, or where the
 | The parity script, committed in the exporter repo | When you can run the parity check. |
 | `reference/<section_module>.py` of the bundle | For each section that the exporter implements on its host side and that has no reference implementation. |
 | `example/` of the bundle | When the verdict is `describes`. |
-| `landmark_schemas/<name>.yaml` of the bundle | When row K11 is `new`: the schema file with its canonical mapping ([Landmark schema](../../../model-sidecars/post/keypoint/landmark-schema.md#fields); skellytracker ADR-23F5). |
+| `landmark_schemas/<name>.yaml` of the bundle | When row K11 is `new`: the schema file, with its canonical mapping when the schema has one and with the mark of each crop-only group ([Landmark schema](../../../model-sidecars/post/keypoint/landmark-schema.md#fields); skellytracker ADR-23F5). |
 | `batch/` of the bundle | When you run the batch-conversion check. [Publishing](../../../model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing) gives when you can skip it. |
 | An issue, and a `proposal` bundle | The skill `propose-sidecar-change` makes them for each contract unit with a blocking `near-miss` or a `gap`. |
 | `parity/` of the bundle | When the parity check ran ([Reference files](../../../model-sidecars/model-addition-workflow/parity.md#reference-files)). |

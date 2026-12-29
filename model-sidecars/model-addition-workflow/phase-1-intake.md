@@ -90,8 +90,8 @@ These verdicts apply to each row of the intake
   tensor and no decoded output, so its row is never a `near-miss`. The verdict is a fact about the
   sidecar against an upstream chain. An acceptance of the difference does not change it: the row stays
   `near-miss`, and it never becomes `exact` ([Accepted near-misses](#accepted-near-misses)).
-- `gap`: the spec has no section and no field for the property, for example a
-  role for an ROI refiner. A property that the spec calls out of scope is also a gap. So is a
+- `gap`: the spec has no section and no field for the property, for example an
+  activation of a keypoint score. A property that the spec calls out of scope is also a gap. So is a
   property with no section and no field that the spec lists in "Considered and deliberately not
   added" ([`model-sidecars/changelog.md`](../changelog.md)). A value of a field that the spec
   has, when that list holds the value, is a `near-miss`: a field holds the property, and no value

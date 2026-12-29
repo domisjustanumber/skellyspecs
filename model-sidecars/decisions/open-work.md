@@ -141,16 +141,6 @@ Spec defects found during the spec-build stage. Each one needs a content change 
   128x128 canvas, that inverse gives 425 and the spec inverse gives 427. (`qai_hub_models==0.64.0`,
   `qai_hub_models-0.64.0-py3-none-any.whl`, `qai_hub_models/utils/image_processing.py:327-328,
   499-538`; hand calculation)
-- The spec has no role for an ROI refiner model. `V-common.identity-2` allows only `object_detector`
-  and `keypoint_detector` ([Identity](../common/identity.md#validation-rules)). The closed `semantic` set
-  has no value for ROI points ([Outputs](../common/outputs.md#fields)). The
-  [Storage layout](../format/file-layout.md#storage-layout) has no folder for such a model. The
-  MediaPipe Holistic hand ROI refinement model gives two points in crop pixels. The host maps them to
-  the image and makes a rotated ROI from them: centre `p0`, size `2 * |p1 - p0|`, rotation target
-  -90 degrees, then `shift_y` -0.1, `square_long` and scale 1.0. The input ROI of the model comes from
-  keypoints of the parent pose model (MediaPipe-Exporter [`docs/mediapipe-whole-body.md:200`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L200), [`docs/mediapipe-whole-body.md:381-394`](https://github.com/domisjustanumber/MediaPipe-Exporter/blob/8f708a1ddecd8e035de15a5a9a7b652af035a58a/docs/mediapipe-whole-body.md#L381-L394)).
-  A pose estimator with two points describes the tensor, but then a host reads the points as
-  keypoints. `affine_crop` crops such a rotated ROI. The border item above still applies.
 - A pixel case cannot state a limit on integer values. `agrees` of `tools/vector_form.py` makes two
   integers match exactly, also with `compare.atol`. Part 4 of the change proposal template says that
   a pixel case states its tolerance in `compare`. The vector cases of `pre.resize.interpolation`

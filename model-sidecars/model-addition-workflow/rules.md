@@ -3,11 +3,13 @@
 - The spec is normative. Do not change its meaning in your docs or code.
 - If a model property does not map exactly to the spec, do not use an approximate mapping. Write a
   change proposal (phase 2) and stop.
-- Known case: an ROI refiner is a gap. An ROI refiner is a model that gives a region of interest to
-  the next model, for example a hand re-crop model. Do not describe it as a pose estimator with two
-  fake keypoints, for example `role: [keypoint_detector]` with the points `crop_center` and
-  `crop_scale`. The spec has no role for a model that gives a crop region, and a host reads the
-  outputs of a pose estimator as keypoints (skellytracker ADR-ESP4).
+- Known case: a model whose points only place the crop of the next model is a keypoint model, for
+  example a hand re-crop model with the two points `crop_center` and `crop_scale`. Describe it with
+  `role: [keypoint_detector]`, and put these points in a crop-only group of its landmark schema
+  ([Crop-only groups](../post/keypoint/landmark-schema.md#crop-only-groups)). A model that also
+  gives landmarks has the two kinds of group in one schema. Do not put such a point in a group of
+  landmarks: a host reads each point of that group as a landmark of the subject. Do not propose a
+  role for such a model ([ADR-3DQA](../decisions/entries/3DQA-crop-only-group-of-a-landmark-schema.md)).
 - The evidence for a row is an upstream file and line, an upstream config key, or a read of the ONNX
   graph (the command, and the node or tensor name). For a `license` row, the license page of the
   weights or of a dataset is also primary evidence. Give its URL and the date that you read it

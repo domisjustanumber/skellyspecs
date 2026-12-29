@@ -65,7 +65,7 @@ This is the complete ordered list of the keypoint names that the model produces.
 
 ### `keypoint.skeletons`
 
-Named skeletons join `point_names` entries. A sidecar can list more than one skeleton for the same keypoints. For example, an RTMW wholebody output can use an RTMPose skeleton or an OpenPose skeleton. The selected `skeletons` entry sets the skeleton. The first entry is the default when no skeleton is named.
+Named skeletons join `point_names` entries. A sidecar can list more than one skeleton for the same keypoints. For example, an RTMW wholebody output can use an RTMPose skeleton or an OpenPose skeleton. The selected `skeletons` entry sets the skeleton. The first entry is the default when no skeleton is named. The list can be empty. A sidecar with an empty list has no skeleton: a host draws no edge for it. For example, a sidecar whose landmark schema has only crop-only groups has no edge to draw ([Crop-only groups](landmark-schema.md#crop-only-groups)).
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
@@ -163,7 +163,7 @@ A top-down model can have two more outputs, each with one value for each crop. T
 - [ ] `V-post.keypoint.schema-1` The sidecar must declare `keypoint` (with `estimator_type`, `geometry` and `landmark_schema`), `keypoint.decode`, `keypoint.point_names` and `keypoint.skeletons` (skellytracker ADR-90CE; skellytracker ADR-23F5).
 - [ ] `V-post.keypoint.schema-3` `keypoint.estimator_type` must be `top_down` or `bottom_up` (skellytracker ADR-KY2J). `keypoint.decode.method` must be `simcc` or `coordinate`.
 - [ ] `V-post.keypoint.schema-4` The names in `keypoint.point_names` must be unique.
-- [ ] `V-post.keypoint.schema-5` Every `keypoint.skeletons[].edges` endpoint must appear in `keypoint.point_names` or `keypoint.derived_points`. The `keypoint.skeletons[].name` values must be unique.
+- [ ] `V-post.keypoint.schema-5` Every `keypoint.skeletons[].edges` endpoint must appear in `keypoint.point_names` or `keypoint.derived_points`. The `keypoint.skeletons[].name` values must be unique. `keypoint.skeletons` must be a list. The list can be empty ([ADR-3DQA](../../decisions/entries/3DQA-crop-only-group-of-a-landmark-schema.md)).
 - [ ] `V-post.keypoint.schema-6` The names in `keypoint.derived_points` must be unique. Each derivation must be a string (passthrough), a list of names (mean) or a name→number map (weighted). The weights of a weighted derivation must sum to 1, within an absolute tolerance of `1e-6`. Every referenced source name must appear in `keypoint.point_names`.
 - [ ] `V-post.keypoint.schema-7` A `simcc` decoder must declare exactly one `simcc_x` output and exactly one `simcc_y` output. It must have `keypoint.geometry: 2d`: the spec has no 3D SimCC decode (skellytracker ADR-9HBB). A `coordinate` decoder must declare exactly one `keypoint_coordinates` output (single-person). For a `bottom_up` model, this decoder must instead declare one primary detection output. It must also declare either one `instance_keypoints` output, or `packed_keypoints` on the `packed_detections` output. It must not declare both (skellytracker ADR-90CE).
 - [ ] `V-post.keypoint.schema-8` If the author sets `keypoint_count` on a keypoint output, it must equal `len(keypoint.point_names)`.

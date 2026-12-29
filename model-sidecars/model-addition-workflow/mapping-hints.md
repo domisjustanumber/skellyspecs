@@ -92,5 +92,6 @@ difference ([Accepted near-misses](phase-1-intake.md#accepted-near-misses)).
   [OpenMMLab-Exporter ADR-0020](https://github.com/domisjustanumber/OpenMMLab-Exporter/blob/38ed76f1221d68987e1d56b84daa99559d97588c/notes/decisions/0020-rtmo-sidecar-contract.md).
 - **A letterbox where the upstream code cuts the scaled size with `int()` or `floor`.** The
   `rounding` field has no value for a cut. The verdict is `near-miss`.
-- **An ROI refiner described as a pose estimator with two fake keypoints.** The verdict is `gap`.
-  The rule is the known case of [Rules](rules.md#rules).
+- **A model whose points only place the next crop.** It is not a `gap`. Describe it as a keypoint
+  model with these points in a crop-only group of its landmark schema. The row of the landmark
+  schema is then `exact`. The rule is the known case of [Rules](rules.md#rules).

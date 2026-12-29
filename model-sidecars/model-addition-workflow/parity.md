@@ -71,13 +71,16 @@ Do these steps:
    - for the `object_detector` role: the boxes, the scores and the classes, with box AP or per-row
      box differences;
    - for the `keypoint_detector` role: the keypoints and the keypoint scores, with OKS or per-point
-     differences;
+     differences. A point of a crop-only group is a keypoint of this comparison, with per-point
+     differences only: OKS is for landmarks of the subject
+     ([Crop-only groups](../post/keypoint/landmark-schema.md#crop-only-groups));
    - for another role: each final output that the section of the role defines.
 
    Compare an output with coordinates in source-image coordinates, after the unprojection. Compare
    an output without coordinates as the model gives it, for example the score and the label of each
-   class. The upstream can give no value for a final output, for example the ROI of a `roi_refiner`.
-   Then compare the first later output that the upstream gives. Write which output you compared.
+   class. The upstream can give no value for a final output, for example the points of a crop-only
+   group when the upstream gives only the box that it makes from them. Then compare the first later
+   output that the upstream gives. Write which output you compared.
 
    A model with both roles needs both comparisons. A keypoint metric does not check the boxes.
    Compare each result with the change that the export error of step 3 causes in the same

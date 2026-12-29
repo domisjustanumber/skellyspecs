@@ -28,9 +28,14 @@ A landmark schema names the points of one keypoint convention, in output order, 
 | `groups` | array[Group] | yes | The groups, in output order. |
 | `groups[].name` | string | yes | The group name. It matches `^[a-z][a-z0-9_-]*$`, the name form of the pipeline spec. Use a shared group name when it fits: `body`, `feet`, `face`, `left_hand` or `right_hand`. The list is open. A group of face points has the name `face`. |
 | `groups[].points` | array[string] | yes | The point names of the group, in output order. |
-| `canonical_mapping` | object | no | The canonical mapping of the convention ([Canonical mapping](canonical-mapping.md#fields)). A schema of a face has none. |
+| `groups[].crop_only` | boolean | no | `true` makes the group a **crop-only group** ([Crop-only groups](#crop-only-groups)). Default: `false`. |
+| `canonical_mapping` | object | no | The canonical mapping of the convention ([Canonical mapping](canonical-mapping.md#fields)). A schema of a face has none. A schema with only crop-only groups has none. |
 
 The point names of a schema are the `points` of its groups, in the order of the groups. Group `k` holds the points from the sum of the counts of groups 0 to `k - 1`. The point names follow `V-post.keypoint.landmark_schema-3`. The field has the name `groups` because the overlay uses `parts` for another concept ([Overlay](overlay.md#fields)).
+
+### Crop-only groups
+
+The points of a crop-only group are positions that a pipeline uses to make the box of a later model. They are not landmarks of the subject. Some models give such points with their landmarks, and some models give only such points. Thus the mark is for each group: one schema can have groups of landmarks and crop-only groups, and each group of a schema can be crop-only. Give a crop-only group a name that tells what its crop is for, for example `hand_crop`. The model gives the points of a crop-only group as it gives each other keypoint: the sidecar has them in `keypoint.point_names`, and the host decodes and unprojects them. A sidecar whose schema has only crop-only groups can have an empty `keypoint.skeletons` ([Keypoint schema](schema.md#keypointskeletons)). A host gives no point of a crop-only group in a delivered output or in a drawing. A tap of a pipeline is a record of a port and holds it. The canonical form has no point of such a group ([Canonical mapping](canonical-mapping.md#behaviour) item 5), the overlay does not draw it ([Overlay](overlay.md#fields)), and no delivered output of a pipeline holds it ([Graph](../../../tracker-pipelines/graph.md#behaviour) item 7; [ADR-3DQA](../../decisions/entries/3DQA-crop-only-group-of-a-landmark-schema.md)).
 
 ## Behaviour
 
@@ -45,14 +50,15 @@ The point names of a schema are the `points` of its groups, in the order of the 
 ### Schema file
 
 - [ ] `V-post.keypoint.landmark_schema-1` A schema file must have the keys `name`, `source` and `groups`. It can have `canonical_mapping`. It must have no other key and must not repeat a key in a mapping. `name` must match `^[A-Za-z][A-Za-z0-9_]*$` and must equal the file name without `.yaml`. `source` must be a non-empty string.
-- [ ] `V-post.keypoint.landmark_schema-2` `groups` must be a non-empty list. Each group must have exactly the keys `name` and `points`. Each group name must match `^[a-z][a-z0-9_-]*$` and must be unique in the file. `points` must be a non-empty list of strings.
+- [ ] `V-post.keypoint.landmark_schema-2` `groups` must be a non-empty list. Each group must have the keys `name` and `points`. It can have `crop_only`. It must have no other key. Each group name must match `^[a-z][a-z0-9_-]*$` and must be unique in the file. `points` must be a non-empty list of strings.
 - [ ] `V-post.keypoint.landmark_schema-3` Each point name must be unique in the file. It must not contain `/` or a whitespace character.
+- [ ] `V-post.keypoint.landmark_schema-4` If `crop_only` is present, it must be a boolean. ([ADR-3DQA](../../decisions/entries/3DQA-crop-only-group-of-a-landmark-schema.md)).
 
 See also [Canonical mapping](canonical-mapping.md#validation-rules) and [Keypoint schema](schema.md#validation-rules).
 
 ## Implementer guidance
 
-- `model-sidecars/tests/conformance/test_landmark_schemas.py` checks each package file against `V-post.keypoint.landmark_schema-1` to `-3` and `V-post.keypoint.canonical_mapping-1`, and each keypoint example against `V-post.keypoint.schema-10` and `-11`.
+- `model-sidecars/tests/conformance/test_landmark_schemas.py` checks each package file against `V-post.keypoint.landmark_schema-1` to `-4`, `V-post.keypoint.canonical_mapping-1` and `V-post.keypoint.canonical_mapping-2`, and each keypoint example against `V-post.keypoint.schema-10` and `-11`.
 
 ## Authoring guidance
 
@@ -74,4 +80,15 @@ canonical_mapping:
     nose: nose
     left_big_toe: left_big_toe
     hips_center: [left_hip, right_hip]
+```
+
+The groups of a schema with a group of landmarks and a crop-only group:
+
+```yaml
+groups:
+  - name: body
+    points: [nose, left_eye_inner, left_eye]   # ... the landmarks
+  - name: body_crop
+    crop_only: true
+    points: [crop_center, crop_scale]
 ```
