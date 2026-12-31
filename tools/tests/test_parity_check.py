@@ -122,66 +122,170 @@ def test_a_whole_file_of_a_top_down_coordinate_model(tmp_path: Path) -> None:
 
     assert problems() == []
     assert raw_problems({"keypoint": 0.05, "keypoint_score": 0.0001}) == []  # a guard: the tool of before also permitted it
-    for wrong in ({"keypoint": 0.05, "keypoint_scores": 0.0001}, {"keypoint": 0.05, "keypoint_score": "0.0001"}, {}, -0.05, "0.05", True, None):
+    for wrong in ({"keypoint": 0.05, "keypoint_scores": 0.0001}, {"keypoint": 0.05, "keypoint_score": "0.0001"}, {}, -0.05, float("inf"), "0.05", True, None):
         assert raw_problems(wrong) == [f"m.fp32.npz: raw_limit landmarks must be a number of 0 or more, or a mapping from the kinds {kinds} to such numbers"]
 
     # A model of a chain reference: the record of the chain run, and no final array (ADR-BJ1D).
+    # A chain with one final output is the simple case of the form (ADR-DP0T).
     raw = {name: array for name, array in good.items() if "__final_" not in name}
     limit = {"median": 0.1, "p95": 1.0, "missing": 0.005, "extra": 0.005, "other_class": 0.005, "depth_median": 0.1, "depth_p95": 1.0}
     measured = {"median": 0.07, "p95": 0.7, "missing": 0.003, "extra": 0.001, "other_class": 0.002, "depth_median": 0.06, "depth_p95": 0.4}
-    image = {"limit": {key: 3 * value for key, value in limit.items()}, "measured": {key: 3 * value for key, value in measured.items()}}
+    # `missing` is (upstream - pairs) / upstream, and `extra` is (sidecar - pairs) / upstream.
+    counts = {"upstream": 1000, "sidecar": 998, "pairs": 997}
+    image = {"limit": {key: 3 * value for key, value in limit.items()}, "measured": {key: 3 * value for key, value in measured.items()}, "counts": {"upstream": 1000, "sidecar": 994, "pairs": 991}}
+    stepwise = {"limit": limit, "measured": measured, "counts": counts}
+    hands = {
+        "model": "hand-landmarks", "upstream_output": "hand_landmarks and handedness", "pairing": "the mean distance of the points, below 20 px, the smallest first",
+        "depth": True, "class": True, "parts": {"image": image, "stepwise": stepwise},
+    }
     chain = {
         "models": ["palm-detector", "hand-landmarks"], "pipeline": "hands.pipeline.yaml, " + "a" * 64, "inputs": "a recording of 3 files, " + "b" * 64,
-        "environment": "program 1.2.2, IMAGE and VIDEO; opencv-python 4.10.0.84", "pairing": "the mean distance of the points, below 20 px, the smallest first",
-        "final_output": {"depth": True, "class": True}, "parts": {"image": image, "stepwise": {"limit": limit, "measured": measured}},
-        "controls": [{"value": "the rotation target of the palm box", "wrong": "90 degrees", "measured": {"stepwise": {"median": 0.06}, "image": {"median": 5.8}}}],
+        "environment": "program 1.2.2, IMAGE and VIDEO; opencv-python 4.10.0.84", "final_outputs": {"hands.keypoints": hands},
+        "controls": [{"value": "the rotation target of the palm box", "wrong": "90 degrees", "measured": {"hands.keypoints": {"stepwise": {"median": 0.06}, "image": {"median": 5.8}}}}],
         "source_checks": [],
     }
 
     def chain_problems(arrays: dict = raw, final_limit: dict | None = None, **change: object) -> list[str]:
         return problems(arrays, final_limit or {}, chain_check=chain | change)
 
-    def part(**change: object) -> dict:
-        return {"image": image, "stepwise": {"limit": limit, "measured": measured} | change}
+    def one(**change: object) -> dict:
+        """`final_outputs` with a change of the one final output."""
+        return {"hands.keypoints": hands | change}
 
+    def part(**change: object) -> dict:
+        return one(parts={"image": image, "stepwise": stepwise | change})
+
+    def control(measured: dict) -> list[dict]:
+        return [{**chain["controls"][0], "measured": measured}]
+
+    at = "parity.yaml chain_check final_outputs.hands.keypoints"
     assert chain_problems() == []
     # A pipeline with no `@prev` input has only the part `image`: a control cannot name the other part.
-    image_control = [{**chain["controls"][0], "measured": {"image": {"median": 5.8}}}]
-    assert chain_problems(parts={"image": image}, controls=image_control) == []
-    assert chain_problems(parts={"image": image})[0].startswith("parity.yaml chain_check controls[1] must have exactly the keys")
+    assert chain_problems(final_outputs=one(parts={"image": image}), controls=control({"hands.keypoints": {"image": {"median": 5.8}}})) == []
+    assert chain_problems(final_outputs=one(parts={"image": image}))[0].startswith("parity.yaml chain_check controls[1] must have exactly the keys")
     assert chain_problems(good, limits) == ["m.fp32.npz: a file of a model of a chain reference has no final array, and its final_limit is {}"]
     # A guard: the final score array is a final array, which the tool of before ADR-P1QC also refused here.
     assert chain_problems(raw | {f"{key}__final_keypoint_scores": np.zeros(21, dtype=np.float32) for key in ("a_roi0", "a_roi1")}) == ["m.fp32.npz: a file of a model of a chain reference has no final array, and its final_limit is {}"]
-    assert chain_problems(parts=part(measured={**measured, "p95": 2.0})) == ["parity.yaml chain_check parts.stepwise: the measured p95 is above its limit"]
-    assert chain_problems(parts=part(measured={"median": 0.07})) == ["parity.yaml chain_check parts.stepwise: measured must have a number for each key of limit"]
-    assert chain_problems(parts=part(limit={"median": 0.1}))[0].startswith("parity.yaml chain_check parts.stepwise must have limit and measured")
-    assert chain_problems(parts=part(limit={**limit, "max": 5}))[0].startswith("parity.yaml chain_check parts.stepwise must have limit and measured")
-    # The depth and the class of the final output need their limits, and a 2D output with one class has none.
+    assert chain_problems(final_outputs=part(measured={**measured, "p95": 2.0})) == [f"{at} parts.stepwise: the measured p95 is above its limit"]
+    assert chain_problems(final_outputs=part(measured={"median": 0.07})) == [f"{at} parts.stepwise: measured must have a number for each key of limit"]
+    assert chain_problems(final_outputs=part(limit={"median": 0.1}))[0].startswith(f"{at} parts.stepwise must have limit, measured and counts")
+    assert chain_problems(final_outputs=part(limit={**limit, "max": 5}))[0].startswith(f"{at} parts.stepwise must have limit, measured and counts")
+    # A limit that is not finite is no limit.
+    assert chain_problems(final_outputs=part(limit={**limit, "p95": float("inf")}))[0].startswith(f"{at} parts.stepwise must have limit, measured and counts")
+    # A part with no instance of a side, or with no pair, compares nothing (ADR-DP0T): each count is 1 or more.
+    for wrong in ({**counts, "upstream": 0}, {**counts, "pairs": 0}, {**counts, "sidecar": 0}, {**counts, "pairs": 999}, {**counts, "pairs": 997.0}, {**counts, "pairs": True}, {"upstream": 1000, "pairs": 997}, {**counts, "frames": 9}, None):
+        assert chain_problems(final_outputs=part(counts=wrong)) == [f"{at} parts.stepwise: counts must have a whole number of 1 or more for exactly ['pairs', 'sidecar', 'upstream'], and pairs is not above upstream or sidecar"]
+    assert chain_problems(final_outputs=one(parts={"image": image, "stepwise": {"limit": limit, "measured": measured}}))[0].startswith(f"{at} parts.stepwise must have limit, measured and counts")
+    # The measured `missing` and `extra` agree with the counts, within one half of the fourth decimal place.
+    assert chain_problems(final_outputs=part(counts={"upstream": 1000, "sidecar": 999, "pairs": 996})) == [
+        f"{at} parts.stepwise: the measured missing does not agree with counts: (upstream - pairs) / upstream is 0.0040",
+        f"{at} parts.stepwise: the measured extra does not agree with counts: (sidecar - pairs) / upstream is 0.0030",
+    ]
+    rounded = {"upstream": 4876, "sidecar": 4866, "pairs": 4861}  # 15 / 4876 is 0.00308, and 5 / 4876 is 0.00103
+    assert chain_problems(final_outputs=part(counts=rounded, measured={**measured, "missing": 0.0031})) == []
+    assert chain_problems(final_outputs=part(counts=rounded)) == [f"{at} parts.stepwise: the measured missing does not agree with counts: (upstream - pairs) / upstream is 0.0031"]
+    # The depth and the class of a final output need their limits, and a 2D output with one class has none.
     for key in ("depth_median", "other_class"):
         without = {name: value for name, value in limit.items() if name != key}
-        assert chain_problems(parts=part(limit=without))[0].startswith("parity.yaml chain_check parts.stepwise must have limit and measured")
-    assert chain_problems(final_output={"depth": False, "class": True})[0].startswith("parity.yaml chain_check parts.image must have limit and measured")
-    assert chain_problems(final_output={"depth": True})[0].startswith("parity.yaml chain_check must have exactly the keys")
-    assert chain_problems(parts={"stepwise": chain["parts"]["stepwise"]})[0].startswith("parity.yaml chain_check parts must have the part image")
-    assert chain_problems(parts=chain["parts"] | {"free": image})[0].startswith("parity.yaml chain_check parts must have the part image")
-    assert chain_problems(models=["hand-landmarks"]) == ["parity.yaml chain_check models must list two or more models"]
+        assert chain_problems(final_outputs=part(limit=without))[0].startswith(f"{at} parts.stepwise must have limit, measured and counts")
+    assert chain_problems(final_outputs=one(depth=False))[0].startswith(f"{at} parts.image must have limit, measured and counts")
+    assert chain_problems(final_outputs=one(depth="yes"))[0].startswith(f"{at} must have exactly the keys")
+    for empty in ("pairing", "upstream_output"):
+        assert chain_problems(final_outputs=one(**{empty: ""}))[0].startswith(f"{at} must have exactly the keys")
+    assert chain_problems(final_outputs=one(parts={"stepwise": hands["parts"]["stepwise"]}))[0].startswith(f"{at} parts must have the part image")
+    assert chain_problems(final_outputs=one(parts=hands["parts"] | {"free": image}))[0].startswith(f"{at} parts must have the part image")
+    assert chain_problems(final_outputs={})[0].startswith("parity.yaml chain_check final_outputs must have one final output or more")
+    # The key of a final output is a port of the pipeline file: `<node id>.<port name>`, with no `@prev`.
+    for wrong in ("all hands!", "hands.keypoints@prev", "hands", "Hands.keypoints", 7):
+        assert chain_problems(final_outputs={wrong: hands})[0].startswith("parity.yaml chain_check final_outputs must have one final output or more")
+    for wrong in (["hand-landmarks"], ["palm-detector", "hand-landmarks", "hand-landmarks"]):
+        assert chain_problems(models=wrong) == ["parity.yaml chain_check models must list two or more models, each one time"]
     assert chain_problems(controls=[]) == ["parity.yaml chain_check controls must have one negative control or more"]
     # A negative control must fail in one part or more: here it fails in no part.
-    assert chain_problems(controls=[{**chain["controls"][0], "measured": {"stepwise": {"median": 0.09}, "image": {"median": 0.2}}}]) == ["parity.yaml chain_check controls[1] fails in no part: no measured quantity is above its limit"]
-    assert chain_problems(controls=[{**chain["controls"][0], "measured": {"free": {"median": 5.8}}}])[0].startswith("parity.yaml chain_check controls[1] must have exactly the keys")
-    assert chain_problems(controls=[{"value": "x", "measured": {"image": {"median": 5.8}}}])[0].startswith("parity.yaml chain_check controls[1] must have exactly the keys")
-    assert chain_problems(pairing="")[0].startswith("parity.yaml chain_check must have exactly the keys")
+    assert chain_problems(controls=control({"hands.keypoints": {"stepwise": {"median": 0.09}, "image": {"median": 0.2}}})) == ["parity.yaml chain_check controls[1] fails in no part: no measured quantity is above its limit"]
+    # `measured` of a control names the final output, then the part: the form of before ADR-DP0T is refused.
+    for wrong in ({"image": {"median": 5.8}}, {"hands.keypoints": {"free": {"median": 5.8}}}, {"face.keypoints": {"image": {"median": 5.8}}}, {"hands.keypoints": {}}):
+        assert chain_problems(controls=control(wrong))[0].startswith("parity.yaml chain_check controls[1] must have exactly the keys")
+    assert chain_problems(controls=[{"value": "x", "measured": {"hands.keypoints": {"image": {"median": 5.8}}}}])[0].startswith("parity.yaml chain_check controls[1] must have exactly the keys")
+    assert chain_problems(pipeline="")[0].startswith("parity.yaml chain_check must have exactly the keys")
+    # The form of before ADR-DP0T, with `pairing`, `final_output` and `parts` of the chain run, is refused.
+    old_form = {key: value for key, value in chain.items() if key != "final_outputs"} | {"pairing": hands["pairing"], "final_output": {"depth": True, "class": True}, "parts": hands["parts"]}
+    refused = problems(raw, {}, chain_check=old_form)
+    assert refused[0].startswith("parity.yaml chain_check must have exactly the keys")
+    assert refused[0].endswith("The keys ['final_output', 'pairing', 'parts'] are of the form before ADR-DP0T: final_outputs replaces ['final_output', 'pairing', 'parts']")
+    assert "before ADR-DP0T" not in chain_problems(pipeline="")[0]
+    # The model of a final output is a model of the chain, and the last model has a final output.
+    assert chain_problems(final_outputs=one(model="face-landmarks")) == [f"{at}: model must be a model of models", "parity.yaml chain_check: the last model of models must be the model of one final output or more"]
+    assert chain_problems(final_outputs=one(model="palm-detector")) == ["parity.yaml chain_check: the last model of models must be the model of one final output or more"]
     # A control that fails in no part is in `source_checks`, with the line of the upstream source (ADR-5WFS).
-    item = {"value": "clamp_boxes", "wrong": "true", "measured": {"image": image["measured"]}, "source": "graph.cc, lines 275 to 350"}
+    item = {"value": "clamp_boxes", "wrong": "true", "measured": {"hands.keypoints": {"image": image["measured"]}}, "source": "graph.cc, lines 275 to 350"}
     assert chain_problems(source_checks=[item]) == []
     assert chain_problems(source_checks=None) == ["parity.yaml chain_check source_checks must be a list: [] when each control fails"]
     assert problems(raw, {}, chain_check={key: value for key, value in chain.items() if key != "source_checks"})[0].startswith("parity.yaml chain_check must have exactly the keys")
     without = {key: value for key, value in item.items() if key != "source"}
-    for wrong in ({**item, "source": ""}, {**item, "wrong": ""}, without, {**item, "accepted": "x"}, "clamp_boxes", {**item, "measured": {"image": {"median": 0.2}}}, {**item, "measured": {"free": image["measured"]}}):
+    wrong_measured = ({"hands.keypoints": {"image": {"median": 0.2}}}, {"hands.keypoints": {"free": image["measured"]}}, {"image": image["measured"]})
+    for wrong in ({**item, "source": ""}, {**item, "wrong": ""}, without, {**item, "accepted": "x"}, "clamp_boxes", *({**item, "measured": measured_form} for measured_form in wrong_measured)):
         assert chain_problems(source_checks=[wrong])[0].startswith("parity.yaml chain_check source_checks[1] must have exactly the keys")
-    assert chain_problems(source_checks=[{**item, "measured": {"image": {**image["measured"], "p95": 9.0}}}]) == ["parity.yaml chain_check source_checks[1] fails in a part: it is an item of controls"]
+    assert chain_problems(source_checks=[{**item, "measured": {"hands.keypoints": {"image": {**image["measured"], "p95": 9.0}}}}]) == ["parity.yaml chain_check source_checks[1] fails in a part: it is an item of controls"]
     assert chain_problems(source_checks=[{**item, "value": chain["controls"][0]["value"]}]) == ["parity.yaml chain_check source_checks[1] is also a value of controls, or is two times in source_checks"]
     assert chain_problems(source_checks=[item, item]) == ["parity.yaml chain_check source_checks[2] is also a value of controls, or is two times in source_checks"]
+
+    # A chain with several final outputs (ADR-DP0T): each one has its model, its pairing rule and its limits.
+    flat = {key: value for key, value in limit.items() if key in parity_check.CHAIN_QUANTITIES}
+    low = {"limit": flat, "measured": {key: value / 2 for key, value in flat.items()}, "counts": {"upstream": 400, "sidecar": 400, "pairs": 399}}
+    body = {"model": "body-landmarks", "upstream_output": "pose_landmarks", "pairing": "the one instance of each side", "depth": False, "class": False, "parts": {"image": low}}
+    several = {
+        "models": ["body-detector", "body-landmarks", "hand-landmarks"],
+        "final_outputs": {"body.keypoints": body | {"no_stepwise": "the program does not give the two crop points that body_box.keypoints@prev needs"}, "hands.keypoints": hands},
+    }
+
+    def outputs(**change: object) -> dict:
+        """`final_outputs` of the chain with two final outputs, with a change of the final output `body.keypoints`."""
+        return {"hands.keypoints": hands, "body.keypoints": several["final_outputs"]["body.keypoints"] | change}
+
+    assert chain_problems(**several) == []
+    hands_measured = {"stepwise": measured}  # only the final output `hands.keypoints` has the part `stepwise`
+    # The limits are those of the final output: a 2D output has no depth limit, and the 3D output keeps its own.
+    assert chain_problems(**several | {"final_outputs": outputs(parts={"image": image})})[0].startswith("parity.yaml chain_check final_outputs.body.keypoints parts.image must have limit, measured and counts")
+    # A control fails when a quantity of one final output is above the limit of that final output.
+    assert chain_problems(**several, controls=control({"body.keypoints": {"image": {"median": 0.2}}, "hands.keypoints": {"image": {"median": 0.2}}})) == []
+    assert chain_problems(**several, controls=control({"body.keypoints": {"image": {"median": 0.09}}, "hands.keypoints": {"image": {"median": 0.2}}})) == ["parity.yaml chain_check controls[1] fails in no part: no measured quantity is above its limit"]
+    # A source check names each final output of a part: one that it leaves out can be above its limit.
+    both = {"body.keypoints": {"image": low["measured"]}, "hands.keypoints": {"image": image["measured"]}}
+    assert chain_problems(**several, source_checks=[{**item, "measured": both}]) == []
+    assert chain_problems(**several, source_checks=[{**item, "measured": {"hands.keypoints": hands_measured}}]) == []
+    assert chain_problems(**several, source_checks=[item]) == ["parity.yaml chain_check source_checks[1] names a part and not each final output of that part: an output that it leaves out can be above its limit"]
+    # A final output with no part `stepwise` has the key `no_stepwise` with its reason, and a control cannot name that part.
+    assert chain_problems(**several, controls=control({"body.keypoints": {"stepwise": {"median": 5.8}}}))[0].startswith("parity.yaml chain_check controls[1] must have exactly the keys")
+    plain = {key: value for key, value in several["final_outputs"]["body.keypoints"].items() if key != "no_stepwise"}
+    assert chain_problems(**several | {"final_outputs": {"hands.keypoints": hands, "body.keypoints": plain}}) == ["parity.yaml chain_check: a final output has the part stepwise or no_stepwise, so each one must have one of the two: ['body.keypoints']"]
+    # `no_stepwise` is the reason: a string that is not empty.
+    for wrong in ("", " ", {"reason": "x"}, True, None):
+        assert chain_problems(**several | {"final_outputs": outputs(no_stepwise=wrong)})[0].startswith("parity.yaml chain_check final_outputs.body.keypoints must have exactly the keys")
+    assert chain_problems(**several | {"final_outputs": outputs(parts={"image": low, "stepwise": low})}) == ["parity.yaml chain_check final_outputs.body.keypoints has the part stepwise and no_stepwise: only one of the two"]
+    # It needs the stepwise run of another final output: a chain run with only the part `image` cannot have the key.
+    image_only = {"hands.keypoints": hands | {"parts": {"image": image}, "no_stepwise": "x"}}
+    assert chain_problems(final_outputs=image_only, controls=control({"hands.keypoints": {"image": {"median": 5.8}}})) == ["parity.yaml chain_check: no_stepwise needs one final output or more with the part stepwise"]
+
+    # A copy check is beside a part (ADR-DP0T): it has the quantities of that part, and its own limits.
+    copy = {"copied": "the crop of each model: image_to_tensor.cc, lines 100 to 180, in place of pre.resize.affine_crop", "code": "parity/upstream_crop.py", "final_outputs": {"body.keypoints": {"image": low}, "hands.keypoints": {"image": image}}}
+
+    def copy_problems(**change: object) -> list[str]:
+        return chain_problems(**several, copy_check=copy | change)
+
+    assert copy_problems() == []
+    assert copy_problems(final_outputs={"hands.keypoints": {"stepwise": hands["parts"]["stepwise"]}}) == []
+    assert copy_problems(final_outputs={"body.keypoints": {"image": {**low, "measured": {**low["measured"], "p95": 2.0}}}}) == ["parity.yaml chain_check copy_check final_outputs.body.keypoints.image: the measured p95 is above its limit"]
+    assert copy_problems(final_outputs={"body.keypoints": {"image": image}})[0].startswith("parity.yaml chain_check copy_check final_outputs.body.keypoints.image must have limit, measured and counts")
+    # A copy check has its own counts.
+    assert copy_problems(final_outputs={"body.keypoints": {"image": {**low, "counts": {**counts, "pairs": 0}}}})[0].startswith("parity.yaml chain_check copy_check final_outputs.body.keypoints.image: counts must have a whole number of 1 or more")
+    # It does not replace a part: the final output `body.keypoints` has no part `stepwise`, so it has no copy check there.
+    for wrong in ({"stepwise": low}, {}, {"image": low, "free": low}):
+        assert copy_problems(final_outputs={"body.keypoints": wrong}) == ["parity.yaml chain_check copy_check final_outputs.body.keypoints must have one part or more of the parts of that final output: a copy check does not replace a part"]
+    for wrong in ({"copied": ""}, {"code": ""}, {"final_outputs": {}}, {"final_outputs": {"face.keypoints": {"image": low}}}, {"limit": flat}):
+        assert copy_problems(**wrong)[0].startswith("parity.yaml chain_check copy_check must have exactly the keys")
+    assert chain_problems(**several, copy_check={key: value for key, value in copy.items() if key != "copied"})[0].startswith("parity.yaml chain_check copy_check must have exactly the keys")
+    assert chain_problems(**several, unproven=[])[0].startswith("parity.yaml chain_check must have exactly the keys")
 
 
 def test_the_decision_of_the_package_must_be_the_rule_on_the_stored_value() -> None:

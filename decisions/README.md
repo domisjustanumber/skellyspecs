@@ -55,6 +55,7 @@ These entries wait for a decision of the user. Section is the section or area of
 
 | # | Decision | Section | Status |
 |---|----------|---------|--------|
+| [2R1V](entries/2R1V-a-same-frame-check-beside-the-part-stepwise.md) | A same-frame check: a stepwise run with the upstream value at the port of a final output with no part `stepwise`, beside the part; needs DP0T | `none` | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).

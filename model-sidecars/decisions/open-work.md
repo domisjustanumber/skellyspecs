@@ -109,7 +109,7 @@ answer, and [Repository state](#repository-state) holds the open facts of these 
   `@prev` input; the pairing rule; the distance of a pair as its largest keypoint distance;
   the rates as shares of the instances of the upstream side; `to run` with no limit; a
   negative control for each value and for each constant of a graph; the key `chain_check`,
-  with `final_output` as a statement of the author that the reviewer checks; that the array
+  with `depth` and `class` of a final output as a statement of the author that the reviewer checks; that the array
   file of a model of a model chain has no final array, and that the reviewer runs the
   upstream program and one control; a recording outside the standard parity image set. The
   question of 2026-12-26 named "the two-part hand test you've already seen, written so it

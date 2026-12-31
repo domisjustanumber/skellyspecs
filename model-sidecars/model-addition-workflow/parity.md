@@ -106,16 +106,54 @@ result is `to run`.
 
 ## A chain reference
 
-A model chain is two or more models that a pipeline runs in sequence: an output of one model
-gives the input of the next model. A model chain is not an upstream chain of a model, which is a
+A model chain is two or more models of one pipeline: the input of each model but the first
+comes from an output of another model of the chain. Two models can get their input from one
+model. A model chain is not an upstream chain of a model, which is a
 term of [phase 1](phase-1-intake.md#accepted-near-misses). An upstream program is the upstream
 library as its public interface runs it. Use a chain reference only when these two conditions are
 true
-([ADR-BJ1D](../decisions/entries/BJ1D-a-chain-reference-replaces-the-reference-on-the-input-tensor.md)):
+([ADR-BJ1D](../decisions/entries/BJ1D-a-chain-reference-replaces-the-reference-on-the-input-tensor.md);
+[ADR-DP0T](../../decisions/entries/DP0T-a-chain-run-with-more-than-one-final-output.md)):
 
-- The upstream program runs the model chain and gives only its final output. It gives no output
-  of a model before the last model, and no input tensor of a model.
+- The upstream program runs the model chain on a source image, and it gives no input tensor of
+  a model of the chain. Thus no model of the chain can have the upstream tensor of step 3 or
+  the comparison of step 4. The upstream program gives one final output or more.
 - The user accepted this reference for the models. The intake row cites that decision.
+
+A **final output** is a value that the two sides give for one input: an output of the upstream
+program, and the port of the pipeline file that holds that output. The model of a final output
+is the model of the chain whose decode gives the instances and the keypoints of the port. A
+final output can come from a model that is not the last model of the chain. These rules apply
+(ADR-DP0T):
+
+- A final output has one port. It is the last port on the path from the model to a delivered
+  output of the pipeline for which these three conditions are true:
+  - Each instance and each keypoint of that output of the upstream program is in the port.
+    The port can have other points, for example the points of a crop-only group.
+  - No node between the model and the port joins these instances with the instances of
+    another output of the upstream program.
+  - Each node between the model and the port does a step that the upstream program does
+    before it gives that output. Example: the upstream program gives the output after a
+    smoothing. Then the port is after the node of that smoothing.
+- When this rule gives one port for two or more outputs of the upstream program, these outputs
+  are one final output. `upstream_output` names each one, and the class of an instance says
+  which output holds it.
+- Two cases have no rule: a final output for which this rule gives two ports or more, and a
+  port whose instances come from two or more models of the chain. The model chain then needs
+  a spec change ([Submit a spec change](submit-your-work.md#submit-a-spec-change)).
+- A node can be after the port of a final output, on the path to a delivered output, and on
+  the path to the port of no final output. Each value of such a node is a value of the second
+  kind of the item "Values with no control": the intake names the test that compares it.
+  That test compares the delivered output with the values of the ports of the final outputs,
+  on an input of the chain run.
+- Each output of the upstream program that a port of the pipeline file holds is a final output
+  of the chain run. The intake lists each output of the upstream program in each mode of the
+  run. For each one, it names the port, or it gives the reason that no port holds it. The
+  exporter must not leave one out.
+- Each model of the model chain is on the path from the source image to the port of one final
+  output or more.
+- Each final output has its own pairing rule, its own quantities and its own limits. A model
+  chain with one final output is the simple case of each rule below, and it has no other rule.
 
 The models of the model chain share one parity run: the chain run. For these models, the rules
 below replace three rules above: the tensor of step 3, the comparison of step 4 and the outputs
@@ -124,68 +162,131 @@ of step 5.
 - **The two sides.** The upstream side is the upstream program on the source image. The sidecar
   path is the pipeline: each model of the model chain with its sidecar, and each node of the
   pipeline file between them. The intake names the pipeline file and its SHA-256.
-- **A copy is not a reference.** Code of the exporter is not a reference. A copy of an algorithm
-  of the upstream by the exporter is permitted only for a measurement. Such a measurement is
-  not a part of the result.
+- **A copy is not a reference.** Code of the exporter is not a reference: the upstream side of
+  each comparison is the upstream program. A copy of an algorithm of the upstream by the
+  exporter is permitted only for a measurement and for a copy check (the item "The copy
+  check"). A measurement is not a part of the result.
 - **Step 3.** Each model keeps its own export error check. The ONNX file and the upstream model
   get the same tensor: an input tensor of the sidecar path.
 - **Step 4.** The upstream program gives no input tensor, so the run compares no tensor. The
   negative controls below replace the comparison.
 - **Parts.** The chain run has one part or two parts. A part is one run of the two sides on its
-  inputs. It has its own quantities, its own limits and its own result.
+  inputs. In a part, each final output has its own quantities and its own limits, and the part
+  has one result.
   - The part `image`: each input is a single image. The pipeline runs in the running mode
     `image`, and the upstream program runs in its mode for single images. Each instance of
-    this part comes from the first model of the model chain. Each chain run has this part.
+    this part comes from the first model of the model chain. Each chain run has this part,
+    for each final output.
   - The part `stepwise`: only for a pipeline with an `@prev` input. The two sides run on the
     frames of a recording, in order, and the run of the pipeline is a stepwise run
     ([Compare a pipeline with an upstream program](../../tracker-pipelines/contributions.md#compare-a-pipeline-with-an-upstream-program)).
 
-  A pipeline with an `@prev` input has the two parts, on the frames of one recording: in the
-  part `image`, each frame is a single image. The part `stepwise` alone does not test the path
-  from the first model. In that part, an instance of frame `t` comes from the first model only
-  when the upstream side has no such instance on frame `t - 1`. On the recording of the
+  A pipeline with an `@prev` input has the two parts, on the frames of one recording, for each
+  final output: in the part `image`, each frame is a single image. The one exception is the
+  item "A final output with no part `stepwise`". The part `stepwise` alone does not test the
+  path from the first model. In that part, an instance of frame `t` comes from the first model
+  only when the upstream side has no such instance on frame `t - 1`. On the recording of the
   measured model chain, these are 227 of 4,876 instances: fewer than the 5 % that a 95 % point
   does not see. `chain_check.inputs` names each file of the recording with its SHA-256. The
   standard parity image set has no frames in order, so step 2 does not apply to these inputs.
-- **Step 5.** Each part compares the final output of the model chain on each input: the
+- **A final output with no part `stepwise`.** In a pipeline with an `@prev` input, the
+  output of the upstream program can fill the port of a final output only in part: an
+  `@prev` input needs a value of that port that the upstream program does not give. Example:
+  the port also holds the points of a crop-only group, and the upstream program gives only
+  the other points. A node makes the box of the next frame from the points of that group.
+  Then the pipeline has no stepwise run: the chain run is not done, and parity is `to run`
+  ([Compare a pipeline with an upstream program](../../tracker-pipelines/contributions.md#compare-a-pipeline-with-an-upstream-program),
+  item 5). There is one exception (ADR-DP0T). The loop steps of a final output are these
+  steps on the path to its port: each node that makes the value of an `@prev` input, each
+  temporal node, and each step that chooses between the first model and the frame before.
+  That final output has no part `stepwise`, and the chain run is done, when these three
+  conditions are true:
+  - The user accepted the chain run with no part `stepwise` for that final output. The intake
+    cites that decision.
+  - One final output or more of the chain run has the part `stepwise`. Thus a model chain with
+    one final output cannot use the exception.
+  - Each loop step of that final output is also on the path to the port of a final output
+    that has the part `stepwise`. In a run on frames in order, a path can go through an
+    `@prev` input that gets the output of the pipeline.
+
+  With the exception, these rules apply:
+  - The part `image` is the only part of that final output. It compares that final output on
+    each frame of the recording.
+  - `no_stepwise` of that final output in `chain_check` gives the reason: the value that the
+    upstream program does not give, and each `@prev` input whose value comes from that port.
+    The value of an `@prev` input comes from that port when the input names that port, a
+    port whose value the nodes make from that port, or a port on the path from the source
+    image to that port whose value the nodes cannot make from a final output that has the
+    part `stepwise`.
+  - In the stepwise run, each of these `@prev` inputs gets the output of the pipeline for
+    frame `t - 1`
+    ([Compare a pipeline with an upstream program](../../tracker-pipelines/contributions.md#compare-a-pipeline-with-an-upstream-program),
+    item 5). Each step of frame `t` that reads the port gets the output of the pipeline for
+    frame `t`, as in each run.
+  - Each other final output keeps the part `stepwise` with its limits, also when a step on its
+    path reads the port of that final output.
+  - Through that final output, no limit tests a value that one of its loop steps reads. The
+    intake lists each of these values. The negative control of each one runs in the part
+    `stepwise`, through the quantities of the other final outputs.
+  - The exporter does a free run of the pipeline on the frames of the recording, and records
+    the quantities of that final output in `pipeline.md`. They are a measurement: no limit
+    applies to them, and they are not a part of the result. The free run of each other final
+    output stays optional: its part `stepwise` has limits, and its quantities in that part
+    hold the difference of the steps that it reads.
+- **Step 5.** Each part compares each final output of the model chain on each input: the
   instances, and for each pair of instances the keypoints in source pixels. When the sidecar of
-  the last model has `keypoint.geometry: 3d`, it also compares `z`. When an instance of the
-  final output has one of two or more classes, for example from a `binary_class` output, it
-  also compares the class.
+  the model of a final output has `keypoint.geometry: 3d`, the part also compares `z` of that
+  final output. When an instance of a final output has one of two or more classes, for example
+  from a `binary_class` output, the part also compares the class of that final output.
 - **Pairing rule.** A pairing rule says which instance of the sidecar path pairs with which
-  instance of the upstream side on one input. An instance is in one pair at most. The rule
-  names the quantity that it compares, the limit of that quantity for a pair, and the order in
-  which it makes the pairs. Fix the rule before the run, and record it in `chain_check` of the
-  manifest. Do not change it after the run: the counts of the run change with the rule.
+  instance of the upstream side on one input, for one final output. An instance is in one pair
+  at most. The rule names the quantity that it compares, the limit of that quantity for a
+  pair, and the order in which it makes the pairs. Each final output has its pairing rule.
+  Fix each rule before the run, and record it in `chain_check` of the manifest. Do not change
+  it after the run: the counts of the run change with the rule.
 - **Quantities.** The distance of a pair is the largest distance between a keypoint of the one
   side and the same keypoint of the other side, in source pixels. The depth distance of a pair
   is the largest absolute difference of `z` of a keypoint. Each part gives these quantities
-  over all its inputs:
+  for each final output, over all its inputs:
   - `median` and `p95`: the median and the 95 % point of the distance, over the pairs;
   - `depth_median` and `depth_p95`: the same two values of the depth distance, when the part
-    compares `z`;
+    compares `z` of that final output;
   - `missing`: the number of instances of the upstream side with no pair, divided by the
     number of instances of the upstream side;
   - `extra`: the number of instances of the sidecar path with no pair, divided by the same
     number;
   - `other_class`: the number of pairs whose two sides have different classes, divided by the
-    same number, when the part compares the class.
-- **Limits.** The user sets one limit for each quantity of each part before the run. The two
-  parts can have different limits. A limit of this kind is not a `final_limit`: a `final_limit`
+    same number, when the part compares the class of that final output.
+
+  A part compares a final output only when, in that part, the upstream side has one instance
+  or more of that final output, and the part has one pair or more of it. If not, the chain
+  run is not done, and parity is `to run` (ADR-DP0T). `counts` of the part in `chain_check`
+  records the number of instances of each side and the number of pairs. Thus `missing` is
+  `(upstream - pairs) / upstream`, and `extra` is `(sidecar - pairs) / upstream`.
+- **Limits.** The user sets one limit for each quantity of each final output in each part
+  before the run. The parts can have different limits, and the final outputs can have
+  different limits. A limit of this kind is not a `final_limit`: a `final_limit`
   is an export error with no margin, and a limit of a model chain is the difference that the
   user permits between two programs. The intake cites the decision of the user with its
-  numbers, and `chain_check.parts` of the manifest holds them. Each quantity of a part needs
-  its limit: also `depth_median` and `depth_p95` when the part compares `z`, and `other_class`
-  when it compares the class. While the user has not set a limit of a part, the chain run is
-  not done, and parity is `to run` in the intake.
+  numbers, and `chain_check.final_outputs` of the manifest holds them. Each quantity of a
+  final output in a part needs its limit: also `depth_median` and `depth_p95` when the part
+  compares `z`, and `other_class` when it compares the class. While the user has not set a
+  limit of a final output in a part, the chain run is not done, and parity is `to run` in the
+  intake.
 - **Negative controls.** The intake lists each value of the chain run: each value of a
   sidecar or of the pipeline file, and each constant of a step that the export put into the
   graph of a file. Examples are a rotation target, a border mode, a divisor of the depth and
   the anchors of a box decode. For each one, the run has a negative control: a part of the
   run with a wrong value. For a constant of a graph, the exporter makes a file with the wrong
-  constant. A control fails in a part when one or more quantities of that part are above
-  their limits. Do the control in the part that tests the value. A value on the path from the
-  first model needs the part `image`, when few instances of the part `stepwise` use that path.
+  constant. A control fails in a part when one or more quantities of one final output or more
+  are above their limits in that part. A part tests a value only when, in that part, a step
+  that reads the value runs, and a value that the part compares comes from the result of
+  that step. The result can go through an `@prev` input that gets the output of the
+  pipeline. A control counts only in a part that tests its value: do the control in such a
+  part. A value on the path from the first model needs the part `image`, when few instances
+  of the part `stepwise` use that path. A value that no part tests has no control check and
+  no source check. The result is then `fail`, unless the value is of one of the two kinds of
+  the item "Values with no control" (ADR-DP0T).
 - **The two checks of a value.** One of two checks confirms each value of the list. A value
   that no check confirms gives the result `fail`
   ([ADR-5WFS](../decisions/entries/5WFS-a-value-of-the-chain-run-is-confirmed-by-its-control-or-by-the-upstream-source.md)).
@@ -194,17 +295,18 @@ of step 5.
      the version that the intake pins. When the two are equal, the value is confirmed. When
      they are different, the result of the chain run is `fail`.
 
-  The source check is only for a value whose control ran in each part that uses the value
+  The source check is only for a value whose control ran in each part that tests the value
   and failed in no part. These rules apply to it:
   - A value with no control run cannot have the source check.
   - A value that the exporter made or chose, and a constant of a step that the export put
     into a graph, cannot have the source check.
-  - `source_checks` of `chain_check` has the value, each quantity of its control in each part
-    where the control ran, and the file and the line of the upstream source. The default of
+  - `source_checks` of `chain_check` has the value, each quantity of each final output of its
+    control in each part where the control ran, and the file and the line of the upstream
+    source. The default of
     an option counts as the value of the source. When the value says that the upstream does
     not have a step, the intake names each step of the upstream that was read, with its
     lines.
-  - When the control changes the final output of one input or more, the intake gives the
+  - When the control changes a final output of one input or more, the intake gives the
     number of those inputs, and the median and the 95 % point of the distance of the run and
     of the control on them. These numbers are information: no limit applies to them.
 - **Values with no control.** Two kinds of value have no negative control. The first kind
@@ -215,18 +317,52 @@ of step 5.
   A part that does not read the value is not a control of it. Example: a wrong `@prev`
   input of a node loads, the host refuses the part `stepwise`, and the part `image` has
   no earlier frame. The second kind is a
-  value that no step between the source image and the port of the final output reads: a
-  label, a skeleton edge, or a value of a node after that port. A control that ran and
+  value that no step on the path from the source image to the port of a final output reads,
+  for each final output: a label, a skeleton edge, or a value of a node that is on the path
+  to the port of no final output. A node that makes the value of an `@prev` input is on the
+  path to each port that its result reaches on a later frame. A control that ran and
   changed no output on these inputs does not make its value a value of this kind: such a
   value has the source check. A value of the two kinds is not in `controls` and not in
   `source_checks`. For each one, the intake names the check that it has in place of a
   control: the rule that refuses the other form, the error with which the host refuses
   the run, or the test that compares the value.
+- **The copy check.** A copy check is one more comparison with the upstream side, for one
+  final output in one part. The chain run has a copy check only when the user set its limits.
+  It shows the cause of a difference. Example: the copy makes the crop of each model with
+  the crop method and the image library of the upstream program. Then the copy check shows
+  a mistake of the conversion of a model, and the part of the sidecar path also shows the
+  difference of the two image libraries. These rules apply (ADR-DP0T):
+  - The upstream side is the upstream program, as in each part. The other side is the copy
+    path: the sidecar path, in which code of the exporter does one step or more in place of
+    the steps of the sidecar path. This code is a copy of the algorithm of the upstream
+    program for these steps. The copy path runs the ONNX file of each model of the model
+    chain. Each step that the copy does not replace is the step of the sidecar path.
+  - The copy is never the upstream side, and it replaces no step of the upstream program.
+  - A copy check has the inputs, the mode of the upstream program, the pairing rule and the
+    quantities of its final output in its part. It needs one instance or more of the
+    upstream side and one pair or more, as a part does. In the part `stepwise`, the copy
+    path gets each value of frame `t - 1` as the sidecar path gets it.
+  - A copy check does not replace a part. Its final output must have that part, and the part
+    keeps its run, its limits and its result.
+  - The user sets one limit for each quantity of a copy check before the run, and the intake
+    cites that decision with its numbers. A run of a copy with no limit of the user is a
+    measurement. It is not a copy check.
+  - When the user set the limits of a copy check, the chain run has that copy check. The
+    exporter must not leave it out.
+  - A copy check passes when each of its quantities is at its limit or below it.
+  - A copy check confirms no value. A negative control is a run of the sidecar path in a
+    part.
+  - `copy_check` of `chain_check` records the copy: each step that the copy does, the file
+    and the lines of the upstream source that give that step, the step of the sidecar path
+    that it replaces, and the path of the code of the copy in the exporter repository. It
+    also holds the limits, the measured quantities and the counts of each copy check.
 - **Environment.** An image library can give another pixel with another version. The manifest
   records the package of the image library with its full version, and the upstream program
   with its version and its mode in each part.
-- **Result.** A part passes when each of its quantities is at its limit or below it. The result
-  of the chain run is `pass` when each part passes and one of the two checks confirms each
+- **Result.** A part passes when each quantity of each final output of that part is at its
+  limit or below it. The result
+  of the chain run is `pass` when each part passes, each copy check passes and one of the two
+  checks confirms each
   value. Each other result is `fail`. The result has no third value. A chain run that is not
   done has no result: parity is then `to run` in the intake.
 - **The record.** The exporter does the chain run and records it in the intake and in
@@ -258,27 +394,41 @@ commit: <40 hex>                  # the commit of the script
 script: <path of the parity script in the exporter repo>
 upstream: {library: <name>, version: <version>}
 chain_check:                      # only with a chain reference
-  models: [<model_id>, ...]       # each model of the model chain, in its order
+  models: [<model_id>, ...]       # each model of the model chain, one time: a model is after each model that gives its input
   pipeline: <the pipeline file and its SHA-256>
   inputs: <the images or the recording of the chain run, with the SHA-256 of each file>
   environment: <the upstream program, its version and its mode in each part, and the package of the image library with its full version>
-  pairing: <the pairing rule: its quantity, its limit and the order of the pairs>
-  final_output: {depth: <true or false>, class: <true or false>}
-  parts:
-    image:                        # each chain run has this part
-      limit: {median: <number>, p95: <number>, missing: <number>, extra: <number>}
-      measured: {median: <number>, p95: <number>, missing: <number>, extra: <number>}
-    stepwise:                     # only for a pipeline with an `@prev` input
-      limit: {median: <number>, p95: <number>, missing: <number>, extra: <number>}
-      measured: {median: <number>, p95: <number>, missing: <number>, extra: <number>}
+  final_outputs:                  # one final output or more
+    <port>:                       # the port that holds the final output: `<node id>.<port name>` of the pipeline file
+      model: <model_id>           # the model of this final output
+      upstream_output: <each output of the upstream program that the run compares with the port>
+      pairing: <the pairing rule: its quantity, its limit and the order of the pairs>
+      depth: <true or false>
+      class: <true or false>
+      parts:
+        image:                    # each final output has this part
+          limit: {median: <number>, p95: <number>, missing: <number>, extra: <number>}
+          measured: {median: <number>, p95: <number>, missing: <number>, extra: <number>}
+          counts: {upstream: <integer>, sidecar: <integer>, pairs: <integer>}
+        stepwise:                 # only for a pipeline with an `@prev` input
+          limit: {median: <number>, p95: <number>, missing: <number>, extra: <number>}
+          measured: {median: <number>, p95: <number>, missing: <number>, extra: <number>}
+          counts: {upstream: <integer>, sidecar: <integer>, pairs: <integer>}
+      # only in place of the part `stepwise`:
+      no_stepwise: <the value that the upstream program does not give, and each `@prev` input whose value comes from this port>
+  copy_check:                     # only when the user set the limits of a copy check
+    copied: <each step that the copy does, the file and the lines of the upstream source that give it, and the step of the sidecar path that it replaces>
+    code: <the path of the code of the copy in the exporter repo>
+    final_outputs:
+      <port>: {<part>: {limit: {<quantity>: <number>}, measured: {<quantity>: <number>}, counts: {upstream: <integer>, sidecar: <integer>, pairs: <integer>}}}
   controls:
     - value: <a value of a sidecar or of the pipeline file, or a constant of a graph>
       wrong: <the wrong value of the control>
-      measured: {<part>: {<quantity>: <number>}}
+      measured: {<port>: {<part>: {<quantity>: <number>}}}
   source_checks:                  # [] when each control fails
     - value: <as in controls>
       wrong: <the wrong value of the control>
-      measured: {<part>: {<quantity>: <number>}}
+      measured: {<port>: {<part>: {<quantity>: <number>}}}
       source: <the file and the line of the upstream source that gives the value>
 onnx_runtime: <version>           # the ONNX Runtime of the raw values
 seed: <integer>
@@ -320,29 +470,66 @@ files:
   - for a `keypoint_coordinates` output with `score` in its `components`: the mapping of
     `raw_limit`, the array `<item key>__final_keypoint_scores` and the key `keypoint_score` of
     `final_limit`
-    ([ADR-P1QC](../decisions/entries/P1QC-score-limits-of-a-keypoint-coordinates-output.md)).
+    ([ADR-P1QC](../decisions/entries/P1QC-score-limits-of-a-keypoint-coordinates-output.md));
+  - in `chain_check`: the key `final_outputs` in place of `pairing`, `final_output` and
+    `parts`, the key `counts` of a part, the measured values of a control for each final
+    output, and the optional key `copy_check`
+    ([ADR-DP0T](../../decisions/entries/DP0T-a-chain-run-with-more-than-one-final-output.md)).
 
-  The three last changes do not increase the value: no program release read the value 2
+  The four last changes do not increase the value: no program release read the value 2
   (ADR-18SZ item 4). A file of the value 2 that has none of them does not change.
 - `chain_check` is optional. When it is present, the model is a model of a
   [chain reference](#a-chain-reference), and the manifest of each model of the model chain has
   the same `chain_check`.
-  - `final_output.depth` is true when the chain run compares `z`. `final_output.class` is true
-    when it compares the class.
-  - `parts` has the key `image`. It has the key `stepwise` only for a pipeline with an `@prev`
-    input. It has no other key.
+  - `models` has two models or more, and each model one time. A model is after each model
+    that gives its input. The last model is the `model` of one final output or more.
+  - `final_outputs` has one key for each final output: its port, as `<node id>.<port name>` of
+    the pipeline file. A key matches `^[a-z][a-z0-9_-]*\.[a-z][a-z0-9_]*$`: a
+    [port reference](../../tracker-pipelines/graph.md#fields) with no `@prev`. A model chain
+    with one final output has one key
+    ([ADR-DP0T](../../decisions/entries/DP0T-a-chain-run-with-more-than-one-final-output.md)).
+  - `model` of a final output is a model of `models`: the model of that final output.
+  - `upstream_output` of a final output names each output of the upstream program that the
+    port holds.
+  - `depth` of a final output is true when the chain run compares `z` of that final output.
+    `class` is true when it compares the class of that final output.
+  - `parts` of a final output has the key `image`. It has the key `stepwise` only for a
+    pipeline with an `@prev` input. It has no other key.
+  - `no_stepwise` is only for a final output with no part `stepwise`
+    ([A final output with no part `stepwise`](#a-chain-reference)). It is a string: the
+    reason. When the pipeline has an
+    `@prev` input, each final output has the part `stepwise` or the key `no_stepwise`, and
+    never the two, and one final output or more has the part `stepwise`. When the pipeline has
+    no `@prev` input, no final output has one of the two.
   - `limit` of a part has the keys `median`, `p95`, `missing` and `extra`. It has
-    `depth_median` and `depth_p95` when `final_output.depth` is true, and not when it is
-    false. It has `other_class` when `final_output.class` is true, and not when it is false.
+    `depth_median` and `depth_p95` when `depth` of its final output is true, and not when it
+    is false. It has `other_class` when `class` of its final output is true, and not when it
+    is false. Each value is a finite number of 0 or more.
   - `measured` of a part has the keys of its `limit`, and each value is the value of the run:
-    it must not be above its limit.
-  - `controls` has one item or more. `measured` of a control has one key or more of `parts`.
-    The value of each is a mapping with one or more keys of the `limit` of that part. One or
-    more values of the control must be above their limits.
+    a finite number that must not be above its limit.
+  - `counts` of a part has the keys `upstream`, `sidecar` and `pairs`: the number of
+    instances of that final output on the upstream side and on the sidecar path, and the
+    number of pairs, over all inputs of the part. Each value is an integer of 1 or more, and
+    `pairs` is not above `upstream` or `sidecar`. `missing` of `measured` is
+    `(upstream - pairs) / upstream`, and `extra` is `(sidecar - pairs) / upstream`. Write
+    these two values with four decimal places or more: each one must be within 0.00005 of
+    its formula, which is one half of the fourth decimal place.
+  - `copy_check` is optional: it is present only with a copy check
+    ([The copy check](#a-chain-reference)). Its `final_outputs` has one key or more of
+    `final_outputs`. The value of each has one key or more of the `parts` of that final
+    output: a copy check does not replace a part. Each of these has a `limit` and a
+    `measured` with the keys of the `limit` of that part of that final output, and the
+    `counts` of the copy check, with the rules of `counts` of a part. The values of `limit` are the limits of the user for the
+    copy check, and no value of `measured` is above its limit.
+  - `controls` has one item or more. `measured` of a control has one key or more of
+    `final_outputs`. The value of each has one key or more of the `parts` of that final
+    output. The value of each of these is a mapping with one or more keys of the `limit` of
+    that part. One or more values of the control must be above their limits.
   - `source_checks` is a list, and it can be empty: it has one item for each value with the
     source check ([The two checks of a value](#a-chain-reference)). `measured` of an item has
-    one key or more of `parts`. The value of each is a mapping with each key of the `limit` of
-    that part, and no value is above its limit. The `value` of an item is not the `value` of
+    the form of `measured` of a control, with each key of the `limit` of each part that it
+    names. When it names a part, it names that part for each final output that has the part.
+    No value is above its limit. The `value` of an item is not the `value` of
     an item of `controls` or of another item of `source_checks`.
   - Each other value is a string.
 - No image goes into a bundle or into git. The manifest names each image. The reviewer gets a
@@ -436,7 +623,8 @@ files:
 The raw values come from the ONNX file of the size and the precision, on the CPU EP of ONNX
 Runtime, with the input tensor of `inputs`. The final values come from the upstream library on the
 same image. The array file of a model of a [chain reference](#a-chain-reference) has no final
-array, and its `final_limit` is `{}`: the upstream program gives no final value of one model.
+array, and its `final_limit` is `{}`: the upstream program gives no final value for the
+input tensor of an item (ADR-DP0T).
 `<output name>` is a name of `outputs[].name` of the sidecar. The values of `seed` come
 from `numpy.random.default_rng(seed)`.
 
@@ -653,22 +841,53 @@ The acceptance gate of a model PR needs a `pass` for each array file
      says how the author finds the class names.
 4. A chain reference: do the chain run again, with the package as the sidecar path
    ([A chain reference](#a-chain-reference)). Use the pipeline file, the inputs, the pairing
-   rule and the limits of `chain_check`, and the upstream program and the image library in the
-   versions of `environment`. Do each part of `parts`, one negative control or more of
+   rules and the limits of `chain_check`, and the upstream program and the image library in the
+   versions of `environment`. Do each part of each final output of `final_outputs`, one
+   negative control or more of
    `controls`, and the control of each item of `source_checks`. Read the source line of each
    item of `source_checks`. Compare the values that the intake lists for the chain run with
    `chain_check`: each one is in `controls`, in `source_checks`, or among the values that the
    intake names with their other check. Do the run one time for the model chain, not one time
    for each model. Compare
-   `chain_check` with the files: `final_output.depth` is true when the sidecar of the last
-   model has `keypoint.geometry: 3d`, `final_output.class` is true when an instance of the
-   final output has one of two or more classes, and `parts` has `stepwise` when the pipeline
-   file has an `@prev` input. The result of each array file of the model chain is `fail` in
-   each of these cases: a quantity of a part of this run is above its limit, the control of
+   `chain_check` with the files
+   ([ADR-DP0T](../../decisions/entries/DP0T-a-chain-run-with-more-than-one-final-output.md)):
+   - Each key of `final_outputs` is the port that the rule of a final output gives, and
+     `upstream_output` names each output of the upstream program that the port holds.
+   - The intake lists each output of the upstream program in each mode of the run. Each one
+     has its port in `final_outputs`, or the intake gives a reason that no port holds it, and
+     the pipeline file agrees with that reason.
+   - `model` of a final output is the model whose decode gives the value of that port. Each
+     model of `models` is on the path to the port of one final output or more. The model of
+     each `onnx_model` node on the path to the port of a final output is a model of `models`.
+   - `depth` of a final output is true when the sidecar of its `model` has
+     `keypoint.geometry: 3d`. `class` is true when an instance of that final output has one
+     of two or more classes.
+   - When the pipeline file has an `@prev` input, each final output has the part `stepwise`
+     or the key `no_stepwise`. When it has none, no final output has one of the two.
+   - For each `no_stepwise`: the intake cites the decision of the user for that final
+     output, and the output of the upstream program does not fill the port. Each loop step
+     of that final output is on the path to the port of a final output that has the part
+     `stepwise`, and the intake lists each value that these loop steps read. `pipeline.md`
+     has the quantities of that final output in the free run. In the stepwise run of the
+     reviewer, each `@prev` input whose value comes from that port gets the output of the
+     pipeline.
+   - For `copy_check`: the intake cites the decision of the user with the limits, and the
+     limits of `copy_check` are the limits of that decision. Each copy check of a decision
+     that the intake cites is in `copy_check`. The reviewer does not do a copy check again:
+     the copy path has code of the exporter. The reviewer reads that code and the source
+     lines that `copied` names.
+
+   The result of each array file of the model chain is `fail` in
+   each of these cases: a quantity of a final output in a part of this run is above its
+   limit, a part of this run has no instance of the upstream side or no pair for a final
+   output, the control of
    the reviewer fails in no part, a value of the intake is in none of the three groups,
    `chain_check` does not agree with the files, or the reviewer did not do this run. It is
    also `fail` in each of these cases for an item of `source_checks`: its control is above a
-   limit, its source does not give the value, or the exporter made or chose the value.
+   limit, no part tests its value, its source does not give the value, or the exporter made or chose the value. It is
+   also `fail` in each of these cases for `copy_check`: the code does a step in place of the
+   sidecar path that `copied` does not name, the code is not a copy of the source lines
+   that `copied` names, or the code changes the upstream side.
 5. The reference files do not check a GPU EP. `certify` compares each GPU EP with the CPU run of
    the package, with the thresholds of the EP catalog. The exporter compares each fp16 file with
    its fp32 file on a GPU EP before the hand-over

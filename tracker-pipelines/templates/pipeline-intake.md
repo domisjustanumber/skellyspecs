@@ -50,12 +50,12 @@ Optional. Write `none` when the models of the pipeline have no chain reference
 | Item | Value |
 |---|---|
 | The upstream program, its version and its mode in each part | |
-| The stepwise run: the port that holds the final output of the model chain, and how the script puts the output of the upstream program into its form (row order, point names), or `no @prev input` | |
+| The stepwise run: the port of each final output of the model chain, and how the script puts that output of the upstream program into its form (row order, point names), or `no @prev input`. For a final output with no part `stepwise`: the value that the upstream program does not give, and each `@prev` input whose value comes from its port and gets the output of the pipeline | |
 | Each `@prev` input, with the nodes of the package that make its value from that port | |
-| The free run, a measurement: the quantities, or `not done` | |
+| The free run, a measurement: the quantities of each final output, or `not done`. A final output with no part `stepwise` needs its quantities | |
 
-The intake of each model holds the parts, the limits, the measured quantities and the negative
-controls of the chain run.
+The intake of each model holds the final outputs, the parts, the limits, the measured quantities,
+the copy checks and the negative controls of the chain run.
 
 ## 6. Notes and questions to the maintainer
 

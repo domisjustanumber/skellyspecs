@@ -60,11 +60,13 @@ From the 2.0.0 pre-release, a node change of the package code comes as a PR to s
 
 ## Compare a pipeline with an upstream program
 
-Do this when the pipeline copies an upstream program that gives only the final output of its
-model chain. The models of the pipeline then share one parity run, the chain run.
+Do this when the pipeline copies an upstream program that gives one final output or more of
+its model chain, and no input tensor of a model. The models of the pipeline then share one
+parity run, the chain run.
 [A chain reference](../model-sidecars/model-addition-workflow/parity.md#a-chain-reference) gives
-its rules: the parts, the pairing rule, the quantities, the limits, the negative controls and
-the result.
+its rules: the final outputs, the parts, the pairing rule, the quantities, the limits, the
+negative controls, the copy check and the result
+([ADR-DP0T](../decisions/entries/DP0T-a-chain-run-with-more-than-one-final-output.md)).
 
 A pipeline with an `@prev` input has the two parts of the chain run, on the frames of one
 recording
@@ -73,26 +75,38 @@ part `image`, each frame is a single image, and the pipeline runs in the running
 In the part `stepwise`, the two sides run on the frames in order, and the upstream program runs
 in its mode for a video. The run of the pipeline in that part is a **stepwise run**:
 
-1. On frame `t`, the value of each `@prev` input comes from the final output of the upstream
-   program for frame `t - 1`. The pipeline does not get its own output of frame `t - 1`.
-2. The parity script only puts that final output into the form of the port that holds the final
-   output of the model chain: the rows in the order of the upstream program, with the point
+1. On frame `t`, the value of each `@prev` input comes from the final outputs of the upstream
+   program for frame `t - 1`. The pipeline does not get its own output of frame `t - 1`. Item 5
+   has the one exception.
+2. The parity script only puts each final output into the form of the port that holds that
+   final output: the rows in the order of the upstream program, with the point
    names of the port. It does no other step. When an `@prev` input names another port, the
-   nodes of the package make the value of that port from this value. Thus code of the script
+   nodes of the package make the value of that port from these values. Thus code of the script
    never does a step that a node of the pipeline file does: a wrong param of such a node
-   changes the run. `pipeline.md` names the port.
+   changes the run. `pipeline.md` names the port of each final output.
 3. On the first frame, each `@prev` value is empty, as in each run.
 4. A temporal node keeps its own state ([Running](running.md#behaviour) item 5). When the
    package runs a temporal node of the loop a second time on one frame, to make an `@prev`
    value, the node starts from its state before that frame, and the state of the second run goes.
-5. When the upstream program does not give the final output in a form that fills the port, the
+5. When the upstream program does not give a final output in a form that fills its port, the
    pipeline has no stepwise run. The chain run is then not done, and parity is `to run` in the
-   intake of each model.
+   intake of each model. The one exception is a final output with no part `stepwise`
+   ([A chain reference](../model-sidecars/model-addition-workflow/parity.md#a-chain-reference),
+   the item "A final output with no part `stepwise`"; ADR-DP0T). The pipeline then has a
+   stepwise run for the other final outputs. In it, each `@prev` input whose value comes from
+   the port of that final output gets the output of the pipeline for frame `t - 1`. That item
+   says when a value comes from that port: it includes a port before that port whose value
+   the nodes cannot make from a final output that has the part `stepwise`. Each
+   step of frame `t` that reads that port gets the output of the pipeline for frame `t`, as
+   in each run. Each other `@prev` input gets its value as items 1 and 2 say.
 
 Thus a difference on one frame does not change the next frame, and each frame is one
-comparison. A **free run** is a run in which the pipeline gets its own output. Record the
+comparison. With the exception of item 5, this is not true for a step that reads the output
+of the pipeline: the limits of the other final outputs then include that difference.
+A **free run** is a run in which the pipeline gets its own output. Record the
 quantities of a free run in `pipeline.md` as a measurement, and in no other file. A free run is
-not a part of the chain run: a small difference grows through the loop of the pipeline.
+not a part of the chain run: a small difference grows through the loop of the pipeline. A final
+output with no part `stepwise` needs the quantities of a free run.
 
 ## What skellytracker does
 

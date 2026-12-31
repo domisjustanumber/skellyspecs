@@ -1,13 +1,14 @@
 """The check of the parity files of a model: `parity.yaml` and its array files (ADR-T41E).
 
 The manifest of a model of a chain reference has one more key, `chain_check` (ADR-BJ1D,
-ADR-5WFS): `model-sidecars/model-addition-workflow/parity.md`, "Manifest".
+ADR-5WFS, ADR-DP0T): `model-sidecars/model-addition-workflow/parity.md`, "Manifest".
 """
 
 from __future__ import annotations
 
 import ast
 import hashlib
+import math
 import re
 import zipfile
 from pathlib import Path
@@ -22,12 +23,21 @@ PARITY_LIMIT = 512 * 1024  # ADR-5NVK
 PARITY_ARRAY_FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*\.(fp32|fp16)\.npz$")
 PARITY_KEYS = {"parity_format", "exporter", "commit", "script", "upstream", "onnx_runtime", "seed", "images", "files"}
 PARITY_OPTIONAL_KEYS = {"chain_check"}  # ADR-BJ1D: only for a model of a chain reference
-CHAIN_TEXT_KEYS = {"pipeline", "inputs", "environment", "pairing"}
-CHAIN_KEYS = CHAIN_TEXT_KEYS | {"models", "final_output", "parts", "controls", "source_checks"}
-CHAIN_PARTS = ("image", "stepwise")  # `image` in each chain run; `stepwise` only for a pipeline with an `@prev` input
-CHAIN_QUANTITIES = {"median", "p95", "missing", "extra"}  # each part has these
-# The quantities that a part also has when `final_output` says that the run compares `z` or the class.
+CHAIN_TEXT_KEYS = {"pipeline", "inputs", "environment"}
+CHAIN_KEYS = CHAIN_TEXT_KEYS | {"models", "final_outputs", "controls", "source_checks"}
+CHAIN_OPTIONAL_KEYS = {"copy_check"}  # ADR-DP0T: only when the user set the limits of a copy check
+CHAIN_OLD_KEYS = {"pairing", "final_output", "parts"}  # of the chain run, before ADR-DP0T
+# The key of a final output: a port reference of `tracker-pipelines/graph.md`, with no `@prev`.
+CHAIN_PORT = re.compile(r"^[a-z][a-z0-9_-]*\.[a-z][a-z0-9_]*$")
+CHAIN_OUTPUT_KEYS = {"model", "upstream_output", "pairing", "depth", "class", "parts"}  # of one final output (ADR-DP0T)
+CHAIN_PARTS = ("image", "stepwise")  # `image` for each final output; `stepwise` only for a pipeline with an `@prev` input
+CHAIN_QUANTITIES = {"median", "p95", "missing", "extra"}  # each part of each final output has these
+# The quantities that a part also has when the final output says that the run compares `z` or the class.
 CHAIN_OUTPUT_QUANTITIES = {"depth": {"depth_median", "depth_p95"}, "class": {"other_class"}}
+CHAIN_COUNTS = {"upstream", "sidecar", "pairs"}  # of a part: a part with no instance or no pair compares nothing
+# `missing` and `extra` have four decimal places or more: one half of the fourth place, and the error of a float.
+CHAIN_RATE_TOLERANCE = 0.00005 + 1e-12
+CHAIN_COPY_KEYS = {"copied", "code", "final_outputs"}
 CHAIN_CONTROL_KEYS = {"value", "wrong", "measured"}
 CHAIN_SOURCE_CHECK_KEYS = CHAIN_CONTROL_KEYS | {"source"}  # ADR-5WFS
 # A key of `final_limit` of a top-down `coordinate` file and its final array; `keypoint` always (ADR-BJ1D, ADR-P1QC).
@@ -77,68 +87,141 @@ def _text(value: object) -> bool:
 
 
 def _numbers(value: object) -> bool:
-    return isinstance(value, dict) and all(isinstance(number, (int, float)) and not isinstance(number, bool) and number >= 0 for number in value.values())
+    # A limit that is not finite is no limit: `.inf` in YAML.
+    return isinstance(value, dict) and all(isinstance(number, (int, float)) and not isinstance(number, bool) and number >= 0 and math.isfinite(number) for number in value.values())
+
+
+def _part_problems(where: str, part: object, wanted: set[str]) -> tuple[list[str], bool]:
+    """Return the findings of one `{limit, measured, counts}` mapping, and whether its `limit` has the form."""
+    if not (isinstance(part, dict) and set(part) == {"limit", "measured", "counts"} and _numbers(part["limit"]) and set(part["limit"]) == wanted):
+        return [f"{where} must have limit, measured and counts, and limit must have a finite number for exactly {sorted(wanted)}"], False
+    problems = []
+    counts = part["counts"]
+    counted = isinstance(counts, dict) and set(counts) == CHAIN_COUNTS and all(type(count) is int and count >= 1 for count in counts.values()) and counts["pairs"] <= min(counts["upstream"], counts["sidecar"])
+    if not counted:
+        problems.append(f"{where}: counts must have a whole number of 1 or more for exactly {sorted(CHAIN_COUNTS)}, and pairs is not above upstream or sidecar")
+    if not (_numbers(part["measured"]) and set(part["measured"]) == wanted):
+        return [*problems, f"{where}: measured must have a number for each key of limit"], True
+    if counted:
+        for key, side in (("missing", "upstream"), ("extra", "sidecar")):
+            rate = (counts[side] - counts["pairs"]) / counts["upstream"]
+            if abs(part["measured"][key] - rate) > CHAIN_RATE_TOLERANCE:
+                problems.append(f"{where}: the measured {key} does not agree with counts: ({side} - pairs) / upstream is {rate:.4f}")
+    return problems + [f"{where}: the measured {key} is above its limit" for key in sorted(wanted) if part["measured"][key] > part["limit"][key]], True
+
+
+def _control_values(measured: object, limits: dict[str, dict[str, dict]], whole: bool) -> list[tuple[float, float]] | None:
+    """Return each measured quantity of a control with its limit, or None when `measured` does not have the form.
+
+    `measured` names one final output or more, and one part or more of each: only a part that the
+    final output has. With `whole`, it has each quantity of the part. Else it has one or more.
+    """
+    if not (isinstance(measured, dict) and measured and set(measured) <= set(limits)):
+        return None
+    pairs = []
+    for output, parts in measured.items():
+        if not (isinstance(parts, dict) and parts and set(parts) <= set(limits[output])):
+            return None
+        for part, values in parts.items():
+            limit = limits[output][part]
+            if not (_numbers(values) and values and (set(values) == set(limit) if whole else set(values) <= set(limit))):
+                return None
+            pairs += [(value, limit[key]) for key, value in values.items()]
+    return pairs
 
 
 def _chain_problems(data: dict) -> list[str]:
-    """Return the findings of `chain_check`, the record of the chain run of a chain reference (ADR-BJ1D).
+    """Return the findings of `chain_check`, the record of the chain run of a chain reference (ADR-BJ1D, ADR-DP0T).
 
-    Each part has a limit for each of its quantities: also for the depth and for the class when
-    `final_output` says that the run compares them. Each measured quantity must be at its limit or
-    below it. Each negative control must fail in one part or more: one or more of its measured
-    quantities must be above the limit of their part. A control that fails in no part is an item
-    of `source_checks`, with the line of the upstream source that gives its value (ADR-5WFS): it
-    has each quantity of each of its parts, and none is above its limit.
+    The chain run has one final output or more. The key of each one is its port. Each one names
+    its model, which is a model of `models`, and the last model of `models` is the model of one
+    final output or more. `models` has each model one time. Each part of a final output has a
+    limit for each of its quantities: also for the depth and for the class when the final output
+    says that the run compares them. Each limit is a finite number. Each measured quantity must
+    be at its limit or below it. Each part has its counts: one instance or more of each side, and
+    one pair or more. The measured `missing` and `extra` agree with the counts. When one final output has the part `stepwise` or the key `no_stepwise`, each
+    final output has exactly one of the two, and one or more have the part: a final output with no
+    part `stepwise` needs the stepwise run of another one. `no_stepwise` gives the reason. Each
+    negative control must fail in one part or more: one or more of its measured quantities must be above the limit of their final
+    output in their part. A control that fails in no part is an item of `source_checks`, with the
+    line of the upstream source that gives its value (ADR-5WFS): it has each quantity of each of
+    its parts, for each final output that has the part, and none is above its limit. A copy check
+    names only a part that its final output has: it does not replace a part. It has its own
+    limits and counts.
     """
     if "chain_check" not in data:
         return []
     check = data["chain_check"]
-    output = check.get("final_output") if isinstance(check, dict) else None
-    if not (
-        isinstance(check, dict) and set(check) == CHAIN_KEYS and all(_text(check[key]) for key in CHAIN_TEXT_KEYS)
-        and isinstance(output, dict) and set(output) == set(CHAIN_OUTPUT_QUANTITIES) and all(isinstance(value, bool) for value in output.values())
-    ):
-        return [f"parity.yaml chain_check must have exactly the keys {sorted(CHAIN_KEYS)}: final_output has the booleans {sorted(CHAIN_OUTPUT_QUANTITIES)}, and each of {sorted(CHAIN_TEXT_KEYS)} is a string that is not empty"]
+    if not (isinstance(check, dict) and set(check) - CHAIN_OPTIONAL_KEYS == CHAIN_KEYS and all(_text(check[key]) for key in CHAIN_TEXT_KEYS)):
+        old = f". The keys {sorted(CHAIN_OLD_KEYS & set(check))} are of the form before ADR-DP0T: final_outputs replaces {sorted(CHAIN_OLD_KEYS)}" if isinstance(check, dict) and CHAIN_OLD_KEYS & set(check) else ""
+        return [f"parity.yaml chain_check must have exactly the keys {sorted(CHAIN_KEYS)}, and {sorted(CHAIN_OPTIONAL_KEYS)} is optional: each of {sorted(CHAIN_TEXT_KEYS)} is a string that is not empty{old}"]
     problems = []
-    models, parts, controls, checks = check["models"], check["parts"], check["controls"], check["source_checks"]
-    if not (isinstance(models, list) and len(models) >= 2 and all(map(_text, models))):
-        problems.append("parity.yaml chain_check models must list two or more models")
-    wanted = CHAIN_QUANTITIES.union(*(keys for name, keys in CHAIN_OUTPUT_QUANTITIES.items() if output[name]))
-    if not (isinstance(parts, dict) and "image" in parts and set(parts) <= set(CHAIN_PARTS)):
-        return [*problems, f"parity.yaml chain_check parts must have the part image, and can have only the parts {list(CHAIN_PARTS)}"]
-    for name in sorted(parts):
-        part = parts[name]
-        if not (isinstance(part, dict) and set(part) == {"limit", "measured"} and _numbers(part["limit"]) and set(part["limit"]) == wanted):
-            return [*problems, f"parity.yaml chain_check parts.{name} must have limit and measured, and limit must have a number for exactly {sorted(wanted)}"]
-        if not (_numbers(part["measured"]) and set(part["measured"]) == wanted):
-            problems.append(f"parity.yaml chain_check parts.{name}: measured must have a number for each key of limit")
+    models, outputs, controls, checks = check["models"], check["final_outputs"], check["controls"], check["source_checks"]
+    if not (isinstance(models, list) and len(models) >= 2 and all(map(_text, models)) and len(set(models)) == len(models)):
+        return ["parity.yaml chain_check models must list two or more models, each one time"]
+    if not (isinstance(outputs, dict) and outputs and all(isinstance(name, str) and CHAIN_PORT.match(name) for name in outputs)):
+        return ["parity.yaml chain_check final_outputs must have one final output or more: each key is the port of a final output, <node id>.<port name> with no @prev"]
+    limits: dict[str, dict[str, dict]] = {}  # final output -> part -> limit
+    for name in sorted(outputs):
+        output = outputs[name]
+        if not (
+            isinstance(output, dict) and set(output) - {"no_stepwise"} == CHAIN_OUTPUT_KEYS and _text(output["pairing"]) and _text(output["upstream_output"])
+            and all(isinstance(output[key], bool) for key in CHAIN_OUTPUT_QUANTITIES) and _text(output.get("no_stepwise", "x"))
+        ):
+            return [*problems, f"parity.yaml chain_check final_outputs.{name} must have exactly the keys {sorted(CHAIN_OUTPUT_KEYS)}, and no_stepwise is optional: depth and class are booleans, and upstream_output, pairing and no_stepwise are strings that are not empty"]
+        if output["model"] not in models:
+            problems.append(f"parity.yaml chain_check final_outputs.{name}: model must be a model of models")
+        parts = output["parts"]
+        if not (isinstance(parts, dict) and "image" in parts and set(parts) <= set(CHAIN_PARTS)):
+            return [*problems, f"parity.yaml chain_check final_outputs.{name} parts must have the part image, and can have only the parts {list(CHAIN_PARTS)}"]
+        if "stepwise" in parts and "no_stepwise" in output:
+            problems.append(f"parity.yaml chain_check final_outputs.{name} has the part stepwise and no_stepwise: only one of the two")
+        wanted = CHAIN_QUANTITIES.union(*(keys for key, keys in CHAIN_OUTPUT_QUANTITIES.items() if output[key]))
+        for part in sorted(parts):
+            found, formed = _part_problems(f"parity.yaml chain_check final_outputs.{name} parts.{part}", parts[part], wanted)
+            if not formed:
+                return [*problems, *found]
+            problems += found
+        limits[name] = {part: parts[part]["limit"] for part in parts}
+    if models[-1] not in [output["model"] for output in outputs.values()]:
+        problems.append("parity.yaml chain_check: the last model of models must be the model of one final output or more")
+    looped = {name for name, output in outputs.items() if "stepwise" in output["parts"] or "no_stepwise" in output}
+    if looped and looped != set(outputs):
+        problems.append(f"parity.yaml chain_check: a final output has the part stepwise or no_stepwise, so each one must have one of the two: {sorted(set(outputs) - looped)}")
+    if looped and not any("stepwise" in parts for parts in limits.values()):
+        problems.append("parity.yaml chain_check: no_stepwise needs one final output or more with the part stepwise")
+    if "copy_check" in check:
+        copy = check["copy_check"]
+        copies = copy.get("final_outputs") if isinstance(copy, dict) else None
+        if not (isinstance(copy, dict) and set(copy) == CHAIN_COPY_KEYS and _text(copy["copied"]) and _text(copy["code"]) and isinstance(copies, dict) and copies and set(copies) <= set(outputs)):
+            problems.append(f"parity.yaml chain_check copy_check must have exactly the keys {sorted(CHAIN_COPY_KEYS)}: copied and code are strings that are not empty, and final_outputs has one key or more of final_outputs")
         else:
-            problems += [f"parity.yaml chain_check parts.{name}: the measured {key} is above its limit" for key in sorted(wanted) if part["measured"][key] > part["limit"][key]]
+            for name in sorted(copies):
+                parts = copies[name]
+                if not (isinstance(parts, dict) and parts and set(parts) <= set(limits[name])):
+                    problems.append(f"parity.yaml chain_check copy_check final_outputs.{name} must have one part or more of the parts of that final output: a copy check does not replace a part")
+                    continue
+                for part in sorted(parts):
+                    problems += _part_problems(f"parity.yaml chain_check copy_check final_outputs.{name}.{part}", parts[part], set(limits[name][part]))[0]
     if not (isinstance(controls, list) and controls):
         return [*problems, "parity.yaml chain_check controls must have one negative control or more"]
     for number, control in enumerate(controls, 1):
-        measured = control.get("measured") if isinstance(control, dict) else None
-        if not (
-            isinstance(control, dict) and set(control) == CHAIN_CONTROL_KEYS and _text(control["value"]) and _text(control["wrong"])
-            and isinstance(measured, dict) and measured and set(measured) <= set(parts)
-            and all(_numbers(values) and values and set(values) <= wanted for values in measured.values())
-        ):
-            problems.append(f"parity.yaml chain_check controls[{number}] must have exactly the keys {sorted(CHAIN_CONTROL_KEYS)}: measured has, for one part or more, a number for one or more keys of its limit")
-        elif not any(value > parts[name]["limit"][key] for name, values in measured.items() for key, value in values.items()):
+        values = _control_values(control.get("measured"), limits, whole=False) if isinstance(control, dict) else None
+        if not (isinstance(control, dict) and set(control) == CHAIN_CONTROL_KEYS and _text(control["value"]) and _text(control["wrong"]) and values is not None):
+            problems.append(f"parity.yaml chain_check controls[{number}] must have exactly the keys {sorted(CHAIN_CONTROL_KEYS)}: measured has, for one final output or more and one of its parts or more, a number for one or more keys of its limit")
+        elif not any(value > limit for value, limit in values):
             problems.append(f"parity.yaml chain_check controls[{number}] fails in no part: no measured quantity is above its limit")
     if not isinstance(checks, list):
         return [*problems, "parity.yaml chain_check source_checks must be a list: [] when each control fails"]
     proven = [control["value"] for control in controls if isinstance(control, dict) and _text(control.get("value"))]
     for number, item in enumerate(checks, 1):
-        measured = item.get("measured") if isinstance(item, dict) else None
-        if not (
-            isinstance(item, dict) and set(item) == CHAIN_SOURCE_CHECK_KEYS and all(_text(item[key]) for key in CHAIN_SOURCE_CHECK_KEYS - {"measured"})
-            and isinstance(measured, dict) and measured and set(measured) <= set(parts)
-            and all(_numbers(values) and set(values) == wanted for values in measured.values())
-        ):
-            problems.append(f"parity.yaml chain_check source_checks[{number}] must have exactly the keys {sorted(CHAIN_SOURCE_CHECK_KEYS)}: measured has, for one part or more, a number for each key of its limit")
-        elif any(value > parts[name]["limit"][key] for name, values in measured.items() for key, value in values.items()):
+        values = _control_values(item.get("measured"), limits, whole=True) if isinstance(item, dict) else None
+        if not (isinstance(item, dict) and set(item) == CHAIN_SOURCE_CHECK_KEYS and all(_text(item[key]) for key in CHAIN_SOURCE_CHECK_KEYS - {"measured"}) and values is not None):
+            problems.append(f"parity.yaml chain_check source_checks[{number}] must have exactly the keys {sorted(CHAIN_SOURCE_CHECK_KEYS)}: measured has, for one final output or more and one of its parts or more, a number for each key of its limit")
+        elif any(value > limit for value, limit in values):
             problems.append(f"parity.yaml chain_check source_checks[{number}] fails in a part: it is an item of controls")
+        elif any(part in limits[name] and part not in item["measured"].get(name, ()) for parts in item["measured"].values() for part in parts for name in limits):
+            problems.append(f"parity.yaml chain_check source_checks[{number}] names a part and not each final output of that part: an output that it leaves out can be above its limit")
         elif item["value"] in proven:
             problems.append(f"parity.yaml chain_check source_checks[{number}] is also a value of controls, or is two times in source_checks")
         else:
@@ -182,7 +265,7 @@ def _array_problems(path: Path, item: dict, chain: bool) -> list[str]:
         if kind in kinds and key not in limit:
             problems.append(f"final_limit must have the key {key}: the limit of the array <item key>__{kind}")
     if chain:
-        # The upstream program gives no final value of one model of a chain (ADR-BJ1D).
+        # The upstream program gives no final value for the input tensor of an item (ADR-BJ1D, ADR-DP0T).
         if limit or item["final_limit"] != {} or any(kind.startswith("final_") for kind in kinds):
             problems.append("a file of a model of a chain reference has no final array, and its final_limit is {}")
         return problems
