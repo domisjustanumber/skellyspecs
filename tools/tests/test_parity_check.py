@@ -287,6 +287,41 @@ def test_a_whole_file_of_a_top_down_coordinate_model(tmp_path: Path) -> None:
     assert chain_problems(**several, copy_check={key: value for key, value in copy.items() if key != "copied"})[0].startswith("parity.yaml chain_check copy_check must have exactly the keys")
     assert chain_problems(**several, unproven=[])[0].startswith("parity.yaml chain_check must have exactly the keys")
 
+    # A same-frame check is beside the part `stepwise` (ADR-2R1V): the steps that read the port of the final
+    # output with `no_stepwise` get the output of the upstream program, and the check has its own limits.
+    same = {"port": "body.keypoints", "code": "parity/same_frame.py", "final_outputs": {"hands.keypoints": stepwise}}
+    under = "parity.yaml chain_check same_frame_check"
+
+    def same_problems(**change: object) -> list[str]:
+        return chain_problems(**several, same_frame_check=same | change)
+
+    def compared(**change: object) -> dict:
+        return {"hands.keypoints": stepwise | change}
+
+    assert same_problems() == []
+    assert chain_problems(**several, copy_check=copy, same_frame_check=same) == []
+    assert same_problems(final_outputs=compared(limit={key: 2 * value for key, value in limit.items()})) == []
+    # The port is the port of a final output with `no_stepwise`: a chain run with no such final output has no same-frame check.
+    for wrong in ("hands.keypoints", "face.keypoints"):
+        assert same_problems(port=wrong) == [f"{under}: port must be the port of a final output with no_stepwise"]
+    assert chain_problems(same_frame_check=same | {"port": "hands.keypoints"}) == [f"{under}: port must be the port of a final output with no_stepwise"]
+    # A chain run with two final outputs with `no_stepwise` has no same-frame check: only the key makes the finding.
+    two = {"final_outputs": several["final_outputs"] | {"feet.keypoints": several["final_outputs"]["body.keypoints"]}}
+    assert chain_problems(**several | two) == []
+    assert chain_problems(**several | two, same_frame_check=same) == [f"{under}: a chain run with two or more final outputs with no_stepwise has no same-frame check"]
+    # It compares another final output, which has the part `stepwise`: it does not replace that part.
+    assert same_problems(final_outputs={"body.keypoints": low}) == [f"{under} final_outputs.body.keypoints must be a final output that has the part stepwise: the check does not replace that part"]
+    # It has the quantities of that part, and the rules of a part: the limit, and the counts with their two rates.
+    assert same_problems(final_outputs=compared(measured={**measured, "p95": 2.0})) == [f"{under} final_outputs.hands.keypoints: the measured p95 is above its limit"]
+    assert same_problems(final_outputs={"hands.keypoints": low})[0].startswith(f"{under} final_outputs.hands.keypoints must have limit, measured and counts")
+    assert same_problems(final_outputs=compared(counts={"upstream": 1000, "sidecar": 999, "pairs": 996})) == [
+        f"{under} final_outputs.hands.keypoints: the measured missing does not agree with counts: (upstream - pairs) / upstream is 0.0040",
+        f"{under} final_outputs.hands.keypoints: the measured extra does not agree with counts: (sidecar - pairs) / upstream is 0.0030",
+    ]
+    for wrong in ({"port": ""}, {"code": ""}, {"final_outputs": {}}, {"final_outputs": {"face.keypoints": stepwise}}, {"copied": "x"}):
+        assert same_problems(**wrong)[0].startswith(f"{under} must have exactly the keys")
+    assert chain_problems(**several, same_frame_check={key: value for key, value in same.items() if key != "code"})[0].startswith(f"{under} must have exactly the keys")
+
 
 def test_the_decision_of_the_package_must_be_the_rule_on_the_stored_value() -> None:
     """Checks 1 and 2 of the gate of a top-down model with the `coordinate` decode (ADR-BJ1D)."""

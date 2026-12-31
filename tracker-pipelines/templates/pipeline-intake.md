@@ -55,7 +55,7 @@ Optional. Write `none` when the models of the pipeline have no chain reference
 | The free run, a measurement: the quantities of each final output, or `not done`. A final output with no part `stepwise` needs its quantities | |
 
 The intake of each model holds the final outputs, the parts, the limits, the measured quantities,
-the copy checks and the negative controls of the chain run.
+the copy checks, the same-frame check and the negative controls of the chain run.
 
 ## 6. Notes and questions to the maintainer
 

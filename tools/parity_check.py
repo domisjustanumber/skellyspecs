@@ -1,7 +1,7 @@
 """The check of the parity files of a model: `parity.yaml` and its array files (ADR-T41E).
 
 The manifest of a model of a chain reference has one more key, `chain_check` (ADR-BJ1D,
-ADR-5WFS, ADR-DP0T): `model-sidecars/model-addition-workflow/parity.md`, "Manifest".
+ADR-5WFS, ADR-DP0T, ADR-2R1V): `model-sidecars/model-addition-workflow/parity.md`, "Manifest".
 """
 
 from __future__ import annotations
@@ -25,7 +25,9 @@ PARITY_KEYS = {"parity_format", "exporter", "commit", "script", "upstream", "onn
 PARITY_OPTIONAL_KEYS = {"chain_check"}  # ADR-BJ1D: only for a model of a chain reference
 CHAIN_TEXT_KEYS = {"pipeline", "inputs", "environment"}
 CHAIN_KEYS = CHAIN_TEXT_KEYS | {"models", "final_outputs", "controls", "source_checks"}
-CHAIN_OPTIONAL_KEYS = {"copy_check"}  # ADR-DP0T: only when the user set the limits of a copy check
+# A check beside a part, and its keys: only when the user set its limits (ADR-DP0T, ADR-2R1V).
+CHAIN_BESIDE_KEYS = {"copy_check": {"copied", "code", "final_outputs"}, "same_frame_check": {"port", "code", "final_outputs"}}
+CHAIN_OPTIONAL_KEYS = set(CHAIN_BESIDE_KEYS)
 CHAIN_OLD_KEYS = {"pairing", "final_output", "parts"}  # of the chain run, before ADR-DP0T
 # The key of a final output: a port reference of `tracker-pipelines/graph.md`, with no `@prev`.
 CHAIN_PORT = re.compile(r"^[a-z][a-z0-9_-]*\.[a-z][a-z0-9_]*$")
@@ -37,7 +39,6 @@ CHAIN_OUTPUT_QUANTITIES = {"depth": {"depth_median", "depth_p95"}, "class": {"ot
 CHAIN_COUNTS = {"upstream", "sidecar", "pairs"}  # of a part: a part with no instance or no pair compares nothing
 # `missing` and `extra` have four decimal places or more: one half of the fourth place, and the error of a float.
 CHAIN_RATE_TOLERANCE = 0.00005 + 1e-12
-CHAIN_COPY_KEYS = {"copied", "code", "final_outputs"}
 CHAIN_CONTROL_KEYS = {"value", "wrong", "measured"}
 CHAIN_SOURCE_CHECK_KEYS = CHAIN_CONTROL_KEYS | {"source"}  # ADR-5WFS
 # A key of `final_limit` of a top-down `coordinate` file and its final array; `keypoint` always (ADR-BJ1D, ADR-P1QC).
@@ -147,14 +148,16 @@ def _chain_problems(data: dict) -> list[str]:
     line of the upstream source that gives its value (ADR-5WFS): it has each quantity of each of
     its parts, for each final output that has the part, and none is above its limit. A copy check
     names only a part that its final output has: it does not replace a part. It has its own
-    limits and counts.
+    limits and counts. A same-frame check names the port of the one final output with `no_stepwise`,
+    and it compares only a final output that has the part `stepwise`, with the rules of a copy
+    check in that part (ADR-2R1V).
     """
     if "chain_check" not in data:
         return []
     check = data["chain_check"]
     if not (isinstance(check, dict) and set(check) - CHAIN_OPTIONAL_KEYS == CHAIN_KEYS and all(_text(check[key]) for key in CHAIN_TEXT_KEYS)):
         old = f". The keys {sorted(CHAIN_OLD_KEYS & set(check))} are of the form before ADR-DP0T: final_outputs replaces {sorted(CHAIN_OLD_KEYS)}" if isinstance(check, dict) and CHAIN_OLD_KEYS & set(check) else ""
-        return [f"parity.yaml chain_check must have exactly the keys {sorted(CHAIN_KEYS)}, and {sorted(CHAIN_OPTIONAL_KEYS)} is optional: each of {sorted(CHAIN_TEXT_KEYS)} is a string that is not empty{old}"]
+        return [f"parity.yaml chain_check must have exactly the keys {sorted(CHAIN_KEYS)}, and each of {sorted(CHAIN_OPTIONAL_KEYS)} is optional: each of {sorted(CHAIN_TEXT_KEYS)} is a string that is not empty{old}"]
     problems = []
     models, outputs, controls, checks = check["models"], check["final_outputs"], check["controls"], check["source_checks"]
     if not (isinstance(models, list) and len(models) >= 2 and all(map(_text, models)) and len(set(models)) == len(models)):
@@ -190,19 +193,28 @@ def _chain_problems(data: dict) -> list[str]:
         problems.append(f"parity.yaml chain_check: a final output has the part stepwise or no_stepwise, so each one must have one of the two: {sorted(set(outputs) - looped)}")
     if looped and not any("stepwise" in parts for parts in limits.values()):
         problems.append("parity.yaml chain_check: no_stepwise needs one final output or more with the part stepwise")
-    if "copy_check" in check:
-        copy = check["copy_check"]
-        copies = copy.get("final_outputs") if isinstance(copy, dict) else None
-        if not (isinstance(copy, dict) and set(copy) == CHAIN_COPY_KEYS and _text(copy["copied"]) and _text(copy["code"]) and isinstance(copies, dict) and copies and set(copies) <= set(outputs)):
-            problems.append(f"parity.yaml chain_check copy_check must have exactly the keys {sorted(CHAIN_COPY_KEYS)}: copied and code are strings that are not empty, and final_outputs has one key or more of final_outputs")
-        else:
-            for name in sorted(copies):
-                parts = copies[name]
-                if not (isinstance(parts, dict) and parts and set(parts) <= set(limits[name])):
-                    problems.append(f"parity.yaml chain_check copy_check final_outputs.{name} must have one part or more of the parts of that final output: a copy check does not replace a part")
-                    continue
-                for part in sorted(parts):
-                    problems += _part_problems(f"parity.yaml chain_check copy_check final_outputs.{name}.{part}", parts[part], set(limits[name][part]))[0]
+    for key in sorted(CHAIN_OPTIONAL_KEYS & set(check)):
+        beside, texts = check[key], CHAIN_BESIDE_KEYS[key] - {"final_outputs"}
+        records = beside.get("final_outputs") if isinstance(beside, dict) else None
+        if not (isinstance(beside, dict) and set(beside) == CHAIN_BESIDE_KEYS[key] and all(_text(beside[name]) for name in texts) and isinstance(records, dict) and records and set(records) <= set(outputs)):
+            problems.append(f"parity.yaml chain_check {key} must have exactly the keys {sorted(CHAIN_BESIDE_KEYS[key])}: {' and '.join(sorted(texts))} are strings that are not empty, and final_outputs has one key or more of final_outputs")
+            continue
+        same_frame = key == "same_frame_check"
+        if same_frame:
+            if "no_stepwise" not in outputs.get(beside["port"], ()):
+                problems.append("parity.yaml chain_check same_frame_check: port must be the port of a final output with no_stepwise")
+            if sum("no_stepwise" in output for output in outputs.values()) > 1:
+                problems.append("parity.yaml chain_check same_frame_check: a chain run with two or more final outputs with no_stepwise has no same-frame check")
+            records = {name: {"stepwise": record} for name, record in records.items()}  # it compares each final output in its part `stepwise`
+        for name in sorted(records):
+            parts = records[name]
+            if not (isinstance(parts, dict) and parts and set(parts) <= set(limits[name])):
+                rule = "must be a final output that has the part stepwise: the check does not replace that part" if same_frame else "must have one part or more of the parts of that final output: a copy check does not replace a part"
+                problems.append(f"parity.yaml chain_check {key} final_outputs.{name} {rule}")
+                continue
+            for part in sorted(parts):
+                where = f"parity.yaml chain_check {key} final_outputs.{name}" + ("" if same_frame else f".{part}")
+                problems += _part_problems(where, parts[part], set(limits[name][part]))[0]
     if not (isinstance(controls, list) and controls):
         return [*problems, "parity.yaml chain_check controls must have one negative control or more"]
     for number, control in enumerate(controls, 1):

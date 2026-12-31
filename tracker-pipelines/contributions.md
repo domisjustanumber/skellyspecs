@@ -65,8 +65,9 @@ its model chain, and no input tensor of a model. The models of the pipeline then
 parity run, the chain run.
 [A chain reference](../model-sidecars/model-addition-workflow/parity.md#a-chain-reference) gives
 its rules: the final outputs, the parts, the pairing rule, the quantities, the limits, the
-negative controls, the copy check and the result
-([ADR-DP0T](../decisions/entries/DP0T-a-chain-run-with-more-than-one-final-output.md)).
+negative controls, the copy check, the same-frame check and the result
+([ADR-DP0T](../decisions/entries/DP0T-a-chain-run-with-more-than-one-final-output.md);
+[ADR-2R1V](../decisions/entries/2R1V-a-same-frame-check-beside-the-part-stepwise.md)).
 
 A pipeline with an `@prev` input has the two parts of the chain run, on the frames of one
 recording

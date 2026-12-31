@@ -356,19 +356,62 @@ of step 5.
     and the lines of the upstream source that give that step, the step of the sidecar path
     that it replaces, and the path of the code of the copy in the exporter repository. It
     also holds the limits, the measured quantities and the counts of each copy check.
+- **The same-frame check.** A same-frame check is one more comparison with the upstream
+  side, for a chain run that has one final output with no part `stepwise`. In the part
+  `stepwise`, the quantities of each other final output whose path reads that port hold the
+  difference of that final output, which has no limit in a run on frames in order. A
+  same-frame check compares these final outputs without that difference. A chain run has one
+  same-frame check at most. A chain run with two or more final outputs with no part
+  `stepwise` has none: a same-frame check for it needs a spec change
+  ([Submit a spec change](submit-your-work.md#submit-a-spec-change)). These rules apply
+  ([ADR-2R1V](../../decisions/entries/2R1V-a-same-frame-check-beside-the-part-stepwise.md)):
+  - The run is a stepwise run with these changes. The replaced ports are the port of the
+    final output with no part `stepwise`, and each port on the path from its model to that
+    port.
+    - Each step of frame `t` that reads a replaced port gets the output of the upstream
+      program for frame `t`. That output has the form of the port that the step reads, as
+      in a stepwise run.
+    - An `@prev` input of a step that runs, whose value comes from the port of that final
+      output, gets the output of the upstream program for frame `t - 1`.
+    - A step does not run only when its result reaches no compared value. A step on the
+      path to that port whose result another final output also reads, for example a box
+      that two models read, runs as in the part `stepwise`.
+    - A step that runs can read a point of a replaced port that the upstream program does
+      not give. Then the final outputs on the path of that step have no same-frame check,
+      and the intake says so.
+  - The check compares each other final output whose path reads a replaced port, and no
+    other one. Each one has the inputs, the mode of the upstream program, the pairing rule
+    and the quantities of its part `stepwise`.
+  - A same-frame check does not replace the part `stepwise` of a final output that it
+    compares. That part keeps its run with the output of the pipeline, its limits and its
+    result.
+  - These rules of a copy check apply to a same-frame check with no change: the instances
+    and the pairs that it needs, the limits of the user, a run with no limit of the user,
+    a check that the exporter must not leave out, when it passes, and that it confirms no
+    value.
+  - In a run on frames in order, no host can give a port a value of the same frame from
+    files ([Taps](../../tracker-pipelines/taps.md#behaviour) item 5). Thus code of the
+    parity script gives these steps their value, and each step that runs is the step of
+    the sidecar path.
+  - `same_frame_check` of `chain_check` records the check: the port of the final output with
+    no part `stepwise`, the path of that code in the exporter repository, and the limits,
+    the measured quantities and the counts of each final output that the check compares.
 - **Environment.** An image library can give another pixel with another version. The manifest
   records the package of the image library with its full version, and the upstream program
   with its version and its mode in each part.
 - **Result.** A part passes when each quantity of each final output of that part is at its
   limit or below it. The result
-  of the chain run is `pass` when each part passes, each copy check passes and one of the two
-  checks confirms each
+  of the chain run is `pass` when each part passes, each copy check and each same-frame
+  check passes, and one of the two checks confirms each
   value. Each other result is `fail`. The result has no third value. A chain run that is not
   done has no result: parity is then `to run` in the intake.
 - **The record.** The exporter does the chain run and records it in the intake and in
   `chain_check` of the manifest of each model of the model chain. The reviewer does each part
   again with the package, and one negative control or more
-  ([The gate on the reference files](#the-gate-on-the-reference-files), step 4).
+  ([The gate on the reference files](#the-gate-on-the-reference-files), step 4). The reviewer
+  does not do a copy check or a same-frame check again. In a copy check, code of the exporter
+  does a step. In a same-frame check, code of the exporter gives a step its value. The
+  reviewer reads that code.
 - **A model of two or more model chains.** Each model chain has its own chain run, with a control
   or a source check for each of its values. The manifest of the model has the `chain_check` of one
   of these model chains. When a later pipeline uses the model, its manifest does not change. The
@@ -427,6 +470,11 @@ chain_check:                      # only with a chain reference
     code: <the path of the code of the copy in the exporter repo>
     final_outputs:
       <port>: {<part>: {limit: {<quantity>: <number>}, measured: {<quantity>: <number>}, counts: {upstream: <integer>, sidecar: <integer>, pairs: <integer>}}}
+  same_frame_check:               # only when the user set the limits of a same-frame check
+    port: <the port of the final output with `no_stepwise`: the steps that read it get the output of the upstream program>
+    code: <the path of the code of the check in the exporter repo>
+    final_outputs:
+      <port>: {limit: {<quantity>: <number>}, measured: {<quantity>: <number>}, counts: {upstream: <integer>, sidecar: <integer>, pairs: <integer>}}
   controls:
     - value: <a value of a sidecar or of the pipeline file, or a constant of a graph>
       wrong: <the wrong value of the control>
@@ -480,9 +528,11 @@ files:
   - in `chain_check`: the key `final_outputs` in place of `pairing`, `final_output` and
     `parts`, the key `counts` of a part, the measured values of a control for each final
     output, and the optional key `copy_check`
-    ([ADR-DP0T](../../decisions/entries/DP0T-a-chain-run-with-more-than-one-final-output.md)).
+    ([ADR-DP0T](../../decisions/entries/DP0T-a-chain-run-with-more-than-one-final-output.md));
+  - in `chain_check`: the optional key `same_frame_check`
+    ([ADR-2R1V](../../decisions/entries/2R1V-a-same-frame-check-beside-the-part-stepwise.md)).
 
-  The four last changes do not increase the value: no program release read the value 2
+  The five last changes do not increase the value: no program release read the value 2
   (ADR-18SZ item 4). A file of the value 2 that has none of them does not change.
 - `chain_check` is optional. When it is present, the model is a model of a
   [chain reference](#a-chain-reference), and the manifest of each model of the model chain has
@@ -528,6 +578,13 @@ files:
     `measured` with the keys of the `limit` of that part of that final output, and the
     `counts` of the copy check, with the rules of `counts` of a part. The values of `limit` are the limits of the user for the
     copy check, and no value of `measured` is above its limit.
+  - `same_frame_check` is optional: it is present only with a same-frame check
+    ([The same-frame check](#a-chain-reference)). `port` is the key of a final output that
+    has `no_stepwise`. `final_outputs` has one key or more of `final_outputs`, and each one
+    is a final output that has the part `stepwise`. The value of each has a `limit` and a
+    `measured` with the keys of the `limit` of that part, and `counts`, with the rules of a
+    copy check in that part. A `chain_check` with two or more final outputs that have
+    `no_stepwise` has no `same_frame_check`.
   - `controls` has one item or more. `measured` of a control has one key or more of
     `final_outputs`. The value of each has one key or more of the `parts` of that final
     output. The value of each of these is a mapping with one or more keys of the `limit` of
@@ -883,6 +940,16 @@ The acceptance gate of a model PR needs a `pass` for each array file
      that the intake cites is in `copy_check`. The reviewer does not do a copy check again:
      the copy path has code of the exporter. The reviewer reads that code and the source
      lines that `copied` names.
+   - For each final output with `no_stepwise`: the intake cites the decision of the user on
+     a same-frame check, or it says that the user set no limits for one. For
+     `same_frame_check`: the limits are the limits of that decision, and a same-frame check
+     of a decision that the intake cites is in `same_frame_check`. The intake names each
+     port that gets the output of the upstream program: `port`, or a port on the path from
+     the model to `port`. `final_outputs` has each other final output whose path reads one
+     of these ports, and no other one. The one exception is a final output for which the
+     intake names a step that reads a point that the upstream program does not give. The
+     reviewer does not do the check again, and reads the code
+     ([ADR-2R1V](../../decisions/entries/2R1V-a-same-frame-check-beside-the-part-stepwise.md)).
 
    The result of each array file of the model chain is `fail` in
    each of these cases: a quantity of a final output in a part of this run is above its
@@ -894,7 +961,10 @@ The acceptance gate of a model PR needs a `pass` for each array file
    limit, no part tests its value, its source does not give the value, or the exporter made or chose the value. It is
    also `fail` in each of these cases for `copy_check`: the code does a step in place of the
    sidecar path that `copied` does not name, the code is not a copy of the source lines
-   that `copied` names, or the code changes the upstream side.
+   that `copied` names, or the code changes the upstream side. It is also `fail` in each of
+   these cases for `same_frame_check`: the code gives a step a value that is not the output
+   of the upstream program in the form of its port, the code does a step in place of the
+   sidecar path, or the code changes the upstream side.
 5. The reference files do not check a GPU EP. `certify` compares each GPU EP with the CPU run of
    the package, with the thresholds of the EP catalog. The exporter compares each fp16 file with
    its fp32 file on a GPU EP before the hand-over
