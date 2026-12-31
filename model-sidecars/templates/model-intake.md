@@ -521,9 +521,11 @@ each field. Put the output folder in your payload as `batch/`.
 **Opset and GPU placement.** Follow "Opset and GPU placement" in
 `model-sidecars/model-addition-workflow/validation-and-publishing.md`
 ([ADR-CTZ9](../../decisions/entries/CTZ9-the-newest-opset-with-no-node-on-the-cpu-ep.md)).
-The deciding EPs of the package are `cuda`, `trt-rtx` and `coreml`. `directml` is a GPU EP that
-is not a deciding EP: a result on it is a record
+In the fp16 checks, the deciding EPs of the package are `cuda`, `trt-rtx` and `coreml`. `directml`
+is a GPU EP that is not a deciding EP: the result of an fp16 file on it is a record
 ([ADR-S6PW](../decisions/entries/S6PW-fp16-check-of-a-score-map-on-each-gpu-ep.md), item 5).
+An fp32 file must pass on `trt-rtx`, `cuda` and `directml`
+([ADR-JVH3](../decisions/entries/JVH3-an-fp32-file-passes-on-three-gpu-eps-before-it-is-published.md)).
 
 | Item | Value |
 |---|---|
@@ -534,6 +536,7 @@ is not a deciding EP: a result on it is a record
 | Nodes on the CPU EP for each fp32 file and each fp16 file, GPU EP and batch form (count and op types), or `to run` with the reason | |
 | How you got the counts (tool, ONNX Runtime version, EP pack version) | |
 | fp16 against fp32 for each fp16 file and deciding EP: the EP key, the count of the inputs, the count of the pairs, the mean of `\|fp16 - fp32\|` for each kind of score (the limit is 0.05), the share of the detections and the share of the keypoints that fail, each with its counts (the limit of each is 10 %), the count of the lost inputs (the limit is 0), and the result, or `to run` with the reason. A result on another GPU EP is a record: add the model of the GPU, the version of its driver, and the versions of ONNX Runtime and of the EP | |
+| fp32 on a GPU EP against fp32 on the CPU EP, for each fp32 file on each of `trt-rtx`, `cuda` and `directml` with an NVIDIA GPU: the values of the row above with the same limits, the size of the batch, the model of the GPU, and the result, or `to run` with the reason | |
 | Overflow test of each fp16 file: the largest absolute value of a twin in the fp32 run and its tensor (the limit is 32752), and each float16 tensor with no twin | |
 
 ## Proposals and reference files

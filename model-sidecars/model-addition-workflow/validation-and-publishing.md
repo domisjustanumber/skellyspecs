@@ -125,6 +125,28 @@ The rules on the opset and on the nodes on the CPU EP are in
     the count of the pairs, the mean of each kind of score, the two shares with their counts
     (the positions that fail, the one-side detections and all positions), the count of the lost
     inputs, and the result.
+- Compare each fp32 file on `trt-rtx`, `cuda` and `directml`, each on an NVIDIA GPU, with the same
+  file on the CPU EP, before the hand-over. The other checks of the values of an fp32 file run on
+  the CPU EP. They do not show a defect that the file has only on a GPU EP
+  ([ADR-JVH3](../decisions/entries/JVH3-an-fp32-file-passes-on-three-gpu-eps-before-it-is-published.md)):
+  - Do the comparison of fp16 with fp32 above, with the same inputs, definitions and limits. The
+    fp32 file on the GPU EP takes the place of the fp16 file. The fp32 file on the CPU EP takes
+    the place of the fp32 file. Only the rule that the two files run on the same EP does not
+    apply.
+  - Run a b3 file with its batch of three. Run a `dynamic` file with a batch of three to nine
+    inputs. Put another image in each slot of a batch, or another crop for a top-down model. A
+    fault can be in the later slots only, and equal inputs can hide it. In a batch of ten or
+    more, one wrong slot can stay in the limit of 10 %. A b1 file has one slot: run it with one
+    input at a time.
+  - An fp32 file that fails on one of the three EPs is not published. Do not hand it over as it
+    is.
+  - If you cannot run one of the three EPs, write `to run` with the reason for that EP. `to run`
+    is not a pass. It does not stop the hand-over, but do not publish the file until it passes on
+    each of the three EPs.
+  - A result on another GPU EP, or on a GPU of another maker, is a record.
+  - Record in the intake, for each fp32 file and each EP, the values of the fp16 comparison, the
+    size of the batch and the model of the GPU.
+  - A model can have no fp16 file. Then no fp16 result is necessary.
 - Test each fp16 file for an overflow before the hand-over
   ([ADR-D5SZ](../decisions/entries/D5SZ-overflow-test-of-an-fp16-file-before-the-hand-over.md)):
   - A checked tensor is each tensor that has the element type float16 in the fp16 file: each
@@ -157,9 +179,9 @@ The rules on the opset and on the nodes on the CPU EP are in
   package. If you cannot run a deciding EP, write `to run` with the reason for that EP in row K12
   of the intake. `to run` is not a pass: list it with the results to run of the Final verdict
   table.
-- A result on a GPU EP that is not a deciding EP is a record. Write it in the intake with the EP
-  key, the model of the GPU, the version of its driver, and the versions of ONNX Runtime and of
-  the EP. It is valid for that GPU only, and it stops no file and no map.
+- In the fp16 checks, a result on a GPU EP that is not a deciding EP is a record. Write each
+  record in the intake with the EP key, the model of the GPU, the version of its driver, and the
+  versions of ONNX Runtime and of the EP. It is valid for that GPU only, and it stops no file and no map.
 
 ## Publishing
 

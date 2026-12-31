@@ -967,7 +967,7 @@ The acceptance gate of a model PR needs a `pass` for each array file
    sidecar path, or the code changes the upstream side.
 5. The reference files do not check a GPU EP. `certify` compares each GPU EP with the CPU run of
    the package, with the thresholds of the EP catalog. The exporter compares each fp16 file with
-   its fp32 file on a GPU EP before the hand-over
+   its fp32 file on a GPU EP, and each fp32 file on a GPU EP with the CPU EP, before the hand-over
    ([Opset and GPU placement](validation-and-publishing.md#opset-and-gpu-placement)).
 
 The model PR puts `parity/` in `skellytracker/tests/sidecar/fixtures/parity/<model_id>/` of the
