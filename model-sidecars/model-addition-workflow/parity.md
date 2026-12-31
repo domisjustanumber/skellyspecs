@@ -369,6 +369,12 @@ of step 5.
   `chain_check` of the manifest of each model of the model chain. The reviewer does each part
   again with the package, and one negative control or more
   ([The gate on the reference files](#the-gate-on-the-reference-files), step 4).
+- **A model of two or more model chains.** Each model chain has its own chain run, with a control
+  or a source check for each of its values. The manifest of the model has the `chain_check` of one
+  of these model chains. When a later pipeline uses the model, its manifest does not change. The
+  `chain_check` of each model chain must be in the manifest of one of its models or more. The
+  intake of the model names each other model chain: its pipeline file, the model whose manifest
+  has its `chain_check`, and its result.
 
 ## Reference files
 
@@ -480,7 +486,8 @@ files:
   (ADR-18SZ item 4). A file of the value 2 that has none of them does not change.
 - `chain_check` is optional. When it is present, the model is a model of a
   [chain reference](#a-chain-reference), and the manifest of each model of the model chain has
-  the same `chain_check`.
+  the same `chain_check`. The one exception is a model of two or more model chains: its manifest
+  has the `chain_check` of one of them.
   - `models` has two models or more, and each model one time. A model is after each model
     that gives its input. The last model is the `model` of one final output or more.
   - `final_outputs` has one key for each final output: its port, as `<node id>.<port name>` of

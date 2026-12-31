@@ -43,7 +43,8 @@ keeps from ADR-BJ1D, and item 4 of
 7. `chain_check` has `final_outputs`, a mapping from the port of a final output to its record,
    in place of `pairing`, `final_output` and `parts`. Each part has `counts`. `measured` of a
    control names the final output and then the part. A source check names each final output
-   of a part. A model chain with one final output has one key, and no other form.
+   of a part. A model chain with one final output has one key, and no other form. The manifest
+   of a model of two chains has the `chain_check` of one, and its intake names the other.
 8. `parity_format` stays 2
    ([ADR-18SZ](18SZ-the-sidecars-and-pipelines-branches-count-as-a-program-release.md) item 4):
    no program release read the value 2.
@@ -90,8 +91,7 @@ keeps from ADR-BJ1D, and item 4 of
 ## Alternatives rejected
 
 - A second form for several final outputs: two forms of one record.
-- An empty `@prev` input in the stepwise run: no part then reads a value of that loop.
+- An empty `@prev` input in the stepwise run: no part reads that loop.
 - The output of the upstream program at that port in the part `stepwise`: no part then tests
   a value that only a loop step before the port reads (ADR-2R1V).
 - A copy check in place of a part: it does not test the nodes and the image library of a host.
-- A run of the copy check by the reviewer: the copy is code of the exporter.
