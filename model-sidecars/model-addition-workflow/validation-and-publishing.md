@@ -215,6 +215,10 @@ The rules on the opset and on the nodes on the CPU EP are in
   has `batching.batch_conversion` and the `validate` or `load` status of `common.batch_conversion`
   is not `implemented`. The skill `change-sidecar-spec` gives both stops
   (skellytracker ADR-QMKS).
+- The model card of a published model lists each deviation from the upstream model: each accepted
+  near-miss with its size and who accepted it, and for each fp16 file the 95 % point and the largest
+  value of each kind
+  ([ADR-Z8BV](../decisions/entries/Z8BV-who-accepts-a-known-difference-and-what-the-gate-does-with-it.md)).
 - The batch artifacts. A sidecar has one `batching.batch` for every size and every precision: b3,
   b1 or `dynamic` ([Batch forms](../common/sizes-and-artifacts.md#batch-forms);
   skellytracker ADR-JAA4). You publish one artifact for each size

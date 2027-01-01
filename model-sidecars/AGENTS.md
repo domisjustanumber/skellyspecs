@@ -30,7 +30,7 @@ root log (skellytracker ADR-GN3D).
   [summary of changes](changelog.md#summary-of-changes). A content commit also appends one
   ``- Row N: `<fingerprint>`.`` line under the open target in [Revisions](changelog.md#revisions).
 - Stop on a gap. If a model property does not map exactly to a spec section, do not approximate it.
-  A near-miss is a gap, unless the user accepted it
+  A near-miss is a gap, unless the person that the next link names accepted it
   ([Accepted near-misses](model-addition-workflow/phase-1-intake.md#accepted-near-misses)). Then follow
   [`propose-sidecar-change`](../.agents/skills/propose-sidecar-change/SKILL.md).
 - Put one kind of change in each PR.

@@ -125,8 +125,8 @@ requires. Write an exporter defect in the last column.
 For each row that is not `exact`, write what differs or what is missing in the last column. For each
 blocking `near-miss` row and each `gap` row, link its proposal in
 [Proposals and reference files](#proposals-and-reference-files). A row is `exact` only when it agrees with each upstream
-chain of the model. For each `near-miss` row, name the upstream chain that the difference is against. For an accepted near-miss, cite the decision of the
-user, the measured effect and the primary evidence, as "Accepted near-misses" in
+chain of the model. For each `near-miss` row, name the upstream chain that the difference is against. For an accepted near-miss, cite the acceptance
+and who gave it, the measured effect and the primary evidence, as "Accepted near-misses" in
 `model-sidecars/model-addition-workflow/phase-1-intake.md` says.
 
 **Near-misses seen so far.** Read "Near-misses seen so far" in
@@ -488,7 +488,7 @@ parity script for this model, name it and its commit, and record what it does no
 | Chain reference ("A chain reference"): the decision of the user for this reference, the models of the model chain, the pipeline file with its SHA-256, the upstream program with its version and its mode in each part, the inputs with their SHA-256, and each output of the upstream program in each mode of the run, with its port and its model, or with the reason that no port holds it; for a model of two or more model chains, each other model chain with its pipeline file, the model whose manifest has its `chain_check`, and its result; or `none` | |
 | Chain run, for each final output: the pairing rule; if the run compares `z` and the class; for each part (`image`, and `stepwise` for a pipeline with an `@prev` input) the limit of each quantity with the decision of the user, the measured value of each quantity, and the number of instances of each side and of pairs; for a final output with no part `stepwise`, the reason, the decision of the user, and each value that a loop step of that final output reads. Then each copy check and the same-frame check, when the user set its limits: the steps that the copy does, or each port that gets the output of the upstream program; the decision of the user with the limits, the measured value of each quantity, and the same three numbers. For each final output with no part `stepwise`: the decision of the user on a same-frame check, or that the user set no limits for one; and each final output that has no same-frame check because a step reads a point that the upstream program does not give. Then the result, or `not applicable`. Write `to run` while the user has not set a limit of a final output in a part | |
 | Negative controls of the chain run: each value that the run must prove (of a sidecar, of the pipeline file, and each constant of a step that the export put into a graph), its wrong value, and the measured quantities of the control for each final output in each part where it ran, or `not applicable`. Start with the count: `N of M controls fail`. For each control that fails in no part, the source check: the file and the line of the upstream source, the value there, and the numbers on the inputs that the control changes. For a value with no control: the check that it has in place of a control | |
-| Export error: the ONNX file on the upstream tensor, compared with the upstream model (metric and value) | |
+| Export error: the ONNX file on the upstream tensor, compared with the upstream model. For each file and each kind of value: the 95 % point, the largest value and the detections of one side only. Also the thread count of the ONNX run. For a drift run, also the 95 % points of the drift, the float16 mode, the device and the thread count | |
 | Preprocessed input: maximum absolute difference for each image (expect 0; if not 0, the cause; `not applicable` with a chain reference) | |
 | Row count for each image: sidecar path and upstream | |
 | Boxes, scores and classes in source-image coordinates (`object_detector` role): metric and value | |
@@ -573,7 +573,7 @@ tells which row is blocking.
 | Batch conversion (`batch_conversion` of the manifest, and its reason for `to run`) | |
 | Reason (one sentence) | |
 | Missing evidence and runs: each `unverified` row and the evidence that it needs, and each result that is `to run` (or `none`) | |
-| Accepted near-misses: each row, with its upstream chain, the entry and the item of the decision of the user, and the measured effect on the final outputs (or `none`) | |
+| Accepted near-misses: each row, with its upstream chain, the acceptance and who gave it, and the measured effect on the final outputs (or `none`) | |
 | `out of scope` rows to tell the user | |
 | Spec defects that you found and did not propose (or `none`) | |
 | Notes and questions to the maintainer (or `none`) | |

@@ -20,7 +20,7 @@ Write these parts, in this order. Write `none` in a part with no content.
 6. **Verdicts.** The final verdict of each intake: `describes`, `does not describe` or `pending`.
 7. **Open rows.** Each `unverified` row with the evidence that it needs, each `out of scope` row,
    each `near-miss` row and each `gap` row with its issue. An accepted near-miss has no issue:
-   give the decision of the user.
+   give the acceptance and who gave it.
 8. **Results to run.** Each parity result, gate or check that is `to run`, with the reason.
 9. **Defects.** Each exporter defect, each spec defect that you did not propose, and each
    disagreement between two sources.

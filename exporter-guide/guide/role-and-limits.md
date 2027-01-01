@@ -75,8 +75,8 @@ These rules are in other files. Obey each one.
   ([Workflow phase 1](../../model-sidecars/model-addition-workflow/phase-1-intake.md#phase-1-can-the-current-spec-describe-the-model)
   step 5).
 - No approximate mapping. A property that the spec does not describe exactly is a `near-miss` or a
-  `gap` ([Rules](../../model-sidecars/model-addition-workflow/rules.md#rules)). Only the user can
-  accept a near-miss
+  `gap` ([Rules](../../model-sidecars/model-addition-workflow/rules.md#rules)). Only the
+  person that this heading names can accept a near-miss
   ([Accepted near-misses](../../model-sidecars/model-addition-workflow/phase-1-intake.md#accepted-near-misses)).
 - No publish of a sidecar to a shared or remote root
   ([Publishing](../../model-sidecars/model-addition-workflow/validation-and-publishing.md#publishing)).

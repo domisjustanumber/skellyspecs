@@ -133,17 +133,18 @@ A model can have two upstream chains
 When a model has one upstream, the two chains are the same chain, and each rule below applies to
 it. Each `near-miss` row names the chain that its difference is against. A row that differs from
 the two chains says so, and it gives the two differences. Each of the two differences needs its
-own acceptance: the words of the user name each one, and each one follows the rules of its
+own acceptance: the words of the acceptance name each one, and each one follows the rules of its
 chain.
 
-An accepted near-miss is a `near-miss` row whose difference the user accepted. A `gap` row
-cannot be an accepted near-miss. The row cites these three things:
+An accepted near-miss is a `near-miss` row whose difference is accepted by the person that
+"Who accepts" below names. A `gap` row cannot be an accepted near-miss. The row cites these three
+things:
 
-- The decision of the user that accepts this difference: the entry and its item, which hold the
-  words of the user. The words of the user, or the question that they answer, name five things:
+- The acceptance of this difference: the entry and its item, or the review comment, which hold the
+  words of that person. These words, or the question that they answer, name five things:
   the model, the property, the value of the upstream, the value of the sidecar and the measured
   effect. The models of one hand-over that share the property can be named together. One
-  question to the user can list more than one difference. A decision that accepts a class of
+  question can list more than one difference. A decision that accepts a class of
   differences, for example each step with an effect below the parity tolerance, does not make a
   row accepted. An acceptance for one model is not cited for another model.
 - The measured effect of the difference on the final outputs, with the evidence. The row gives
@@ -154,19 +155,30 @@ cannot be an accepted near-miss. The row cites these three things:
 - Primary evidence of the upstream value, from the source of the chain that the row names
   ([Rules](rules.md#rules)). A secondary source alone does not make the row accepted.
 
-Only the user accepts a difference. An exporter does not accept a difference by itself: an entry
-with no word of the user does not make the row accepted.
+**Who accepts**
+([ADR-Z8BV](../decisions/entries/Z8BV-who-accepts-a-known-difference-and-what-the-gate-does-with-it.md)):
+
+- An official model is in a Hugging Face repository that the FreeMoCap team owns, also the
+  experimental one. The author explains and measures the difference. The FreeMoCap team accepts or
+  rejects it in the review, also when a member of the team is the author.
+- For a model that another publisher publishes, that publisher decides. Their intake or model card
+  shows the difference and its size.
+- A private import needs no acceptance.
+
+An agent never accepts a difference. These differences cannot be accepted for an official model: a
+`gap`; a difference with no known cause; a different number of detections with no explanation; and a
+[clear difference](parity.md#the-comparison-with-the-original).
 
 An accepted near-miss is not a blocking row, and it gets no proposal to phase 2. The sidecar has
-the value that the user accepted. One limit applies to a difference against the parity
-reference: the parity gate must give a `pass` with its limits as they are
-([The gate on the reference files](parity.md#the-gate-on-the-reference-files)). When the gate
-gives a `fail` and this difference is the cause, the row is not an accepted near-miss: it is a
-blocking row. A difference that needs a larger limit needs its own decision of the user on
-the gate.
+the accepted value. For a difference against the parity reference, the gate applies the difference
+to the reference, and its limits stay as they are
+([The comparison with the original](parity.md#the-comparison-with-the-original), item 4; ADR-Z8BV).
+When the gate then gives a `fail`, the accepted difference does not explain the full deviation: the
+row is a blocking row.
 
 The parity gate compares the package with the parity reference. Thus the gate does not see a
-difference against a chain that is not the parity reference, and the limit does not apply to
+difference against a chain that is not the parity reference, and item 4 of
+[The comparison with the original](parity.md#the-comparison-with-the-original) does not apply to
 it. The only evidence of such a difference is the measurement that the row cites.
 
 ## Blocking rows
@@ -191,8 +203,8 @@ Write one final verdict for the model
 - `pending`: no row is blocking, but a row is `unverified` or parity is `to run`.
 
 If parity fails, you missed or misjudged a property. Go back to step 1 and find it. Until you find
-it, the verdict is `pending`. When the cause is a difference that the user accepted, that row is a
-blocking row ([Accepted near-misses](#accepted-near-misses)), and the verdict is
+it, the verdict is `pending`. When an accepted difference does not explain the full deviation, that
+row is a blocking row ([Accepted near-misses](#accepted-near-misses)), and the verdict is
 `does not describe`. Do not make the tolerance larger to pass.
 
 The Final verdict table of the intake lists each accepted near-miss. It also gives the notes and

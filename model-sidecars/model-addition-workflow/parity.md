@@ -59,7 +59,9 @@ Do these steps:
    host bit for bit
    ([ADR-R6J9](../decisions/entries/R6J9-test-time-steps-and-unreachable-branches.md)).
 3. Measure the export error. Give the tensor of the upstream preprocessing to the ONNX file. Compare
-   its outputs with the outputs of the upstream model on the same tensor.
+   its outputs with the outputs of the upstream model on the same tensor. The export error must
+   pass [the comparison with the original](#the-comparison-with-the-original), when it applies to
+   the model.
 4. Compare the preprocessed input. Compare the tensor of the sidecar path with the tensor of the
    upstream preprocessing. Give the maximum absolute difference for each image. Expect 0. If it is
    not 0, find the cause and write it. If the cause is a property of the model or of the upstream
@@ -103,6 +105,71 @@ If the upstream has no Python API (for example, it runs only in C++), take the r
 the upstream runtime itself, for example from a build of the upstream that writes its tensors. Do not
 use your own copy of the upstream algorithm as the reference. If you cannot run the upstream, the
 result is `to run`.
+
+## The comparison with the original
+
+This comparison makes sure that an exported model file is not clearly different from the upstream
+model, and it makes each deviation visible
+([ADR-NHS9](../decisions/entries/NHS9-an-upper-limit-for-the-export-error.md)).
+It judges the export error of step 3 of [Parity](#parity). It gives the package no margin: the
+package must agree with `final_limit`, as [the gate](#the-gate-on-the-reference-files) says. It
+does not apply to a model with SimCC outputs or to a model of a chain reference. They keep their
+own limits.
+
+1. **fp32.** Each value of `final_limit` must be 0.05 px or smaller for a position, and 0.001 or
+   smaller for a score. A depth has no limit here.
+2. **fp16.** The fp32 file of the same size must pass this comparison, also when you do not publish
+   it. A kind of value is the box, the keypoint or one kind of score. For each kind, the 95 % point
+   must be 1.0 px or smaller for a position, and 0.01 or smaller for a score.
+   - Make the pairs as
+     [the comparison of fp16 with fp32](validation-and-publishing.md#opset-and-gpu-placement) does,
+     and put the values of the items of all dataset images together. Leave out each made image: you
+     choose these images, and easy ones lower the 95 % point. Item 1 uses all images.
+   - Measure a position as `final_limit` does: on the final values, after the unprojection and the
+     clamp, with the difference in model-input pixels. A pair gives one box value: the largest
+     difference of its four coordinates. A keypoint gives the larger difference of `x` and `y`. A
+     detection of one side only is one value above each limit for its box and one for its score, and
+     its keypoints are not compared. A keypoint of one side only is one value above each limit for
+     its position and one for its score.
+   - The 95 % point is the smallest number that at least 95 % of the values do not exceed: with
+     140 values, the 133rd.
+   - When the 95 % point of a kind is above its limit, measure the drift of that kind: run the
+     upstream model in float16 and in float32 on the tensors of step 3, with the upstream decode
+     and a committed script. Use the CPU with one thread, or a GPU when the CPU cannot run it. Use
+     the float16 mode of the upstream library. If it has none, change each float weight and each
+     float input. The 95 % point of the file must then be at most two times the 95 % point of the
+     drift. You can measure the drift after the file, because the file cannot change it.
+   - The drift replaces the limit only for a kind that is above its limit. Each other kind keeps
+     its limit, also when its drift is larger.
+   - A drift that you cannot measure, that is not finite or that is a clear difference (item 3) is
+     no drift: the limit of the kind stays, and the file fails.
+3. **Clear difference.** Compare the results of each fp32 file and each fp16 file with the
+   `__final_` values: the unchanged values of the upstream model in float32. The results of the file
+   include each accepted step of item 4. They must be in the limits of scores, detections and
+   keypoints of the comparison of fp16 with fp32, over the dataset images and also over all images,
+   with the positions of item 2. For an official model, no drift and no acceptance changes this.
+4. **Accepted difference.** When an
+   [accepted near-miss](phase-1-intake.md#accepted-near-misses) makes the gate give a `fail`,
+   calculate the final values again with the upstream code, and with the value of the sidecar for
+   each step that an acceptance names
+   ([ADR-Z8BV](../decisions/entries/Z8BV-who-accepts-a-known-difference-and-what-the-gate-does-with-it.md)).
+   With two or more such steps, use all of these values in one calculation. Each other step stays
+   the upstream step. Decode the ONNX outputs of step 3 in the same way. Use no code of the package,
+   except to make the input tensor of the sidecar path.
+   - A step after the network: start from the raw outputs of the upstream model.
+   - A step before the network: run the upstream model on the input tensor of the sidecar path, and
+     do step 3 again on that tensor. Compare it with the input tensor of the upstream, the two after
+     the normalization. Multiply each difference by the divisor of the upstream normalization on the
+     0-255 scale, for example `255 * std`. Each result must be 0.05 or smaller.
+   - No difference between `__accepted_` and `__final_` can be above the measured effect that the
+     acceptance names. With two or more steps, this is the effect of all steps together.
+   - Store the result as the `__accepted_` arrays ([Array files](#array-files)). Items 1 and 2,
+     `final_limit` and the gate use it. Item 3 uses the `__final_` values.
+
+Do not hand over a file of an official model that fails. For a model of another publisher, that
+publisher decides, and the model card says that the file fails and by how much
+([Accepted near-misses](phase-1-intake.md#accepted-near-misses) says which model is official). Do
+not make a limit larger.
 
 ## A chain reference
 
@@ -530,9 +597,11 @@ files:
     output, and the optional key `copy_check`
     ([ADR-DP0T](../../decisions/entries/DP0T-a-chain-run-with-more-than-one-final-output.md));
   - in `chain_check`: the optional key `same_frame_check`
-    ([ADR-2R1V](../../decisions/entries/2R1V-a-same-frame-check-beside-the-part-stepwise.md)).
+    ([ADR-2R1V](../../decisions/entries/2R1V-a-same-frame-check-beside-the-part-stepwise.md));
+  - the optional arrays `<item key>__accepted_<name>`
+    ([ADR-Z8BV](../decisions/entries/Z8BV-who-accepts-a-known-difference-and-what-the-gate-does-with-it.md)).
 
-  The five last changes do not increase the value: no program release read the value 2
+  The six last changes do not increase the value: no program release read the value 2
   (ADR-18SZ item 4). A file of the value 2 that has none of them does not change.
 - `chain_check` is optional. When it is present, the model is a model of a
   [chain reference](#a-chain-reference), and the manifest of each model of the model chain has
@@ -628,7 +697,9 @@ files:
   model-input pixels: 1 for `pixel`, the larger side of the model input for `normalized_01`, and
   half of that side for `normalized_11`. Use the value of a score output for an output with the
   semantic `crop_score` or `binary_class` (ADR-BJ1D). Write a different value only with a
-  measurement, and give the measurement in the intake.
+  measurement, and give the measurement in the intake. `raw_limit` compares the package with the
+  stored outputs of the same ONNX file. It is not a limit for the comparison with the upstream
+  model.
 - For a `packed_detections` output, the value of `raw_limit` can be a mapping from the kind of a
   column to its limit: `{box: <number>, score: <number>, keypoint: <number>,
   keypoint_score: <number>}`. `box` is the four box columns. `score` is the column of
@@ -681,12 +752,16 @@ files:
   with no margin (ADR-MJ9R). `bins` and `outlier_fraction` do not apply to this model (ADR-BJ1D).
 - Do not round a value of `final_limit` down. Write each digit of the measured value, or round
   the value up: a limit below the measured value fails the file that gave it.
+- `final_limit` must also pass
+  [the comparison with the original](#the-comparison-with-the-original). With `__accepted_` arrays,
+  measure it against them (item 4 of that heading).
 
 ### Array files
 
 The raw values come from the ONNX file of the size and the precision, on the CPU EP of ONNX
 Runtime, with the input tensor of `inputs`. The final values come from the upstream library on the
-same image. The array file of a model of a [chain reference](#a-chain-reference) has no final
+same image. Take each one directly from the upstream code: do not calculate it back from another
+value. The array file of a model of a [chain reference](#a-chain-reference) has no final
 array, and its `final_limit` is `{}`: the upstream program gives no final value for the
 input tensor of an item (ADR-DP0T).
 `<output name>` is a name of `outputs[].name` of the sidecar. The values of `seed` come
@@ -740,6 +815,13 @@ For each item of a top-down `keypoint_detector` model with the `coordinate` deco
 | `<item key>__final_keypoint_scores` | float32, (P). Only when the `keypoint_coordinates` output has `score` in its `components`. The score of each keypoint as the upstream library gives it, in `[0, 1]`, with no threshold, in the order of `keypoint.point_names`. When the upstream model gives a raw value, the author applies the activation of the upstream library to it ([ADR-P1QC](../decisions/entries/P1QC-score-limits-of-a-keypoint-coordinates-output.md)). |
 | `<item key>__final_crop_score`, `<item key>__final_binary_class` | float32, no axis. Only when the sidecar has the output. The value of the upstream model, with no threshold. |
 
+- `<item key>__accepted_<name>` is optional, for each model that has final arrays. It takes the place
+  of the final array `<item key>__final_<name>`, for example `__accepted_boxes` of `__final_boxes`.
+  It has the type and the shape of that array, and each item has it. It holds the reference with
+  the accepted differences
+  ([The comparison with the original](#the-comparison-with-the-original), item 4). The final array
+  stays the value of the upstream library
+  ([ADR-Z8BV](../decisions/entries/Z8BV-who-accepts-a-known-difference-and-what-the-gate-does-with-it.md)).
 - The final values come from the upstream library on the crop of the ROI of the item. A file
   of a model of a chain reference has `__roi` and the raw arrays only.
 - The author gives the ROIs of the items: the output of an instance source on the images of the
@@ -770,6 +852,7 @@ text holds these two outputs for it.
 ### The gate on the reference files
 
 The reviewer does these steps in skellytracker for each array file. The package runs on the CPU EP.
+It uses the thread count of the run that gave `final_limit`. The intake gives this count.
 
 The gate gives each array file one of two results: `pass` or `fail`. A check of an item, a row
 or a keypoint passes or fails, as the steps say.
@@ -798,7 +881,11 @@ The acceptance gate of a model PR needs a `pass` for each array file
      for the array file, also when no input tensor is equal
      ([ADR-P1QC](../decisions/entries/P1QC-score-limits-of-a-keypoint-coordinates-output.md)).
 3. Compare the final output of the package with the final values, for each item. A file of a
-   model of a chain reference has no final value: step 4 replaces this step for it.
+   model of a chain reference has no final value: step 4 replaces this step for it. An array
+   `__accepted_<name>` takes the place of `__final_<name>` in this step. The reviewer also makes
+   sure that the file passes
+   [the comparison with the original](#the-comparison-with-the-original), with the values of this
+   step.
    - Rounding allowance: the upstream library computes a final coordinate in float32, and the
      package computes it in float64 ([Precision](../pre/interpolation.md#precision)). Thus the
      check of a coordinate permits one float32 step at the model input size more than the

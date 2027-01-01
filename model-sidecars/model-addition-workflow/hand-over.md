@@ -375,14 +375,19 @@ these things:
 
 - The row names the chain that its difference is against. A row that differs from the two chains has an
   acceptance for each difference.
-- The row cites a decision of the user, by entry and item. The words of the user, or the question that
-  they answer, name the model, the property, the value of the upstream, the value of the sidecar and the
-  measured effect.
+- The row cites the acceptance of the person that
+  [Accepted near-misses](phase-1-intake.md#accepted-near-misses) names. The words of that person, or the
+  question that they answer, name the model, the property, the value of the upstream, the value of the
+  sidecar and the measured effect.
 - The row gives the number of inputs that reach the difference and the effect on them, or the effect on a
   constructed input.
 - The row cites primary evidence of the upstream value.
-- For a difference against the parity reference, the limit of that heading holds: the parity
-  gate gives a `pass`.
+- For a difference against the parity reference, the parity gate gives a `pass`. With `__accepted_`
+  arrays, the reviewer reads the script: it changes only the named steps, and it uses no code of the
+  package, except to make the input tensor of the sidecar path. No difference between `__accepted_` and
+  `__final_` is above the measured effect that the acceptance names. When each named step is after the
+  network, the reviewer also calculates `__accepted_` again from `__final_` for one item that the
+  difference changes.
 
 A `near-miss` row that fails one of these checks is a blocking row: request changes. If row LC2 of the intake is `unknown`, the model
 has no known license of its weights, and it gets no sidecar (`V-common.license-5`;
