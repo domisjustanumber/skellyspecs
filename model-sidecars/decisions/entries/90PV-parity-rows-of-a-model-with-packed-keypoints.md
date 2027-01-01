@@ -1,6 +1,6 @@
 # 90PV — Workflow change: the parity rows of a model with packed keypoints
 
-**Status:** accepted, 2026-12-25 (user: the parity files of a one-stage pose model store only the 100 rows with the highest score, and the limit of 512 KiB stays; a session chose the rule for a tie).
+**Status:** superseded by [5RHF](5RHF-parity-rows-of-a-model-with-class-logits.md), 2027-01-01 (user; PR: pending). It was accepted on 2026-12-25 (user: the parity files of a one-stage pose model store only the 100 rows with the highest score, and the limit of 512 KiB stays; a session chose the rule for a tie).
 
 ## Decision
 

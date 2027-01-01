@@ -148,6 +148,15 @@ own limits.
    include each accepted step of item 4. They must be in the limits of scores, detections and
    keypoints of the comparison of fp16 with fp32, over the dataset images and also over all images,
    with the positions of item 2. For an official model, no drift and no acceptance changes this.
+   There is one exception, for the score of a row
+   ([ADR-110M](../decisions/entries/110M-item-3-compares-the-same-score-of-the-upstream.md)):
+   - When an acceptance names another score of the upstream as the score of the row, compare the
+     score of the row with that same score of the upstream, for the same row of `__final_`.
+   - This is permitted only for a score that the upstream code itself uses to keep or to order its
+     detections. The intake cites the file and the line of that use. No other number of the
+     upstream model is permitted.
+   - Each box, each keypoint, each other score and each detection of one side only stay compared
+     with the `__final_` values.
 4. **Accepted difference.** When an
    [accepted near-miss](phase-1-intake.md#accepted-near-misses) makes the gate give a `fail`,
    calculate the final values again with the upstream code, and with the value of the sidecar for
@@ -163,8 +172,18 @@ own limits.
      0-255 scale, for example `255 * std`. Each result must be 0.05 or smaller.
    - No difference between `__accepted_` and `__final_` can be above the measured effect that the
      acceptance names. With two or more steps, this is the effect of all steps together.
+   - For another score of the upstream (item 3), the effect is the mean and the largest difference
+     between that score and the score that the upstream reports, over all images. It permits no
+     difference of another value (ADR-110M).
+   - An accepted step can add or remove a detection
+     ([ADR-DAB4](../decisions/entries/DAB4-an-accepted-step-can-change-the-number-of-rows.md)).
+     Pair the rows of `__accepted_` and `__final_` as
+     [the comparison of fp16 with fp32](validation-and-publishing.md#opset-and-gpu-placement) does.
+     The effect gives the number of rows of one side only. The intake names each of these rows: the
+     image, the class, the box, the score and the accepted step that causes it. A row that the
+     intake does not name is above the effect, and the file fails. Item 3 also counts each row.
    - Store the result as the `__accepted_` arrays ([Array files](#array-files)). Items 1 and 2,
-     `final_limit` and the gate use it. Item 3 uses the `__final_` values.
+     `final_limit` and the gate use it. Item 3 uses the `__final_` values, with its one exception.
 
 Do not hand over a file of an official model that fails. For a model of another publisher, that
 publisher decides, and the model card says that the file fails and by how much
@@ -582,8 +601,9 @@ files:
     ([ADR-5DVQ](../decisions/entries/5DVQ-parity-arrays-for-the-keypoints-of-a-one-stage-model.md));
   - the arrays `<image key>__final_row_keypoints` and `<image key>__final_row_keypoint_scores`,
     and the keys `keypoint` and `keypoint_score` of `final_limit` (ADR-5DVQ);
-  - only the 100 rows with the highest score for a model with both roles and packed keypoints
-    ([ADR-90PV](../decisions/entries/90PV-parity-rows-of-a-model-with-packed-keypoints.md));
+  - only the 100 rows with the highest score for a model with both roles and packed keypoints, and
+    for an `object_detector` model with a `class_logits` output
+    ([ADR-5RHF](../decisions/entries/5RHF-parity-rows-of-a-model-with-class-logits.md));
   - the optional key `chain_check`, for the models of a chain reference
     ([ADR-BJ1D](../decisions/entries/BJ1D-a-chain-reference-replaces-the-reference-on-the-input-tensor.md));
   - the arrays, the limits and the gate of a top-down model with the `coordinate` decode
@@ -599,10 +619,12 @@ files:
   - in `chain_check`: the optional key `same_frame_check`
     ([ADR-2R1V](../../decisions/entries/2R1V-a-same-frame-check-beside-the-part-stepwise.md));
   - the optional arrays `<item key>__accepted_<name>`
-    ([ADR-Z8BV](../decisions/entries/Z8BV-who-accepts-a-known-difference-and-what-the-gate-does-with-it.md)).
+    ([ADR-Z8BV](../decisions/entries/Z8BV-who-accepts-a-known-difference-and-what-the-gate-does-with-it.md)),
+    also with another number of rows than the final arrays (ADR-DAB4).
 
-  The six last changes do not increase the value: no program release read the value 2
-  (ADR-18SZ item 4). A file of the value 2 that has none of them does not change.
+  The six last changes, and the 100 rows of a model with a `class_logits` output, do not increase
+  the value: no program release read the value 2 (ADR-18SZ item 4).
+  A file of the value 2 that has none of them does not change.
 - `chain_check` is optional. When it is present, the model is a model of a
   [chain reference](#a-chain-reference), and the manifest of each model of the model chain has
   the same `chain_check`. The one exception is a model of two or more model chains: its manifest
@@ -771,7 +793,7 @@ For each image of an `object_detector` model:
 
 | Array | Content |
 |---|---|
-| `<image key>__raw_rows` | int32. The 100 rows with the highest score, then 200 other rows chosen with `seed`. With 300 rows or fewer, each row. For a model with both roles and packed keypoints: only the 100 rows with the highest score, also when the output has 300 rows or fewer, and each row when it has 100 rows or fewer. Rows with the same score go in the order of their index, the lower index first ([ADR-90PV](../decisions/entries/90PV-parity-rows-of-a-model-with-packed-keypoints.md)). |
+| `<image key>__raw_rows` | int32. The 100 rows with the highest score, then 200 other rows chosen with `seed`. With 300 rows or fewer, each row. For a model with both roles and packed keypoints, and for an `object_detector` model with a `class_logits` output: only the 100 rows with the highest score, also when the output has 300 rows or fewer, and each row when it has 100 rows or fewer. The score of a row of `class_logits` is its highest class score: the largest value of all class columns, after the activation of the sidecar. Rows with the same score go in the order of their index, the lower index first ([ADR-5RHF](../decisions/entries/5RHF-parity-rows-of-a-model-with-class-logits.md)). |
 | `<image key>__raw_<output name>` | The values of the output at these rows. |
 | `<image key>__final_boxes` | float32, (K, 4). The boxes of the upstream library, `xyxy`, in source pixels, with the `min_score` of the sidecar. |
 | `<image key>__final_scores`, `<image key>__final_classes` | float32 and int32, (K). |
@@ -817,11 +839,16 @@ For each item of a top-down `keypoint_detector` model with the `coordinate` deco
 
 - `<item key>__accepted_<name>` is optional, for each model that has final arrays. It takes the place
   of the final array `<item key>__final_<name>`, for example `__accepted_boxes` of `__final_boxes`.
-  It has the type and the shape of that array, and each item has it. It holds the reference with
+  It has the type and the columns of that array, and each item has it. It holds the reference with
   the accepted differences
   ([The comparison with the original](#the-comparison-with-the-original), item 4). The final array
   stays the value of the upstream library
   ([ADR-Z8BV](../decisions/entries/Z8BV-who-accepts-a-known-difference-and-what-the-gate-does-with-it.md)).
+- The number of rows of `__accepted_<name>` can be different from `__final_<name>` only in a file
+  with `__final_boxes`, and only when an accepted step adds or removes a detection. Then each final
+  array of the file has its `__accepted_` array. The arrays of one item that the gate uses
+  always have the same number of rows. In each other file, the two arrays have the same shape
+  ([ADR-DAB4](../decisions/entries/DAB4-an-accepted-step-can-change-the-number-of-rows.md)).
 - The final values come from the upstream library on the crop of the ROI of the item. A file
   of a model of a chain reference has `__roi` and the raw arrays only.
 - The author gives the ROIs of the items: the output of an instance source on the images of the

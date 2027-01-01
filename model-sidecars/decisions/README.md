@@ -20,7 +20,6 @@ These entries are `accepted`.
 | [T52S](entries/T52S-package-check-with-the-model-spec-loader.md) | A contributor can check a sidecar with `skellytracker/core/model_spec/` at a recorded commit; the old `core/sidecar/` stays forbidden | accepted |
 | [5NVK](entries/5NVK-parity-array-file-limit-512-kib.md) | A parity array file must be 512 KiB or smaller; a vector file stays at 256 KiB | accepted |
 | [7QDA](entries/7QDA-pack-runs-in-the-checkout-environment.md) | `pack` runs in the environment of the `skellyspecs` checkout, as `pack --dry-run` | accepted |
-| [90PV](entries/90PV-parity-rows-of-a-model-with-packed-keypoints.md) | The parity file of a model with both roles and packed keypoints holds only the 100 rows with the highest score; a tie goes to the lower index | accepted |
 | [5WFS](entries/5WFS-a-value-of-the-chain-run-is-confirmed-by-its-control-or-by-the-upstream-source.md) | Parity: a chain reference with `chain_check`; the control or the upstream source confirms each value of the chain run; the gate has `pass` and `fail` | accepted |
 | [30ZA](entries/30ZA-no-sidecar-for-the-hand-models-of-2020.md) | No sidecar is made for the hand models of 2020; a hand model of the scope list takes its normalization from MediaPipe 1.2.2 | accepted |
 

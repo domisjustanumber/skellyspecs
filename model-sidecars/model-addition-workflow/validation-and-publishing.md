@@ -219,6 +219,9 @@ The rules on the opset and on the nodes on the CPU EP are in
   near-miss with its size and who accepted it, and for each fp16 file the 95 % point and the largest
   value of each kind
   ([ADR-Z8BV](../decisions/entries/Z8BV-who-accepts-a-known-difference-and-what-the-gate-does-with-it.md)).
+  When the score of the row is another score of the upstream, the card names the two scores, and it
+  gives the mean and the largest difference between them
+  ([ADR-110M](../decisions/entries/110M-item-3-compares-the-same-score-of-the-upstream.md)).
 - The batch artifacts. A sidecar has one `batching.batch` for every size and every precision: b3,
   b1 or `dynamic` ([Batch forms](../common/sizes-and-artifacts.md#batch-forms);
   skellytracker ADR-JAA4). You publish one artifact for each size

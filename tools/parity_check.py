@@ -247,7 +247,7 @@ def _array_problems(path: Path, item: dict, chain: bool) -> list[str]:
     An item array has the name `<item key>__<kind>`. Each item of `inputs`, and no other key, has
     each kind of item array of the file: the gate does not look at an image that `inputs` does not
     list. Each raw array but `raw_rows` has its limit in `raw_limit`, and the keypoints of a row
-    have theirs in `final_limit`. A value of `raw_limit` is a number of 0 or more, or a mapping from
+    have theirs in `final_limit`. An `accepted_` array fits its final array. A value of `raw_limit` is a number of 0 or more, or a mapping from
     the kinds of `RAW_LIMIT_KINDS` to such numbers (ADR-P1QC): a wrong key gives a value no limit.
     The function does not read the sidecar. Thus it does not know which output needs a mapping:
     the gate checks that. The function reads the type and the shape of an array from its header.
@@ -276,6 +276,21 @@ def _array_problems(path: Path, item: dict, chain: bool) -> list[str]:
     for kind, key in (("final_row_keypoints", "keypoint"), ("final_row_keypoint_scores", "keypoint_score")):
         if kind in kinds and key not in limit:
             problems.append(f"final_limit must have the key {key}: the limit of the array <item key>__{kind}")
+    # The changed reference of an accepted difference (ADR-Z8BV, ADR-DAB4). Only the arrays of rows can have another number of rows.
+    for kind in sorted(kinds):
+        final = kind.replace("accepted_", "final_", 1)
+        for key in sorted(kinds[kind]) if kind.startswith("accepted_") else ():
+            new, old = arrays[f"{key}__{kind}"], arrays.get(f"{key}__{final}")
+            first = 1 if "final_boxes" in kinds else 0
+            if old is None:
+                problems.append(f"{key}__{kind} takes the place of no array: {key}__{final} is missing")
+            elif new["descr"] != old["descr"] or len(new["shape"]) != len(old["shape"]) or new["shape"][first:] != old["shape"][first:]:
+                problems.append(f"{key}__{kind} must have the type and the {'columns' if first else 'shape'} of {key}__{final}")
+    if "final_boxes" in kinds and any(kind.startswith("accepted_") for kind in kinds):
+        for key in sorted(with_arrays):
+            used = {kind: arrays.get(f"{key}__accepted_{kind[6:]}", arrays.get(f"{key}__{kind}")) for kind in kinds if kind.startswith("final_")}
+            if len({array["shape"][:1] for array in used.values() if array}) > 1:
+                problems.append(f"the arrays of {key} that the gate uses must have the same number of rows: each __accepted_ array, and each __final_ array with no __accepted_ array")
     if chain:
         # The upstream program gives no final value for the input tensor of an item (ADR-BJ1D, ADR-DP0T).
         if limit or item["final_limit"] != {} or any(kind.startswith("final_") for kind in kinds):

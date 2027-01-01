@@ -573,7 +573,7 @@ tells which row is blocking.
 | Batch conversion (`batch_conversion` of the manifest, and its reason for `to run`) | |
 | Reason (one sentence) | |
 | Missing evidence and runs: each `unverified` row and the evidence that it needs, and each result that is `to run` (or `none`) | |
-| Accepted near-misses: each row, with its upstream chain, the acceptance and who gave it, and the measured effect on the final outputs (or `none`) | |
+| Accepted near-misses: each row, with its upstream chain, the acceptance and who gave it, and the measured effect on the final outputs. For another score of the upstream as the score of the row: the file and the line where the upstream keeps or orders its detections by it, and the mean and the largest difference from the score that the upstream reports. For a step that adds or removes a detection: each row, with its image, class, box, score and the step that causes it (or `none`) | |
 | `out of scope` rows to tell the user | |
 | Spec defects that you found and did not propose (or `none`) | |
 | Notes and questions to the maintainer (or `none`) | |

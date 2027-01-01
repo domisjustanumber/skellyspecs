@@ -387,7 +387,15 @@ these things:
   package, except to make the input tensor of the sidecar path. No difference between `__accepted_` and
   `__final_` is above the measured effect that the acceptance names. When each named step is after the
   network, the reviewer also calculates `__accepted_` again from `__final_` for one item that the
-  difference changes.
+  difference changes. This is not possible for another score of the upstream or for an added row:
+  there, the two checks below replace it.
+- For another score of the upstream as the score of the row: the reviewer opens the cited line, and
+  the upstream code keeps or orders its detections by that score there. The script takes the score
+  from the upstream code, and not from the ONNX file or the sidecar
+  ([ADR-110M](../decisions/entries/110M-item-3-compares-the-same-score-of-the-upstream.md)).
+- For `__accepted_` arrays with other rows than `__final_`: the reviewer pairs the rows of each item.
+  The intake names each row of one side only, and the named step causes it
+  ([ADR-DAB4](../decisions/entries/DAB4-an-accepted-step-can-change-the-number-of-rows.md)).
 
 A `near-miss` row that fails one of these checks is a blocking row: request changes. If row LC2 of the intake is `unknown`, the model
 has no known license of its weights, and it gets no sidecar (`V-common.license-5`;

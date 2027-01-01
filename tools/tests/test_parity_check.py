@@ -62,6 +62,31 @@ def test_the_keypoint_arrays_of_a_one_stage_model_pass(tmp_path: Path) -> None:
     assert parity_check.parity_problems(folder) == ["m.fp32.npz: the item keys of the arrays are not the keys of inputs: ['a']"]
 
 
+def test_an_accepted_array_can_have_another_number_of_rows(tmp_path: Path) -> None:
+    """The `__accepted_` arrays of an item have the type and the columns of the final arrays, and one number of rows (ADR-DAB4)."""
+
+    def rows(kind: str, count: int) -> dict[str, np.ndarray]:
+        return {f"a__{kind}_boxes": np.zeros((count, 4), np.float32), f"a__{kind}_scores": np.zeros(count, np.float32), f"a__{kind}_classes": np.zeros(count, np.int32)}
+
+    def problems(name: str, arrays: dict[str, np.ndarray]) -> list[str]:
+        (tmp_path / name).mkdir()
+        return parity_check.parity_problems(parity_folder(tmp_path / name, **arrays))
+
+    final, fewer = rows("final", 3), rows("accepted", 2)
+    unequal = ["m.fp32.npz: the arrays of a that the gate uses must have the same number of rows: each __accepted_ array, and each __final_ array with no __accepted_ array"]
+    assert problems("fewer", final | fewer) == []
+    assert problems("more", final | rows("accepted", 4)) == []
+    assert problems("only-the-scores", final | {"a__accepted_scores": np.zeros(3, np.float32)}) == []
+    assert problems("no-classes", final | {name: array for name, array in fewer.items() if "classes" not in name}) == unequal
+    assert problems("unequal", final | fewer | {"a__accepted_scores": np.zeros(3, np.float32)}) == unequal
+    assert problems("type", final | fewer | {"a__accepted_scores": np.zeros(2)}) == ["m.fp32.npz: a__accepted_scores must have the type and the columns of a__final_scores"]
+    assert problems("columns", final | fewer | {"a__accepted_boxes": np.zeros((2, 5), np.float32)}) == ["m.fp32.npz: a__accepted_boxes must have the type and the columns of a__final_boxes"]
+    assert problems("no-final", final | fewer | {"a__accepted_box": np.zeros((2, 4), np.float32)}) == ["m.fp32.npz: a__accepted_box takes the place of no array: a__final_box is missing"]
+    # The rows of a top-down model are its keypoints: no step can remove one.
+    person = {"a__final_keypoints": np.zeros((17, 2), np.float32), "a__accepted_keypoints": np.zeros((16, 2), np.float32)}
+    assert problems("person", person) == ["m.fp32.npz: a__accepted_keypoints must have the type and the shape of a__final_keypoints"]
+
+
 def coordinate_arrays(key: str, crop_score: float) -> dict[str, np.ndarray]:
     """The arrays of one item of a top-down model with the `coordinate` decode: made-up values."""
     return {

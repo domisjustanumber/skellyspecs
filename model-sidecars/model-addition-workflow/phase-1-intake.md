@@ -169,6 +169,16 @@ An agent never accepts a difference. These differences cannot be accepted for an
 `gap`; a difference with no known cause; a different number of detections with no explanation; and a
 [clear difference](parity.md#the-comparison-with-the-original).
 
+Two kinds of accepted difference need more in the intake:
+
+- The score of the row is another score of the upstream. The upstream code must use that score to
+  keep or to order its detections. Cite the file and the line of that use, and give the mean and the
+  largest difference from the score that the upstream reports
+  ([ADR-110M](../decisions/entries/110M-item-3-compares-the-same-score-of-the-upstream.md)).
+- The accepted step adds or removes a detection. Name each of these rows: the image, the class, the
+  box, the score and the step that causes it
+  ([ADR-DAB4](../decisions/entries/DAB4-an-accepted-step-can-change-the-number-of-rows.md)).
+
 An accepted near-miss is not a blocking row, and it gets no proposal to phase 2. The sidecar has
 the accepted value. For a difference against the parity reference, the gate applies the difference
 to the reference, and its limits stay as they are
