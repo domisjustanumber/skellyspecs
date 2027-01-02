@@ -34,6 +34,9 @@
   - None of these places gives primary evidence for the dataset and the size.
   - Each dataset with no primary evidence for one size or more has `unconfirmed_reason`
     ([Training data that is not confirmed](../common/license.md#training-data-that-is-not-confirmed)).
+  - When a source of the publisher says that another model made labels for the training, the sidecar
+    follows [Labels that another model made](../common/license.md#labels-that-another-model-made)
+    ([ADR-ATK9](../decisions/entries/ATK9-labels-that-another-model-made.md)).
 
   The verdict `exact` then says that the sidecar tells correctly what is known. It does not say that
   the data is proven. If one of these is not true, the row stays `unverified`. No other row can use

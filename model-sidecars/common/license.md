@@ -32,7 +32,7 @@ The `license` block gives the license of the weights and the training data of th
 | `license.training_data[].url` | string | no | A public page of the dataset. |
 | `license.training_data[].use` | enum | yes | `pretraining` (the dataset made a checkpoint that the training started from, or a distillation teacher) or `training`. |
 | `license.training_data[].license` | license object | yes | The license of the dataset. |
-| `license.training_data[].unconfirmed_reason` | string | no | Present only when no primary evidence confirms that this dataset made the weights of each size. It says why ([Training data that is not confirmed](#training-data-that-is-not-confirmed)). |
+| `license.training_data[].unconfirmed_reason` | string | no | Present only when no primary evidence confirms that this dataset made the weights of each size, or when it is not clear if another model made its labels for this training. It says why ([Training data that is not confirmed](#training-data-that-is-not-confirmed)). |
 | license object `id` | string | yes | An SPDX license expression, or `unknown`. An expression can hold a `LicenseRef-<name>` id for a license that the SPDX License List does not list. |
 | license object `url` | string | no | The license text. It is required for a `LicenseRef-` id (`V-common.license-3`). |
 | license object `unknown_reason` | string | only with `id: unknown` | Why the license is not known ([Behaviour](#behaviour)). |
@@ -48,7 +48,7 @@ The `license` block gives the license of the weights and the training data of th
 
 These rules are from [ADR-Z4Y7](../decisions/entries/Z4Y7-training-data-that-nobody-can-confirm.md).
 
-- An entry with `unconfirmed_reason` says that the publisher of the weights, or of a start checkpoint, names the dataset, but no primary evidence confirms it for each size. An entry with no such key is confirmed for each size.
+- An entry with `unconfirmed_reason` says that the publisher of the weights, or of a start checkpoint, names the dataset, but no primary evidence confirms it for each size. An entry with no such key is confirmed for each size. An entry can also have the key only for a doubt about its labels (the next heading).
 - The reason gives four things: the source that names the dataset; what is not confirmed, with the sizes; the places that the writer checked; and the date.
 - The key applies to the full family. When one size is not confirmed, the entry has the key, and the reason names that size.
 - When two sources of the publisher name different datasets, list each one.
@@ -58,6 +58,14 @@ These rules are from [ADR-Z4Y7](../decisions/entries/Z4Y7-training-data-that-nob
 - When an entry has the key, the list can also be incomplete.
 - A host that shows the list must show "not confirmed" beside the entry, with the reason. It must also say that the list can be incomplete.
 - A host must not call such training data open or free of limits, also when the license of each listed dataset is open. A limit of a listed dataset still counts.
+
+### Labels that another model made
+
+These rules are from [ADR-ATK9](../decisions/entries/ATK9-labels-that-another-model-made.md).
+
+- A model that made labels for the training of this model counts as a distillation teacher when the publisher of the weights clearly says so. List each dataset of that model, with `use: pretraining`.
+- When the sources of the publisher are not clear, do not list the datasets of that model. Name the doubt in the `unconfirmed_reason` of the dataset whose labels it may have made: the model, what the sources say, and the known limits of its training data. When the dataset itself is confirmed, the reason says so.
+- A published dataset that came with its labels is not a case of these rules, also when a model made these labels.
 
 ## Validation rules
 
