@@ -32,6 +32,7 @@ The `license` block gives the license of the weights and the training data of th
 | `license.training_data[].url` | string | no | A public page of the dataset. |
 | `license.training_data[].use` | enum | yes | `pretraining` (the dataset made a checkpoint that the training started from, or a distillation teacher) or `training`. |
 | `license.training_data[].license` | license object | yes | The license of the dataset. |
+| `license.training_data[].unconfirmed_reason` | string | no | Present only when no primary evidence confirms that this dataset made the weights of each size. It says why ([Training data that is not confirmed](#training-data-that-is-not-confirmed)). |
 | license object `id` | string | yes | An SPDX license expression, or `unknown`. An expression can hold a `LicenseRef-<name>` id for a license that the SPDX License List does not list. |
 | license object `url` | string | no | The license text. It is required for a `LicenseRef-` id (`V-common.license-3`). |
 | license object `unknown_reason` | string | only with `id: unknown` | Why the license is not known ([Behaviour](#behaviour)). |
@@ -43,6 +44,21 @@ The `license` block gives the license of the weights and the training data of th
 - Each reason (`unknown_reason`, `training_data_unknown_reason`) names each source that the writer checked, and the date.
 - A host does not change its inference for this block. It shows the block to a user, and it can compare the SPDX ids.
 
+### Training data that is not confirmed
+
+These rules are from [ADR-Z4Y7](../decisions/entries/Z4Y7-training-data-that-nobody-can-confirm.md).
+
+- An entry with `unconfirmed_reason` says that the publisher of the weights, or of a start checkpoint, names the dataset, but no primary evidence confirms it for each size. An entry with no such key is confirmed for each size.
+- The reason gives four things: the source that names the dataset; what is not confirmed, with the sizes; the places that the writer checked; and the date.
+- The key applies to the full family. When one size is not confirmed, the entry has the key, and the reason names that size.
+- When two sources of the publisher name different datasets, list each one.
+- Do not list a dataset that only a third party names, or that you expect from similar models.
+- Do not write `training_data: unknown` when the publisher names a dataset. List it with `unconfirmed_reason`.
+- The license of the dataset follows the same rules as for each other entry.
+- When an entry has the key, the list can also be incomplete.
+- A host that shows the list must show "not confirmed" beside the entry, with the reason. It must also say that the list can be incomplete.
+- A host must not call such training data open or free of limits, also when the license of each listed dataset is open. A limit of a listed dataset still counts.
+
 ## Validation rules
 
 - [ ] `V-common.license-1` The sidecar must have the `license` mapping with the keys `model` and `training_data`, and `training_data_unknown_reason` only when `training_data` is `unknown`. It must have no other key.
@@ -51,7 +67,7 @@ The `license` block gives the license of the weights and the training data of th
 - [ ] `V-common.license-4` If `id` is `unknown`, `unknown_reason` must be a non-empty string. Else the key must be absent.
 - [ ] `V-common.license-5` `license.model.id` must not be `unknown`.
 - [ ] `V-common.license-6` `training_data` must be `unknown` or a non-empty array. If it is `unknown`, `training_data_unknown_reason` must be a non-empty string.
-- [ ] `V-common.license-7` Each dataset entry must have a non-empty string `name`, `use` with the value `pretraining` or `training`, and `license`. Its only other key can be `url`.
+- [ ] `V-common.license-7` Each dataset entry must have a non-empty string `name`, `use` with the value `pretraining` or `training`, and `license`. Its only other keys can be `url` and `unconfirmed_reason`. When `unconfirmed_reason` is present, it must be a non-empty string.
 
 ## Implementer guidance
 

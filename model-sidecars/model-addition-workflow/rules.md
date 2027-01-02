@@ -19,8 +19,26 @@
   commit or the date that you read it
   (skellytracker ADR-A2CW). A plan, a paper, a README, the notes of a
   contributor (for example an exporter) and a spec reference example are secondary sources. Mark a secondary citation with
-  `(secondary)`. A row that has only a secondary source is `unverified`. The next two bullets give
+  `(secondary)`. A row that has only a secondary source is `unverified`. The next three bullets give
   the exceptions.
+- Training data that nobody can confirm: only rows LC3 and LC4
+  ([ADR-Z4Y7](../decisions/entries/Z4Y7-training-data-that-nobody-can-confirm.md)).
+  Such a row is `exact` when all of these are true:
+  - The publisher of the weights, or of a start checkpoint, names each dataset in a public source.
+    Mark it `(secondary)`. At least one dataset is named for the training run, and at least one for each
+    start checkpoint.
+  - The intake shows the research for each size: the metadata in the checkpoint file; the upstream
+    training config and code; the README, the model card and the release page; the paper; and the same
+    places for each start checkpoint. For each place, give the address, the date and what it says, or
+    say that it does not exist.
+  - None of these places gives primary evidence for the dataset and the size.
+  - Each dataset with no primary evidence for one size or more has `unconfirmed_reason`
+    ([Training data that is not confirmed](../common/license.md#training-data-that-is-not-confirmed)).
+
+  The verdict `exact` then says that the sidecar tells correctly what is known. It does not say that
+  the data is proven. If one of these is not true, the row stays `unverified`. No other row can use
+  this bullet: a decode, a resize, a normalization and the license of the weights need their own
+  evidence.
 - A `near-miss` or a `gap` compares the property with the spec text. If only a secondary source shows
   the property, still give the row its `near-miss` or `gap` verdict. Mark the source `(secondary)`.
   Name the missing primary evidence in the row. The proposal of the row names it in part 1. Before

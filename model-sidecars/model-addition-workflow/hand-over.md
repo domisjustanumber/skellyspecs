@@ -397,7 +397,16 @@ these things:
   The intake names each row of one side only, and the named step causes it
   ([ADR-DAB4](../decisions/entries/DAB4-an-accepted-step-can-change-the-number-of-rows.md)).
 
-A `near-miss` row that fails one of these checks is a blocking row: request changes. If row LC2 of the intake is `unknown`, the model
+A `near-miss` row that fails one of these checks is a blocking row: request changes.
+
+For each dataset with `unconfirmed_reason`, the reviewer opens each place that the intake lists
+([Rules](rules.md#rules);
+[ADR-Z4Y7](../decisions/entries/Z4Y7-training-data-that-nobody-can-confirm.md)). The
+source must name the dataset, no place can give primary evidence for a size that the reason calls not
+confirmed, and the reason must name these sizes. If a place is missing or one of these is not
+true, request changes.
+
+If row LC2 of the intake is `unknown`, the model
 has no known license of its weights, and it gets no sidecar (`V-common.license-5`;
 skellytracker ADR-P8Q0).
 

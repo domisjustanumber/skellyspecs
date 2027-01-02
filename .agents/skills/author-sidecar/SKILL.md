@@ -57,7 +57,8 @@ Get these inputs before you start
   ([Landmark schema](../../../model-sidecars/post/keypoint/landmark-schema.md#behaviour);
   skellytracker ADR-23F5);
 - the license of the weights, the upstream training config, and the config of each checkpoint
-  that the training started from (`common.license`);
+  that the training started from (`common.license`). When no primary evidence names the training data,
+  [Rules](../../../model-sidecars/model-addition-workflow/rules.md#rules) gives the places to check;
 - for a `simcc` model, a labelled validation set that the weights did not train on, for the fit of
   `sizes.<size>.score_map`: a dataset of the landmark schema of the model, or a mapped dataset
   ([Fit procedure](../../../model-sidecars/post/keypoint/score-map.md#fit-procedure);

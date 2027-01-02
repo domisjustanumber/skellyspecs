@@ -104,3 +104,29 @@ cases:
           model: {id: MIT}
           training_data: [{name: demo-set, use: finetuning, license: {id: MIT}}]
     expect: {failed: [V-common.license-7]}
+  - id: dataset-that-is-not-confirmed
+    note: "the publisher names the dataset, and unconfirmed_reason says what no primary
+      evidence confirms."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        license:
+          model: {id: MIT}
+          training_data:
+            - name: demo-set
+              use: pretraining
+              unconfirmed_reason: "All sizes: only the paper names demo-set (checked 2027-01-01: the checkpoint, the code, the README and the paper)."
+              license: {id: MIT}
+    expect: {failed: []}
+  - id: empty-unconfirmed-reason
+    note: "unconfirmed_reason must be a non-empty string."
+    function: none
+    params: {}
+    input:
+      sidecar:
+        license:
+          model: {id: MIT}
+          training_data:
+            - {name: demo-set, use: training, unconfirmed_reason: "", license: {id: MIT}}
+    expect: {failed: [V-common.license-7]}

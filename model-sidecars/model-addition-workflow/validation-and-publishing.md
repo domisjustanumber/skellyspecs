@@ -222,6 +222,11 @@ The rules on the opset and on the nodes on the CPU EP are in
   When the score of the row is another score of the upstream, the card names the two scores, and it
   gives the mean and the largest difference between them
   ([ADR-110M](../decisions/entries/110M-item-3-compares-the-same-score-of-the-upstream.md)).
+- When an entry of `license.training_data` has `unconfirmed_reason`, the model card has the heading
+  "Training data that is not confirmed". It gives each such dataset, its license, the reason and the
+  sizes, and it says that the list can be incomplete. Do not put such a dataset in the `datasets`
+  metadata of the card: that list has no place for the reason
+  ([ADR-Z4Y7](../decisions/entries/Z4Y7-training-data-that-nobody-can-confirm.md)).
 - The batch artifacts. A sidecar has one `batching.batch` for every size and every precision: b3,
   b1 or `dynamic` ([Batch forms](../common/sizes-and-artifacts.md#batch-forms);
   skellytracker ADR-JAA4). You publish one artifact for each size

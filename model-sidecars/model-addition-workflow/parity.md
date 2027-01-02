@@ -714,10 +714,12 @@ files:
   array file: the gate does not look at an image that `inputs` does not list.
 - `raw_limit` gives, for each output, the largest permitted difference of a raw value. Use 0.05
   for a box output in pixels and 0.0001 for a score output with fp32. Use 1.0 and 0.002 with fp16.
-  Use 0.01 for a SimCC output. For a `keypoint_coordinates` output, use the value of a box
-  output in pixels, divided by the factor that changes `keypoint.decode.coordinate_space` to
-  model-input pixels: 1 for `pixel`, the larger side of the model input for `normalized_01`, and
-  half of that side for `normalized_11`. Use the value of a score output for an output with the
+  Use 0.01 for a SimCC output. For a box output and for a `keypoint_coordinates` output, use the
+  value in pixels, divided by the factor that changes the space of the output to model-input pixels:
+  1 for `pixel`, the larger side of the model input for `normalized_01`, and half of that side for
+  `normalized_11`. The space is `object.decode.box_space` for a box output, and
+  `keypoint.decode.coordinate_space` for a `keypoint_coordinates` output
+  ([ADR-H5VC](../decisions/entries/H5VC-raw-limit-of-a-normalized-box-output.md)). Use the value of a score output for an output with the
   semantic `crop_score` or `binary_class` (ADR-BJ1D). Write a different value only with a
   measurement, and give the measurement in the intake. `raw_limit` compares the package with the
   stored outputs of the same ONNX file. It is not a limit for the comparison with the upstream

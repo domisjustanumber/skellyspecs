@@ -109,7 +109,7 @@ between `near-miss` and `gap`. Examples of that test:
 
 **Evidence.** Fill in the evidence column as "Rules" and "Sources" in
 `model-sidecars/model-addition-workflow/rules.md` say. They give the primary and the secondary
-sources, and the two exceptions to `unverified`. For a `near-miss` or a `gap` row on a secondary
+sources, and the three exceptions to `unverified`. For a `near-miss` or a `gap` row on a secondary
 source, name the missing primary evidence in the last column.
 
 Do not copy a value from a spec reference example (`model-sidecars/examples/README.md`). After you fill
@@ -302,8 +302,8 @@ the training started from, and the license page of each dataset. Read the headin
 |---|---|---|---|---|---|---|
 | LC1 | The `license` mapping and its keys: `model` and `training_data`, and `training_data_unknown_reason` only with `training_data: unknown` (`V-common.license-1`) | | `common.license` | | | |
 | LC2 | License of the weights (`license.model`): an SPDX license expression, and its `url`. `license.model.id` must not be `unknown` (`V-common.license-2`, `V-common.license-3`, `V-common.license-5`). If research finds no license of the weights, the verdict is `gap`, and the model gets no sidecar and no proposal (skellytracker ADR-V8FK). | | `common.license` | | | |
-| LC3 | The datasets of the training run (`license.training_data`, `use: training`): one entry for each dataset of the upstream training config (`V-common.license-6`, `V-common.license-7`) | | `common.license` | | | |
-| LC4 | The datasets of each checkpoint that the training started from (`use: pretraining`). Follow each start checkpoint to the end of its chain, for example through the backbone `init_cfg` or `load_from`. A distillation teacher counts as a start checkpoint (skellytracker ADR-1BS2) (`V-common.license-7`). | | `common.license` | | | |
+| LC3 | The datasets of the training run (`license.training_data`, `use: training`): one entry for each dataset of the upstream training config (`V-common.license-6`, `V-common.license-7`). For a dataset with no primary evidence: `unconfirmed_reason` in the sidecar, and in the evidence column each place that you checked, for each size ("Rules" in `model-sidecars/model-addition-workflow/rules.md`). | | `common.license` | | | |
+| LC4 | The datasets of each checkpoint that the training started from (`use: pretraining`). Follow each start checkpoint to the end of its chain, for example through the backbone `init_cfg` or `load_from`. A distillation teacher counts as a start checkpoint (skellytracker ADR-1BS2) (`V-common.license-7`). For a dataset with no primary evidence: `unconfirmed_reason` in the sidecar, and in the evidence column each place that you checked, for each size ("Rules" in `model-sidecars/model-addition-workflow/rules.md`). | | `common.license` | | | |
 | LC5 | License of each dataset (`license.training_data[].license`): an SPDX license expression. A `LicenseRef-<name>` id needs a `url` (`V-common.license-2`, `V-common.license-3`). In the evidence column, give the version of the SPDX License List that you checked against. | | `common.license` | | | |
 | LC6 | Each `unknown` value and its reason: a license object with `id: unknown` and `unknown_reason`, or `training_data: unknown` and `training_data_unknown_reason` (`V-common.license-4`, `V-common.license-6`) | | `common.license` | | | |
 
@@ -574,6 +574,7 @@ tells which row is blocking.
 | Reason (one sentence) | |
 | Missing evidence and runs: each `unverified` row and the evidence that it needs, and each result that is `to run` (or `none`) | |
 | Accepted near-misses: each row, with its upstream chain, the acceptance and who gave it, and the measured effect on the final outputs. For another score of the upstream as the score of the row: the file and the line where the upstream keeps or orders its detections by it, and the mean and the largest difference from the score that the upstream reports. For a step that adds or removes a detection: each row, with its image, class, box, score and the step that causes it (or `none`) | |
+| Training data that is not confirmed: each dataset with its sizes (or `none`) | |
 | `out of scope` rows to tell the user | |
 | Spec defects that you found and did not propose (or `none`) | |
 | Notes and questions to the maintainer (or `none`) | |
